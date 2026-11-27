@@ -12,6 +12,8 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
+- A client can keep response headers: turn on `wf_xrpc_client_set_capture_headers` and read them with `wf_response_header`, which joins a repeated field the way HTTP message signatures expect. Off by default; the Wii, Windows and Mac OS 9 socket transports report it unsupported. `wf_response` gains a field, so rebuild code compiled against the previous header. ([#35](https://github.com/ewanc26/wolfram/issues/35))
+
 - `wf_sha384`, a streaming SHA-384 (FIPS 180-4). CNSA 1.0 and 2.0 approve it, and Murmur needs it for its first-run seed. ([#325](https://github.com/ewanc26/wolfram/pull/325))
 - `wolfram/plc_recovery.h` helps you register a rotation key of your own on a did:plc account, as the atproto account-recovery guide recommends. It generates the key and prints its secret in the form `goat key generate` prints. It reads the secret back and refuses one that does not match the did:key you expect, so a mistyped character is caught. It reports whether and at what priority a key is registered. It builds or checks the update that adds or replaces the key, copying every other field forward and refusing an update not signed by a key of the operation before it. `wf_signing_key_to_multibase`/`wf_signing_key_from_multibase` and `wf_plc_operation_verify_with_keys` are the pieces underneath. ([#272](https://github.com/ewanc26/wolfram/issues/272))
 
@@ -82,6 +84,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 ### Added
 
 - `wf_agent_profile` keeps the profile's own `labels` array (`cJSON *labels`, owned, NULL when absent), as the post views already did. A client reads it with `wf_mod_labels_from_cjson` to decide whether to blur an avatar or banner the labeler marked. A non-array `labels` is dropped. ([cobalt#275](https://github.com/ewanc26/cobalt/issues/275))
+>>>>>>> 9b0f540 (feat(network): capture response headers when a client asks for them)
 
 ## [0.48.0] - 2026-11-27
 
