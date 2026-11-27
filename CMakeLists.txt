@@ -303,6 +303,7 @@ if(WOLFRAM_BUILD_MACOS9_TRANSPORT)
               src/transport/macos9_tls.c
               src/update/update_core.c
               src/failure.c
+              src/transport/proxy_id.c
               src/rate_limit.c
               src/response_headers.c
               src/retry.c
@@ -500,6 +501,7 @@ add_library(
   src/failure.c
   src/rate_limit.c
   src/response_headers.c
+  src/transport/proxy_id.c
   src/retry.c
   src/cdn.c
   src/transport/xrpc_via.c

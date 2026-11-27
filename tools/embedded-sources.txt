@@ -20,3 +20,4 @@ src/qr.c
 src/spaces/uri.c
 src/agent/moderation.c
 src/response_headers.c
+src/transport/proxy_id.c
