@@ -532,6 +532,45 @@ void wf_xrpc_server_set_request_observer(wf_xrpc_server *server,
                                          wf_xrpc_request_observer cb,
                                          void *ctx);
 
+/* ------------------------------------------------------------------ */
+/* Response finalizer (optional)                                       */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Compile-time feature flag, as WF_XRPC_HAS_REQUEST_OBSERVER.
+ */
+#define WF_XRPC_HAS_RESPONSE_FINALIZER 1
+
+/**
+ * Called exactly once on every HTTP XRPC response the server emits, just
+ * before it is queued: handler responses, the fallback handler, the
+ * framework's own 400/401/404/429/501 responses, and streaming-procedure
+ * responses. `nsid` is the XRPC method, or NULL for a plain HTTP route;
+ * `path` is the request path; `method` is the HTTP method.
+ *
+ * The callback may append headers to `resp` with
+ * wf_xrpc_response_add_header. It must not change the body or status it
+ * did not set itself, and it runs on a worker thread, so it must not block.
+ *
+ * Returning anything but WF_OK replaces the response with a 500
+ * InternalServerError and discards every header already added, so a partial
+ * header set is never sent.
+ *
+ * Not called for WebSocket upgrades (101 responses are written by the
+ * WebSocket path, and a failed upgrade is a 400 that does pass through here)
+ * or for SSE streams, whose headers are fixed by the transport.
+ */
+typedef wf_status (*wf_xrpc_response_finalizer)(void *ctx, const char *nsid,
+                                                const char *path,
+                                                const char *method,
+                                                wf_xrpc_response *resp);
+
+/** Install (or clear, with NULL) the response finalizer. `ctx` is not owned
+ *  by the server. */
+void wf_xrpc_server_set_response_finalizer(wf_xrpc_server *server,
+                                           wf_xrpc_response_finalizer cb,
+                                           void *ctx);
+
 /**
  * Install (or replace, with NULL) the fallback handler invoked for XRPC
  * NSIDs with no registered query/procedure route. See

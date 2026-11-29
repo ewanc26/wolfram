@@ -1150,6 +1150,33 @@ static void wf_server_observe(wf_xrpc_server *server, const char *nsid,
         server->observer(server->observer_ctx, nsid, path, method, status);
 }
 
+/* Free every header already added to a response, so a failed finalizer
+ * leaves none behind. */
+static void wf_xrpc_response_drop_headers(wf_xrpc_response *resp) {
+    while (resp->headers) {
+        wf_xrpc_response_header *next = resp->headers->next;
+        free(resp->headers->name);
+        free(resp->headers->value);
+        free(resp->headers);
+        resp->headers = next;
+    }
+}
+
+/* Give the response finalizer its one look at a response about to be sent.
+ * A failure replaces the response with a 500 and no headers, so a partial
+ * header set is never emitted. */
+static void wf_server_finalize(wf_xrpc_server *server, const char *nsid,
+                               const char *path, const char *method,
+                               wf_xrpc_response *resp) {
+    if (!server || !server->finalizer || !resp) return;
+    if (server->finalizer(server->finalizer_ctx, nsid, path, method, resp) ==
+        WF_OK)
+        return;
+    wf_xrpc_response_drop_headers(resp);
+    wf_xrpc_response_set_error(resp, 500, "InternalServerError",
+                               "Response finalizer failed");
+}
+
 /* Extract the client's address into `out` ("unknown" if it cannot be
  * determined). Shared by the built-in rate limiter and wf_xrpc_request's
  * client_ip, which previously duplicated this dance independently.
@@ -1349,6 +1376,8 @@ wf_stream_request_begin(wf_xrpc_server *server, wf_route *route,
 static enum MHD_Result wf_stream_request_respond(wf_stream_request_ctx *stream,
                                                  struct MHD_Connection *conn) {
     wf_xrpc_response *response = &stream->response;
+    wf_server_finalize(stream->server, stream->nsid, stream->path, "POST",
+                       response);
     if (!response->body) {
         response->body = strdup("");
         response->body_len = 0;
@@ -1738,6 +1767,7 @@ process:
     }
 
 send:
+    wf_server_finalize(server, nsid, url, method, &resp);
     /* Build MHD response */
     if (!resp.body) {
         resp.body = strdup("");
@@ -2362,6 +2392,16 @@ void wf_xrpc_server_set_request_observer(wf_xrpc_server *server,
     pthread_mutex_lock(&server->routes_mutex);
     server->observer = cb;
     server->observer_ctx = ctx;
+    pthread_mutex_unlock(&server->routes_mutex);
+}
+
+void wf_xrpc_server_set_response_finalizer(wf_xrpc_server *server,
+                                           wf_xrpc_response_finalizer cb,
+                                           void *ctx) {
+    if (!server) return;
+    pthread_mutex_lock(&server->routes_mutex);
+    server->finalizer = cb;
+    server->finalizer_ctx = ctx;
     pthread_mutex_unlock(&server->routes_mutex);
 }
 
