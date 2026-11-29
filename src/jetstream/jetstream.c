@@ -19,6 +19,7 @@ struct wf_jetstream {
     wf_websocket *socket;
     wf_jetstream_options options;
     char *endpoint;
+    char *ca_bundle; /* owned copy; options.ca_bundle points here */
     char **collections;
     char **dids;
     unsigned char *dictionary;
@@ -178,6 +179,7 @@ static uint64_t wf_now_ms(void) {
 
 static void wf_jetstream_release_options(wf_jetstream *stream) {
     free(stream->endpoint);
+    free(stream->ca_bundle);
     for (size_t i = 0; i < stream->options.wanted_collections_count; ++i)
         free(stream->collections[i]);
     for (size_t i = 0; i < stream->options.wanted_dids_count; ++i)
@@ -193,6 +195,11 @@ static int wf_jetstream_copy_options(wf_jetstream *stream,
     stream->endpoint = wf_str_dup(options->endpoint);
     if (!stream->endpoint) return 0;
     stream->options.endpoint = stream->endpoint;
+    if (options->ca_bundle) {
+        stream->ca_bundle = wf_str_dup(options->ca_bundle);
+        if (!stream->ca_bundle) return 0;
+        stream->options.ca_bundle = stream->ca_bundle;
+    }
     if (options->wanted_collections_count) {
         stream->collections =
             calloc(options->wanted_collections_count, sizeof(char *));
@@ -236,10 +243,15 @@ static wf_status wf_jetstream_open(wf_jetstream *stream) {
             const char *const headers[] = {
                 "Sec-WebSocket-Protocol: xrpc.v1.json",
             };
-            status = wf_websocket_connect_with_headers(url, headers, 1u,
-                                                       &stream->socket);
+            status = wf_websocket_connect_with_tls(
+                url, headers, 1u, stream->options.ca_bundle,
+                stream->options.tls_rng, stream->options.tls_rng_userdata,
+                &stream->socket);
         } else {
-            status = wf_websocket_connect(url, &stream->socket);
+            status = wf_websocket_connect_with_tls(
+                url, NULL, 0, stream->options.ca_bundle,
+                stream->options.tls_rng, stream->options.tls_rng_userdata,
+                &stream->socket);
         }
     }
     free(url);
