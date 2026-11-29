@@ -4,6 +4,10 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+### Fixed
+
+- Jetstream no longer fails to link on the Wii U. Its reconnect clock called `timespec_get`, which devkitPPC's C library does not provide, so a Wii U program that used Jetstream (0.50.0's live-update stream) could not link. The Wii U now reads the same platform clock as Windows. ([cobalt#299](https://github.com/ewanc26/cobalt/issues/299))
+
 ## [0.50.0] - 2026-11-29
 
 ### Added

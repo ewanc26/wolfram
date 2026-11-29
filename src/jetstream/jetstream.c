@@ -166,9 +166,11 @@ static wf_jetstream_event_kind wf_jetstream_kind_from_string(const char *kind) {
 }
 
 static uint64_t wf_now_ms(void) {
-#if defined(WOLFRAM_WINDOWS)
+#if defined(WOLFRAM_WINDOWS) || defined(WOLFRAM_WIIU)
     /* msvcrt, the C runtime MinGW-w64 links by default, has no
-     * timespec_get(). The platform clock is UNIX time there too. */
+     * timespec_get(), and devkitPPC's newlib on the Wii U has none either (the
+     * link fails with an undefined reference). The platform clock is UNIX time
+     * on both. */
     return wf_platform_time_micros() / 1000u;
 #else
     struct timespec now;
