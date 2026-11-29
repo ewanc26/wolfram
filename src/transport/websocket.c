@@ -3,6 +3,14 @@
 #include "wolfram/log.h"
 
 #include <curl/curl.h>
+
+/* The handshake RNG hook reaches into libcurl's mbedTLS backend, as the XRPC
+ * transport's does, so it is compiled only where that backend is the one in
+ * use: the Wii U. */
+#if defined(WOLFRAM_WIIU)
+#define WOLFRAM_WS_MBEDTLS 1
+#include <mbedtls/ssl.h>
+#endif
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -176,10 +184,31 @@ const char *wf_websocket_support_detail(void) {
 #endif
 }
 
-wf_status wf_websocket_connect_with_headers(const char *url,
-                                            const char *const *headers,
-                                            size_t header_count,
-                                            wf_websocket **out) {
+/* The TLS settings a caller can hand a handshake. Lives on the connect call's
+ * stack: the callback only runs inside the blocking CONNECT_ONLY perform. */
+struct wf_websocket_tls {
+    wf_tls_rng_fn rng;
+    void *rng_userdata;
+};
+
+#if defined(WOLFRAM_WS_MBEDTLS)
+static CURLcode wf_websocket_tls_ctx_cb(CURL *curl, void *ssl_ctx,
+                                        void *userdata) {
+    (void)curl;
+    const struct wf_websocket_tls *tls = userdata;
+    if (!tls || !tls->rng || !ssl_ctx) return CURLE_OK;
+    mbedtls_ssl_conf_rng((mbedtls_ssl_config *)ssl_ctx, tls->rng,
+                         tls->rng_userdata);
+    return CURLE_OK;
+}
+#endif
+
+static wf_status wf_websocket_connect_impl(const char *url,
+                                           const char *const *headers,
+                                           size_t header_count,
+                                           const char *ca_bundle,
+                                           const struct wf_websocket_tls *tls,
+                                           wf_websocket **out) {
     if (!url || !out ||
         (strncmp(url, "ws://", 5) != 0 && strncmp(url, "wss://", 6) != 0) ||
         (header_count && !headers)) {
@@ -214,6 +243,19 @@ wf_status wf_websocket_connect_with_headers(const char *url,
     curl_easy_setopt(socket->curl, CURLOPT_TIMEOUT_MS, 15000L);
     curl_easy_setopt(socket->curl, CURLOPT_USERAGENT,
                      "wolfram/" WOLFRAM_VERSION_STRING);
+    /* Same trust store and handshake RNG the XRPC transport uses. Without
+     * them a wss:// upgrade on a console with no system store fails
+     * verification, and the handshake draws from libcurl's own entropy. */
+    if (ca_bundle) curl_easy_setopt(socket->curl, CURLOPT_CAINFO, ca_bundle);
+#if defined(WOLFRAM_WS_MBEDTLS)
+    if (tls && tls->rng) {
+        curl_easy_setopt(socket->curl, CURLOPT_SSL_CTX_FUNCTION,
+                         wf_websocket_tls_ctx_cb);
+        curl_easy_setopt(socket->curl, CURLOPT_SSL_CTX_DATA, (void *)tls);
+    }
+#else
+    (void)tls;
+#endif
 
     struct curl_slist *header_list = NULL;
     for (size_t i = 0; i < header_count; i++) {
@@ -239,6 +281,12 @@ wf_status wf_websocket_connect_with_headers(const char *url,
     if (getenv("WOLFRAM_CURL_VERBOSE"))
         curl_easy_setopt(socket->curl, CURLOPT_VERBOSE, 1L);
     CURLcode result = curl_easy_perform(socket->curl);
+    /* The handshake is over; the stack-held TLS settings must not be reachable
+     * from the handle after this call returns. */
+#if defined(WOLFRAM_WS_MBEDTLS)
+    curl_easy_setopt(socket->curl, CURLOPT_SSL_CTX_FUNCTION, NULL);
+    curl_easy_setopt(socket->curl, CURLOPT_SSL_CTX_DATA, NULL);
+#endif
     if (result != CURLE_OK)
         WF_LOG_DEBUG("websocket", "connect failed: %s (curl %d)",
                      curl_easy_strerror(result), (int)result);
@@ -264,8 +312,26 @@ wf_status wf_websocket_connect_with_headers(const char *url,
 #endif
 }
 
+wf_status wf_websocket_connect_with_headers(const char *url,
+                                            const char *const *headers,
+                                            size_t header_count,
+                                            wf_websocket **out) {
+    return wf_websocket_connect_impl(url, headers, header_count, NULL, NULL,
+                                     out);
+}
+
+wf_status
+wf_websocket_connect_with_tls(const char *url, const char *const *headers,
+                              size_t header_count, const char *ca_bundle,
+                              wf_tls_rng_fn tls_rng, void *tls_rng_userdata,
+                              wf_websocket **out) {
+    struct wf_websocket_tls tls = {tls_rng, tls_rng_userdata};
+    return wf_websocket_connect_impl(url, headers, header_count, ca_bundle,
+                                     &tls, out);
+}
+
 wf_status wf_websocket_connect(const char *url, wf_websocket **out) {
-    return wf_websocket_connect_with_headers(url, NULL, 0, out);
+    return wf_websocket_connect_impl(url, NULL, 0, NULL, NULL, out);
 }
 
 #if LIBCURL_VERSION_NUM >= 0x075600

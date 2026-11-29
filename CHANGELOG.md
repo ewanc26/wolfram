@@ -6,6 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
+- `wf_websocket_connect_with_tls` connects a WebSocket with the trust store and, on the Wii U, the handshake RNG that the XRPC transport already takes. `wf_jetstream_options` gains `ca_bundle`, `tls_rng` and `tls_rng_userdata`, which every reconnect uses. Without them a `wss://` connection on a console with no system trust store fails verification, and its handshake draws from libcurl's own entropy. ([cobalt#299](https://github.com/ewanc26/cobalt/issues/299))
 - `wf_xrpc_server_set_response_finalizer` runs once on every HTTP XRPC response just before it is queued (handler, fallback, framework 400/401/404/429/501 and streaming responses), so a server-wide header is written from one place. A failing finalizer turns the response into a 500 with no headers. WebSocket upgrades, SSE streams and CORS preflights are not finalized. ([#284](https://github.com/ewanc26/wolfram/issues/284))
 
 ## [0.49.0] - 2026-11-28
