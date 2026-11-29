@@ -4,6 +4,10 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+### Added
+
+- `wf_xrpc_server_set_response_finalizer` runs once on every HTTP XRPC response just before it is queued (handler, fallback, framework 400/401/404/429/501 and streaming responses), so a server-wide header is written from one place. A failing finalizer turns the response into a 500 with no headers. WebSocket upgrades, SSE streams and CORS preflights are not finalized. ([#284](https://github.com/ewanc26/wolfram/issues/284))
+
 ## [0.49.0] - 2026-11-28
 
 ### Added
