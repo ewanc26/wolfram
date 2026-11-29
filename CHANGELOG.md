@@ -4,6 +4,8 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+## [0.50.1] - 2026-11-29
+
 ### Fixed
 
 - Jetstream no longer fails to link on the Wii U. Its reconnect clock called `timespec_get`, which devkitPPC's C library does not provide, so a Wii U program that used Jetstream (0.50.0's live-update stream) could not link. The Wii U now reads the same platform clock as Windows. ([cobalt#299](https://github.com/ewanc26/cobalt/issues/299))
@@ -562,7 +564,8 @@ Released before this changelog existed. The notes, generated from the commit sub
 
 Released before this changelog existed. The notes, generated from the commit subjects of the time, are on the [release page](https://github.com/ewanc26/wolfram/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.50.0...HEAD
+[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.50.1...HEAD
+[0.50.1]: https://github.com/ewanc26/wolfram/releases/tag/v0.50.1
 [0.50.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.50.0
 [0.49.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.49.0
 [0.48.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.48.0
