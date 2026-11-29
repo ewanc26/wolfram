@@ -4,6 +4,8 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+## [0.50.0] - 2026-11-29
+
 ### Added
 
 - `wf_websocket_connect_with_tls` connects a WebSocket with the trust store and, on the Wii U, the handshake RNG that the XRPC transport already takes. `wf_jetstream_options` gains `ca_bundle`, `tls_rng` and `tls_rng_userdata`, which every reconnect uses. Without them a `wss://` connection on a console with no system trust store fails verification, and its handshake draws from libcurl's own entropy. ([cobalt#299](https://github.com/ewanc26/cobalt/issues/299))
@@ -556,7 +558,8 @@ Released before this changelog existed. The notes, generated from the commit sub
 
 Released before this changelog existed. The notes, generated from the commit subjects of the time, are on the [release page](https://github.com/ewanc26/wolfram/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.49.0...HEAD
+[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.50.0...HEAD
+[0.50.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.50.0
 [0.49.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.49.0
 [0.48.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.48.0
 [0.47.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.47.0
