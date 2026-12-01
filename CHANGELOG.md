@@ -4,6 +4,10 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+### Fixed
+
+- `wf_xrpc_client_set_ca_bundle` now clears libcurl's default CA directory (`CURLOPT_CAPATH`) for XRPC requests. A libcurl build that compiles in a default directory, such as the Wii U build with mbedTLS, loads that directory whenever verification is on, and fails the whole TLS setup with `CURLE_SSL_CACERT_BADFILE` when it is missing, even when the custom bundle is valid. Verification stays on, and the custom bundle is the only trust store in use.
+
 ## [0.48.0] - 2026-11-27
 
 ### Added
