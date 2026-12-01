@@ -6,7 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Fixed
 
-- XRPC query parameters are percent-encoded without `curl_easy_escape`. On the Wii U libcurl build that call returned NULL for some short inputs, which surfaced as `WF_ERR_ALLOC` (out of memory) and failed list loads. The encoder gives the same output for the inputs checked, and the per-query `curl_easy_init` is gone.
+- XRPC query parameters are percent-encoded without `curl_easy_escape`. On the Wii U libcurl build that call returned NULL for some short inputs, which surfaced as `WF_ERR_ALLOC` (out of memory) and failed list loads. The encoder gives the same output for the inputs checked, and the per-query `curl_easy_init` is gone. ([#311](https://github.com/ewanc26/wolfram/pull/311))
 
 ### Fixed
 
