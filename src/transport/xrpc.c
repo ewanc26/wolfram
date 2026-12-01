@@ -838,6 +838,12 @@ static wf_status wf_xrpc_perform_cfg(const struct wf_client_config *cfg,
     }
     if (cfg->ca_bundle) {
         curl_easy_setopt(curl, CURLOPT_CAINFO, cfg->ca_bundle);
+        /* libcurl builds may compile in a default CA directory. The mbedTLS
+         * backend loads it whenever verification is on, and a missing
+         * directory fails setup with CURLE_SSL_CACERT_BADFILE even though
+         * the custom bundle is valid. Clear it so the bundle is the only
+         * trust store in use. Verification stays on. */
+        curl_easy_setopt(curl, CURLOPT_CAPATH, (char *)NULL);
     }
 #if defined(WOLFRAM_CURL_MBEDTLS)
     if (cfg->tls_rng) {
