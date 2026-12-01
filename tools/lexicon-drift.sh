@@ -15,7 +15,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 UPSTREAM_REPO="bluesky-social/atproto"
-UPSTREAM_REF="ec49bcb0d88202e92674fe910a0201f2a44db961"
+UPSTREAM_REF="fe4a2fe44c68303678977f40a54aa5656421ab9a"
 KEEP=0
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -34,15 +34,16 @@ curl -fsSL --max-time 120 \
     "https://codeload.github.com/$UPSTREAM_REPO/tar.gz/$UPSTREAM_REF" \
     -o "$work/upstream.tar.gz" || { echo "lexicon-drift: fetch failed" >&2; exit 2; }
 mkdir -p "$work/upstream"
-tar -xzf "$work/upstream.tar.gz" -C "$work/upstream" \
-    --include '*/lexicons/*' 2>/dev/null || \
-    tar -xzf "$work/upstream.tar.gz" -C "$work/upstream" || { echo "lexicon-drift: extract failed" >&2; exit 2; }
+# Extract everything: since atproto's spaces merge, packages' lexicon trees
+# hold symlinks into lexicons-overrides/, which a lexicons-only extract leaves
+# dangling.
+tar -xzf "$work/upstream.tar.gz" -C "$work/upstream" || { echo "lexicon-drift: extract failed" >&2; exit 2; }
 # Upstream keeps the canonical corpus in the top-level lexicons/ and spreads
 # the rest over packages/*/lexicons (api carries app/ and chat/, ozone its
 # own tools/ozone). Index them all; the top-level dir wins on duplicate NSIDs
 # because it is the canonical copy.
 index() { # <dir> <outfile> <first-wins: 1/0>
-    ( cd "$1" && find . -name '*.json' -type f | LC_ALL=C sort | while read -r f; do
+    ( cd "$1" && find . -name '*.json' \( -type f -o -type l \) | LC_ALL=C sort | while read -r f; do
           nsid="${f#./}"; nsid="${nsid%.json}"; nsid="${nsid//\//.}"
           printf '%s  %s\n' "$(sha256sum "$f" | cut -d' ' -f1)" "$nsid"
       done ) >> "$2"

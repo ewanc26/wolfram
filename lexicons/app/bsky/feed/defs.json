@@ -90,6 +90,14 @@
       "properties": {
         "post": { "type": "ref", "ref": "#postView" },
         "reply": { "type": "ref", "ref": "#replyRef" },
+        "opThreadPostIndex": {
+          "type": "integer",
+          "description": "The 1-indexed position of this post within the contiguous OP thread. Only present when this post is part of the OP thread."
+        },
+        "opThreadPostCount": {
+          "type": "integer",
+          "description": "The total number of posts in the contiguous OP thread that this post belongs to. Only present when this post is part of the OP thread."
+        },
         "reason": { "type": "union", "refs": ["#reasonRepost", "#reasonPin"] },
         "feedContext": {
           "type": "string",
@@ -132,10 +140,7 @@
         "indexedAt": { "type": "string", "format": "datetime" }
       }
     },
-    "reasonPin": {
-      "type": "object",
-      "properties": {}
-    },
+    "reasonPin": { "type": "object", "properties": {} },
     "threadViewPost": {
       "type": "object",
       "required": ["post"],
@@ -218,9 +223,7 @@
     },
     "generatorViewerState": {
       "type": "object",
-      "properties": {
-        "like": { "type": "string", "format": "at-uri" }
-      }
+      "properties": { "like": { "type": "string", "format": "at-uri" } }
     },
     "skeletonFeedPost": {
       "type": "object",
@@ -241,14 +244,9 @@
     "skeletonReasonRepost": {
       "type": "object",
       "required": ["repost"],
-      "properties": {
-        "repost": { "type": "string", "format": "at-uri" }
-      }
+      "properties": { "repost": { "type": "string", "format": "at-uri" } }
     },
-    "skeletonReasonPin": {
-      "type": "object",
-      "properties": {}
-    },
+    "skeletonReasonPin": { "type": "object", "properties": {} },
     "threadgateView": {
       "type": "object",
       "properties": {

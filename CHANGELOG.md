@@ -4,6 +4,18 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+### Added
+
+- The vendored lexicons and generated wrappers now follow `bluesky-social/atproto@fe4a2fe`, which has the Spaces beta: `com.atproto.space.*`, `memberspace.*`, `managedspace.*`, `personalspace.*` and `com.atproto.server.reserveKemKey` gain generated types. These wrappers send ordinary XRPC requests: they do not add space credential signatures or check response MACs. `importRepo` and `importSpaceMeta` take STAR archives and have no wrapper yet. ([#35](https://github.com/ewanc26/wolfram/issues/35))
+
+### Changed
+
+- Regenerating the wrappers picks up other upstream lexicon changes since the last bump, so generated types outside Spaces changed too. ([#35](https://github.com/ewanc26/wolfram/issues/35))
+
+### Removed
+
+- Breaking: upstream dropped `accountStats` and `recordsStats` from `tools.ozone.moderation.defs`, so `wf_lex_tools_ozone_moderation_defs_account_stats` and `wf_lex_tools_ozone_moderation_defs_records_stats` are gone. ([#35](https://github.com/ewanc26/wolfram/issues/35))
+
 ### Fixed
 
 - XRPC query parameters are percent-encoded without `curl_easy_escape`. On the Wii U libcurl build that call returned NULL for some short inputs, which surfaced as `WF_ERR_ALLOC` (out of memory) and failed list loads. The encoder gives the same output for the inputs checked, and the per-query `curl_easy_init` is gone. ([#311](https://github.com/ewanc26/wolfram/pull/311))

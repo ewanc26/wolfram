@@ -6,6 +6,10 @@ Apache-2.0): the top-level `lexicons/` plus the corpus packages
 (`packages/api`, `packages/bsky`, `packages/ozone`, `packages/pds`).
 Test-fixture packages (`packages/lex`, `*-example`) are not vendored.
 
+Since the Spaces merge, upstream's package trees hold symlinks into
+`lexicons-overrides/`. Vendoring must follow them and copy the target's
+contents; the top-level `lexicons/` still wins on duplicate NSIDs.
+
 ## Staying current
 
 `tools/lexicon-drift.sh` diffs this tree against upstream at the pinned ref
