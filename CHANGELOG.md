@@ -6,6 +6,10 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Fixed
 
+- XRPC query parameters are percent-encoded without `curl_easy_escape`. On the Wii U libcurl build that call returned NULL for some short inputs, which surfaced as `WF_ERR_ALLOC` (out of memory) and failed list loads. The encoder gives the same output for the inputs checked, and the per-query `curl_easy_init` is gone.
+
+### Fixed
+
 - `wf_image_decode_rgba` no longer allocates the full-size RGBA image for a JPEG that is downscaled. The JPEG is resampled and converted one source row at a time into the destination box sums, so the transient falls from the full source to the component planes plus the thumbnail: a 1920x1080 JPEG to 360 px peaked at 11.5 MB and now peaks at 3.5 MB on the host. Output is bit-identical to decoding then downscaling. PNG and other formats still decode whole. ([#308](https://github.com/ewanc26/wolfram/issues/308))
 - `wf_xrpc_client_set_ca_bundle` now clears libcurl's default CA directory (`CURLOPT_CAPATH`) for XRPC requests. A libcurl build that compiles in a default directory, such as the Wii U build with mbedTLS, loads that directory whenever verification is on, and fails the whole TLS setup with `CURLE_SSL_CACERT_BADFILE` when it is missing, even when the custom bundle is valid. Verification stays on, and the custom bundle is the only trust store in use. ([#307](https://github.com/ewanc26/wolfram/pull/307))
 
