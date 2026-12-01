@@ -79,6 +79,8 @@ struct wf_xrpc_server {
     void (*auth_mw_free)(void *);
     wf_xrpc_request_observer observer; /* optional, not owned */
     void *observer_ctx;
+    wf_xrpc_response_finalizer finalizer; /* optional, not owned */
+    void *finalizer_ctx;
     wf_rate_limiter *rate_limiter;           /* global IP-based limiter */
     wf_rate_limiter *rate_limiter_owned;     /* non-NULL => server frees it */
     wf_rate_limit_entry *rate_limit_entries; /* per-route list */

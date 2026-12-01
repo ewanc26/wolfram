@@ -8,6 +8,25 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 - `wf_xrpc_client_set_ca_bundle` now clears libcurl's default CA directory (`CURLOPT_CAPATH`) for XRPC requests. A libcurl build that compiles in a default directory, such as the Wii U build with mbedTLS, loads that directory whenever verification is on, and fails the whole TLS setup with `CURLE_SSL_CACERT_BADFILE` when it is missing, even when the custom bundle is valid. Verification stays on, and the custom bundle is the only trust store in use. ([#306](https://github.com/ewanc26/wolfram/pull/306))
 
+## [0.50.1] - 2026-11-29
+
+### Fixed
+
+- Jetstream no longer fails to link on the Wii U. Its reconnect clock called `timespec_get`, which devkitPPC's C library does not provide, so a Wii U program that used Jetstream (0.50.0's live-update stream) could not link. The Wii U now reads the same platform clock as Windows. ([cobalt#299](https://github.com/ewanc26/cobalt/issues/299))
+
+## [0.50.0] - 2026-11-29
+
+### Added
+
+- `wf_websocket_connect_with_tls` connects a WebSocket with the trust store and, on the Wii U, the handshake RNG that the XRPC transport already takes. `wf_jetstream_options` gains `ca_bundle`, `tls_rng` and `tls_rng_userdata`, which every reconnect uses. Without them a `wss://` connection on a console with no system trust store fails verification, and its handshake draws from libcurl's own entropy. ([cobalt#299](https://github.com/ewanc26/cobalt/issues/299))
+- `wf_xrpc_server_set_response_finalizer` runs once on every HTTP XRPC response just before it is queued (handler, fallback, framework 400/401/404/429/501 and streaming responses), so a server-wide header is written from one place. A failing finalizer turns the response into a 500 with no headers. WebSocket upgrades, SSE streams and CORS preflights are not finalized. ([#284](https://github.com/ewanc26/wolfram/issues/284))
+
+## [0.49.0] - 2026-11-28
+
+### Added
+
+- `wf_agent_profile` keeps the profile's own `labels` array (`cJSON *labels`, owned, NULL when absent), as the post views already did. A client reads it with `wf_mod_labels_from_cjson` to decide whether to blur an avatar or banner the labeler marked. A non-array `labels` is dropped. ([cobalt#275](https://github.com/ewanc26/cobalt/issues/275))
+
 ## [0.48.0] - 2026-11-27
 
 ### Added
@@ -549,7 +568,10 @@ Released before this changelog existed. The notes, generated from the commit sub
 
 Released before this changelog existed. The notes, generated from the commit subjects of the time, are on the [release page](https://github.com/ewanc26/wolfram/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.48.0...HEAD
+[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.50.1...HEAD
+[0.50.1]: https://github.com/ewanc26/wolfram/releases/tag/v0.50.1
+[0.50.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.50.0
+[0.49.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.49.0
 [0.48.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.48.0
 [0.47.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.47.0
 [0.46.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.46.0

@@ -64,6 +64,20 @@ wf_status wf_websocket_connect_with_headers(const char *url,
                                             wf_websocket **out);
 
 /**
+ * Connect like wf_websocket_connect_with_headers, but verify the peer against
+ * `ca_bundle` (a PEM path; NULL keeps libcurl's default store) and, where the
+ * build uses libcurl's mbedTLS backend (the Wii U), draw the handshake's
+ * randomness from `tls_rng`. Both are read only during this call. A console
+ * has no system trust store and no entropy source of its own, so a wss://
+ * connection there must go through this function.
+ */
+wf_status
+wf_websocket_connect_with_tls(const char *url, const char *const *headers,
+                              size_t header_count, const char *ca_bundle,
+                              wf_tls_rng_fn tls_rng, void *tls_rng_userdata,
+                              wf_websocket **out);
+
+/**
  * Receive one complete message. This call is non-blocking after connection:
  * WF_ERR_WOULD_BLOCK means the socket is not readable yet and may be retried.
  * Partial message state is retained by the connection.

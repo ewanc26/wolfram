@@ -39,6 +39,14 @@ typedef struct wf_jetstream_options {
      *  auto-handles the peer PONG, so this only guards against idle
      *  TCP/proxy reaping (no missed-pong termination). */
     uint32_t ping_interval_ms;
+    /** Trust store for wss:// (a PEM path, copied by connect; NULL keeps
+     *  libcurl's default). Every reconnect uses it. */
+    const char *ca_bundle;
+    /** Handshake RNG for wss:// on builds that use libcurl's mbedTLS backend.
+     *  Stored by pointer: the caller keeps `tls_rng_userdata` alive for the
+     *  life of the stream. */
+    wf_tls_rng_fn tls_rng;
+    void *tls_rng_userdata;
 } wf_jetstream_options;
 
 typedef struct wf_jetstream_options_update {
