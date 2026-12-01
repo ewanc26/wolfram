@@ -465,12 +465,12 @@ static void test_generated_client_covers_bundled_endpoint_lexicons() {
         }
         cJSON_Delete(document);
     }
-    assert_true(endpoint_count == 334, "endpoint count is " +
+    assert_true(endpoint_count == 389, "endpoint count is " +
                                            std::to_string(endpoint_count) +
-                                           ", expected 334");
-    assert_true(binary_procedure_count == 4,
+                                           ", expected 389");
+    assert_true(binary_procedure_count == 6,
                 "binary procedure count is " +
-                    std::to_string(binary_procedure_count) + ", expected 4");
+                    std::to_string(binary_procedure_count) + ", expected 6");
     std::set<std::string> expected = {
         "chat.bsky.moderation.subscribeModEvents",
         "com.atproto.label.subscribeLabels",
@@ -618,9 +618,9 @@ static void test_output_decoders_cover_object_shaped_endpoints() {
             }
         }
         assert_true(
-            expected_decoders == 280,
+            expected_decoders == 322,
             "object-shaped output count is " +
-                std::to_string(expected_decoders) + ", expected 280 (" +
+                std::to_string(expected_decoders) + ", expected 322 (" +
                 std::to_string(inline_object_outputs) + " inline-object + " +
                 std::to_string(ref_object_outputs) + " ref-to-object outputs)");
         std::cout << "    object-shaped outputs covered by a decoder: "

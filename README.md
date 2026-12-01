@@ -29,7 +29,7 @@ C is the default language; C++ is used for complex or sensitive components where
 
 - XRPC client with bearer authentication, DPoP-bound OAuth, and binary blob upload
 - RateLimit response headers parsed into a queryable budget, plus a bounded, jittered retry policy the caller drives itself
-- Current AT Protocol lexicon snapshot: 419 documents and 334 query/procedure definitions; JSON calls are generated and binary procedures use the dedicated upload/import APIs
+- Current AT Protocol lexicon snapshot: 494 documents and 389 query/procedure definitions; JSON calls are generated and binary procedures use the dedicated upload/import APIs (the two Spaces STAR imports have none yet)
 - Streaming subscriptions: `subscribeRepos` (firehose), `subscribeLabels`, and `subscribeRepos` with cursor reconnect/backoff
 - Identity: DID resolution (`did:plc`, `did:web`), handle DNS TXT resolution, PLC operations
 - Repo: DAG-CBOR encoding/decoding, CAR import/export, MST, signed v3 commits, record CRUD, diff verify/apply

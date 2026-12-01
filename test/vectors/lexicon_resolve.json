@@ -7,7 +7,9 @@
   "com.atproto.lexicon.schema",
   "app.bsky.feed.generator",
   "tools.ozone.inbox.listNotifications",
-  "tools.ozone.server.getCapabilities"
+  "tools.ozone.server.getCapabilities",
+  "com.atproto.space.createRecord",
+  "com.atproto.memberspace.putMembers"
  ],
  "unknown_nsid": "com.example.does-not-exist",
  "bad_corpus_dir": "/nonexistent-wolfram-corpus-dir"

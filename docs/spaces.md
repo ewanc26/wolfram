@@ -12,10 +12,19 @@ change or be removed in any release, with no deprecation period.
 | --- | --- |
 | [Spaces field guide](https://atproto.how/atproto-spaces-field-guide) | revised 2026-11-26 |
 | [Proposal 0016](https://github.com/bluesky-social/proposals/blob/b54ec6853bab77edd4fd373804a480633094b324/0016-permissioned-data/README.md) | `b54ec68` |
-| [Lexicons and `@atproto/space`](https://github.com/bluesky-social/atproto/tree/355b73380411a24c751b9896ee9e17f5b593bca7) (branch `permissioned-data`) | `355b733` |
+| [Lexicons and `@atproto/space`](https://github.com/bluesky-social/atproto/tree/fe4a2fe44c68303678977f40a54aa5656421ab9a) (`main`, merged in `209184e`) | `fe4a2fe` |
 
 Where they disagree, the lexicons win. Progress is tracked in
 [#35](https://github.com/ewanc26/wolfram/issues/35).
+
+## Endpoints and validation
+
+The Spaces lexicons are vendored under `lexicons/`, so `wolfram/atproto_lex.h`
+has types for them and wrappers for the JSON endpoints, in every build that has
+those wrappers. They send ordinary XRPC requests, which suits the calls a
+member makes to their own PDS with OAuth. Calls made with a space credential
+need the signature headers and MAC checks below, which the wrappers do not add.
+`importRepo` and `importSpaceMeta` upload STAR archives and have no wrapper.
 
 ## URIs
 
@@ -123,8 +132,7 @@ client attestation are addressed to `<authority>#atproto_pds`
 
 ## Not here yet
 
-Record and sync requests, STAR archives, OAuth `space:` scopes and the space
-host methods are not implemented. The Spaces lexicons are not vendored, so
-there are no generated wrappers or validation for them.
+Credential-authenticated sync requests, STAR archives, OAuth `space:` scopes
+and the host side of the space methods are not implemented.
 Spaces are not exposed through the C++, .NET or Node bindings, and nothing here
 is part of the Mac OS 9 target.

@@ -69,6 +69,11 @@ typedef struct wf_lex_blob {
     "app.bsky.actor.getSuggestions"
 #define WF_LEX_APP_BSKY_ACTOR_GET_SUGGESTIONS_KIND "query"
 
+/** A link shown on the account's profile. The profile record's links field sets
+ * which links are shown, and in what order. */
+#define WF_LEX_APP_BSKY_ACTOR_LINK_NSID "app.bsky.actor.link"
+#define WF_LEX_APP_BSKY_ACTOR_LINK_KIND "record"
+
 /** A declaration of a Bluesky account profile. */
 #define WF_LEX_APP_BSKY_ACTOR_PROFILE_NSID "app.bsky.actor.profile"
 #define WF_LEX_APP_BSKY_ACTOR_PROFILE_KIND "record"
@@ -245,13 +250,16 @@ typedef struct wf_lex_blob {
 #define WF_LEX_APP_BSKY_EMBED_GALLERY_NSID "app.bsky.embed.gallery"
 #define WF_LEX_APP_BSKY_EMBED_GALLERY_KIND "object"
 
-/** Resolve one or more AT-URIs into the data needed to render an enhanced
- * external embed. Returns `associatedRefs` (strongRefs to embed into a post's
- * external.associatedRefs), the raw `associatedRecords`, and a hydrated `view`.
- * The response is empty (`{}`) when no records were resolvable, or when
- * validation determined the resolved records don't actually back the requested
- * URL; clients should fall back to their own link-card rendering in that case
- * and skip writing strongRefs to the post. */
+/** Resolve one AT-URI record into the data needed to render an enhanced
+ * external embed. The records are validated against the requested `url` before
+ * any view is built. When validation passes, returns `data`, `associatedRefs`
+ * (strongRefs to embed into a post's external.associatedRefs) and the raw
+ * `associatedRecords`, plus a legacy `view` for Standard.site records only.
+ * When validation fails, only `unverifiedAssociatedRefs` and
+ * `unverifiedAssociatedRecords` are returned and no view or data is built. The
+ * response is empty (`{}`) when no record URI was usable or the record could
+ * not be resolved; clients should fall back to their own link-card rendering in
+ * that case and skip writing strongRefs to the post. */
 #define WF_LEX_APP_BSKY_EMBED_GET_EMBED_EXTERNAL_VIEW_NSID                     \
     "app.bsky.embed.getEmbedExternalView"
 #define WF_LEX_APP_BSKY_EMBED_GET_EMBED_EXTERNAL_VIEW_KIND "query"
@@ -534,7 +542,9 @@ typedef struct wf_lex_blob {
 #define WF_LEX_APP_BSKY_GRAPH_MUTE_THREAD_KIND "procedure"
 
 /** Record requesting that its author be omitted from the public presentation of
- * a reference list. */
+ * a reference list. This record is only enforced when the subject list's
+ * current purpose is app.bsky.graph.defs#referencelist. AppView indexes at most
+ * one record per actor and list pair, and ignores duplicate records. */
 #define WF_LEX_APP_BSKY_GRAPH_REFERENCELISTOPTOUT_NSID                         \
     "app.bsky.graph.referencelistoptout"
 #define WF_LEX_APP_BSKY_GRAPH_REFERENCELISTOPTOUT_KIND "record"
@@ -591,6 +601,13 @@ typedef struct wf_lex_blob {
 
 #define WF_LEX_APP_BSKY_NOTIFICATION_DEFS_NSID "app.bsky.notification.defs"
 #define WF_LEX_APP_BSKY_NOTIFICATION_DEFS_KIND "definition"
+
+/** [UNSTABLE - DO NOT USE THIS ENDPOINT WHILE THIS NOTE IS HERE] Enumerate
+ * notifications for the requesting account, pre-grouped for rendering.
+ * Supersedes listNotifications. Requires auth. */
+#define WF_LEX_APP_BSKY_NOTIFICATION_GET_GROUPED_NOTIFICATIONS_NSID            \
+    "app.bsky.notification.getGroupedNotifications"
+#define WF_LEX_APP_BSKY_NOTIFICATION_GET_GROUPED_NOTIFICATIONS_KIND "query"
 
 /** Get notification-related preferences for an account. Requires auth. */
 #define WF_LEX_APP_BSKY_NOTIFICATION_GET_PREFERENCES_NSID                      \
@@ -662,6 +679,82 @@ typedef struct wf_lex_blob {
 #define WF_LEX_APP_BSKY_UNSPECCED_GET_AGE_ASSURANCE_STATE_NSID                 \
     "app.bsky.unspecced.getAgeAssuranceState"
 #define WF_LEX_APP_BSKY_UNSPECCED_GET_AGE_ASSURANCE_STATE_KIND "query"
+
+/** Get an ordered skeleton of recommended Standard.site articles and Grain
+ * galleries. Intended to be called and hydrated by
+ * app.bsky.unspecced.getAtmosphereRecommendedActivity. */
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_ACTIVITY_RECOMMENDATIONS_NSID \
+    "app.bsky.unspecced.getAtmosphereActivityRecommendations"
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_ACTIVITY_RECOMMENDATIONS_KIND \
+    "query"
+
+/** Get curated Atmosphere apps. Authentication is optional; authenticated
+ * requests include viewer-specific profile state and known followers. */
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_APPS_NSID                     \
+    "app.bsky.unspecced.getAtmosphereApps"
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_APPS_KIND "query"
+
+/** Get a skeleton of recommended Atmosphere Explore articles. Intended to be
+ * called and hydrated by app.bsky.unspecced.getAtmosphereExploreTab */
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_EXPLORE_ARTICLE_RECOMMENDATIONS_NSID \
+    "app.bsky.unspecced.getAtmosphereExploreArticleRecommendations"
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_EXPLORE_ARTICLE_RECOMMENDATIONS_KIND \
+    "query"
+
+/** Get a skeleton of recommended Atmosphere Explore Grain galleries. Intended
+ * to be called and hydrated by app.bsky.unspecced.getAtmosphereExploreTab. */
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_EXPLORE_GALLERY_RECOMMENDATIONS_NSID \
+    "app.bsky.unspecced.getAtmosphereExploreGalleryRecommendations"
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_EXPLORE_GALLERY_RECOMMENDATIONS_KIND \
+    "query"
+
+/** Get Atmosphere Explore content. Articles and photo galleries are recommended
+ * when their algorithmic recommendations are enabled for the request, and
+ * curated otherwise; other sections are curated. Curated content is selected
+ * using the x-atproto-bsky-geo-country, x-atproto-bsky-geo-region, and
+ * x-atproto-bsky-topics request headers. Authentication is optional;
+ * authenticated requests include viewer-specific profile state. */
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_EXPLORE_TAB_NSID              \
+    "app.bsky.unspecced.getAtmosphereExploreTab"
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_EXPLORE_TAB_KIND "query"
+
+/** Get recommended Standard.site articles and Grain galleries for Atmosphere
+ * Activity in recommendation order. Authentication is optional. Unavailable
+ * items are omitted, so the response may contain fewer than the requested
+ * limit. */
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_RECOMMENDED_ACTIVITY_NSID     \
+    "app.bsky.unspecced.getAtmosphereRecommendedActivity"
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_RECOMMENDED_ACTIVITY_KIND     \
+    "query"
+
+/** Get a hydrated view of one Atmosphere record. Requires authentication.
+ * Without `cid` the latest version of the record is returned; with `cid`
+ * exactly that version is returned, never another. Dependencies of the record
+ * are always latest. Returns an empty object when the record is missing or not
+ * visible. When the record is visible but cannot produce a view, only the
+ * associations are returned. */
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_RECORD_VIEW_NSID              \
+    "app.bsky.unspecced.getAtmosphereRecordView"
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_RECORD_VIEW_KIND "query"
+
+/** Get hydrated views and raw associations for multiple Atmosphere records.
+ * Requires authentication. Roots may be latest or pinned to exact CIDs;
+ * dependencies are always latest. */
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_RECORD_VIEWS_NSID             \
+    "app.bsky.unspecced.getAtmosphereRecordViews"
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_RECORD_VIEWS_KIND "procedure"
+
+/** Get the authenticated viewer's Atmosphere activity timeline. Groups contain
+ * visible activities from the returned page. */
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_TIMELINE_NSID                 \
+    "app.bsky.unspecced.getAtmosphereTimeline"
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_TIMELINE_KIND "query"
+
+/** Get the requesting account's Atmosphere activity timeline, pre-grouped for
+ * rendering. Requires auth. */
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_TIMELINE_V2_NSID              \
+    "app.bsky.unspecced.getAtmosphereTimelineV2"
+#define WF_LEX_APP_BSKY_UNSPECCED_GET_ATMOSPHERE_TIMELINE_V2_KIND "query"
 
 /** Get miscellaneous runtime configuration. */
 #define WF_LEX_APP_BSKY_UNSPECCED_GET_CONFIG_NSID "app.bsky.unspecced.getConfig"
@@ -1337,6 +1430,14 @@ typedef struct wf_lex_blob {
     "com.atproto.label.queryLabels"
 #define WF_LEX_COM_ATPROTO_LABEL_QUERY_LABELS_KIND "query"
 
+/** Metadata tag on an atproto resource (eg, repo or record), published as a
+ * record in the labeler's repository. Currently ONLY intended to be used in
+ * atproto space repos, not the public broadcast repository. For public data,
+ * continue to use signed label objects. This guidance may be updated in the
+ * future. */
+#define WF_LEX_COM_ATPROTO_LABEL_RECORD_NSID "com.atproto.label.record"
+#define WF_LEX_COM_ATPROTO_LABEL_RECORD_KIND "record"
+
 /** Subscribe to stream of labels (and negations). Public endpoint implemented
  * by mod services. Uses same sequencing scheme as repo event stream. */
 #define WF_LEX_COM_ATPROTO_LABEL_SUBSCRIBE_LABELS_NSID                         \
@@ -1356,6 +1457,51 @@ typedef struct wf_lex_blob {
 #define WF_LEX_COM_ATPROTO_LEXICON_SCHEMA_NSID "com.atproto.lexicon.schema"
 #define WF_LEX_COM_ATPROTO_LEXICON_SCHEMA_KIND "record"
 
+/** Check an account's read and write access to a managed space. Called by the
+ * space host, implemented by the space's managing app. Requires service auth.
+ */
+#define WF_LEX_COM_ATPROTO_MANAGEDSPACE_CHECK_ACCESS_NSID                      \
+    "com.atproto.managedspace.checkAccess"
+#define WF_LEX_COM_ATPROTO_MANAGEDSPACE_CHECK_ACCESS_KIND "query"
+
+/** Space policy that delegates access decisions to an external app through
+ * checkAccess. */
+#define WF_LEX_COM_ATPROTO_MANAGEDSPACE_POLICY_NSID                            \
+    "com.atproto.managedspace.policy"
+#define WF_LEX_COM_ATPROTO_MANAGEDSPACE_POLICY_KIND "object"
+
+#define WF_LEX_COM_ATPROTO_MEMBERSPACE_DEFS_NSID "com.atproto.memberspace.defs"
+#define WF_LEX_COM_ATPROTO_MEMBERSPACE_DEFS_KIND "definition"
+
+/** List the members of a space with a memberspace policy. Requires auth as the
+ * space authority, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_MEMBERSPACE_LIST_MEMBERS_NSID                       \
+    "com.atproto.memberspace.listMembers"
+#define WF_LEX_COM_ATPROTO_MEMBERSPACE_LIST_MEMBERS_KIND "query"
+
+/** A published entry in a space's member list, keyed by the member's DID. Only
+ * authoritative in the space authority's repo. */
+#define WF_LEX_COM_ATPROTO_MEMBERSPACE_MEMBER_NSID                             \
+    "com.atproto.memberspace.member"
+#define WF_LEX_COM_ATPROTO_MEMBERSPACE_MEMBER_KIND "record"
+
+/** Space policy that grants access based on a member list. */
+#define WF_LEX_COM_ATPROTO_MEMBERSPACE_POLICY_NSID                             \
+    "com.atproto.memberspace.policy"
+#define WF_LEX_COM_ATPROTO_MEMBERSPACE_POLICY_KIND "object"
+
+/** Add members to a space, or update existing members' access, in a single
+ * commit. Requires auth as the space authority, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_MEMBERSPACE_PUT_MEMBERS_NSID                        \
+    "com.atproto.memberspace.putMembers"
+#define WF_LEX_COM_ATPROTO_MEMBERSPACE_PUT_MEMBERS_KIND "procedure"
+
+/** Remove members from a space in a single commit. DIDs that are not members
+ * are ignored. Requires auth as the space authority, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_MEMBERSPACE_REMOVE_MEMBERS_NSID                     \
+    "com.atproto.memberspace.removeMembers"
+#define WF_LEX_COM_ATPROTO_MEMBERSPACE_REMOVE_MEMBERS_KIND "procedure"
+
 /** Submit a moderation report regarding an atproto account or record.
  * Implemented by moderation services (with PDS proxying), and requires auth. */
 #define WF_LEX_COM_ATPROTO_MODERATION_CREATE_REPORT_NSID                       \
@@ -1364,6 +1510,12 @@ typedef struct wf_lex_blob {
 
 #define WF_LEX_COM_ATPROTO_MODERATION_DEFS_NSID "com.atproto.moderation.defs"
 #define WF_LEX_COM_ATPROTO_MODERATION_DEFS_KIND "definition"
+
+/** Space policy for personal data that only the space authority and authorized
+ * apps can read, such as bookmarks or drafts. */
+#define WF_LEX_COM_ATPROTO_PERSONALSPACE_POLICY_NSID                           \
+    "com.atproto.personalspace.policy"
+#define WF_LEX_COM_ATPROTO_PERSONALSPACE_POLICY_KIND "object"
 
 /** Apply a batch transaction of repository creates, updates, and deletes.
  * Requires auth, implemented by PDS. */
@@ -1544,6 +1696,15 @@ typedef struct wf_lex_blob {
     "com.atproto.server.requestPasswordReset"
 #define WF_LEX_COM_ATPROTO_SERVER_REQUEST_PASSWORD_RESET_KIND "procedure"
 
+/** Reserve a KEM key, for use with account creation. Its public key is
+ * published as the account's #atproto_kem verification method, which is used to
+ * establish shared secrets for spaces. Necessary so that a DID PLC operation
+ * can be constructed before the account exists. Counterpart to
+ * com.atproto.server.reserveSigningKey. Implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SERVER_RESERVE_KEM_KEY_NSID                         \
+    "com.atproto.server.reserveKemKey"
+#define WF_LEX_COM_ATPROTO_SERVER_RESERVE_KEM_KEY_KIND "procedure"
+
 /** Reserve a repo signing key, for use with account creation. Necessary so that
  * a DID PLC update operation can be constructed during an account migraiton.
  * Public and does not require auth; implemented by PDS. NOTE: this endpoint may
@@ -1566,6 +1727,193 @@ typedef struct wf_lex_blob {
 #define WF_LEX_COM_ATPROTO_SERVER_UPDATE_EMAIL_NSID                            \
     "com.atproto.server.updateEmail"
 #define WF_LEX_COM_ATPROTO_SERVER_UPDATE_EMAIL_KIND "procedure"
+
+/** Apply a batch transaction of creates, updates, and deletes to a space repo.
+ * Requires auth, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_APPLY_WRITES_NSID                             \
+    "com.atproto.space.applyWrites"
+#define WF_LEX_COM_ATPROTO_SPACE_APPLY_WRITES_KIND "procedure"
+
+/** Authorize syncing a space, returning a new credential for reading data
+ * across it and the space's current revision, and optionally registering for
+ * notifications of updates to it. Depending on the space's policy, a delegation
+ * token and/or client attestation may be required. Implemented by the space
+ * host. */
+#define WF_LEX_COM_ATPROTO_SPACE_AUTHORIZE_SPACE_SYNC_NSID                     \
+    "com.atproto.space.authorizeSpaceSync"
+#define WF_LEX_COM_ATPROTO_SPACE_AUTHORIZE_SPACE_SYNC_KIND "procedure"
+
+/** Delete all records in the authenticated account's space repo. In the space
+ * authority's repo, records published from the space's configuration (such as
+ * its policy) are kept. Requires auth, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_CLEAR_RECORDS_NSID                            \
+    "com.atproto.space.clearRecords"
+#define WF_LEX_COM_ATPROTO_SPACE_CLEAR_RECORDS_KIND "procedure"
+
+/** Confirm a new notification registration. Called by the space host on an
+ * endpoint passed to authorizeSpaceSync, before registering it. The syncing
+ * service checks that it issued the token for the space, and echoes back the
+ * challenge. */
+#define WF_LEX_COM_ATPROTO_SPACE_CONFIRM_REGISTRATION_NSID                     \
+    "com.atproto.space.confirmRegistration"
+#define WF_LEX_COM_ATPROTO_SPACE_CONFIRM_REGISTRATION_KIND "procedure"
+
+/** Create a single new record in a space repo. Requires auth, implemented by
+ * PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_CREATE_RECORD_NSID                            \
+    "com.atproto.space.createRecord"
+#define WF_LEX_COM_ATPROTO_SPACE_CREATE_RECORD_KIND "procedure"
+
+/** Create a new space, with the authenticated account as its authority.
+ * Requires auth, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_CREATE_SPACE_NSID                             \
+    "com.atproto.space.createSpace"
+#define WF_LEX_COM_ATPROTO_SPACE_CREATE_SPACE_KIND "procedure"
+
+#define WF_LEX_COM_ATPROTO_SPACE_DEFS_NSID "com.atproto.space.defs"
+#define WF_LEX_COM_ATPROTO_SPACE_DEFS_KIND "definition"
+
+/** Delete a record from a space repo, or ensure it doesn't exist. Requires
+ * auth, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_DELETE_RECORD_NSID                            \
+    "com.atproto.space.deleteRecord"
+#define WF_LEX_COM_ATPROTO_SPACE_DELETE_RECORD_KIND "procedure"
+
+/** Delete a space, along with the authority's space repo. Requires auth as the
+ * space authority, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_DELETE_SPACE_NSID                             \
+    "com.atproto.space.deleteSpace"
+#define WF_LEX_COM_ATPROTO_SPACE_DELETE_SPACE_KIND "procedure"
+
+/** Export a space's state, such as its policy and member list, as a STAR file
+ * for account migration. Requires auth as the space authority, implemented by
+ * PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_EXPORT_SPACE_META_NSID                        \
+    "com.atproto.space.exportSpaceMeta"
+#define WF_LEX_COM_ATPROTO_SPACE_EXPORT_SPACE_META_KIND "query"
+
+/** Get a blob referenced by a record in a space repo. Returns the full blob as
+ * originally uploaded. Requires auth as the repo's account or with a space
+ * credential; implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_GET_BLOB_NSID "com.atproto.space.getBlob"
+#define WF_LEX_COM_ATPROTO_SPACE_GET_BLOB_KIND "query"
+
+/** Get a delegation token for a space, to exchange with the space host for a
+ * space credential. Requires auth, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_GET_DELEGATION_TOKEN_NSID                     \
+    "com.atproto.space.getDelegationToken"
+#define WF_LEX_COM_ATPROTO_SPACE_GET_DELEGATION_TOKEN_KIND "query"
+
+/** Get the current commit of a space repo. Responses are authenticated with a
+ * MAC. Requires auth as the repo's account or with a space credential;
+ * implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_GET_LATEST_COMMIT_NSID                        \
+    "com.atproto.space.getLatestCommit"
+#define WF_LEX_COM_ATPROTO_SPACE_GET_LATEST_COMMIT_KIND "query"
+
+/** Get a single record from a space repo. Responses are authenticated with a
+ * MAC. Requires auth as the repo's account or with a space credential;
+ * implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_GET_RECORD_NSID "com.atproto.space.getRecord"
+#define WF_LEX_COM_ATPROTO_SPACE_GET_RECORD_KIND "query"
+
+/** Download a space repo as a STAR file. Responses are authenticated with a
+ * MAC. Requires auth as the repo's account or with a space credential;
+ * implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_GET_REPO_NSID "com.atproto.space.getRepo"
+#define WF_LEX_COM_ATPROTO_SPACE_GET_REPO_KIND "query"
+
+/** Get a space and its policy. Requires auth as the space authority,
+ * implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_GET_SPACE_NSID "com.atproto.space.getSpace"
+#define WF_LEX_COM_ATPROTO_SPACE_GET_SPACE_KIND "query"
+
+/** Import the authenticated account's space repo from a STAR file, for account
+ * migration. If the account is the space's authority, the space must first be
+ * imported with importSpaceMeta. Requires auth, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_IMPORT_REPO_NSID "com.atproto.space.importRepo"
+#define WF_LEX_COM_ATPROTO_SPACE_IMPORT_REPO_KIND "procedure"
+
+/** Import a space's state from an archive produced by exportSpaceMeta, for
+ * account migration. Must be called before importing the authority's space repo
+ * with importRepo. Requires auth as the space authority, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_IMPORT_SPACE_META_NSID                        \
+    "com.atproto.space.importSpaceMeta"
+#define WF_LEX_COM_ATPROTO_SPACE_IMPORT_SPACE_META_KIND "procedure"
+
+/** List blob CIDs referenced by records in a space repo. Requires auth as the
+ * repo's account or with a space credential; implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_LIST_BLOBS_NSID "com.atproto.space.listBlobs"
+#define WF_LEX_COM_ATPROTO_SPACE_LIST_BLOBS_KIND "query"
+
+/** List records in a space repo, optionally filtered by collection. Requires
+ * auth as the repo's account or with a space credential; implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_LIST_RECORDS_NSID                             \
+    "com.atproto.space.listRecords"
+#define WF_LEX_COM_ATPROTO_SPACE_LIST_RECORDS_KIND "query"
+
+/** List operations on a space repo after a given revision. Used for incremental
+ * sync. Hosts may truncate the log, so use getRepo for a full sync. Responses
+ * are authenticated with a MAC. Requires auth as the repo's account or with a
+ * space credential; implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_LIST_REPO_OPS_NSID                            \
+    "com.atproto.space.listRepoOps"
+#define WF_LEX_COM_ATPROTO_SPACE_LIST_REPO_OPS_KIND "query"
+
+/** List spaces that the authenticated account has written to or is the
+ * authority for. Requires auth, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_LIST_SPACES_NSID "com.atproto.space.listSpaces"
+#define WF_LEX_COM_ATPROTO_SPACE_LIST_SPACES_KIND "query"
+
+/** List the repos in a space's writer set, with the latest known state of each:
+ * its current revision, or its removal from the writer set. Requires a space
+ * credential, implemented by the space host. */
+#define WF_LEX_COM_ATPROTO_SPACE_LIST_WRITERS_NSID                             \
+    "com.atproto.space.listWriters"
+#define WF_LEX_COM_ATPROTO_SPACE_LIST_WRITERS_KIND "query"
+
+/** Notify a repo host that space credentials have been revoked. Sent by the
+ * space host. Requires service auth, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_NOTIFY_CREDENTIALS_REVOKED_NSID               \
+    "com.atproto.space.notifyCredentialsRevoked"
+#define WF_LEX_COM_ATPROTO_SPACE_NOTIFY_CREDENTIALS_REVOKED_KIND "procedure"
+
+/** Notify the space host that a space repo has been updated. Sent by repo
+ * hosts, with service auth. */
+#define WF_LEX_COM_ATPROTO_SPACE_NOTIFY_REPO_UPDATE_NSID                       \
+    "com.atproto.space.notifyRepoUpdate"
+#define WF_LEX_COM_ATPROTO_SPACE_NOTIFY_REPO_UPDATE_KIND "procedure"
+
+/** Notify a syncing service of an update to a space. Sent by the space host to
+ * the notification endpoint registered through authorizeSpaceSync. */
+#define WF_LEX_COM_ATPROTO_SPACE_NOTIFY_SPACE_UPDATE_NSID                      \
+    "com.atproto.space.notifySpaceUpdate"
+#define WF_LEX_COM_ATPROTO_SPACE_NOTIFY_SPACE_UPDATE_KIND "procedure"
+
+/** A published copy of a space's policy. Only authoritative in the space
+ * authority's repo. */
+#define WF_LEX_COM_ATPROTO_SPACE_POLICY_NSID "com.atproto.space.policy"
+#define WF_LEX_COM_ATPROTO_SPACE_POLICY_KIND "record"
+
+/** Write a record in a space repo, creating or updating it as needed. Requires
+ * auth, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_PUT_RECORD_NSID "com.atproto.space.putRecord"
+#define WF_LEX_COM_ATPROTO_SPACE_PUT_RECORD_KIND "procedure"
+
+/** Remove an account from a space's writer set, as returned by listWriters. The
+ * removal is sent to registered syncers. The account is added back if it makes
+ * another authorized write to the space. Does nothing if the account is not in
+ * the writer set. Requires auth as the space authority, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_REMOVE_WRITER_NSID                            \
+    "com.atproto.space.removeWriter"
+#define WF_LEX_COM_ATPROTO_SPACE_REMOVE_WRITER_KIND "procedure"
+
+/** Replace the policy of a space. Changing to a different policy type discards
+ * state held by the previous policy, such as a member list. Requires auth as
+ * the space authority, implemented by PDS. */
+#define WF_LEX_COM_ATPROTO_SPACE_UPDATE_SPACE_NSID                             \
+    "com.atproto.space.updateSpace"
+#define WF_LEX_COM_ATPROTO_SPACE_UPDATE_SPACE_KIND "procedure"
 
 #define WF_LEX_COM_ATPROTO_SYNC_DEFS_NSID "com.atproto.sync.defs"
 #define WF_LEX_COM_ATPROTO_SYNC_DEFS_KIND "definition"
@@ -1709,6 +2057,63 @@ typedef struct wf_lex_blob {
     "internal.bsky.actor.getProfiles"
 #define WF_LEX_INTERNAL_BSKY_ACTOR_GET_PROFILES_KIND "query"
 
+/** Get post views for a list of posts (by AT-URI). Intended for internal
+ * service-to-service use. */
+#define WF_LEX_INTERNAL_BSKY_FEED_GET_POSTS_NSID "internal.bsky.feed.getPosts"
+#define WF_LEX_INTERNAL_BSKY_FEED_GET_POSTS_KIND "query"
+
+/** Check an account's migration into spaces against its live state, and correct
+ * the PDS's record of it. Never updates the DID document and never emits
+ * events. PDS-internal and temporary: it exists for the migration into spaces.
+ */
+#define WF_LEX_INTERNAL_PDS_CHECK_SPACES_MIGRATION_NSID                        \
+    "internal.pds.checkSpacesMigration"
+#define WF_LEX_INTERNAL_PDS_CHECK_SPACES_MIGRATION_KIND "procedure"
+
+/** Confirm that an account's DID document lists its KEM key, then emit an
+ * identity event and record the key published. PDS-internal and temporary: it
+ * exists for the migration into spaces. */
+#define WF_LEX_INTERNAL_PDS_COMPLETE_SPACES_MIGRATION_NSID                     \
+    "internal.pds.completeSpacesMigration"
+#define WF_LEX_INTERNAL_PDS_COMPLETE_SPACES_MIGRATION_KIND "procedure"
+
+/** Migrate an account's store and make sure it holds a KEM key, returning the
+ * key for the caller to publish in the account's DID document. PDS-internal and
+ * temporary: it exists for the migration into spaces. */
+#define WF_LEX_INTERNAL_PDS_PREPARE_SPACES_MIGRATION_NSID                      \
+    "internal.pds.prepareSpacesMigration"
+#define WF_LEX_INTERNAL_PDS_PREPARE_SPACES_MIGRATION_KIND "procedure"
+
+/** Recount the PDS's spaces migration stats from its record of every account,
+ * and compare them with the stats kept up to date by each write. Overwrites the
+ * stats only when asked. Blocks writes to the record while it counts.
+ * PDS-internal and temporary: it exists for the migration into spaces. */
+#define WF_LEX_INTERNAL_PDS_RECOUNT_SPACES_MIGRATION_NSID                      \
+    "internal.pds.recountSpacesMigration"
+#define WF_LEX_INTERNAL_PDS_RECOUNT_SPACES_MIGRATION_KIND "procedure"
+
+#define WF_LEX_PLACE_STREAM_BADGE_DEFS_NSID "place.stream.badge.defs"
+#define WF_LEX_PLACE_STREAM_BADGE_DEFS_KIND "definition"
+
+#define WF_LEX_PLACE_STREAM_CHAT_DEFS_NSID "place.stream.chat.defs"
+#define WF_LEX_PLACE_STREAM_CHAT_DEFS_KIND "definition"
+
+/** Record pinning a chat message for prominent display. */
+#define WF_LEX_PLACE_STREAM_CHAT_PINNED_RECORD_NSID                            \
+    "place.stream.chat.pinnedRecord"
+#define WF_LEX_PLACE_STREAM_CHAT_PINNED_RECORD_KIND "record"
+
+/** Record containing customizations for a user's chat profile. */
+#define WF_LEX_PLACE_STREAM_CHAT_PROFILE_NSID "place.stream.chat.profile"
+#define WF_LEX_PLACE_STREAM_CHAT_PROFILE_KIND "record"
+
+#define WF_LEX_PLACE_STREAM_DEFS_NSID "place.stream.defs"
+#define WF_LEX_PLACE_STREAM_DEFS_KIND "definition"
+
+/** Record announcing a livestream is happening */
+#define WF_LEX_PLACE_STREAM_LIVESTREAM_NSID "place.stream.livestream"
+#define WF_LEX_PLACE_STREAM_LIVESTREAM_KIND "record"
+
 /** A document record representing a published article, blog post, or other
  * content. Documents can belong to a publication or exist independently. */
 #define WF_LEX_SITE_STANDARD_DOCUMENT_NSID "site.standard.document"
@@ -1738,6 +2143,21 @@ typedef struct wf_lex_blob {
 
 #define WF_LEX_SITE_STANDARD_THEME_COLOR_NSID "site.standard.theme.color"
 #define WF_LEX_SITE_STANDARD_THEME_COLOR_KIND "definition"
+
+#define WF_LEX_SOCIAL_GRAIN_DEFS_NSID "social.grain.defs"
+#define WF_LEX_SOCIAL_GRAIN_DEFS_KIND "definition"
+
+#define WF_LEX_SOCIAL_GRAIN_FAVORITE_NSID "social.grain.favorite"
+#define WF_LEX_SOCIAL_GRAIN_FAVORITE_KIND "record"
+
+#define WF_LEX_SOCIAL_GRAIN_GALLERY_NSID "social.grain.gallery"
+#define WF_LEX_SOCIAL_GRAIN_GALLERY_KIND "record"
+
+#define WF_LEX_SOCIAL_GRAIN_GALLERY_ITEM_NSID "social.grain.gallery.item"
+#define WF_LEX_SOCIAL_GRAIN_GALLERY_ITEM_KIND "record"
+
+#define WF_LEX_SOCIAL_GRAIN_PHOTO_NSID "social.grain.photo"
+#define WF_LEX_SOCIAL_GRAIN_PHOTO_KIND "record"
 
 /** Administrative action to create a new, re-usable communication (email for
  * now) template. */
@@ -1771,10 +2191,18 @@ typedef struct wf_lex_blob {
     "tools.ozone.hosting.getAccountHistory"
 #define WF_LEX_TOOLS_OZONE_HOSTING_GET_ACCOUNT_HISTORY_KIND "query"
 
+#define WF_LEX_TOOLS_OZONE_INBOX_ACK_PUSH_NOTIFICATIONS_NSID                   \
+    "tools.ozone.inbox.ackPushNotifications"
+#define WF_LEX_TOOLS_OZONE_INBOX_ACK_PUSH_NOTIFICATIONS_KIND "procedure"
+
 /** Appeal a moderation action affecting the user's account or content. */
 #define WF_LEX_TOOLS_OZONE_INBOX_APPEAL_ACTIONED_SUBJECT_NSID                  \
     "tools.ozone.inbox.appealActionedSubject"
 #define WF_LEX_TOOLS_OZONE_INBOX_APPEAL_ACTIONED_SUBJECT_KIND "procedure"
+
+#define WF_LEX_TOOLS_OZONE_INBOX_CLAIM_PUSH_NOTIFICATIONS_NSID                 \
+    "tools.ozone.inbox.claimPushNotifications"
+#define WF_LEX_TOOLS_OZONE_INBOX_CLAIM_PUSH_NOTIFICATIONS_KIND "procedure"
 
 #define WF_LEX_TOOLS_OZONE_INBOX_DEFS_NSID "tools.ozone.inbox.defs"
 #define WF_LEX_TOOLS_OZONE_INBOX_DEFS_KIND "definition"
@@ -1797,6 +2225,10 @@ typedef struct wf_lex_blob {
 #define WF_LEX_TOOLS_OZONE_INBOX_GET_NOTIFICATION_PREFERENCES_NSID             \
     "tools.ozone.inbox.getNotificationPreferences"
 #define WF_LEX_TOOLS_OZONE_INBOX_GET_NOTIFICATION_PREFERENCES_KIND "query"
+
+#define WF_LEX_TOOLS_OZONE_INBOX_GET_PUSH_PREFERENCE_NSID                      \
+    "tools.ozone.inbox.getPushPreference"
+#define WF_LEX_TOOLS_OZONE_INBOX_GET_PUSH_PREFERENCE_KIND "query"
 
 /** Get a moderation report submitted by the authenticated account to this
  * moderation service. */
@@ -1846,6 +2278,13 @@ typedef struct wf_lex_blob {
 #define WF_LEX_TOOLS_OZONE_MODERATION_EMIT_EVENT_NSID                          \
     "tools.ozone.moderation.emitEvent"
 #define WF_LEX_TOOLS_OZONE_MODERATION_EMIT_EVENT_KIND "procedure"
+
+/** Take a moderation action on multiple subjects at once. Each subject is
+ * processed independently; failures are listed in failedEvents. Only the listed
+ * event types are supported. */
+#define WF_LEX_TOOLS_OZONE_MODERATION_EMIT_EVENTS_NSID                         \
+    "tools.ozone.moderation.emitEvents"
+#define WF_LEX_TOOLS_OZONE_MODERATION_EMIT_EVENTS_KIND "procedure"
 
 /** Get private preferences for an account. Requires moderator or admin auth. */
 #define WF_LEX_TOOLS_OZONE_MODERATION_GET_ACCOUNT_PREFERENCES_NSID             \
@@ -1923,11 +2362,10 @@ typedef struct wf_lex_blob {
     "tools.ozone.queue.assignModerator"
 #define WF_LEX_TOOLS_OZONE_QUEUE_ASSIGN_MODERATOR_KIND "procedure"
 
-/** Create a new moderation queue. A queue can have optional matching criteria
- * that ozone's queue router will use to match reports. A queue with no criteria
- * must have reports assigned to it manually via (1) `modTool.meta.queueId` in
- * `tools.ozone.moderation.emitEvent` or (2) `tools.ozone.report.reassignQueue`.
- */
+/** Create a new moderation queue. A queue with omitted or empty subjectTypes or
+ * reportTypes must have reports assigned to it manually via (1)
+ * `modTool.meta.queueId` in `tools.ozone.moderation.emitEvent` or (2)
+ * `tools.ozone.report.reassignQueue`. */
 #define WF_LEX_TOOLS_OZONE_QUEUE_CREATE_QUEUE_NSID                             \
     "tools.ozone.queue.createQueue"
 #define WF_LEX_TOOLS_OZONE_QUEUE_CREATE_QUEUE_KIND "procedure"
@@ -1971,10 +2409,11 @@ typedef struct wf_lex_blob {
     "tools.ozone.report.assignModerator"
 #define WF_LEX_TOOLS_OZONE_REPORT_ASSIGN_MODERATOR_KIND "procedure"
 
-/** Close all reports on a subject matching the given criteria. Reports whose
- * current status does not permit a transition to closed are skipped silently.
- * Intended for automated flows that resolve reports without taking action on
- * the subject. */
+/** Close eligible reports on a subject matching the given criteria, optionally
+ * linking an existing moderation action. Assigned, escalated, and actively
+ * assigned reports are excluded unless explicitly targeted by reportId. Reports
+ * whose current status does not permit a transition to closed are skipped
+ * silently. */
 #define WF_LEX_TOOLS_OZONE_REPORT_CLOSE_REPORTS_NSID                           \
     "tools.ozone.report.closeReports"
 #define WF_LEX_TOOLS_OZONE_REPORT_CLOSE_REPORTS_KIND "procedure"
@@ -2004,8 +2443,8 @@ typedef struct wf_lex_blob {
     "tools.ozone.report.getLatestReport"
 #define WF_LEX_TOOLS_OZONE_REPORT_GET_LATEST_REPORT_KIND "query"
 
-/** Get live report statistics from the past 24 hours. Filter by queue,
- * moderator, or report type. Omit all parameters for aggregate stats. */
+/** Get live report statistics for the current UTC calendar day. Filter by
+ * queue, moderator, or report type. Omit all parameters for aggregate stats. */
 #define WF_LEX_TOOLS_OZONE_REPORT_GET_LIVE_STATS_NSID                          \
     "tools.ozone.report.getLiveStats"
 #define WF_LEX_TOOLS_OZONE_REPORT_GET_LIVE_STATS_KIND "query"
@@ -2013,6 +2452,12 @@ typedef struct wf_lex_blob {
 /** Get details about a single moderation report by ID. */
 #define WF_LEX_TOOLS_OZONE_REPORT_GET_REPORT_NSID "tools.ozone.report.getReport"
 #define WF_LEX_TOOLS_OZONE_REPORT_GET_REPORT_KIND "query"
+
+/** Get additional details for a stat group. Omit all group selectors for
+ * aggregate details. */
+#define WF_LEX_TOOLS_OZONE_REPORT_GET_STAT_GROUP_DETAILS_NSID                  \
+    "tools.ozone.report.getStatGroupDetails"
+#define WF_LEX_TOOLS_OZONE_REPORT_GET_STAT_GROUP_DETAILS_KIND "query"
 
 /** List all activities for a report, sorted most-recent-first. */
 #define WF_LEX_TOOLS_OZONE_REPORT_LIST_ACTIVITIES_NSID                         \
@@ -2024,6 +2469,12 @@ typedef struct wf_lex_blob {
 #define WF_LEX_TOOLS_OZONE_REPORT_QUERY_ACTIVITIES_NSID                        \
     "tools.ozone.report.queryActivities"
 #define WF_LEX_TOOLS_OZONE_REPORT_QUERY_ACTIVITIES_KIND "query"
+
+/** Read authorized moderator events and report activity in one chronological
+ * history. */
+#define WF_LEX_TOOLS_OZONE_REPORT_QUERY_MODERATOR_ACTIVITY_NSID                \
+    "tools.ozone.report.queryModeratorActivity"
+#define WF_LEX_TOOLS_OZONE_REPORT_QUERY_MODERATOR_ACTIVITY_KIND "query"
 
 /** View moderation reports. Reports are individual instances of content being
  * reported, as opposed to subject statuses which aggregate reports at the
@@ -2038,8 +2489,7 @@ typedef struct wf_lex_blob {
     "tools.ozone.report.reassignQueue"
 #define WF_LEX_TOOLS_OZONE_REPORT_REASSIGN_QUEUE_KIND "procedure"
 
-/** Recompute report statistics for a date range. Useful for backfilling after
- * failures or data corrections. */
+/** Recompute report statistics for a date range. */
 #define WF_LEX_TOOLS_OZONE_REPORT_REFRESH_STATS_NSID                           \
     "tools.ozone.report.refreshStats"
 #define WF_LEX_TOOLS_OZONE_REPORT_REFRESH_STATS_KIND "procedure"
@@ -2253,6 +2703,8 @@ typedef struct wf_lex_app_bsky_actor_defs_profile_associated_chat
     wf_lex_app_bsky_actor_defs_profile_associated_chat;
 typedef struct wf_lex_app_bsky_actor_defs_profile_associated_germ
     wf_lex_app_bsky_actor_defs_profile_associated_germ;
+typedef struct wf_lex_app_bsky_actor_defs_profile_link_view
+    wf_lex_app_bsky_actor_defs_profile_link_view;
 typedef struct wf_lex_app_bsky_actor_defs_profile_view
     wf_lex_app_bsky_actor_defs_profile_view;
 typedef struct wf_lex_app_bsky_actor_defs_profile_view_basic
@@ -2296,6 +2748,9 @@ typedef struct wf_lex_app_bsky_actor_get_suggestions_main_output
     wf_lex_app_bsky_actor_get_suggestions_main_output;
 typedef struct wf_lex_app_bsky_actor_get_suggestions_main_params
     wf_lex_app_bsky_actor_get_suggestions_main_params;
+typedef struct wf_lex_app_bsky_actor_link_main wf_lex_app_bsky_actor_link_main;
+typedef struct wf_lex_app_bsky_actor_link_main_labels_union
+    wf_lex_app_bsky_actor_link_main_labels_union;
 typedef struct wf_lex_app_bsky_actor_profile_main
     wf_lex_app_bsky_actor_profile_main;
 typedef struct wf_lex_app_bsky_actor_profile_main_labels_union
@@ -2460,12 +2915,35 @@ typedef struct wf_lex_app_bsky_embed_external_main
     wf_lex_app_bsky_embed_external_main;
 typedef struct wf_lex_app_bsky_embed_external_view
     wf_lex_app_bsky_embed_external_view;
+typedef struct wf_lex_app_bsky_embed_external_view_article
+    wf_lex_app_bsky_embed_external_view_article;
+typedef struct wf_lex_app_bsky_embed_external_view_article_publication
+    wf_lex_app_bsky_embed_external_view_article_publication;
+typedef struct wf_lex_app_bsky_embed_external_view_article_publication_theme
+    wf_lex_app_bsky_embed_external_view_article_publication_theme;
+typedef struct
+    wf_lex_app_bsky_embed_external_view_article_publication_viewer_state
+        wf_lex_app_bsky_embed_external_view_article_publication_viewer_state;
+typedef struct wf_lex_app_bsky_embed_external_view_article_viewer_state
+    wf_lex_app_bsky_embed_external_view_article_viewer_state;
+typedef struct wf_lex_app_bsky_embed_external_view_data_union
+    wf_lex_app_bsky_embed_external_view_data_union;
 typedef struct wf_lex_app_bsky_embed_external_view_external
     wf_lex_app_bsky_embed_external_view_external;
 typedef struct wf_lex_app_bsky_embed_external_view_external_source
     wf_lex_app_bsky_embed_external_view_external_source;
 typedef struct wf_lex_app_bsky_embed_external_view_external_source_theme
     wf_lex_app_bsky_embed_external_view_external_source_theme;
+typedef struct wf_lex_app_bsky_embed_external_view_gallery
+    wf_lex_app_bsky_embed_external_view_gallery;
+typedef struct wf_lex_app_bsky_embed_external_view_gallery_image
+    wf_lex_app_bsky_embed_external_view_gallery_image;
+typedef struct wf_lex_app_bsky_embed_external_view_gallery_items_item_union
+    wf_lex_app_bsky_embed_external_view_gallery_items_item_union;
+typedef struct wf_lex_app_bsky_embed_external_view_gallery_viewer_state
+    wf_lex_app_bsky_embed_external_view_gallery_viewer_state;
+typedef struct wf_lex_app_bsky_embed_external_view_livestream
+    wf_lex_app_bsky_embed_external_view_livestream;
 typedef struct wf_lex_app_bsky_embed_gallery_image
     wf_lex_app_bsky_embed_gallery_image;
 typedef struct wf_lex_app_bsky_embed_gallery_main
@@ -2480,6 +2958,9 @@ typedef struct wf_lex_app_bsky_embed_gallery_view_items_item_union
     wf_lex_app_bsky_embed_gallery_view_items_item_union;
 typedef struct wf_lex_app_bsky_embed_get_embed_external_view_main_output
     wf_lex_app_bsky_embed_get_embed_external_view_main_output;
+typedef struct
+    wf_lex_app_bsky_embed_get_embed_external_view_main_output_data_union
+        wf_lex_app_bsky_embed_get_embed_external_view_main_output_data_union;
 typedef struct wf_lex_app_bsky_embed_get_embed_external_view_main_params
     wf_lex_app_bsky_embed_get_embed_external_view_main_params;
 typedef struct wf_lex_app_bsky_embed_images_image
@@ -2854,6 +3335,108 @@ typedef struct wf_lex_app_bsky_notification_defs_record_deleted
     wf_lex_app_bsky_notification_defs_record_deleted;
 typedef struct wf_lex_app_bsky_notification_defs_subject_activity_subscription
     wf_lex_app_bsky_notification_defs_subject_activity_subscription;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_contact_match_notification
+        wf_lex_app_bsky_notification_get_grouped_notifications_contact_match_notification;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_follow_back_notification
+        wf_lex_app_bsky_notification_get_grouped_notifications_follow_back_notification;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_follow_group
+        wf_lex_app_bsky_notification_get_grouped_notifications_follow_group;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_follow_item
+        wf_lex_app_bsky_notification_get_grouped_notifications_follow_item;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_generator_like_group
+        wf_lex_app_bsky_notification_get_grouped_notifications_generator_like_group;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_generator_like_item
+        wf_lex_app_bsky_notification_get_grouped_notifications_generator_like_item;
+typedef struct wf_lex_app_bsky_notification_get_grouped_notifications_group
+    wf_lex_app_bsky_notification_get_grouped_notifications_group;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_group_kind_union
+        wf_lex_app_bsky_notification_get_grouped_notifications_group_kind_union;
+typedef struct wf_lex_app_bsky_notification_get_grouped_notifications_like_group
+    wf_lex_app_bsky_notification_get_grouped_notifications_like_group;
+typedef struct wf_lex_app_bsky_notification_get_grouped_notifications_like_item
+    wf_lex_app_bsky_notification_get_grouped_notifications_like_item;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_like_via_repost_group
+        wf_lex_app_bsky_notification_get_grouped_notifications_like_via_repost_group;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_like_via_repost_item
+        wf_lex_app_bsky_notification_get_grouped_notifications_like_via_repost_item;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_main_output
+        wf_lex_app_bsky_notification_get_grouped_notifications_main_output;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_main_output_related_views_item_union
+        wf_lex_app_bsky_notification_get_grouped_notifications_main_output_related_views_item_union;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_main_params
+        wf_lex_app_bsky_notification_get_grouped_notifications_main_params;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_mention_notification
+        wf_lex_app_bsky_notification_get_grouped_notifications_mention_notification;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_group
+        wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_group;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_item
+        wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_item;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_via_repost_group
+        wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_via_repost_group;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_via_repost_item
+        wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_via_repost_item;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_group
+        wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_group;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_item
+        wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_item;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_via_repost_group
+        wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_via_repost_group;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_via_repost_item
+        wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_via_repost_item;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_quote_notification
+        wf_lex_app_bsky_notification_get_grouped_notifications_quote_notification;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_reply_notification
+        wf_lex_app_bsky_notification_get_grouped_notifications_reply_notification;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_repost_group
+        wf_lex_app_bsky_notification_get_grouped_notifications_repost_group;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_repost_item
+        wf_lex_app_bsky_notification_get_grouped_notifications_repost_item;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_repost_via_repost_group
+        wf_lex_app_bsky_notification_get_grouped_notifications_repost_via_repost_group;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_repost_via_repost_item
+        wf_lex_app_bsky_notification_get_grouped_notifications_repost_via_repost_item;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_starter_pack_joined_notification
+        wf_lex_app_bsky_notification_get_grouped_notifications_starter_pack_joined_notification;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_subscribed_post_group
+        wf_lex_app_bsky_notification_get_grouped_notifications_subscribed_post_group;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_subscribed_post_item
+        wf_lex_app_bsky_notification_get_grouped_notifications_subscribed_post_item;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_unverified_notification
+        wf_lex_app_bsky_notification_get_grouped_notifications_unverified_notification;
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_verified_notification
+        wf_lex_app_bsky_notification_get_grouped_notifications_verified_notification;
 typedef struct wf_lex_app_bsky_notification_get_preferences_main_output
     wf_lex_app_bsky_notification_get_preferences_main_output;
 typedef struct wf_lex_app_bsky_notification_get_preferences_main_params
@@ -2927,6 +3510,166 @@ typedef struct wf_lex_app_bsky_unspecced_defs_trend_view
     wf_lex_app_bsky_unspecced_defs_trend_view;
 typedef struct wf_lex_app_bsky_unspecced_defs_trending_topic
     wf_lex_app_bsky_unspecced_defs_trending_topic;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_item
+        wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_item;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_output
+        wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_output;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_params
+        wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_params;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_apps_app_card
+    wf_lex_app_bsky_unspecced_get_atmosphere_apps_app_card;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_output
+    wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_output;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_params
+    wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_params;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_article
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_article;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_output
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_output;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_params
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_params;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_gallery
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_gallery;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_output
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_output;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_params
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_params;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_announcement_banner
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_announcement_banner;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_app_card
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_app_card;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_article_item
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_article_item;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_article_list
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_article_list;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_gallery_item
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_gallery_item;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_gallery_list
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_gallery_list;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_livestream_item
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_livestream_item;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_livestream_list
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_livestream_list;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_output
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_output;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_params
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_params;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_publication_item
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_publication_item;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_publication_list
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_publication_list;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_item
+        wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_item;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_item_view_union
+        wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_item_view_union;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_output
+        wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_output;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_params
+        wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_params;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output_view_union
+        wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output_view_union;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_params
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_params;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_input
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_input;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_output
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_output;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_ref
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_ref;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_view
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_view;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_view_view_union
+        wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_view_view_union;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_actor_group
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_actor_group;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_group_item
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_group_item;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_item
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_item;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_item_view_union
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_item_view_union;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_record
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_record;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_related_group
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_related_group;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject_group
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject_group;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject_view_union
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject_view_union;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output_feed_item_union
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output_feed_item_union;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_params
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_params;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_actor_group
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_actor_group;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_actor_group_item
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_actor_group_item;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_item
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_item;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_item_related_activity
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_item_related_activity;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_group
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_group;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_group_item
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_group_item;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_view_union
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_view_union;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output_feed_item_union
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output_feed_item_union;
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output_related_views_item_union
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output_related_views_item_union;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_params
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_params;
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_timeline_viewer_state
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_viewer_state;
 typedef struct wf_lex_app_bsky_unspecced_get_config_live_now_config
     wf_lex_app_bsky_unspecced_get_config_live_now_config;
 typedef struct wf_lex_app_bsky_unspecced_get_config_main_output
@@ -3629,6 +4372,8 @@ typedef struct wf_lex_com_atproto_label_query_labels_main_output
     wf_lex_com_atproto_label_query_labels_main_output;
 typedef struct wf_lex_com_atproto_label_query_labels_main_params
     wf_lex_com_atproto_label_query_labels_main_params;
+typedef struct wf_lex_com_atproto_label_record_main
+    wf_lex_com_atproto_label_record_main;
 typedef struct wf_lex_com_atproto_label_subscribe_labels_info
     wf_lex_com_atproto_label_subscribe_labels_info;
 typedef struct wf_lex_com_atproto_label_subscribe_labels_labels
@@ -3639,6 +4384,26 @@ typedef struct wf_lex_com_atproto_lexicon_resolve_lexicon_main_params
     wf_lex_com_atproto_lexicon_resolve_lexicon_main_params;
 typedef struct wf_lex_com_atproto_lexicon_schema_main
     wf_lex_com_atproto_lexicon_schema_main;
+typedef struct wf_lex_com_atproto_managedspace_check_access_main_output
+    wf_lex_com_atproto_managedspace_check_access_main_output;
+typedef struct wf_lex_com_atproto_managedspace_check_access_main_params
+    wf_lex_com_atproto_managedspace_check_access_main_params;
+typedef struct wf_lex_com_atproto_managedspace_policy_main
+    wf_lex_com_atproto_managedspace_policy_main;
+typedef struct wf_lex_com_atproto_memberspace_defs_member
+    wf_lex_com_atproto_memberspace_defs_member;
+typedef struct wf_lex_com_atproto_memberspace_list_members_main_output
+    wf_lex_com_atproto_memberspace_list_members_main_output;
+typedef struct wf_lex_com_atproto_memberspace_list_members_main_params
+    wf_lex_com_atproto_memberspace_list_members_main_params;
+typedef struct wf_lex_com_atproto_memberspace_member_main
+    wf_lex_com_atproto_memberspace_member_main;
+typedef struct wf_lex_com_atproto_memberspace_policy_main
+    wf_lex_com_atproto_memberspace_policy_main;
+typedef struct wf_lex_com_atproto_memberspace_put_members_main_input
+    wf_lex_com_atproto_memberspace_put_members_main_input;
+typedef struct wf_lex_com_atproto_memberspace_remove_members_main_input
+    wf_lex_com_atproto_memberspace_remove_members_main_input;
 typedef struct wf_lex_com_atproto_moderation_create_report_main_input
     wf_lex_com_atproto_moderation_create_report_main_input;
 typedef struct
@@ -3651,6 +4416,8 @@ typedef struct
         wf_lex_com_atproto_moderation_create_report_main_output_subject_union;
 typedef struct wf_lex_com_atproto_moderation_create_report_mod_tool
     wf_lex_com_atproto_moderation_create_report_mod_tool;
+typedef struct wf_lex_com_atproto_personalspace_policy_main
+    wf_lex_com_atproto_personalspace_policy_main;
 typedef struct wf_lex_com_atproto_repo_apply_writes_create
     wf_lex_com_atproto_repo_apply_writes_create;
 typedef struct wf_lex_com_atproto_repo_apply_writes_create_result
@@ -3770,6 +4537,10 @@ typedef struct wf_lex_com_atproto_server_request_email_update_main_output
     wf_lex_com_atproto_server_request_email_update_main_output;
 typedef struct wf_lex_com_atproto_server_request_password_reset_main_input
     wf_lex_com_atproto_server_request_password_reset_main_input;
+typedef struct wf_lex_com_atproto_server_reserve_kem_key_main_input
+    wf_lex_com_atproto_server_reserve_kem_key_main_input;
+typedef struct wf_lex_com_atproto_server_reserve_kem_key_main_output
+    wf_lex_com_atproto_server_reserve_kem_key_main_output;
 typedef struct wf_lex_com_atproto_server_reserve_signing_key_main_input
     wf_lex_com_atproto_server_reserve_signing_key_main_input;
 typedef struct wf_lex_com_atproto_server_reserve_signing_key_main_output
@@ -3780,6 +4551,144 @@ typedef struct wf_lex_com_atproto_server_revoke_app_password_main_input
     wf_lex_com_atproto_server_revoke_app_password_main_input;
 typedef struct wf_lex_com_atproto_server_update_email_main_input
     wf_lex_com_atproto_server_update_email_main_input;
+typedef struct wf_lex_com_atproto_space_apply_writes_create
+    wf_lex_com_atproto_space_apply_writes_create;
+typedef struct wf_lex_com_atproto_space_apply_writes_create_result
+    wf_lex_com_atproto_space_apply_writes_create_result;
+typedef struct wf_lex_com_atproto_space_apply_writes_delete
+    wf_lex_com_atproto_space_apply_writes_delete;
+typedef struct wf_lex_com_atproto_space_apply_writes_delete_result
+    wf_lex_com_atproto_space_apply_writes_delete_result;
+typedef struct wf_lex_com_atproto_space_apply_writes_main_input
+    wf_lex_com_atproto_space_apply_writes_main_input;
+typedef struct
+    wf_lex_com_atproto_space_apply_writes_main_input_writes_item_union
+        wf_lex_com_atproto_space_apply_writes_main_input_writes_item_union;
+typedef struct wf_lex_com_atproto_space_apply_writes_main_output
+    wf_lex_com_atproto_space_apply_writes_main_output;
+typedef struct
+    wf_lex_com_atproto_space_apply_writes_main_output_results_item_union
+        wf_lex_com_atproto_space_apply_writes_main_output_results_item_union;
+typedef struct wf_lex_com_atproto_space_apply_writes_update
+    wf_lex_com_atproto_space_apply_writes_update;
+typedef struct wf_lex_com_atproto_space_apply_writes_update_result
+    wf_lex_com_atproto_space_apply_writes_update_result;
+typedef struct wf_lex_com_atproto_space_authorize_space_sync_main_input
+    wf_lex_com_atproto_space_authorize_space_sync_main_input;
+typedef struct wf_lex_com_atproto_space_authorize_space_sync_main_output
+    wf_lex_com_atproto_space_authorize_space_sync_main_output;
+typedef struct wf_lex_com_atproto_space_authorize_space_sync_notify
+    wf_lex_com_atproto_space_authorize_space_sync_notify;
+typedef struct wf_lex_com_atproto_space_clear_records_main_input
+    wf_lex_com_atproto_space_clear_records_main_input;
+typedef struct wf_lex_com_atproto_space_clear_records_main_output
+    wf_lex_com_atproto_space_clear_records_main_output;
+typedef struct wf_lex_com_atproto_space_confirm_registration_main_input
+    wf_lex_com_atproto_space_confirm_registration_main_input;
+typedef struct wf_lex_com_atproto_space_confirm_registration_main_output
+    wf_lex_com_atproto_space_confirm_registration_main_output;
+typedef struct wf_lex_com_atproto_space_create_record_main_input
+    wf_lex_com_atproto_space_create_record_main_input;
+typedef struct wf_lex_com_atproto_space_create_record_main_output
+    wf_lex_com_atproto_space_create_record_main_output;
+typedef struct wf_lex_com_atproto_space_create_space_main_input
+    wf_lex_com_atproto_space_create_space_main_input;
+typedef struct wf_lex_com_atproto_space_create_space_main_input_policy_union
+    wf_lex_com_atproto_space_create_space_main_input_policy_union;
+typedef struct wf_lex_com_atproto_space_create_space_main_output
+    wf_lex_com_atproto_space_create_space_main_output;
+typedef struct wf_lex_com_atproto_space_defs_commit
+    wf_lex_com_atproto_space_defs_commit;
+typedef struct wf_lex_com_atproto_space_defs_repo_removed
+    wf_lex_com_atproto_space_defs_repo_removed;
+typedef struct wf_lex_com_atproto_space_defs_repo_write
+    wf_lex_com_atproto_space_defs_repo_write;
+typedef struct wf_lex_com_atproto_space_delete_record_main_input
+    wf_lex_com_atproto_space_delete_record_main_input;
+typedef struct wf_lex_com_atproto_space_delete_record_main_output
+    wf_lex_com_atproto_space_delete_record_main_output;
+typedef struct wf_lex_com_atproto_space_delete_space_main_input
+    wf_lex_com_atproto_space_delete_space_main_input;
+typedef struct wf_lex_com_atproto_space_export_space_meta_main_params
+    wf_lex_com_atproto_space_export_space_meta_main_params;
+typedef struct wf_lex_com_atproto_space_get_blob_main_params
+    wf_lex_com_atproto_space_get_blob_main_params;
+typedef struct wf_lex_com_atproto_space_get_delegation_token_main_output
+    wf_lex_com_atproto_space_get_delegation_token_main_output;
+typedef struct wf_lex_com_atproto_space_get_delegation_token_main_params
+    wf_lex_com_atproto_space_get_delegation_token_main_params;
+typedef struct wf_lex_com_atproto_space_get_latest_commit_main_output
+    wf_lex_com_atproto_space_get_latest_commit_main_output;
+typedef struct wf_lex_com_atproto_space_get_latest_commit_main_params
+    wf_lex_com_atproto_space_get_latest_commit_main_params;
+typedef struct wf_lex_com_atproto_space_get_record_main_output
+    wf_lex_com_atproto_space_get_record_main_output;
+typedef struct wf_lex_com_atproto_space_get_record_main_params
+    wf_lex_com_atproto_space_get_record_main_params;
+typedef struct wf_lex_com_atproto_space_get_repo_main_params
+    wf_lex_com_atproto_space_get_repo_main_params;
+typedef struct wf_lex_com_atproto_space_get_space_main_output
+    wf_lex_com_atproto_space_get_space_main_output;
+typedef struct wf_lex_com_atproto_space_get_space_main_output_policy_union
+    wf_lex_com_atproto_space_get_space_main_output_policy_union;
+typedef struct wf_lex_com_atproto_space_get_space_main_params
+    wf_lex_com_atproto_space_get_space_main_params;
+typedef struct wf_lex_com_atproto_space_list_blobs_main_output
+    wf_lex_com_atproto_space_list_blobs_main_output;
+typedef struct wf_lex_com_atproto_space_list_blobs_main_params
+    wf_lex_com_atproto_space_list_blobs_main_params;
+typedef struct wf_lex_com_atproto_space_list_records_main_output
+    wf_lex_com_atproto_space_list_records_main_output;
+typedef struct wf_lex_com_atproto_space_list_records_main_params
+    wf_lex_com_atproto_space_list_records_main_params;
+typedef struct wf_lex_com_atproto_space_list_records_record
+    wf_lex_com_atproto_space_list_records_record;
+typedef struct wf_lex_com_atproto_space_list_repo_ops_main_output
+    wf_lex_com_atproto_space_list_repo_ops_main_output;
+typedef struct wf_lex_com_atproto_space_list_repo_ops_main_params
+    wf_lex_com_atproto_space_list_repo_ops_main_params;
+typedef struct wf_lex_com_atproto_space_list_repo_ops_op_entry
+    wf_lex_com_atproto_space_list_repo_ops_op_entry;
+typedef struct wf_lex_com_atproto_space_list_spaces_main_output
+    wf_lex_com_atproto_space_list_spaces_main_output;
+typedef struct wf_lex_com_atproto_space_list_spaces_main_params
+    wf_lex_com_atproto_space_list_spaces_main_params;
+typedef struct wf_lex_com_atproto_space_list_spaces_space_view
+    wf_lex_com_atproto_space_list_spaces_space_view;
+typedef struct wf_lex_com_atproto_space_list_writers_main_output
+    wf_lex_com_atproto_space_list_writers_main_output;
+typedef struct
+    wf_lex_com_atproto_space_list_writers_main_output_repos_item_union
+        wf_lex_com_atproto_space_list_writers_main_output_repos_item_union;
+typedef struct wf_lex_com_atproto_space_list_writers_main_params
+    wf_lex_com_atproto_space_list_writers_main_params;
+typedef struct wf_lex_com_atproto_space_notify_credentials_revoked_main_input
+    wf_lex_com_atproto_space_notify_credentials_revoked_main_input;
+typedef struct wf_lex_com_atproto_space_notify_repo_update_main_input
+    wf_lex_com_atproto_space_notify_repo_update_main_input;
+typedef struct wf_lex_com_atproto_space_notify_space_update_main_input
+    wf_lex_com_atproto_space_notify_space_update_main_input;
+typedef struct
+    wf_lex_com_atproto_space_notify_space_update_main_input_update_union
+        wf_lex_com_atproto_space_notify_space_update_main_input_update_union;
+typedef struct wf_lex_com_atproto_space_notify_space_update_registration_expired
+    wf_lex_com_atproto_space_notify_space_update_registration_expired;
+typedef struct wf_lex_com_atproto_space_notify_space_update_space_deleted
+    wf_lex_com_atproto_space_notify_space_update_space_deleted;
+typedef struct wf_lex_com_atproto_space_policy_main
+    wf_lex_com_atproto_space_policy_main;
+typedef struct wf_lex_com_atproto_space_policy_main_policy_union
+    wf_lex_com_atproto_space_policy_main_policy_union;
+typedef struct wf_lex_com_atproto_space_put_record_main_input
+    wf_lex_com_atproto_space_put_record_main_input;
+typedef struct wf_lex_com_atproto_space_put_record_main_output
+    wf_lex_com_atproto_space_put_record_main_output;
+typedef struct wf_lex_com_atproto_space_remove_writer_main_input
+    wf_lex_com_atproto_space_remove_writer_main_input;
+typedef struct wf_lex_com_atproto_space_update_space_main_input
+    wf_lex_com_atproto_space_update_space_main_input;
+typedef struct wf_lex_com_atproto_space_update_space_main_input_policy_union
+    wf_lex_com_atproto_space_update_space_main_input_policy_union;
 typedef struct wf_lex_com_atproto_sync_get_blob_main_params
     wf_lex_com_atproto_sync_get_blob_main_params;
 typedef struct wf_lex_com_atproto_sync_get_blocks_main_params
@@ -3885,6 +4794,79 @@ typedef struct wf_lex_internal_bsky_actor_get_profiles_main_output
     wf_lex_internal_bsky_actor_get_profiles_main_output;
 typedef struct wf_lex_internal_bsky_actor_get_profiles_main_params
     wf_lex_internal_bsky_actor_get_profiles_main_params;
+typedef struct wf_lex_internal_bsky_feed_get_posts_main_output
+    wf_lex_internal_bsky_feed_get_posts_main_output;
+typedef struct wf_lex_internal_bsky_feed_get_posts_main_params
+    wf_lex_internal_bsky_feed_get_posts_main_params;
+typedef struct wf_lex_internal_pds_check_spaces_migration_main_input
+    wf_lex_internal_pds_check_spaces_migration_main_input;
+typedef struct wf_lex_internal_pds_check_spaces_migration_main_output
+    wf_lex_internal_pds_check_spaces_migration_main_output;
+typedef struct wf_lex_internal_pds_complete_spaces_migration_main_input
+    wf_lex_internal_pds_complete_spaces_migration_main_input;
+typedef struct wf_lex_internal_pds_complete_spaces_migration_main_output
+    wf_lex_internal_pds_complete_spaces_migration_main_output;
+typedef struct wf_lex_internal_pds_prepare_spaces_migration_main_input
+    wf_lex_internal_pds_prepare_spaces_migration_main_input;
+typedef struct wf_lex_internal_pds_prepare_spaces_migration_main_output
+    wf_lex_internal_pds_prepare_spaces_migration_main_output;
+typedef struct wf_lex_internal_pds_recount_spaces_migration_main_input
+    wf_lex_internal_pds_recount_spaces_migration_main_input;
+typedef struct wf_lex_internal_pds_recount_spaces_migration_main_output
+    wf_lex_internal_pds_recount_spaces_migration_main_output;
+typedef struct wf_lex_internal_pds_recount_spaces_migration_stats
+    wf_lex_internal_pds_recount_spaces_migration_stats;
+typedef struct wf_lex_place_stream_badge_defs_badge_issuance_view
+    wf_lex_place_stream_badge_defs_badge_issuance_view;
+typedef struct wf_lex_place_stream_badge_defs_badge_slot
+    wf_lex_place_stream_badge_defs_badge_slot;
+typedef struct wf_lex_place_stream_badge_defs_badge_view
+    wf_lex_place_stream_badge_defs_badge_view;
+typedef struct wf_lex_place_stream_chat_defs_message_view
+    wf_lex_place_stream_chat_defs_message_view;
+typedef struct wf_lex_place_stream_chat_defs_message_view_reply_to_union
+    wf_lex_place_stream_chat_defs_message_view_reply_to_union;
+typedef struct wf_lex_place_stream_chat_defs_pinned_record_view
+    wf_lex_place_stream_chat_defs_pinned_record_view;
+typedef struct wf_lex_place_stream_chat_pinned_record_main
+    wf_lex_place_stream_chat_pinned_record_main;
+typedef struct wf_lex_place_stream_chat_profile_badge_selections
+    wf_lex_place_stream_chat_profile_badge_selections;
+typedef struct wf_lex_place_stream_chat_profile_color
+    wf_lex_place_stream_chat_profile_color;
+typedef struct wf_lex_place_stream_chat_profile_main
+    wf_lex_place_stream_chat_profile_main;
+typedef struct wf_lex_place_stream_chat_profile_streamer_badge_selection
+    wf_lex_place_stream_chat_profile_streamer_badge_selection;
+typedef struct wf_lex_place_stream_defs_activity_game
+    wf_lex_place_stream_defs_activity_game;
+typedef struct wf_lex_place_stream_defs_activity_label
+    wf_lex_place_stream_defs_activity_label;
+typedef struct wf_lex_place_stream_defs_block_view
+    wf_lex_place_stream_defs_block_view;
+typedef struct wf_lex_place_stream_defs_rendition
+    wf_lex_place_stream_defs_rendition;
+typedef struct wf_lex_place_stream_defs_renditions
+    wf_lex_place_stream_defs_renditions;
+typedef struct wf_lex_place_stream_livestream_livestream_view
+    wf_lex_place_stream_livestream_livestream_view;
+typedef struct wf_lex_place_stream_livestream_main
+    wf_lex_place_stream_livestream_main;
+typedef struct wf_lex_place_stream_livestream_main_activity_union
+    wf_lex_place_stream_livestream_main_activity_union;
+typedef struct wf_lex_place_stream_livestream_notification_settings
+    wf_lex_place_stream_livestream_notification_settings;
+typedef struct wf_lex_place_stream_livestream_streamplace_anything
+    wf_lex_place_stream_livestream_streamplace_anything;
+typedef struct
+    wf_lex_place_stream_livestream_streamplace_anything_livestream_union
+        wf_lex_place_stream_livestream_streamplace_anything_livestream_union;
+typedef struct wf_lex_place_stream_livestream_teleport_arrival
+    wf_lex_place_stream_livestream_teleport_arrival;
+typedef struct wf_lex_place_stream_livestream_teleport_canceled
+    wf_lex_place_stream_livestream_teleport_canceled;
+typedef struct wf_lex_place_stream_livestream_viewer_count
+    wf_lex_place_stream_livestream_viewer_count;
 typedef struct wf_lex_site_standard_document_contributor
     wf_lex_site_standard_document_contributor;
 typedef struct wf_lex_site_standard_document_main
@@ -3919,6 +4901,17 @@ typedef struct wf_lex_site_standard_theme_color_rgb
     wf_lex_site_standard_theme_color_rgb;
 typedef struct wf_lex_site_standard_theme_color_rgba
     wf_lex_site_standard_theme_color_rgba;
+typedef struct wf_lex_social_grain_defs_aspect_ratio
+    wf_lex_social_grain_defs_aspect_ratio;
+typedef struct wf_lex_social_grain_favorite_main
+    wf_lex_social_grain_favorite_main;
+typedef struct wf_lex_social_grain_gallery_item_main
+    wf_lex_social_grain_gallery_item_main;
+typedef struct wf_lex_social_grain_gallery_main
+    wf_lex_social_grain_gallery_main;
+typedef struct wf_lex_social_grain_gallery_main_labels_union
+    wf_lex_social_grain_gallery_main_labels_union;
+typedef struct wf_lex_social_grain_photo_main wf_lex_social_grain_photo_main;
 typedef struct wf_lex_tools_ozone_communication_create_template_main_input
     wf_lex_tools_ozone_communication_create_template_main_input;
 typedef struct wf_lex_tools_ozone_communication_defs_template_view
@@ -3948,6 +4941,12 @@ typedef struct wf_lex_tools_ozone_hosting_get_account_history_main_params
     wf_lex_tools_ozone_hosting_get_account_history_main_params;
 typedef struct wf_lex_tools_ozone_hosting_get_account_history_password_updated
     wf_lex_tools_ozone_hosting_get_account_history_password_updated;
+typedef struct wf_lex_tools_ozone_inbox_ack_push_notifications_item
+    wf_lex_tools_ozone_inbox_ack_push_notifications_item;
+typedef struct wf_lex_tools_ozone_inbox_ack_push_notifications_main_input
+    wf_lex_tools_ozone_inbox_ack_push_notifications_main_input;
+typedef struct wf_lex_tools_ozone_inbox_ack_push_notifications_main_output
+    wf_lex_tools_ozone_inbox_ack_push_notifications_main_output;
 typedef struct wf_lex_tools_ozone_inbox_appeal_actioned_subject_action_ref
     wf_lex_tools_ozone_inbox_appeal_actioned_subject_action_ref;
 typedef struct wf_lex_tools_ozone_inbox_appeal_actioned_subject_label_ref
@@ -3962,6 +4961,15 @@ typedef struct
         wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_input_subject_union;
 typedef struct wf_lex_tools_ozone_inbox_appeal_actioned_subject_takedown_ref
     wf_lex_tools_ozone_inbox_appeal_actioned_subject_takedown_ref;
+typedef struct wf_lex_tools_ozone_inbox_claim_push_notifications_item
+    wf_lex_tools_ozone_inbox_claim_push_notifications_item;
+typedef struct
+    wf_lex_tools_ozone_inbox_claim_push_notifications_item_target_union
+        wf_lex_tools_ozone_inbox_claim_push_notifications_item_target_union;
+typedef struct wf_lex_tools_ozone_inbox_claim_push_notifications_main_input
+    wf_lex_tools_ozone_inbox_claim_push_notifications_main_input;
+typedef struct wf_lex_tools_ozone_inbox_claim_push_notifications_main_output
+    wf_lex_tools_ozone_inbox_claim_push_notifications_main_output;
 typedef struct wf_lex_tools_ozone_inbox_defs_account_preview
     wf_lex_tools_ozone_inbox_defs_account_preview;
 typedef struct wf_lex_tools_ozone_inbox_defs_action_view
@@ -4008,10 +5016,18 @@ typedef struct wf_lex_tools_ozone_inbox_get_notification_preferences_main_output
     wf_lex_tools_ozone_inbox_get_notification_preferences_main_output;
 typedef struct wf_lex_tools_ozone_inbox_get_notification_preferences_main_params
     wf_lex_tools_ozone_inbox_get_notification_preferences_main_params;
+typedef struct wf_lex_tools_ozone_inbox_get_push_preference_main_output
+    wf_lex_tools_ozone_inbox_get_push_preference_main_output;
+typedef struct wf_lex_tools_ozone_inbox_get_push_preference_main_params
+    wf_lex_tools_ozone_inbox_get_push_preference_main_params;
+typedef struct wf_lex_tools_ozone_inbox_get_report_account_status
+    wf_lex_tools_ozone_inbox_get_report_account_status;
 typedef struct wf_lex_tools_ozone_inbox_get_report_main_output
     wf_lex_tools_ozone_inbox_get_report_main_output;
 typedef struct wf_lex_tools_ozone_inbox_get_report_main_params
     wf_lex_tools_ozone_inbox_get_report_main_params;
+typedef struct wf_lex_tools_ozone_inbox_get_report_record_status
+    wf_lex_tools_ozone_inbox_get_report_record_status;
 typedef struct wf_lex_tools_ozone_inbox_get_report_report_view
     wf_lex_tools_ozone_inbox_get_report_report_view;
 typedef struct wf_lex_tools_ozone_inbox_get_report_report_view_subject_union
@@ -4060,8 +5076,6 @@ typedef struct wf_lex_tools_ozone_moderation_defs_account_event
     wf_lex_tools_ozone_moderation_defs_account_event;
 typedef struct wf_lex_tools_ozone_moderation_defs_account_hosting
     wf_lex_tools_ozone_moderation_defs_account_hosting;
-typedef struct wf_lex_tools_ozone_moderation_defs_account_stats
-    wf_lex_tools_ozone_moderation_defs_account_stats;
 typedef struct wf_lex_tools_ozone_moderation_defs_account_strike
     wf_lex_tools_ozone_moderation_defs_account_strike;
 typedef struct wf_lex_tools_ozone_moderation_defs_age_assurance_event
@@ -4145,8 +5159,6 @@ typedef struct wf_lex_tools_ozone_moderation_defs_record_view_detail
     wf_lex_tools_ozone_moderation_defs_record_view_detail;
 typedef struct wf_lex_tools_ozone_moderation_defs_record_view_not_found
     wf_lex_tools_ozone_moderation_defs_record_view_not_found;
-typedef struct wf_lex_tools_ozone_moderation_defs_records_stats
-    wf_lex_tools_ozone_moderation_defs_records_stats;
 typedef struct wf_lex_tools_ozone_moderation_defs_repo_view
     wf_lex_tools_ozone_moderation_defs_repo_view;
 typedef struct wf_lex_tools_ozone_moderation_defs_repo_view_detail
@@ -4184,6 +5196,25 @@ typedef struct wf_lex_tools_ozone_moderation_emit_event_main_input_subject_union
     wf_lex_tools_ozone_moderation_emit_event_main_input_subject_union;
 typedef struct wf_lex_tools_ozone_moderation_emit_event_report_action
     wf_lex_tools_ozone_moderation_emit_event_report_action;
+typedef struct
+    wf_lex_tools_ozone_moderation_emit_event_report_action_subjects_item_union
+        wf_lex_tools_ozone_moderation_emit_event_report_action_subjects_item_union;
+typedef struct wf_lex_tools_ozone_moderation_emit_events_failed_event
+    wf_lex_tools_ozone_moderation_emit_events_failed_event;
+typedef struct
+    wf_lex_tools_ozone_moderation_emit_events_failed_event_subject_union
+        wf_lex_tools_ozone_moderation_emit_events_failed_event_subject_union;
+typedef struct wf_lex_tools_ozone_moderation_emit_events_main_input
+    wf_lex_tools_ozone_moderation_emit_events_main_input;
+typedef struct wf_lex_tools_ozone_moderation_emit_events_main_input_event_union
+    wf_lex_tools_ozone_moderation_emit_events_main_input_event_union;
+typedef struct wf_lex_tools_ozone_moderation_emit_events_main_output
+    wf_lex_tools_ozone_moderation_emit_events_main_output;
+typedef struct wf_lex_tools_ozone_moderation_emit_events_subject_entry
+    wf_lex_tools_ozone_moderation_emit_events_subject_entry;
+typedef struct
+    wf_lex_tools_ozone_moderation_emit_events_subject_entry_subject_union
+        wf_lex_tools_ozone_moderation_emit_events_subject_entry_subject_union;
 typedef struct wf_lex_tools_ozone_moderation_get_account_preferences_main_output
     wf_lex_tools_ozone_moderation_get_account_preferences_main_output;
 typedef struct
@@ -4332,6 +5363,8 @@ typedef struct wf_lex_tools_ozone_report_defs_report_assignment
     wf_lex_tools_ozone_report_defs_report_assignment;
 typedef struct wf_lex_tools_ozone_report_defs_report_view
     wf_lex_tools_ozone_report_defs_report_view;
+typedef struct wf_lex_tools_ozone_report_defs_unassignment_activity
+    wf_lex_tools_ozone_report_defs_unassignment_activity;
 typedef struct wf_lex_tools_ozone_report_get_assignments_main_output
     wf_lex_tools_ozone_report_get_assignments_main_output;
 typedef struct wf_lex_tools_ozone_report_get_assignments_main_params
@@ -4350,6 +5383,16 @@ typedef struct wf_lex_tools_ozone_report_get_live_stats_main_params
     wf_lex_tools_ozone_report_get_live_stats_main_params;
 typedef struct wf_lex_tools_ozone_report_get_report_main_params
     wf_lex_tools_ozone_report_get_report_main_params;
+typedef struct wf_lex_tools_ozone_report_get_stat_group_details_main_output
+    wf_lex_tools_ozone_report_get_stat_group_details_main_output;
+typedef struct wf_lex_tools_ozone_report_get_stat_group_details_main_params
+    wf_lex_tools_ozone_report_get_stat_group_details_main_params;
+typedef struct
+    wf_lex_tools_ozone_report_get_stat_group_details_report_type_breakdown
+        wf_lex_tools_ozone_report_get_stat_group_details_report_type_breakdown;
+typedef struct
+    wf_lex_tools_ozone_report_get_stat_group_details_report_type_stats
+        wf_lex_tools_ozone_report_get_stat_group_details_report_type_stats;
 typedef struct wf_lex_tools_ozone_report_list_activities_main_output
     wf_lex_tools_ozone_report_list_activities_main_output;
 typedef struct wf_lex_tools_ozone_report_list_activities_main_params
@@ -4358,6 +5401,12 @@ typedef struct wf_lex_tools_ozone_report_query_activities_main_output
     wf_lex_tools_ozone_report_query_activities_main_output;
 typedef struct wf_lex_tools_ozone_report_query_activities_main_params
     wf_lex_tools_ozone_report_query_activities_main_params;
+typedef struct wf_lex_tools_ozone_report_query_moderator_activity_activity_row
+    wf_lex_tools_ozone_report_query_moderator_activity_activity_row;
+typedef struct wf_lex_tools_ozone_report_query_moderator_activity_main_output
+    wf_lex_tools_ozone_report_query_moderator_activity_main_output;
+typedef struct wf_lex_tools_ozone_report_query_moderator_activity_main_params
+    wf_lex_tools_ozone_report_query_moderator_activity_main_params;
 typedef struct wf_lex_tools_ozone_report_query_reports_main_output
     wf_lex_tools_ozone_report_query_reports_main_output;
 typedef struct wf_lex_tools_ozone_report_query_reports_main_params
@@ -4578,6 +5627,17 @@ typedef struct
     } value;
 } wf_lex_app_bsky_actor_get_preferences_main_output_preferences_item_union;
 
+typedef struct wf_lex_app_bsky_actor_link_main_labels_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_com_atproto_label_defs_self_labels *self_labels;
+    } value;
+} wf_lex_app_bsky_actor_link_main_labels_union;
+
 typedef struct wf_lex_app_bsky_actor_profile_main_labels_union {
     int kind;
     /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
@@ -4718,6 +5778,33 @@ typedef struct wf_lex_app_bsky_draft_defs_draft_threadgate_allow_item_union {
     } value;
 } wf_lex_app_bsky_draft_defs_draft_threadgate_allow_item_union;
 
+typedef struct wf_lex_app_bsky_embed_external_view_data_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_app_bsky_embed_external_view_article *view_article;
+        const wf_lex_app_bsky_embed_external_view_article_publication
+            *view_article_publication;
+        const wf_lex_app_bsky_embed_external_view_gallery *view_gallery;
+        const wf_lex_app_bsky_embed_external_view_livestream *view_livestream;
+    } value;
+} wf_lex_app_bsky_embed_external_view_data_union;
+
+typedef struct wf_lex_app_bsky_embed_external_view_gallery_items_item_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_app_bsky_embed_external_view_gallery_image
+            *view_gallery_image;
+    } value;
+} wf_lex_app_bsky_embed_external_view_gallery_items_item_union;
+
 typedef struct wf_lex_app_bsky_embed_gallery_main_items_item_union {
     int kind;
     /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
@@ -4739,6 +5826,22 @@ typedef struct wf_lex_app_bsky_embed_gallery_view_items_item_union {
         const wf_lex_app_bsky_embed_gallery_view_image *view_image;
     } value;
 } wf_lex_app_bsky_embed_gallery_view_items_item_union;
+
+typedef struct
+    wf_lex_app_bsky_embed_get_embed_external_view_main_output_data_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_app_bsky_embed_external_view_article *view_article;
+        const wf_lex_app_bsky_embed_external_view_article_publication
+            *view_article_publication;
+        const wf_lex_app_bsky_embed_external_view_gallery *view_gallery;
+        const wf_lex_app_bsky_embed_external_view_livestream *view_livestream;
+    } value;
+} wf_lex_app_bsky_embed_get_embed_external_view_main_output_data_union;
 
 typedef struct wf_lex_app_bsky_embed_record_view_record_embeds_item_union {
     int kind;
@@ -5022,6 +6125,73 @@ typedef struct wf_lex_app_bsky_labeler_service_main_labels_union {
     } value;
 } wf_lex_app_bsky_labeler_service_main_labels_union;
 
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_group_kind_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_app_bsky_notification_get_grouped_notifications_like_group
+            *like_group;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_group
+            *multi_post_like_group;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_group
+            *multi_post_repost_group;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_via_repost_group
+            *multi_post_like_via_repost_group;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_via_repost_group
+            *multi_post_repost_via_repost_group;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_repost_group
+            *repost_group;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_like_via_repost_group
+            *like_via_repost_group;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_repost_via_repost_group
+            *repost_via_repost_group;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_follow_group
+            *follow_group;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_subscribed_post_group
+            *subscribed_post_group;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_generator_like_group
+            *generator_like_group;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_reply_notification
+            *reply_notification;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_quote_notification
+            *quote_notification;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_mention_notification
+            *mention_notification;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_follow_back_notification
+            *follow_back_notification;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_verified_notification
+            *verified_notification;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_unverified_notification
+            *unverified_notification;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_starter_pack_joined_notification
+            *starter_pack_joined_notification;
+        const wf_lex_app_bsky_notification_get_grouped_notifications_contact_match_notification
+            *contact_match_notification;
+    } value;
+} wf_lex_app_bsky_notification_get_grouped_notifications_group_kind_union;
+
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_main_output_related_views_item_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_app_bsky_actor_defs_profile_view_basic *profile_view_basic;
+        const wf_lex_app_bsky_feed_defs_blocked_post *blocked_post;
+        const wf_lex_app_bsky_feed_defs_generator_view *generator_view;
+        const wf_lex_app_bsky_feed_defs_not_found_post *not_found_post;
+        const wf_lex_app_bsky_feed_defs_post_view *post_view;
+        const wf_lex_app_bsky_graph_defs_starter_pack_view_basic
+            *starter_pack_view_basic;
+    } value;
+} wf_lex_app_bsky_notification_get_grouped_notifications_main_output_related_views_item_union;
+
 typedef struct wf_lex_app_bsky_richtext_facet_main_features_item_union {
     int kind;
     /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
@@ -5034,6 +6204,145 @@ typedef struct wf_lex_app_bsky_richtext_facet_main_features_item_union {
         const wf_lex_app_bsky_richtext_facet_tag *tag;
     } value;
 } wf_lex_app_bsky_richtext_facet_main_features_item_union;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_item_view_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_app_bsky_embed_external_view_article *view_article;
+        const wf_lex_app_bsky_embed_external_view_gallery *view_gallery;
+    } value;
+} wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_item_view_union;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output_view_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_app_bsky_embed_external_view_article *view_article;
+        const wf_lex_app_bsky_embed_external_view_article_publication
+            *view_article_publication;
+        const wf_lex_app_bsky_embed_external_view_gallery *view_gallery;
+        const wf_lex_app_bsky_embed_external_view_livestream *view_livestream;
+    } value;
+} wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output_view_union;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_view_view_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_app_bsky_embed_external_view_article *view_article;
+        const wf_lex_app_bsky_embed_external_view_article_publication
+            *view_article_publication;
+        const wf_lex_app_bsky_embed_external_view_gallery *view_gallery;
+        const wf_lex_app_bsky_embed_external_view_livestream *view_livestream;
+    } value;
+} wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_view_view_union;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_item_view_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_app_bsky_embed_external_view_article *view_article;
+        const wf_lex_app_bsky_embed_external_view_article_publication
+            *view_article_publication;
+        const wf_lex_app_bsky_embed_external_view_gallery *view_gallery;
+        const wf_lex_app_bsky_embed_external_view_livestream *view_livestream;
+        const wf_lex_app_bsky_feed_defs_post_view *post_view;
+    } value;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_item_view_union;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject_view_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_app_bsky_embed_external_view_article *view_article;
+        const wf_lex_app_bsky_embed_external_view_article_publication
+            *view_article_publication;
+        const wf_lex_app_bsky_embed_external_view_gallery *view_gallery;
+    } value;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject_view_union;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output_feed_item_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_item
+            *activity_item;
+        const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_actor_group
+            *activity_actor_group;
+        const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject_group
+            *activity_subject_group;
+    } value;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output_feed_item_union;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_view_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_app_bsky_embed_external_view_article *view_article;
+        const wf_lex_app_bsky_embed_external_view_article_publication
+            *view_article_publication;
+        const wf_lex_app_bsky_embed_external_view_gallery *view_gallery;
+        const wf_lex_app_bsky_embed_external_view_livestream *view_livestream;
+    } value;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_view_union;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output_feed_item_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_item
+            *activity_item;
+        const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_actor_group
+            *activity_actor_group;
+        const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_group
+            *activity_subject_group;
+    } value;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output_feed_item_union;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output_related_views_item_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_app_bsky_actor_defs_profile_view_basic *profile_view_basic;
+    } value;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output_related_views_item_union;
 
 typedef struct
     wf_lex_app_bsky_unspecced_get_post_thread_other_v2_thread_item_value_union {
@@ -5516,6 +6825,119 @@ typedef struct
 } wf_lex_com_atproto_repo_apply_writes_main_output_results_item_union;
 
 typedef struct
+    wf_lex_com_atproto_space_apply_writes_main_input_writes_item_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_com_atproto_space_apply_writes_create *create;
+        const wf_lex_com_atproto_space_apply_writes_update *update;
+        const wf_lex_com_atproto_space_apply_writes_delete *delete_;
+    } value;
+} wf_lex_com_atproto_space_apply_writes_main_input_writes_item_union;
+
+typedef struct
+    wf_lex_com_atproto_space_apply_writes_main_output_results_item_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_com_atproto_space_apply_writes_create_result
+            *create_result;
+        const wf_lex_com_atproto_space_apply_writes_update_result
+            *update_result;
+        const wf_lex_com_atproto_space_apply_writes_delete_result
+            *delete_result;
+    } value;
+} wf_lex_com_atproto_space_apply_writes_main_output_results_item_union;
+
+typedef struct wf_lex_com_atproto_space_create_space_main_input_policy_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_com_atproto_personalspace_policy_main *policy;
+        const wf_lex_com_atproto_memberspace_policy_main *policy_1;
+        const wf_lex_com_atproto_managedspace_policy_main *policy_2;
+    } value;
+} wf_lex_com_atproto_space_create_space_main_input_policy_union;
+
+typedef struct wf_lex_com_atproto_space_get_space_main_output_policy_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_com_atproto_personalspace_policy_main *policy;
+        const wf_lex_com_atproto_memberspace_policy_main *policy_1;
+        const wf_lex_com_atproto_managedspace_policy_main *policy_2;
+    } value;
+} wf_lex_com_atproto_space_get_space_main_output_policy_union;
+
+typedef struct
+    wf_lex_com_atproto_space_list_writers_main_output_repos_item_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_com_atproto_space_defs_repo_write *repo_write;
+        const wf_lex_com_atproto_space_defs_repo_removed *repo_removed;
+    } value;
+} wf_lex_com_atproto_space_list_writers_main_output_repos_item_union;
+
+typedef struct
+    wf_lex_com_atproto_space_notify_space_update_main_input_update_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_com_atproto_space_defs_repo_write *repo_write;
+        const wf_lex_com_atproto_space_defs_repo_removed *repo_removed;
+        const wf_lex_com_atproto_space_notify_space_update_space_deleted
+            *space_deleted;
+        const wf_lex_com_atproto_space_notify_space_update_registration_expired
+            *registration_expired;
+    } value;
+} wf_lex_com_atproto_space_notify_space_update_main_input_update_union;
+
+typedef struct wf_lex_com_atproto_space_policy_main_policy_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_com_atproto_personalspace_policy_main *policy;
+        const wf_lex_com_atproto_memberspace_policy_main *policy_1;
+        const wf_lex_com_atproto_managedspace_policy_main *policy_2;
+    } value;
+} wf_lex_com_atproto_space_policy_main_policy_union;
+
+typedef struct wf_lex_com_atproto_space_update_space_main_input_policy_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_com_atproto_personalspace_policy_main *policy;
+        const wf_lex_com_atproto_memberspace_policy_main *policy_1;
+        const wf_lex_com_atproto_managedspace_policy_main *policy_2;
+    } value;
+} wf_lex_com_atproto_space_update_space_main_input_policy_union;
+
+typedef struct
     wf_lex_com_atproto_temp_check_handle_availability_main_output_result_union {
     int kind;
     /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
@@ -5529,6 +6951,51 @@ typedef struct
             *result_unavailable;
     } value;
 } wf_lex_com_atproto_temp_check_handle_availability_main_output_result_union;
+
+typedef struct wf_lex_place_stream_chat_defs_message_view_reply_to_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_place_stream_chat_defs_message_view *message_view;
+    } value;
+} wf_lex_place_stream_chat_defs_message_view_reply_to_union;
+
+typedef struct wf_lex_place_stream_livestream_main_activity_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_place_stream_defs_activity_game *activity_game;
+        const wf_lex_place_stream_defs_activity_label *activity_label;
+    } value;
+} wf_lex_place_stream_livestream_main_activity_union;
+
+typedef struct
+    wf_lex_place_stream_livestream_streamplace_anything_livestream_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_place_stream_livestream_livestream_view *livestream_view;
+        const wf_lex_place_stream_livestream_viewer_count *viewer_count;
+        const wf_lex_place_stream_livestream_teleport_arrival *teleport_arrival;
+        const wf_lex_place_stream_livestream_teleport_canceled
+            *teleport_canceled;
+        const wf_lex_place_stream_defs_block_view *block_view;
+        const wf_lex_place_stream_defs_renditions *renditions;
+        const wf_lex_place_stream_defs_rendition *rendition;
+        const wf_lex_place_stream_chat_defs_message_view *message_view;
+        const wf_lex_place_stream_chat_defs_pinned_record_view
+            *pinned_record_view;
+    } value;
+} wf_lex_place_stream_livestream_streamplace_anything_livestream_union;
 
 typedef struct wf_lex_site_standard_document_main_content_union {
     int kind;
@@ -5618,6 +7085,17 @@ typedef struct wf_lex_site_standard_theme_basic_main_foreground_union {
     } value;
 } wf_lex_site_standard_theme_basic_main_foreground_union;
 
+typedef struct wf_lex_social_grain_gallery_main_labels_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_com_atproto_label_defs_self_labels *self_labels;
+    } value;
+} wf_lex_social_grain_gallery_main_labels_union;
+
 typedef struct
     wf_lex_tools_ozone_hosting_get_account_history_event_details_union {
     int kind;
@@ -5668,6 +7146,20 @@ typedef struct
         const wf_lex_com_atproto_repo_strong_ref_main *strong_ref;
     } value;
 } wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_input_subject_union;
+
+typedef struct
+    wf_lex_tools_ozone_inbox_claim_push_notifications_item_target_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_tools_ozone_inbox_defs_report_ref *report_ref;
+        const wf_lex_tools_ozone_inbox_defs_subject_ref *subject_ref;
+        const wf_lex_tools_ozone_inbox_defs_standing_ref *standing_ref;
+    } value;
+} wf_lex_tools_ozone_inbox_claim_push_notifications_item_target_union;
 
 typedef struct wf_lex_tools_ozone_inbox_defs_notification_target_union {
     int kind;
@@ -6022,6 +7514,73 @@ typedef struct
 } wf_lex_tools_ozone_moderation_emit_event_main_input_subject_union;
 
 typedef struct
+    wf_lex_tools_ozone_moderation_emit_event_report_action_subjects_item_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_com_atproto_admin_defs_repo_ref *repo_ref;
+        const wf_lex_com_atproto_repo_strong_ref_main *strong_ref;
+    } value;
+} wf_lex_tools_ozone_moderation_emit_event_report_action_subjects_item_union;
+
+typedef struct
+    wf_lex_tools_ozone_moderation_emit_events_failed_event_subject_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_com_atproto_admin_defs_repo_ref *repo_ref;
+        const wf_lex_com_atproto_repo_strong_ref_main *strong_ref;
+    } value;
+} wf_lex_tools_ozone_moderation_emit_events_failed_event_subject_union;
+
+typedef struct
+    wf_lex_tools_ozone_moderation_emit_events_main_input_event_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_tools_ozone_moderation_defs_mod_event_takedown
+            *mod_event_takedown;
+        const wf_lex_tools_ozone_moderation_defs_mod_event_acknowledge
+            *mod_event_acknowledge;
+        const wf_lex_tools_ozone_moderation_defs_mod_event_label
+            *mod_event_label;
+        const wf_lex_tools_ozone_moderation_defs_mod_event_report
+            *mod_event_report;
+        const wf_lex_tools_ozone_moderation_defs_mod_event_reverse_takedown
+            *mod_event_reverse_takedown;
+        const wf_lex_tools_ozone_moderation_defs_mod_event_resolve_appeal
+            *mod_event_resolve_appeal;
+        const wf_lex_tools_ozone_moderation_defs_mod_event_email
+            *mod_event_email;
+        const wf_lex_tools_ozone_moderation_defs_mod_event_tag *mod_event_tag;
+        const wf_lex_tools_ozone_moderation_defs_revoke_account_credentials_event
+            *revoke_account_credentials_event;
+    } value;
+} wf_lex_tools_ozone_moderation_emit_events_main_input_event_union;
+
+typedef struct
+    wf_lex_tools_ozone_moderation_emit_events_subject_entry_subject_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_com_atproto_admin_defs_repo_ref *repo_ref;
+        const wf_lex_com_atproto_repo_strong_ref_main *strong_ref;
+    } value;
+} wf_lex_tools_ozone_moderation_emit_events_subject_entry_subject_union;
+
+typedef struct
     wf_lex_tools_ozone_moderation_get_account_preferences_main_output_preferences_item_union {
     int kind;
     /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
@@ -6125,6 +7684,8 @@ typedef struct
         const wf_lex_tools_ozone_report_defs_queue_activity *queue_activity;
         const wf_lex_tools_ozone_report_defs_assignment_activity
             *assignment_activity;
+        const wf_lex_tools_ozone_report_defs_unassignment_activity
+            *unassignment_activity;
         const wf_lex_tools_ozone_report_defs_escalation_activity
             *escalation_activity;
         const wf_lex_tools_ozone_report_defs_close_activity *close_activity;
@@ -6258,6 +7819,7 @@ typedef struct wf_lex_app_bsky_actor_defs_profile_view_detailed {
     const char *description;
     bool has_pronouns;
     const char *pronouns;
+    /** Deprecated: use links instead. */
     bool has_website;
     const char *website;
     bool has_avatar;
@@ -6285,6 +7847,10 @@ typedef struct wf_lex_app_bsky_actor_defs_profile_view_detailed {
     WF_LEX_ARRAY(const wf_lex_com_atproto_label_defs_label *) labels;
     bool has_pinned_post;
     const wf_lex_com_atproto_repo_strong_ref_main *pinned_post;
+    /** The profile's links, in display order. Links that were taken down or
+     * don't resolve are left out. */
+    bool has_links;
+    WF_LEX_ARRAY(const wf_lex_app_bsky_actor_defs_profile_link_view *) links;
     bool has_verification;
     const wf_lex_app_bsky_actor_defs_verification_state *verification;
     bool has_status;
@@ -6322,6 +7888,21 @@ typedef struct wf_lex_app_bsky_actor_defs_profile_associated_germ {
     const char *message_me_url;
     const char *show_button_to;
 } wf_lex_app_bsky_actor_defs_profile_associated_germ;
+
+typedef struct wf_lex_app_bsky_actor_defs_profile_link_view {
+    /** The app.bsky.actor.link record, e.g. for reporting the link. */
+    const char *uri;
+    const char *cid;
+    /** The link destination. */
+    const char *url;
+    bool has_title;
+    const char *title;
+    /** Image URL for the destination site's icon. */
+    bool has_icon;
+    const char *icon;
+    bool has_labels;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_label_defs_label *) labels;
+} wf_lex_app_bsky_actor_defs_profile_link_view;
 
 typedef struct
     wf_lex_app_bsky_actor_defs_profile_associated_activity_subscription {
@@ -6678,6 +8259,22 @@ typedef struct wf_lex_app_bsky_actor_get_suggestions_main_output {
     const char *rec_id_str;
 } wf_lex_app_bsky_actor_get_suggestions_main_output;
 
+typedef struct wf_lex_app_bsky_actor_link_main {
+    /** The link destination, an https URL. */
+    const char *url;
+    /** Optional label for the link. Clients can fall back to the destination's
+     * domain. */
+    bool has_title;
+    const char *title;
+    /** The destination site's icon, uploaded when the link is saved. */
+    bool has_icon;
+    wf_lex_blob icon;
+    const char *created_at;
+    /** Self-label values for this link. */
+    bool has_labels;
+    wf_lex_app_bsky_actor_link_main_labels_union labels;
+} wf_lex_app_bsky_actor_link_main;
+
 typedef struct wf_lex_app_bsky_actor_profile_main {
     bool has_display_name;
     const char *display_name;
@@ -6687,6 +8284,7 @@ typedef struct wf_lex_app_bsky_actor_profile_main {
     /** Free-form pronouns text. */
     bool has_pronouns;
     const char *pronouns;
+    /** Deprecated: use links instead. */
     bool has_website;
     const char *website;
     /** Small image to be displayed next to posts from account. AKA, 'profile
@@ -6704,6 +8302,10 @@ typedef struct wf_lex_app_bsky_actor_profile_main {
     const wf_lex_com_atproto_repo_strong_ref_main *joined_via_starter_pack;
     bool has_pinned_post;
     const wf_lex_com_atproto_repo_strong_ref_main *pinned_post;
+    /** Links shown on the profile, in display order. Each ref points to an
+     * app.bsky.actor.link record in this repo. */
+    bool has_links;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_repo_strong_ref_main *) links;
     bool has_created_at;
     const char *created_at;
 } wf_lex_app_bsky_actor_profile_main;
@@ -7261,6 +8863,10 @@ typedef struct wf_lex_app_bsky_embed_external_external {
 
 typedef struct wf_lex_app_bsky_embed_external_view {
     const wf_lex_app_bsky_embed_external_view_external *external;
+    /** Hydrated modality-specific data for the external embed, when available.
+     */
+    bool has_data;
+    wf_lex_app_bsky_embed_external_view_data_union data;
 } wf_lex_app_bsky_embed_external_view;
 
 typedef struct wf_lex_app_bsky_embed_external_view_external {
@@ -7330,6 +8936,240 @@ typedef struct wf_lex_app_bsky_embed_external_color_rgb {
     int64_t b;
 } wf_lex_app_bsky_embed_external_color_rgb;
 
+typedef struct wf_lex_app_bsky_embed_external_view_article {
+    /** Best-effort provider domain for cosmetic attribution, such as pckt.blog.
+     * Not verified provenance. */
+    bool has_provider_id;
+    const char *provider_id;
+    const char *uri;
+    const char *title;
+    const char *description;
+    bool has_created_at;
+    const char *created_at;
+    bool has_updated_at;
+    const char *updated_at;
+    bool has_labels;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_label_defs_label *) labels;
+    bool has_associated_refs;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_repo_strong_ref_main *)
+    associated_refs;
+    bool has_associated_profiles;
+    WF_LEX_ARRAY(const wf_lex_app_bsky_actor_defs_profile_view_basic *)
+    associated_profiles;
+    bool has_image;
+    const char *image;
+    bool has_publisher;
+    const wf_lex_app_bsky_embed_external_view_article_publication *publisher;
+    bool has_reading_time;
+    int64_t reading_time;
+    bool has_viewer;
+    const wf_lex_app_bsky_embed_external_view_article_viewer_state *viewer;
+    bool has_like_count;
+    int64_t like_count;
+    /** Available profile previews. Selected deterministically by DID; not a
+     * ranking. Deprecated: use viewer.knownLikers instead. */
+    bool has_likers;
+    WF_LEX_ARRAY(const wf_lex_app_bsky_actor_defs_profile_view_basic *) likers;
+} wf_lex_app_bsky_embed_external_view_article;
+
+/** Metadata about the requesting account's relationship with the subject
+ * article. Only has meaningful content for authed requests. */
+typedef struct wf_lex_app_bsky_embed_external_view_article_viewer_state {
+    /** The requesting account's site.standard.graph.recommend record for this
+     * article, if recommended. */
+    bool has_like;
+    const char *like;
+    /** Up to 3 accounts the requesting account follows that recommended the
+     * subject, newest first. Never includes the requesting account. */
+    bool has_known_likers;
+    WF_LEX_ARRAY(const wf_lex_app_bsky_actor_defs_profile_view_basic *)
+    known_likers;
+    /** Total number of accounts the requesting account follows that recommended
+     * the subject, including those in knownLikers. */
+    bool has_known_liker_count;
+    int64_t known_liker_count;
+} wf_lex_app_bsky_embed_external_view_article_viewer_state;
+
+typedef struct wf_lex_app_bsky_embed_external_view_article_publication {
+    /** Best-effort provider domain for cosmetic attribution, such as pckt.blog.
+     * Not verified provenance. */
+    bool has_provider_id;
+    const char *provider_id;
+    const char *uri;
+    const char *title;
+    const char *description;
+    bool has_created_at;
+    const char *created_at;
+    bool has_updated_at;
+    const char *updated_at;
+    bool has_labels;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_label_defs_label *) labels;
+    bool has_associated_refs;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_repo_strong_ref_main *)
+    associated_refs;
+    bool has_associated_profiles;
+    WF_LEX_ARRAY(const wf_lex_app_bsky_actor_defs_profile_view_basic *)
+    associated_profiles;
+    bool has_logo;
+    const char *logo;
+    bool has_image;
+    const char *image;
+    bool has_theme;
+    const wf_lex_app_bsky_embed_external_view_article_publication_theme *theme;
+    bool has_viewer;
+    const wf_lex_app_bsky_embed_external_view_article_publication_viewer_state
+        *viewer;
+    bool has_subscription_count;
+    int64_t subscription_count;
+    /** Available profile previews. Selected deterministically by DID; not a
+     * ranking. */
+    bool has_subscribers;
+    WF_LEX_ARRAY(const wf_lex_app_bsky_actor_defs_profile_view_basic *)
+    subscribers;
+} wf_lex_app_bsky_embed_external_view_article_publication;
+
+/** Metadata about the requesting account's relationship with the subject
+ * publication. Only has meaningful content for authed requests. */
+typedef struct
+    wf_lex_app_bsky_embed_external_view_article_publication_viewer_state {
+    /** The requesting account's site.standard.graph.subscription record for
+     * this publication, if subscribed. */
+    bool has_subscription;
+    const char *subscription;
+    /** Up to 3 accounts the requesting account follows that subscribed to the
+     * subject, newest first. Never includes the requesting account. */
+    bool has_known_subscribers;
+    WF_LEX_ARRAY(const wf_lex_app_bsky_actor_defs_profile_view_basic *)
+    known_subscribers;
+    /** Total number of accounts the requesting account follows that subscribed
+     * to the subject, including those in knownSubscribers. */
+    bool has_known_subscriber_count;
+    int64_t known_subscriber_count;
+} wf_lex_app_bsky_embed_external_view_article_publication_viewer_state;
+
+typedef struct wf_lex_app_bsky_embed_external_view_article_publication_theme {
+    /** Hex color string, if available. Example: '#ffffff'. */
+    bool has_background;
+    const char *background;
+    /** Hex color string, if available. Example: '#ffffff'. */
+    bool has_foreground;
+    const char *foreground;
+    /** Hex color string, if available. Example: '#ffffff'. */
+    bool has_accent;
+    const char *accent;
+    /** Hex color string, if available. Example: '#ffffff'. */
+    bool has_accent_foreground;
+    const char *accent_foreground;
+} wf_lex_app_bsky_embed_external_view_article_publication_theme;
+
+typedef struct wf_lex_app_bsky_embed_external_view_gallery {
+    /** Best-effort provider domain for cosmetic attribution, such as
+     * grain.social. Not verified provenance. */
+    bool has_provider_id;
+    const char *provider_id;
+    const char *uri;
+    const char *title;
+    const char *description;
+    bool has_created_at;
+    const char *created_at;
+    bool has_updated_at;
+    const char *updated_at;
+    bool has_labels;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_label_defs_label *) labels;
+    bool has_associated_refs;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_repo_strong_ref_main *)
+    associated_refs;
+    bool has_associated_profiles;
+    WF_LEX_ARRAY(const wf_lex_app_bsky_actor_defs_profile_view_basic *)
+    associated_profiles;
+    /** The media items in the gallery. Each item may be of a different type,
+     * but all types must be supported by the client. */
+    WF_LEX_ARRAY(wf_lex_app_bsky_embed_external_view_gallery_items_item_union)
+    items;
+    /** Total number of gallery item backlinks, independent of the items
+     * included in this view. */
+    bool has_photo_count;
+    int64_t photo_count;
+    bool has_viewer;
+    const wf_lex_app_bsky_embed_external_view_gallery_viewer_state *viewer;
+    bool has_like_count;
+    int64_t like_count;
+    /** Available profile previews. Selected deterministically by DID; not a
+     * ranking. Deprecated: use viewer.knownLikers instead. */
+    bool has_likers;
+    WF_LEX_ARRAY(const wf_lex_app_bsky_actor_defs_profile_view_basic *) likers;
+} wf_lex_app_bsky_embed_external_view_gallery;
+
+/** Metadata about the requesting account's relationship with the subject
+ * gallery. Only has meaningful content for authed requests. */
+typedef struct wf_lex_app_bsky_embed_external_view_gallery_viewer_state {
+    /** The requesting account's social.grain.favorite record for this gallery,
+     * if favorited. */
+    bool has_like;
+    const char *like;
+    /** Up to 3 accounts the requesting account follows that favorited the
+     * subject, newest first. Never includes the requesting account. */
+    bool has_known_likers;
+    WF_LEX_ARRAY(const wf_lex_app_bsky_actor_defs_profile_view_basic *)
+    known_likers;
+    /** Total number of accounts the requesting account follows that favorited
+     * the subject, including those in knownLikers. */
+    bool has_known_liker_count;
+    int64_t known_liker_count;
+} wf_lex_app_bsky_embed_external_view_gallery_viewer_state;
+
+typedef struct wf_lex_app_bsky_embed_external_view_gallery_image {
+    /** Fully-qualified URL where a thumbnail of the image can be fetched. For
+     * example, CDN location provided by the App View. */
+    const char *thumbnail;
+    /** Fully-qualified URL where a large version of the image can be fetched.
+     * May or may not be the exact original blob. For example, CDN location
+     * provided by the App View. */
+    const char *fullsize;
+    /** Alt text description of the image, for accessibility. */
+    bool has_alt;
+    const char *alt;
+    bool has_aspect_ratio;
+    const wf_lex_app_bsky_embed_defs_aspect_ratio *aspect_ratio;
+} wf_lex_app_bsky_embed_external_view_gallery_image;
+
+typedef struct wf_lex_app_bsky_embed_external_view_livestream {
+    /** Best-effort provider domain for cosmetic attribution, such as
+     * stream.place. Not verified provenance. */
+    bool has_provider_id;
+    const char *provider_id;
+    const char *uri;
+    const char *title;
+    const char *description;
+    bool has_created_at;
+    const char *created_at;
+    bool has_updated_at;
+    const char *updated_at;
+    bool has_labels;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_label_defs_label *) labels;
+    bool has_associated_refs;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_repo_strong_ref_main *)
+    associated_refs;
+    bool has_associated_profiles;
+    WF_LEX_ARRAY(const wf_lex_app_bsky_actor_defs_profile_view_basic *)
+    associated_profiles;
+    bool has_image;
+    const char *image;
+    /** True if the livestream is currently active at the time this view is
+     * served, false if it has ended. */
+    bool active;
+    bool has_started_at;
+    const char *started_at;
+    bool has_ended_at;
+    const char *ended_at;
+    /** When the livestream last reported that it was live. A livestream without
+     * endedAt is considered active until two minutes after its last heartbeat;
+     * clients can apply the same window to tell whether a cached view is still
+     * live. */
+    bool has_last_seen_at;
+    const char *last_seen_at;
+} wf_lex_app_bsky_embed_external_view_livestream;
+
 typedef struct wf_lex_app_bsky_embed_gallery_main {
     /** The schema-level maxLength of 20 is a future-proof ceiling. Clients
      * should currently enforce a soft limit of 10 items in authoring UIs. */
@@ -7362,29 +9202,54 @@ typedef struct wf_lex_app_bsky_embed_gallery_view_image {
 
 typedef struct wf_lex_app_bsky_embed_get_embed_external_view_main_params {
     /** The canonical web URL the embed represents (typically the URL the user
-     * pasted into the composer). Used as the returned view's `uri`. May be used
-     * for validation in the future. */
+     * pasted into the composer). Used as the returned view's `uri`, and
+     * validated against the resolved records. */
     const char *url;
-    /** AT-URIs of any Atmosphere records that can be resolved and used to
-     * construct #externalView views. Example: a site.standard.document and
-     * optionally its associated site.standard.publication. */
+    /** The canonical AT URI of the atproto record found on the webpage. When
+     * provided, takes precedence over `uris`, which is then ignored. */
+    bool has_canonical_uri;
+    const char *canonical_uri;
+    /** Legacy input for Standard.site callers, ignored when `canonicalUri` is
+     * provided. A single record is selected from it: the first
+     * site.standard.document URI, otherwise the first site.standard.publication
+     * URI. Other entries are ignored; a document's publication is discovered
+     * from the document itself. */
+    bool has_uris;
     WF_LEX_ARRAY(const char *) uris;
 } wf_lex_app_bsky_embed_get_embed_external_view_main_params;
 
 typedef struct wf_lex_app_bsky_embed_get_embed_external_view_main_output {
-    /** Hydrated view of the embed. Present only when the resolved records back
-     * the requested URL and supply enough information to populate the required
-     * `viewExternal` fields. Omitted alongside the rest of the response when no
-     * records resolved or validation failed. */
+    /** Legacy hydrated view of the embed, returned for Standard.site records
+     * only. Present only when validation passed and the records supply enough
+     * information to populate the required `viewExternal` fields. */
     bool has_view;
     const wf_lex_app_bsky_embed_external_view *view;
-    /** StrongRefs (URI+CID) of the Atmosphere records that backed this view,
-     * suitable for embedding into a post's external.associatedRefs. */
+    /** Preferred to #view. Hydrated data of the embed. Present only when
+     * validation passed and the records supply enough information to populate
+     * the required fields. */
+    bool has_data;
+    wf_lex_app_bsky_embed_get_embed_external_view_main_output_data_union data;
+    /** StrongRefs (URI+CID) of the Atmosphere records selected for persistence
+     * in a post, suitable for embedding into its external.associatedRefs: the
+     * canonical record, plus only the additional records the service chooses to
+     * persist for its collection. This can be a subset of the records used to
+     * render `data`, which may also draw on other hydrated records such as
+     * recommendations, subscriptions, or favorites. Present only when
+     * validation passed. Index-aligned with `associatedRecords`. */
     bool has_associated_refs;
     WF_LEX_ARRAY(const wf_lex_com_atproto_repo_strong_ref_main *)
     associated_refs;
     bool has_associated_records;
     WF_LEX_ARRAY(wf_lex_json) associated_records;
+    /** StrongRefs (URI+CID) of the same persistence-selected Atmosphere records
+     * (the canonical record plus chosen additional records) when validation of
+     * the requested `url` failed. These must not be written to a post.
+     * Index-aligned with `unverifiedAssociatedRecords`. */
+    bool has_unverified_associated_refs;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_repo_strong_ref_main *)
+    unverified_associated_refs;
+    bool has_unverified_associated_records;
+    WF_LEX_ARRAY(wf_lex_json) unverified_associated_records;
 } wf_lex_app_bsky_embed_get_embed_external_view_main_output;
 
 typedef struct wf_lex_app_bsky_embed_images_main {
@@ -7442,6 +9307,14 @@ typedef struct wf_lex_app_bsky_embed_record_view_record {
     int64_t like_count;
     bool has_quote_count;
     int64_t quote_count;
+    /** The 1-indexed position of this post within the contiguous OP thread.
+     * Only present when this post is part of the OP thread. */
+    bool has_op_thread_post_index;
+    int64_t op_thread_post_index;
+    /** The total number of posts in the contiguous OP thread that this post
+     * belongs to. Only present when this post is part of the OP thread. */
+    bool has_op_thread_post_count;
+    int64_t op_thread_post_count;
     bool has_embeds;
     WF_LEX_ARRAY(wf_lex_app_bsky_embed_record_view_record_embeds_item_union)
     embeds;
@@ -7575,6 +9448,14 @@ typedef struct wf_lex_app_bsky_feed_defs_feed_view_post {
     const wf_lex_app_bsky_feed_defs_post_view *post;
     bool has_reply;
     const wf_lex_app_bsky_feed_defs_reply_ref *reply;
+    /** The 1-indexed position of this post within the contiguous OP thread.
+     * Only present when this post is part of the OP thread. */
+    bool has_op_thread_post_index;
+    int64_t op_thread_post_index;
+    /** The total number of posts in the contiguous OP thread that this post
+     * belongs to. Only present when this post is part of the OP thread. */
+    bool has_op_thread_post_count;
+    int64_t op_thread_post_count;
     bool has_reason;
     wf_lex_app_bsky_feed_defs_feed_view_post_reason_union reason;
     /** Context provided by feed generator that may be passed back alongside
@@ -7787,7 +9668,9 @@ typedef struct wf_lex_app_bsky_feed_get_author_feed_main_params {
     int64_t limit;
     bool has_cursor;
     const char *cursor;
-    /** Combinations of post/repost types to include in response. */
+    /** Combinations of post/repost types to include in response. The
+     * posts_and_replies_only filter includes authored top-level posts and
+     * replies, but excludes reposts. */
     bool has_filter;
     const char *filter;
     bool has_include_pins;
@@ -7892,11 +9775,22 @@ typedef struct wf_lex_app_bsky_feed_get_list_feed_main_params {
     int64_t limit;
     bool has_cursor;
     const char *cursor;
+    /** Return only items newer than the position identified by this cursor
+     * value, newest first. Use the startCursor from a previous response. The
+     * item at that position is not returned because the caller already holds
+     * it. When the bounded range is exhausted, the returned cursor equals this
+     * value so that pagination continues below the boundary. */
+    bool has_since;
+    const char *since;
 } wf_lex_app_bsky_feed_get_list_feed_main_params;
 
 typedef struct wf_lex_app_bsky_feed_get_list_feed_main_output {
     bool has_cursor;
     const char *cursor;
+    /** Cursor identifying the newest item in this page. Pass it as since on a
+     * later request to fetch only newer content. */
+    bool has_start_cursor;
+    const char *start_cursor;
     WF_LEX_ARRAY(const wf_lex_app_bsky_feed_defs_feed_view_post *) feed;
 } wf_lex_app_bsky_feed_get_list_feed_main_output;
 
@@ -7937,6 +9831,10 @@ typedef struct wf_lex_app_bsky_feed_get_quotes_main_params {
     int64_t limit;
     bool has_cursor;
     const char *cursor;
+    /** Ordering of results. 'latest' (default when unset) is newest first;
+     * 'top' orders quotes by their like count. */
+    bool has_sort;
+    const char *sort;
 } wf_lex_app_bsky_feed_get_quotes_main_params;
 
 typedef struct wf_lex_app_bsky_feed_get_quotes_main_output {
@@ -7992,11 +9890,22 @@ typedef struct wf_lex_app_bsky_feed_get_timeline_main_params {
     int64_t limit;
     bool has_cursor;
     const char *cursor;
+    /** Return only items newer than the position identified by this cursor
+     * value, newest first. Use the startCursor from a previous response. The
+     * item at that position is not returned because the caller already holds
+     * it. When the bounded range is exhausted, the returned cursor equals this
+     * value so that pagination continues below the boundary. */
+    bool has_since;
+    const char *since;
 } wf_lex_app_bsky_feed_get_timeline_main_params;
 
 typedef struct wf_lex_app_bsky_feed_get_timeline_main_output {
     bool has_cursor;
     const char *cursor;
+    /** Cursor identifying the newest item in this page. Pass it as since on a
+     * later request to fetch only newer content. */
+    bool has_start_cursor;
+    const char *start_cursor;
     WF_LEX_ARRAY(const wf_lex_app_bsky_feed_defs_feed_view_post *) feed;
 } wf_lex_app_bsky_feed_get_timeline_main_output;
 
@@ -8766,6 +10675,8 @@ typedef struct wf_lex_app_bsky_graph_mute_thread_main_input {
 } wf_lex_app_bsky_graph_mute_thread_main_input;
 
 typedef struct wf_lex_app_bsky_graph_referencelistoptout_main {
+    /** Canonical, DID-based AT URI of the app.bsky.graph.list record from which
+     * the author requests omission. */
     const char *subject;
     const char *created_at;
 } wf_lex_app_bsky_graph_referencelistoptout_main;
@@ -9007,6 +10918,306 @@ typedef struct wf_lex_app_bsky_notification_defs_subject_activity_subscription {
         *activity_subscription;
 } wf_lex_app_bsky_notification_defs_subject_activity_subscription;
 
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_main_params {
+    /** Which notification feed to return. Grouping behavior varies by feed:
+     * notifications about follows might be grouped in 'all' and ungrouped (or
+     * rather, in single-item groups) in 'followers'. */
+    bool has_feed;
+    const char *feed;
+    /** Maximum number of groups to return. */
+    bool has_limit;
+    int64_t limit;
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_app_bsky_notification_get_grouped_notifications_main_params;
+
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_main_output {
+    bool has_cursor;
+    const char *cursor;
+    /** Notification groups or individual notifications, newest first. Clients
+     * should ignore kinds they do not recognize. Grouping behavior depends on
+     * the kind and selected feed. */
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_notification_get_grouped_notifications_group *)
+    groups;
+    bool has_seen_at;
+    const char *seen_at;
+    /** Reusable views referenced by notifications. Views shared across
+     * notifications appear once to avoid duplication. Each group contributes
+     * only its first 10 of each related view to this array. Ex: for a group
+     * containing likes in a post, we might have a large number of likeItem
+     * (e.g., 50) in a group, but only the profile views for the newest 10 items
+     * will be included here. */
+    bool has_related_views;
+    WF_LEX_ARRAY(
+        wf_lex_app_bsky_notification_get_grouped_notifications_main_output_related_views_item_union)
+    related_views;
+} wf_lex_app_bsky_notification_get_grouped_notifications_main_output;
+
+/** Contains common metadata and kind-specific data for a notification group or
+ * individual notification. */
+typedef struct wf_lex_app_bsky_notification_get_grouped_notifications_group {
+    const char *id;
+    bool is_read;
+    const char *indexed_at;
+    int64_t count;
+    wf_lex_app_bsky_notification_get_grouped_notifications_group_kind_union
+        kind;
+} wf_lex_app_bsky_notification_get_grouped_notifications_group;
+
+/** Group of likes by different actors on the same post. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_like_group {
+    const char *post;
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_notification_get_grouped_notifications_like_item
+            *)
+    items;
+} wf_lex_app_bsky_notification_get_grouped_notifications_like_group;
+
+/** One actor who liked the group's post. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_like_item {
+    const char *actor;
+} wf_lex_app_bsky_notification_get_grouped_notifications_like_item;
+
+/** Group of likes by the same actor on different posts. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_group {
+    const char *actor;
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_item
+            *)
+    items;
+} wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_group;
+
+/** One post which was liked by the group's actor. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_item {
+    const char *post;
+} wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_item;
+
+/** Group of reposts by the same actor of different posts. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_group {
+    const char *actor;
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_item
+            *)
+    items;
+} wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_group;
+
+/** One post which was reposted by the group's actor. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_item {
+    const char *post;
+} wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_item;
+
+/** Group of likes by the same actor on different posts via the requesting
+ * account's reposts. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_via_repost_group {
+    const char *actor;
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_via_repost_item
+            *)
+    items;
+} wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_via_repost_group;
+
+/** One post which was liked by the group's actor via the requesting account's
+ * repost. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_via_repost_item {
+    const char *post;
+    const char *via_repost;
+} wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_like_via_repost_item;
+
+/** Group of reposts by the same actor of different posts via the requesting
+ * account's reposts. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_via_repost_group {
+    const char *actor;
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_via_repost_item
+            *)
+    items;
+} wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_via_repost_group;
+
+/** One post which was reposted by the group's actor via the requesting
+ * account's repost. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_via_repost_item {
+    const char *post;
+    const char *via_repost;
+} wf_lex_app_bsky_notification_get_grouped_notifications_multi_post_repost_via_repost_item;
+
+/** Group of reposts by different actors of the same post. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_repost_group {
+    const char *post;
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_notification_get_grouped_notifications_repost_item
+            *)
+    items;
+} wf_lex_app_bsky_notification_get_grouped_notifications_repost_group;
+
+/** One actor who reposted the group's post. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_repost_item {
+    const char *actor;
+} wf_lex_app_bsky_notification_get_grouped_notifications_repost_item;
+
+/** Group of likes by different actors on the same post via the requesting
+ * account's repost. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_like_via_repost_group {
+    const char *post;
+    const char *via_repost;
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_notification_get_grouped_notifications_like_via_repost_item
+            *)
+    items;
+} wf_lex_app_bsky_notification_get_grouped_notifications_like_via_repost_group;
+
+/** One actor who liked the group's post via the requesting account's repost. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_like_via_repost_item {
+    const char *actor;
+} wf_lex_app_bsky_notification_get_grouped_notifications_like_via_repost_item;
+
+/** Group of reposts by different actors of the same post via the requesting
+ * account's repost. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_repost_via_repost_group {
+    const char *post;
+    const char *via_repost;
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_notification_get_grouped_notifications_repost_via_repost_item
+            *)
+    items;
+} wf_lex_app_bsky_notification_get_grouped_notifications_repost_via_repost_group;
+
+/** One actor who reposted the group's post via the requesting account's repost.
+ */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_repost_via_repost_item {
+    const char *actor;
+} wf_lex_app_bsky_notification_get_grouped_notifications_repost_via_repost_item;
+
+/** Group of actors who followed the requesting account. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_follow_group {
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_notification_get_grouped_notifications_follow_item
+            *)
+    items;
+} wf_lex_app_bsky_notification_get_grouped_notifications_follow_group;
+
+/** An actor who followed the requesting account, possibly via a starter pack.
+ */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_follow_item {
+    const char *actor;
+    bool has_starter_pack;
+    const char *starter_pack;
+} wf_lex_app_bsky_notification_get_grouped_notifications_follow_item;
+
+/** Group of new posts by actors the requesting account subscribes to. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_subscribed_post_group {
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_notification_get_grouped_notifications_subscribed_post_item
+            *)
+    items;
+} wf_lex_app_bsky_notification_get_grouped_notifications_subscribed_post_group;
+
+/** One new post by an actor the requesting account subscribes to. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_subscribed_post_item {
+    const char *actor;
+    const char *post;
+    /** The post this one replies to, if it is a reply. */
+    bool has_parent;
+    const char *parent;
+} wf_lex_app_bsky_notification_get_grouped_notifications_subscribed_post_item;
+
+/** Group of likes by different actors on the same feed generator. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_generator_like_group {
+    const char *generator;
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_notification_get_grouped_notifications_generator_like_item
+            *)
+    items;
+} wf_lex_app_bsky_notification_get_grouped_notifications_generator_like_group;
+
+/** One actor who liked the feed generator in the group. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_generator_like_item {
+    const char *actor;
+} wf_lex_app_bsky_notification_get_grouped_notifications_generator_like_item;
+
+/** A reply to a post by the requesting account or to a thread they are
+ * participating in. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_reply_notification {
+    const char *post;
+    const char *parent;
+} wf_lex_app_bsky_notification_get_grouped_notifications_reply_notification;
+
+/** A post quoting a post by the requesting account. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_quote_notification {
+    const char *post;
+    bool has_parent;
+    const char *parent;
+} wf_lex_app_bsky_notification_get_grouped_notifications_quote_notification;
+
+/** A post mentioning the requesting account. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_mention_notification {
+    const char *post;
+    bool has_parent;
+    const char *parent;
+} wf_lex_app_bsky_notification_get_grouped_notifications_mention_notification;
+
+/** An actor followed the requesting account back, possibly via a starter pack.
+ */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_follow_back_notification {
+    const char *actor;
+    bool has_starter_pack;
+    const char *starter_pack;
+} wf_lex_app_bsky_notification_get_grouped_notifications_follow_back_notification;
+
+/** An actor verified the requesting account. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_verified_notification {
+    const char *actor;
+} wf_lex_app_bsky_notification_get_grouped_notifications_verified_notification;
+
+/** A verification of the requesting account was removed. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_unverified_notification {
+    const char *actor;
+} wf_lex_app_bsky_notification_get_grouped_notifications_unverified_notification;
+
+/** An actor joined Bluesky via a starter pack created by the requesting
+ * account. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_starter_pack_joined_notification {
+    const char *actor;
+    const char *starter_pack;
+} wf_lex_app_bsky_notification_get_grouped_notifications_starter_pack_joined_notification;
+
+/** A contact of the requesting account joined Bluesky. */
+typedef struct
+    wf_lex_app_bsky_notification_get_grouped_notifications_contact_match_notification {
+    const char *actor;
+} wf_lex_app_bsky_notification_get_grouped_notifications_contact_match_notification;
+
 typedef struct wf_lex_app_bsky_notification_get_preferences_main_params {
     unsigned char _unused;
 } wf_lex_app_bsky_notification_get_preferences_main_params;
@@ -9016,6 +11227,7 @@ typedef struct wf_lex_app_bsky_notification_get_preferences_main_output {
 } wf_lex_app_bsky_notification_get_preferences_main_output;
 
 typedef struct wf_lex_app_bsky_notification_get_unread_count_main_params {
+    /** Deprecated: this parameter is ignored. */
     bool has_priority;
     bool priority;
     bool has_seen_at;
@@ -9047,10 +11259,12 @@ typedef struct wf_lex_app_bsky_notification_list_notifications_main_params {
     WF_LEX_ARRAY(const char *) reasons;
     bool has_limit;
     int64_t limit;
+    /** Deprecated: this parameter is ignored. */
     bool has_priority;
     bool priority;
     bool has_cursor;
     const char *cursor;
+    /** Deprecated: this parameter is unsupported and will cause an error. */
     bool has_seen_at;
     const char *seen_at;
 } wf_lex_app_bsky_notification_list_notifications_main_params;
@@ -9061,6 +11275,7 @@ typedef struct wf_lex_app_bsky_notification_list_notifications_main_output {
     WF_LEX_ARRAY(
         const wf_lex_app_bsky_notification_list_notifications_notification *)
     notifications;
+    /** Deprecated: this field is no longer populated. */
     bool has_priority;
     bool priority;
     bool has_seen_at;
@@ -9325,6 +11540,677 @@ typedef struct wf_lex_app_bsky_unspecced_defs_age_assurance_event {
     const char *complete_ua;
 } wf_lex_app_bsky_unspecced_defs_age_assurance_event;
 
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_params {
+    /** DID of the account making the request. Omitted for unauthenticated
+     * requests. */
+    bool has_viewer;
+    const char *viewer;
+    bool has_limit;
+    int64_t limit;
+} wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_params;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_output {
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_item
+            *)
+    items;
+    /** Snowflake for this recommendation, use when submitting recommendation
+     * events. */
+    const char *rec_id_str;
+} wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_output;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_item {
+    const char *uri;
+    bool has_feed_context;
+    const char *feed_context;
+} wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_item;
+
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_params {
+    /** Only return apps with this category (exact match). Omit to return all
+     * apps. */
+    bool has_category;
+    const char *category;
+} wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_params;
+
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_output {
+    WF_LEX_ARRAY(const wf_lex_app_bsky_unspecced_get_atmosphere_apps_app_card *)
+    apps;
+} wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_output;
+
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_apps_app_card {
+    bool has_id;
+    const char *id;
+    bool has_title;
+    const char *title;
+    bool has_description;
+    const char *description;
+    /** The app's logo, using its account avatar when available. */
+    bool has_logo;
+    const char *logo;
+    /** The app's banner, using its account banner when available. */
+    bool has_banner;
+    const char *banner;
+    bool has_url;
+    const char *url;
+    bool has_category;
+    const char *category;
+    /** The app's optional Bluesky account profile. Omitted when no profile is
+     * configured or the profile is unavailable. */
+    bool has_profile;
+    const wf_lex_app_bsky_actor_defs_profile_view_detailed *profile;
+} wf_lex_app_bsky_unspecced_get_atmosphere_apps_app_card;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_params {
+    /** DID of the account making the request (not included for
+     * public/unauthenticated queries). */
+    bool has_viewer;
+    const char *viewer;
+    bool has_limit;
+    int64_t limit;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_params;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_output {
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_article
+            *)
+    articles;
+    /** Snowflake for this recommendation, use when submitting recommendation
+     * events. */
+    const char *rec_id_str;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_output;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_article {
+    const char *uri;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_article;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_params {
+    /** DID of the account making the request (not included for
+     * public/unauthenticated queries). */
+    bool has_viewer;
+    const char *viewer;
+    bool has_limit;
+    int64_t limit;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_params;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_output {
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_gallery
+            *)
+    galleries;
+    /** Snowflake for this recommendation, use when submitting recommendation
+     * events. */
+    const char *rec_id_str;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_output;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_gallery {
+    const char *uri;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_gallery;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_params {
+    /** Preferred languages for article and photo gallery recommendations when
+     * their algorithmic recommendations are enabled. Ignored otherwise. */
+    bool has_langs;
+    WF_LEX_ARRAY(const char *) langs;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_params;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_output {
+    bool has_announcement_banner;
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_announcement_banner
+        *announcement_banner;
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_article_list
+        *articles;
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_publication_list
+        *publications;
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_gallery_list
+        *photos;
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_livestream_list
+        *livestreams;
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_app_card *)
+    apps;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_output;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_article_list {
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_article_item
+            *)
+    items;
+    /** Snowflake for this list's recommendation, use when submitting
+     * recommendation events. Omitted when the list is not algorithmically
+     * recommended. */
+    bool has_rec_id_str;
+    const char *rec_id_str;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_article_list;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_publication_list {
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_publication_item
+            *)
+    items;
+    /** Snowflake for this list's recommendation, use when submitting
+     * recommendation events. Omitted when the list is not algorithmically
+     * recommended. */
+    bool has_rec_id_str;
+    const char *rec_id_str;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_publication_list;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_gallery_list {
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_gallery_item
+            *)
+    items;
+    /** Snowflake for this list's recommendation, use when submitting
+     * recommendation events. Omitted when the list is not algorithmically
+     * recommended. */
+    bool has_rec_id_str;
+    const char *rec_id_str;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_gallery_list;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_livestream_list {
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_livestream_item
+            *)
+    items;
+    /** Snowflake for this list's recommendation, use when submitting
+     * recommendation events. Omitted when the list is not algorithmically
+     * recommended. */
+    bool has_rec_id_str;
+    const char *rec_id_str;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_livestream_list;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_article_item {
+    /** Deprecated. Retained for compatibility; always false. */
+    bool featured;
+    /** The Bluesky post associated with the article, as declared by its author.
+     * The referenced post may not be available. */
+    bool has_bsky_post_ref;
+    const wf_lex_com_atproto_repo_strong_ref_main *bsky_post_ref;
+    /** The hydrated Bluesky post associated with the article, as declared by
+     * its author. Omitted when the post is unavailable to the viewer. */
+    bool has_view_bsky_post;
+    const wf_lex_app_bsky_feed_defs_post_view *view_bsky_post;
+    const wf_lex_app_bsky_embed_external_view_article *view;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_article_item;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_publication_item {
+    /** Deprecated. Retained for compatibility; always false. */
+    bool featured;
+    const wf_lex_app_bsky_embed_external_view_article_publication *view;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_publication_item;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_gallery_item {
+    /** Deprecated. Retained for compatibility; always false. */
+    bool featured;
+    const wf_lex_app_bsky_embed_external_view_gallery *view;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_gallery_item;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_livestream_item {
+    /** Deprecated. Retained for compatibility; always false. */
+    bool featured;
+    /** The Bluesky post that announced the livestream, as declared by its
+     * author. The referenced post may not be available. */
+    bool has_bsky_post_ref;
+    const wf_lex_com_atproto_repo_strong_ref_main *bsky_post_ref;
+    /** The hydrated Bluesky post that announced the livestream, as declared by
+     * its author. Omitted when the post is unavailable to the viewer. */
+    bool has_view_bsky_post;
+    const wf_lex_app_bsky_feed_defs_post_view *view_bsky_post;
+    const wf_lex_app_bsky_embed_external_view_livestream *view;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_livestream_item;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_announcement_banner {
+    bool has_id;
+    const char *id;
+    bool has_title;
+    const char *title;
+    bool has_description;
+    const char *description;
+    bool has_url;
+    const char *url;
+    bool has_image;
+    const char *image;
+    bool has_overlay_color;
+    const char *overlay_color;
+    bool has_text_color;
+    const char *text_color;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_announcement_banner;
+
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_app_card {
+    bool has_id;
+    const char *id;
+    bool has_title;
+    const char *title;
+    bool has_description;
+    const char *description;
+    /** The profile avatar when available, otherwise the editorial logo. */
+    bool has_logo;
+    const char *logo;
+    /** The profile banner when available, otherwise the editorial background
+     * image. */
+    bool has_background_image;
+    const char *background_image;
+    /** Deprecated. Retained for compatibility. */
+    bool has_overlay_color;
+    const char *overlay_color;
+    /** Deprecated. Retained for compatibility. */
+    bool has_text_color;
+    const char *text_color;
+    bool has_url;
+    const char *url;
+    bool has_category;
+    const char *category;
+    /** The app's optional Bluesky account profile. Omitted when no profile is
+     * configured or the profile is unavailable. */
+    bool has_profile;
+    const wf_lex_app_bsky_actor_defs_profile_view_detailed *profile;
+} wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_app_card;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_params {
+    bool has_limit;
+    int64_t limit;
+    /** Preferred languages for article recommendations. Overrides the
+     * Accept-Language header when nonempty. */
+    bool has_langs;
+    WF_LEX_ARRAY(const char *) langs;
+} wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_params;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_output {
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_item
+            *)
+    items;
+    /** Snowflake for this recommendation, use when submitting recommendation
+     * events. */
+    const char *rec_id_str;
+} wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_output;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_item {
+    wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_item_view_union
+        view;
+    bool has_feed_context;
+    const char *feed_context;
+} wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_item;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_params {
+    /** Complete DID-based AT-URI of the record, including collection and record
+     * key. */
+    const char *uri;
+    /** Optional CID pinning the exact record version at `uri`. */
+    bool has_cid;
+    const char *cid;
+} wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_params;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output {
+    /** Hydrated view of the record. Present only when the records supply enough
+     * information to populate the required fields. */
+    bool has_view;
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output_view_union
+        view;
+    /** StrongRefs (URI+CID) of the record itself, followed by the dependency
+     * records selected for its collection (a document's publication; a
+     * gallery's items and photos). Index-aligned with `associatedRecords`. */
+    bool has_associated_refs;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_repo_strong_ref_main *)
+    associated_refs;
+    bool has_associated_records;
+    WF_LEX_ARRAY(wf_lex_json) associated_records;
+} wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_input {
+    /** Records to fetch. Results preserve this order, including duplicates. */
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_ref
+            *)
+    records;
+} wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_input;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_output {
+    /** Index-aligned with the input records. Missing or invisible roots produce
+     * empty objects. Visible roots without a supported view still return raw
+     * associations. Each result includes only its own dependencies. */
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_view
+            *)
+    views;
+} wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_output;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_ref {
+    /** Complete DID-based AT-URI of the record, including collection and record
+     * key. */
+    const char *uri;
+    /** Optional CID pinning the exact record version. Omit to fetch the latest
+     * version. Unavailable pins never fall back to latest. */
+    bool has_cid;
+    const char *cid;
+} wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_ref;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_view {
+    /** Hydrated view, present only when the records supply enough information
+     * to populate the required fields. */
+    bool has_view;
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_view_view_union
+        view;
+    /** The selected root followed by its visible latest dependencies: a
+     * document's publication or a gallery's items and photos. Index-aligned
+     * with associatedRecords. */
+    bool has_associated_refs;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_repo_strong_ref_main *)
+    associated_refs;
+    /** Raw record data, index-aligned with associatedRefs. */
+    bool has_associated_records;
+    WF_LEX_ARRAY(wf_lex_json) associated_records;
+} wf_lex_app_bsky_unspecced_get_atmosphere_record_views_record_view;
+
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_params {
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_params;
+
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output {
+    bool has_cursor;
+    const char *cursor;
+    WF_LEX_ARRAY(
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output_feed_item_union)
+    feed;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_record {
+    const char *uri;
+    const char *cid;
+    const char *indexed_at;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_record;
+
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_timeline_viewer_state {
+    bool subscribed;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_viewer_state;
+
+typedef struct wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_item {
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_record
+        *record;
+    const char *collection;
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_viewer_state
+        *viewer_state;
+    /** Collection-specific activity references targeting this item's record.
+     * Article creations with related activity remain standalone; only the
+     * parent item's view is hydrated. */
+    bool has_related_activity;
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_related_group
+            *)
+    related_activity;
+    /** The Bluesky post associated with the rendered article or livestream, as
+     * declared by its author. The referenced post may not be available. */
+    bool has_bsky_post_ref;
+    const wf_lex_com_atproto_repo_strong_ref_main *bsky_post_ref;
+    /** The hydrated Bluesky post associated with the rendered article or
+     * livestream, as declared by its author. Omitted when the post is
+     * unavailable to the viewer. */
+    bool has_view_bsky_post;
+    const wf_lex_app_bsky_feed_defs_post_view *view_bsky_post;
+    bool has_view;
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_item_view_union
+        view;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_item;
+
+/** Activities by one actor in one collection, positioned at the newest group
+ * item. Only the newest item is hydrated. Article creations with related
+ * activity remain standalone. */
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_actor_group {
+    const char *id;
+    const char *collection;
+    const char *indexed_at;
+    const char *actor;
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_item *item;
+    /** All visible group item URIs, including the hydrated item, in
+     * newest-first timeline order. */
+    WF_LEX_ARRAY(const char *) uris;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_actor_group;
+
+/** The shared target of grouped activities, not an activity itself. */
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject {
+    const char *uri;
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_viewer_state
+        *viewer_state;
+    /** The author's declared Bluesky post for the target. The post may be
+     * unavailable. */
+    bool has_bsky_post_ref;
+    const wf_lex_com_atproto_repo_strong_ref_main *bsky_post_ref;
+    /** The hydrated Bluesky post declared by the target's author. Omitted when
+     * the post is unavailable to the viewer. */
+    bool has_view_bsky_post;
+    const wf_lex_app_bsky_feed_defs_post_view *view_bsky_post;
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject_view_union
+        view;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject;
+
+/** An unhydrated group item. Its actor DID is the authority of its record URI.
+ */
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_group_item {
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_record
+        *record;
+    const char *collection;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_group_item;
+
+/** Visible activities in one collection targeting the parent item's record,
+ * without a time window. Contains references and profiles only, not a shared
+ * subject or hydrated action views. Buckets follow newest-first first
+ * appearance. */
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_related_group {
+    const char *collection;
+    /** Visible activity references in newest-first timeline order. Every
+     * activity has the bucket's collection. */
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_group_item
+            *)
+    activities;
+    /** Unique actors in first-appearance order among the bucket's activities.
+     */
+    WF_LEX_ARRAY(const wf_lex_app_bsky_actor_defs_profile_view_basic *) actors;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_related_group;
+
+/** Activities in one collection sharing a target, by at least two distinct
+ * actors, positioned at the newest group item. Article recommendations and
+ * shares group separately across the returned page without a time window.
+ * Article creations are not subject-group items. Publication subscriptions and
+ * gallery favorites retain age-based grouping windows. */
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject_group {
+    const char *id;
+    const char *collection;
+    const char *indexed_at;
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject
+        *subject;
+    /** Visible group items in newest-first timeline order. Every activity has
+     * the group's collection. */
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_group_item
+            *)
+    activities;
+    /** Unique actors in first-appearance order among group items. At least two
+     * distinct actors are required. */
+    WF_LEX_ARRAY(const wf_lex_app_bsky_actor_defs_profile_view_basic *) actors;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_activity_subject_group;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_params {
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_params;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output {
+    bool has_cursor;
+    const char *cursor;
+    /** Activities and activity groups, sorted newest first by indexedAt. Groups
+     * and relatedActivity only contain activities from the same page of
+     * results. Activities by actors unavailable to the viewer are omitted
+     * before grouping. Clients should ignore entry types they do not recognize.
+     */
+    WF_LEX_ARRAY(
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output_feed_item_union)
+    feed;
+    /** Reusable views referenced by feed entries. Views shared across entries
+     * appear once to avoid duplication. Always includes the profile of the
+     * actor of every activityItem and activityActorGroup, plus the profiles of
+     * at most the newest 3 distinct actors in each activitySubjectGroup and in
+     * each collection of an activityItem's relatedActivity. Ex: for a subject
+     * group of 12 recommendations, only the profiles of the 3 newest
+     * recommenders are included; clients can fetch the rest with
+     * app.bsky.actor.getProfiles. */
+    WF_LEX_ARRAY(
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output_related_views_item_union)
+    related_views;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output;
+
+/** A single activity with its hydrated subject. An activity that creates
+ * content, such as publishing an article, is always a standalone item when
+ * other activities on the same page target that content; those activities are
+ * attached as relatedActivity. Activities whose subject is unavailable to the
+ * viewer are omitted from the timeline. */
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_item {
+    const wf_lex_com_atproto_repo_strong_ref_main *ref;
+    /** The collection of the activity record. Ex:
+     * site.standard.graph.recommend. */
+    const char *collection;
+    /** When the activity was indexed. Determines the item's position in the
+     * feed, even when relatedActivity contains newer activities. */
+    const char *indexed_at;
+    const char *actor;
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject
+        *subject;
+    /** All available activities on the same page that target content created by
+     * this activity, newest first. Ex: recommendations of a newly published
+     * article. Only present on activities that create content. Activities
+     * targeting content created on an earlier page appear as their own feed
+     * entries instead. */
+    bool has_related_activity;
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_item_related_activity
+            *)
+    related_activity;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_item;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_item_related_activity {
+    const wf_lex_com_atproto_repo_strong_ref_main *ref;
+    const char *collection;
+    const char *indexed_at;
+    const char *actor;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_item_related_activity;
+
+/** The hydrated content an activity targets. For activities that create
+ * content, such as publishing an article, the subject is the created record
+ * itself. */
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject {
+    /** The record backing the view. Ex: the site.standard.document of an
+     * article. */
+    const wf_lex_com_atproto_repo_strong_ref_main *ref;
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_view_union
+        view;
+    /** The Bluesky post associated with the subject, as declared by its author.
+     * The referenced post may not be available. */
+    bool has_bsky_post_ref;
+    const wf_lex_com_atproto_repo_strong_ref_main *bsky_post_ref;
+    /** The hydrated Bluesky post associated with the subject. Omitted when the
+     * post is unavailable to the viewer. May reflect a newer version of the
+     * post than the CID in bskyPostRef. */
+    bool has_bsky_post_view;
+    const wf_lex_app_bsky_feed_defs_post_view *bsky_post_view;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject;
+
+/** Activities by one actor in one collection close together in time, such as
+ * several articles published by the same author. Activities that create content
+ * with relatedActivity are never grouped. Positioned in the feed at its newest
+ * activity. */
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_actor_group {
+    const char *collection;
+    /** When the group's newest activity was indexed. */
+    const char *indexed_at;
+    const char *actor;
+    /** Hydrated subjects of the group's activities, newest first. Currently
+     * only the newest subject is included; clients can hydrate the rest from
+     * the subject URIs in activities. */
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject
+            *)
+    subjects;
+    /** All activities in the group, newest first. */
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_actor_group_item
+            *)
+    activities;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_actor_group;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_actor_group_item {
+    const wf_lex_com_atproto_repo_strong_ref_main *ref;
+    const char *indexed_at;
+    /** The content the activity targets. Matches ref.uri for activities that
+     * create content. */
+    const char *subject;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_actor_group_item;
+
+/** Activities by at least two actors in one collection targeting the same
+ * subject, such as several recommendations of an article published on an
+ * earlier page. Positioned in the feed at its newest activity. */
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_group {
+    const char *collection;
+    /** When the group's newest activity was indexed. */
+    const char *indexed_at;
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject
+        *subject;
+    /** All activities in the group, newest first. */
+    WF_LEX_ARRAY(
+        const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_group_item
+            *)
+    activities;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_group;
+
+typedef struct
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_group_item {
+    const wf_lex_com_atproto_repo_strong_ref_main *ref;
+    const char *indexed_at;
+    const char *actor;
+} wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_activity_subject_group_item;
+
 typedef struct wf_lex_app_bsky_unspecced_get_config_main_output {
     bool has_check_email_confirmed;
     bool check_email_confirmed;
@@ -9348,6 +12234,10 @@ typedef struct
     wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_main_output {
     WF_LEX_ARRAY(const wf_lex_app_bsky_graph_defs_starter_pack_view *)
     starter_packs;
+    /** Snowflake for this recommendation, use when submitting recommendation
+     * events. */
+    bool has_rec_id_str;
+    const char *rec_id_str;
 } wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_main_output;
 
 typedef struct
@@ -9363,6 +12253,10 @@ typedef struct
 typedef struct
     wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_skeleton_main_output {
     WF_LEX_ARRAY(const char *) starter_packs;
+    /** Snowflake for this recommendation, use when submitting recommendation
+     * events. */
+    bool has_rec_id_str;
+    const char *rec_id_str;
 } wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_skeleton_main_output;
 
 typedef struct
@@ -9480,6 +12374,10 @@ typedef struct wf_lex_app_bsky_unspecced_get_suggested_feeds_main_params {
 
 typedef struct wf_lex_app_bsky_unspecced_get_suggested_feeds_main_output {
     WF_LEX_ARRAY(const wf_lex_app_bsky_feed_defs_generator_view *) feeds;
+    /** Snowflake for this recommendation, use when submitting recommendation
+     * events. */
+    bool has_rec_id_str;
+    const char *rec_id_str;
 } wf_lex_app_bsky_unspecced_get_suggested_feeds_main_output;
 
 typedef struct
@@ -9495,6 +12393,10 @@ typedef struct
 typedef struct
     wf_lex_app_bsky_unspecced_get_suggested_feeds_skeleton_main_output {
     WF_LEX_ARRAY(const char *) feeds;
+    /** Snowflake for this recommendation, use when submitting recommendation
+     * events. */
+    bool has_rec_id_str;
+    const char *rec_id_str;
 } wf_lex_app_bsky_unspecced_get_suggested_feeds_skeleton_main_output;
 
 typedef struct
@@ -9528,6 +12430,10 @@ typedef struct
     wf_lex_app_bsky_unspecced_get_suggested_starter_packs_main_output {
     WF_LEX_ARRAY(const wf_lex_app_bsky_graph_defs_starter_pack_view *)
     starter_packs;
+    /** Snowflake for this recommendation, use when submitting recommendation
+     * events. */
+    bool has_rec_id_str;
+    const char *rec_id_str;
 } wf_lex_app_bsky_unspecced_get_suggested_starter_packs_main_output;
 
 typedef struct
@@ -9543,6 +12449,10 @@ typedef struct
 typedef struct
     wf_lex_app_bsky_unspecced_get_suggested_starter_packs_skeleton_main_output {
     WF_LEX_ARRAY(const char *) starter_packs;
+    /** Snowflake for this recommendation, use when submitting recommendation
+     * events. */
+    bool has_rec_id_str;
+    const char *rec_id_str;
 } wf_lex_app_bsky_unspecced_get_suggested_starter_packs_skeleton_main_output;
 
 typedef struct wf_lex_app_bsky_unspecced_get_suggested_users_main_params {
@@ -11914,6 +14824,24 @@ typedef struct wf_lex_com_atproto_label_query_labels_main_output {
     WF_LEX_ARRAY(const wf_lex_com_atproto_label_defs_label *) labels;
 } wf_lex_com_atproto_label_query_labels_main_output;
 
+typedef struct wf_lex_com_atproto_label_record_main {
+    /** URI of the record, repository (account), or other resource that this
+     * label applies to. Currently only intended for use in the context of
+     * atproto spaces. */
+    const char *uri;
+    /** Optionally, CID specifying the specific version of 'uri' resource this
+     * label applies to. */
+    bool has_cid;
+    const char *cid;
+    /** The short string name of the value or type of this label. */
+    const char *val;
+    /** Timestamp when this label was created. */
+    const char *cts;
+    /** Timestamp at which this label expires (no longer applies). */
+    bool has_exp;
+    const char *exp;
+} wf_lex_com_atproto_label_record_main;
+
 typedef struct wf_lex_com_atproto_label_subscribe_labels_labels {
     int64_t seq;
     WF_LEX_ARRAY(const wf_lex_com_atproto_label_defs_label *) labels;
@@ -11944,6 +14872,88 @@ typedef struct wf_lex_com_atproto_lexicon_schema_main {
      * current atproto/Lexicon schema system. */
     int64_t lexicon;
 } wf_lex_com_atproto_lexicon_schema_main;
+
+typedef struct wf_lex_com_atproto_managedspace_check_access_main_params {
+    const char *space;
+    bool has_repo;
+    const char *repo;
+    /** OAuth client ID of the requesting app, if attested. */
+    bool has_client_id;
+    const char *client_id;
+} wf_lex_com_atproto_managedspace_check_access_main_params;
+
+typedef struct wf_lex_com_atproto_managedspace_check_access_main_output {
+    bool read;
+    bool write;
+} wf_lex_com_atproto_managedspace_check_access_main_output;
+
+/** Space policy that delegates access decisions to an external app through
+ * checkAccess. */
+typedef struct wf_lex_com_atproto_managedspace_policy_main {
+    /** The `did#serviceId` reference of the managing app. */
+    const char *managing_app;
+    /** Publish the policy as a com.atproto.space.policy record in the space. */
+    bool has_publish_policy;
+    bool publish_policy;
+} wf_lex_com_atproto_managedspace_policy_main;
+
+typedef struct wf_lex_com_atproto_memberspace_defs_member {
+    const char *did;
+    bool read;
+    bool write;
+} wf_lex_com_atproto_memberspace_defs_member;
+
+typedef struct wf_lex_com_atproto_memberspace_list_members_main_params {
+    const char *space;
+    bool has_limit;
+    int64_t limit;
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_com_atproto_memberspace_list_members_main_params;
+
+typedef struct wf_lex_com_atproto_memberspace_list_members_main_output {
+    bool has_cursor;
+    const char *cursor;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_memberspace_defs_member *) members;
+} wf_lex_com_atproto_memberspace_list_members_main_output;
+
+typedef struct wf_lex_com_atproto_memberspace_member_main {
+    bool read;
+    bool write;
+} wf_lex_com_atproto_memberspace_member_main;
+
+/** Space policy that grants access based on a member list. */
+typedef struct wf_lex_com_atproto_memberspace_policy_main {
+    /** If true, anyone may read the space. Otherwise, only members with read
+     * access. */
+    bool has_public_read;
+    bool public_read;
+    /** If true, any account's writes are tracked in the writer set, except
+     * members without write access. Otherwise, only members with write access.
+     */
+    bool has_public_write;
+    bool public_write;
+    /** If set, only these apps (by OAuth client ID) may read the space. */
+    bool has_allowed_apps;
+    WF_LEX_ARRAY(const char *) allowed_apps;
+    /** Publish the policy as a com.atproto.space.policy record in the space. */
+    bool has_publish_policy;
+    bool publish_policy;
+    /** Publish the member list as com.atproto.memberspace.member records in the
+     * space. */
+    bool has_publish_members;
+    bool publish_members;
+} wf_lex_com_atproto_memberspace_policy_main;
+
+typedef struct wf_lex_com_atproto_memberspace_put_members_main_input {
+    const char *space;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_memberspace_defs_member *) members;
+} wf_lex_com_atproto_memberspace_put_members_main_input;
+
+typedef struct wf_lex_com_atproto_memberspace_remove_members_main_input {
+    const char *space;
+    WF_LEX_ARRAY(const char *) dids;
+} wf_lex_com_atproto_memberspace_remove_members_main_input;
 
 typedef struct wf_lex_com_atproto_moderation_create_report_main_input {
     /** Indicates the broad category of violation the report is for. */
@@ -11977,6 +14987,12 @@ typedef struct wf_lex_com_atproto_moderation_create_report_mod_tool {
     bool has_meta;
     wf_lex_json meta;
 } wf_lex_com_atproto_moderation_create_report_mod_tool;
+
+/** Space policy for personal data that only the space authority and authorized
+ * apps can read, such as bookmarks or drafts. */
+typedef struct wf_lex_com_atproto_personalspace_policy_main {
+    unsigned char _unused;
+} wf_lex_com_atproto_personalspace_policy_main;
 
 typedef struct wf_lex_com_atproto_repo_apply_writes_main_input {
     /** The handle or DID of the repo (aka, current account). */
@@ -12521,6 +15537,17 @@ typedef struct wf_lex_com_atproto_server_request_password_reset_main_input {
     const char *email;
 } wf_lex_com_atproto_server_request_password_reset_main_input;
 
+typedef struct wf_lex_com_atproto_server_reserve_kem_key_main_input {
+    /** The DID to reserve a key for. */
+    bool has_did;
+    const char *did;
+} wf_lex_com_atproto_server_reserve_kem_key_main_input;
+
+typedef struct wf_lex_com_atproto_server_reserve_kem_key_main_output {
+    /** The public key for the reserved KEM key, in did:key serialization. */
+    const char *kem_key;
+} wf_lex_com_atproto_server_reserve_kem_key_main_output;
+
 typedef struct wf_lex_com_atproto_server_reserve_signing_key_main_input {
     /** The DID to reserve a key for. */
     bool has_did;
@@ -12551,6 +15578,476 @@ typedef struct wf_lex_com_atproto_server_update_email_main_input {
     bool has_token;
     const char *token;
 } wf_lex_com_atproto_server_update_email_main_input;
+
+typedef struct wf_lex_com_atproto_space_apply_writes_main_input {
+    const char *space;
+    const char *repo;
+    /** Can be set to 'false' to skip Lexicon schema validation of record data
+     * across all operations, 'true' to require it, or leave unset to validate
+     * only for known Lexicons. */
+    bool has_validate;
+    bool validate;
+    WF_LEX_ARRAY(
+        wf_lex_com_atproto_space_apply_writes_main_input_writes_item_union)
+    writes;
+} wf_lex_com_atproto_space_apply_writes_main_input;
+
+typedef struct wf_lex_com_atproto_space_apply_writes_main_output {
+    bool has_results;
+    WF_LEX_ARRAY(
+        wf_lex_com_atproto_space_apply_writes_main_output_results_item_union)
+    results;
+} wf_lex_com_atproto_space_apply_writes_main_output;
+
+/** Operation which creates a new record. */
+typedef struct wf_lex_com_atproto_space_apply_writes_create {
+    const char *collection;
+    bool has_rkey;
+    const char *rkey;
+    wf_lex_json value;
+} wf_lex_com_atproto_space_apply_writes_create;
+
+/** Operation which updates an existing record. */
+typedef struct wf_lex_com_atproto_space_apply_writes_update {
+    const char *collection;
+    const char *rkey;
+    wf_lex_json value;
+} wf_lex_com_atproto_space_apply_writes_update;
+
+/** Operation which deletes an existing record. */
+typedef struct wf_lex_com_atproto_space_apply_writes_delete {
+    const char *collection;
+    const char *rkey;
+} wf_lex_com_atproto_space_apply_writes_delete;
+
+typedef struct wf_lex_com_atproto_space_apply_writes_create_result {
+    const char *uri;
+    const char *cid;
+    bool has_validation_status;
+    const char *validation_status;
+} wf_lex_com_atproto_space_apply_writes_create_result;
+
+typedef struct wf_lex_com_atproto_space_apply_writes_update_result {
+    const char *uri;
+    const char *cid;
+    bool has_validation_status;
+    const char *validation_status;
+} wf_lex_com_atproto_space_apply_writes_update_result;
+
+typedef struct wf_lex_com_atproto_space_apply_writes_delete_result {
+    unsigned char _unused;
+} wf_lex_com_atproto_space_apply_writes_delete_result;
+
+typedef struct wf_lex_com_atproto_space_authorize_space_sync_main_input {
+    const char *space;
+    /** P-256 did:key that the credential is bound to. */
+    const char *credential_key;
+    /** Obtained from getDelegationToken. */
+    bool has_delegation_token;
+    const char *delegation_token;
+    bool has_client_attestation;
+    const char *client_attestation;
+    /** Register an endpoint to be notified of updates to the space via
+     * notifySpaceUpdate. The registration stays active while this credential is
+     * valid. After it expires, the endpoint receives only a prompt to
+     * reauthorize, or notice of the space's deletion. */
+    bool has_notify;
+    const wf_lex_com_atproto_space_authorize_space_sync_notify *notify;
+} wf_lex_com_atproto_space_authorize_space_sync_main_input;
+
+typedef struct wf_lex_com_atproto_space_authorize_space_sync_main_output {
+    const char *credential;
+    /** The space's current revision. Omitted before the space's first update.
+     */
+    bool has_space_rev;
+    const char *space_rev;
+} wf_lex_com_atproto_space_authorize_space_sync_main_output;
+
+typedef struct wf_lex_com_atproto_space_authorize_space_sync_notify {
+    /** Base HTTPS URL that notification methods are called against. */
+    const char *endpoint;
+    /** Opaque secret, included in the body of each request to the endpoint. The
+     * endpoint and token together identify the registration, so the token
+     * should stay the same across authorizations. */
+    const char *token;
+} wf_lex_com_atproto_space_authorize_space_sync_notify;
+
+typedef struct wf_lex_com_atproto_space_clear_records_main_input {
+    const char *space;
+    const char *repo;
+} wf_lex_com_atproto_space_clear_records_main_input;
+
+typedef struct wf_lex_com_atproto_space_clear_records_main_output {
+    unsigned char _unused;
+} wf_lex_com_atproto_space_clear_records_main_output;
+
+typedef struct wf_lex_com_atproto_space_confirm_registration_main_input {
+    const char *space;
+    const char *token;
+    const char *challenge;
+} wf_lex_com_atproto_space_confirm_registration_main_input;
+
+typedef struct wf_lex_com_atproto_space_confirm_registration_main_output {
+    const char *challenge;
+} wf_lex_com_atproto_space_confirm_registration_main_output;
+
+typedef struct wf_lex_com_atproto_space_create_record_main_input {
+    const char *space;
+    const char *repo;
+    const char *collection;
+    bool has_rkey;
+    const char *rkey;
+    /** Can be set to 'false' to skip Lexicon schema validation of record data,
+     * 'true' to require it, or leave unset to validate only for known Lexicons.
+     */
+    bool has_validate;
+    bool validate;
+    /** The record itself. Must contain a $type field. */
+    wf_lex_json record;
+} wf_lex_com_atproto_space_create_record_main_input;
+
+typedef struct wf_lex_com_atproto_space_create_record_main_output {
+    const char *uri;
+    const char *cid;
+    bool has_validation_status;
+    const char *validation_status;
+} wf_lex_com_atproto_space_create_record_main_output;
+
+typedef struct wf_lex_com_atproto_space_create_space_main_input {
+    const char *space_type;
+    /** Space key. Generated as a TID if not provided. */
+    bool has_skey;
+    const char *skey;
+    /** PDSes must support all of the listed policies. Other space hosts may
+     * support only some of them, and any host may support policies beyond those
+     * listed. */
+    wf_lex_com_atproto_space_create_space_main_input_policy_union policy;
+} wf_lex_com_atproto_space_create_space_main_input;
+
+typedef struct wf_lex_com_atproto_space_create_space_main_output {
+    const char *space;
+} wf_lex_com_atproto_space_create_space_main_output;
+
+/** Commit to the current state of a space repo. Not signed; authenticated by
+ * the repo host with a MAC instead. */
+typedef struct wf_lex_com_atproto_space_defs_commit {
+    /** Commit format version, currently 1. */
+    int64_t ver;
+    const char *repo;
+    const char *space;
+    const char *rev;
+    /** SHA-256 digest of the repo's LtHash state. */
+    wf_lex_bytes data;
+} wf_lex_com_atproto_space_defs_commit;
+
+/** A repo in the space advanced to a new revision. */
+typedef struct wf_lex_com_atproto_space_defs_repo_write {
+    const char *repo;
+    const char *repo_rev;
+    /** SHA-256 digest of the repo's LtHash state. */
+    wf_lex_bytes data;
+    /** The space revision at which this update was sequenced. */
+    const char *space_rev;
+    /** The space revision before this update, if any. Set in notifySpaceUpdate,
+     * where a gap indicates missed notifications, which can be recovered with
+     * listWriters. */
+    bool has_prev_space_rev;
+    const char *prev_space_rev;
+} wf_lex_com_atproto_space_defs_repo_write;
+
+/** A repo was removed from the writer set. */
+typedef struct wf_lex_com_atproto_space_defs_repo_removed {
+    const char *repo;
+    /** The space revision at which this update was sequenced. */
+    const char *space_rev;
+    /** The space revision before this update, if any. Set in notifySpaceUpdate,
+     * where a gap indicates missed notifications, which can be recovered with
+     * listWriters. */
+    bool has_prev_space_rev;
+    const char *prev_space_rev;
+} wf_lex_com_atproto_space_defs_repo_removed;
+
+typedef struct wf_lex_com_atproto_space_delete_record_main_input {
+    const char *space;
+    const char *repo;
+    const char *collection;
+    const char *rkey;
+} wf_lex_com_atproto_space_delete_record_main_input;
+
+typedef struct wf_lex_com_atproto_space_delete_record_main_output {
+    unsigned char _unused;
+} wf_lex_com_atproto_space_delete_record_main_output;
+
+typedef struct wf_lex_com_atproto_space_delete_space_main_input {
+    const char *space;
+} wf_lex_com_atproto_space_delete_space_main_input;
+
+typedef struct wf_lex_com_atproto_space_export_space_meta_main_params {
+    const char *space;
+} wf_lex_com_atproto_space_export_space_meta_main_params;
+
+typedef struct wf_lex_com_atproto_space_get_blob_main_params {
+    const char *space;
+    const char *repo;
+    const char *cid;
+} wf_lex_com_atproto_space_get_blob_main_params;
+
+typedef struct wf_lex_com_atproto_space_get_delegation_token_main_params {
+    const char *space;
+} wf_lex_com_atproto_space_get_delegation_token_main_params;
+
+typedef struct wf_lex_com_atproto_space_get_delegation_token_main_output {
+    const char *token;
+} wf_lex_com_atproto_space_get_delegation_token_main_output;
+
+typedef struct wf_lex_com_atproto_space_get_latest_commit_main_params {
+    const char *space;
+    const char *repo;
+} wf_lex_com_atproto_space_get_latest_commit_main_params;
+
+typedef struct wf_lex_com_atproto_space_get_latest_commit_main_output {
+    const wf_lex_com_atproto_space_defs_commit *commit;
+} wf_lex_com_atproto_space_get_latest_commit_main_output;
+
+typedef struct wf_lex_com_atproto_space_get_record_main_params {
+    const char *space;
+    const char *repo;
+    const char *collection;
+    const char *rkey;
+} wf_lex_com_atproto_space_get_record_main_params;
+
+typedef struct wf_lex_com_atproto_space_get_record_main_output {
+    const char *uri;
+    const char *cid;
+    wf_lex_json value;
+} wf_lex_com_atproto_space_get_record_main_output;
+
+typedef struct wf_lex_com_atproto_space_get_repo_main_params {
+    const char *space;
+    const char *repo;
+} wf_lex_com_atproto_space_get_repo_main_params;
+
+typedef struct wf_lex_com_atproto_space_get_space_main_params {
+    const char *space;
+} wf_lex_com_atproto_space_get_space_main_params;
+
+typedef struct wf_lex_com_atproto_space_get_space_main_output {
+    const char *space;
+    /** PDSes must support all of the listed policies. Other space hosts may
+     * support only some of them, and any host may support policies beyond those
+     * listed. */
+    wf_lex_com_atproto_space_get_space_main_output_policy_union policy;
+} wf_lex_com_atproto_space_get_space_main_output;
+
+typedef struct wf_lex_com_atproto_space_list_blobs_main_params {
+    const char *space;
+    const char *repo;
+    bool has_limit;
+    int64_t limit;
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_com_atproto_space_list_blobs_main_params;
+
+typedef struct wf_lex_com_atproto_space_list_blobs_main_output {
+    bool has_cursor;
+    const char *cursor;
+    WF_LEX_ARRAY(const char *) cids;
+} wf_lex_com_atproto_space_list_blobs_main_output;
+
+typedef struct wf_lex_com_atproto_space_list_records_main_params {
+    const char *space;
+    const char *repo;
+    /** If omitted, lists records across all collections. */
+    bool has_collection;
+    const char *collection;
+    bool has_limit;
+    int64_t limit;
+    bool has_cursor;
+    const char *cursor;
+    bool has_exclude_values;
+    bool exclude_values;
+} wf_lex_com_atproto_space_list_records_main_params;
+
+typedef struct wf_lex_com_atproto_space_list_records_main_output {
+    bool has_cursor;
+    const char *cursor;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_space_list_records_record *) records;
+} wf_lex_com_atproto_space_list_records_main_output;
+
+typedef struct wf_lex_com_atproto_space_list_records_record {
+    const char *collection;
+    const char *rkey;
+    const char *cid;
+    bool has_value;
+    wf_lex_json value;
+} wf_lex_com_atproto_space_list_records_record;
+
+typedef struct wf_lex_com_atproto_space_list_repo_ops_main_params {
+    const char *space;
+    const char *repo;
+    bool has_since;
+    const char *since;
+    bool has_limit;
+    int64_t limit;
+    bool has_cursor;
+    const char *cursor;
+    bool has_exclude_values;
+    bool exclude_values;
+} wf_lex_com_atproto_space_list_repo_ops_main_params;
+
+typedef struct wf_lex_com_atproto_space_list_repo_ops_main_output {
+    WF_LEX_ARRAY(const wf_lex_com_atproto_space_list_repo_ops_op_entry *) ops;
+    /** The repo's current commit. A syncer compares it against its own set hash
+     * once it has applied the last page, which has no cursor. */
+    const wf_lex_com_atproto_space_defs_commit *commit;
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_com_atproto_space_list_repo_ops_main_output;
+
+/** Operations that share a rev were applied in the same commit. */
+typedef struct wf_lex_com_atproto_space_list_repo_ops_op_entry {
+    const char *rev;
+    const char *collection;
+    const char *rkey;
+    /** CID of the record after the operation. Null for deletes. */
+    const char *cid;
+    /** CID of the record before the operation. Null for creates. */
+    const char *prev;
+    /** Omitted for deletes, if excludeValues is set, or if the record has since
+     * changed. */
+    bool has_value;
+    wf_lex_json value;
+} wf_lex_com_atproto_space_list_repo_ops_op_entry;
+
+typedef struct wf_lex_com_atproto_space_list_spaces_main_params {
+    /** Filter to spaces with this DID as their authority. */
+    bool has_space_did;
+    const char *space_did;
+    bool has_space_type;
+    const char *space_type;
+    bool has_limit;
+    int64_t limit;
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_com_atproto_space_list_spaces_main_params;
+
+typedef struct wf_lex_com_atproto_space_list_spaces_main_output {
+    bool has_cursor;
+    const char *cursor;
+    WF_LEX_ARRAY(const wf_lex_com_atproto_space_list_spaces_space_view *)
+    spaces;
+} wf_lex_com_atproto_space_list_spaces_main_output;
+
+typedef struct wf_lex_com_atproto_space_list_spaces_space_view {
+    const char *space;
+    /** The current revision of the account's repo in the space, if it has one.
+     */
+    bool has_repo_rev;
+    const char *repo_rev;
+    /** The current commit data of the account's repo in the space, if it has
+     * one. */
+    bool has_data;
+    wf_lex_bytes data;
+    /** The current revision of the space. Only included if the account is the
+     * space's authority. */
+    bool has_space_rev;
+    const char *space_rev;
+} wf_lex_com_atproto_space_list_spaces_space_view;
+
+typedef struct wf_lex_com_atproto_space_list_writers_main_params {
+    const char *space;
+    bool has_limit;
+    int64_t limit;
+    /** Return repos updated after this space revision. Removed repos may be
+     * garbage collected after 72 hrs, so a syncer whose last seen space
+     * revision is older should list the whole writer set instead. */
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_com_atproto_space_list_writers_main_params;
+
+typedef struct wf_lex_com_atproto_space_list_writers_main_output {
+    /** The latest update to each repo, ordered by spaceRev, ascending.
+     * prevSpaceRev is not set. */
+    WF_LEX_ARRAY(
+        wf_lex_com_atproto_space_list_writers_main_output_repos_item_union)
+    repos;
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_com_atproto_space_list_writers_main_output;
+
+typedef struct wf_lex_com_atproto_space_notify_credentials_revoked_main_input {
+    const char *space;
+    /** The IDs (jti) of the revoked credentials. */
+    WF_LEX_ARRAY(const char *) credentials;
+} wf_lex_com_atproto_space_notify_credentials_revoked_main_input;
+
+typedef struct wf_lex_com_atproto_space_notify_repo_update_main_input {
+    const char *space;
+    const char *repo;
+    const char *repo_rev;
+    /** SHA-256 digest of the repo's LtHash state. */
+    wf_lex_bytes data;
+} wf_lex_com_atproto_space_notify_repo_update_main_input;
+
+typedef struct wf_lex_com_atproto_space_notify_space_update_main_input {
+    const char *space;
+    /** The token the endpoint was registered with. */
+    const char *token;
+    wf_lex_com_atproto_space_notify_space_update_main_input_update_union update;
+} wf_lex_com_atproto_space_notify_space_update_main_input;
+
+/** The space has been deleted. Confirm with authorizeSpaceSync before dropping
+ * its data. */
+typedef struct wf_lex_com_atproto_space_notify_space_update_space_deleted {
+    unsigned char _unused;
+} wf_lex_com_atproto_space_notify_space_update_space_deleted;
+
+/** The endpoint's registration has expired. Sent in place of the first update
+ * after expiry. Call authorizeSpaceSync to keep receiving notifications. */
+typedef struct
+    wf_lex_com_atproto_space_notify_space_update_registration_expired {
+    const char *space_rev;
+} wf_lex_com_atproto_space_notify_space_update_registration_expired;
+
+typedef struct wf_lex_com_atproto_space_policy_main {
+    /** PDSes must support all of the listed policies. Other space hosts may
+     * support only some of them, and any host may support policies beyond those
+     * listed. */
+    wf_lex_com_atproto_space_policy_main_policy_union policy;
+} wf_lex_com_atproto_space_policy_main;
+
+typedef struct wf_lex_com_atproto_space_put_record_main_input {
+    const char *space;
+    const char *repo;
+    const char *collection;
+    const char *rkey;
+    /** Can be set to 'false' to skip Lexicon schema validation of record data,
+     * 'true' to require it, or leave unset to validate only for known Lexicons.
+     */
+    bool has_validate;
+    bool validate;
+    wf_lex_json record;
+} wf_lex_com_atproto_space_put_record_main_input;
+
+typedef struct wf_lex_com_atproto_space_put_record_main_output {
+    const char *uri;
+    const char *cid;
+    bool has_validation_status;
+    const char *validation_status;
+} wf_lex_com_atproto_space_put_record_main_output;
+
+typedef struct wf_lex_com_atproto_space_remove_writer_main_input {
+    const char *space;
+    const char *repo;
+} wf_lex_com_atproto_space_remove_writer_main_input;
+
+typedef struct wf_lex_com_atproto_space_update_space_main_input {
+    const char *space;
+    /** PDSes must support all of the listed policies. Other space hosts may
+     * support only some of them, and any host may support policies beyond those
+     * listed. */
+    wf_lex_com_atproto_space_update_space_main_input_policy_union policy;
+} wf_lex_com_atproto_space_update_space_main_input;
 
 typedef struct wf_lex_com_atproto_sync_get_blob_main_params {
     /** The DID of the account. */
@@ -12977,11 +16474,6 @@ typedef struct wf_lex_com_germnetwork_declaration_message_me {
 
 typedef struct wf_lex_internal_bsky_actor_get_profiles_main_params {
     WF_LEX_ARRAY(const char *) dids;
-    /** DID of the account on whose behalf the request is made (not included for
-     * public/unauthenticated requests). Used for viewer-relative state,
-     * including social proof. */
-    bool has_viewer;
-    const char *viewer;
     /** DIDs to hydrate social proof (known followers) for. DIDs not also
      * present in `dids` are ignored. */
     bool has_social_proof;
@@ -12997,46 +16489,362 @@ typedef struct wf_lex_internal_bsky_actor_get_profiles_main_output {
     profiles;
 } wf_lex_internal_bsky_actor_get_profiles_main_output;
 
-typedef struct wf_lex_site_standard_document_contributor {
-    const char *did;
-    bool has_display_name;
-    const char *display_name;
-    bool has_role;
-    const char *role;
-} wf_lex_site_standard_document_contributor;
+typedef struct wf_lex_internal_bsky_feed_get_posts_main_params {
+    /** List of post AT-URIs to return hydrated views for. */
+    WF_LEX_ARRAY(const char *) uris;
+    /** Include taken-down posts in the response rather than omitting them. For
+     * service-to-service moderation use only. */
+    bool has_include_takedowns;
+    bool include_takedowns;
+    /** Include quoted posts even when the quoting and quoted authors block each
+     * other, rather than replacing them with a blocked embed. For
+     * service-to-service moderation use only. */
+    bool has_include3p_blocks;
+    bool include3p_blocks;
+} wf_lex_internal_bsky_feed_get_posts_main_params;
 
-typedef struct wf_lex_site_standard_document_main {
-    /** Strong reference to a Bluesky post. Useful to keep track of comments
-     * off-platform. */
-    bool has_bsky_post_ref;
-    const wf_lex_com_atproto_repo_strong_ref_main *bsky_post_ref;
-    /** Open union used to define the record's content. Each entry must specify
-     * a $type and may be extended with other lexicons to support additional
-     * content formats. */
-    bool has_content;
-    wf_lex_site_standard_document_main_content_union content;
-    bool has_contributors;
-    WF_LEX_ARRAY(const wf_lex_site_standard_document_contributor *)
-    contributors;
-    /** Image to used for thumbnail or cover image. Less than 1MB is size. */
-    bool has_cover_image;
-    wf_lex_blob cover_image;
-    /** A brief description or excerpt from the document. */
+typedef struct wf_lex_internal_bsky_feed_get_posts_main_output {
+    WF_LEX_ARRAY(const wf_lex_app_bsky_feed_defs_post_view *) posts;
+} wf_lex_internal_bsky_feed_get_posts_main_output;
+
+typedef struct wf_lex_internal_pds_check_spaces_migration_main_input {
+    const char *did;
+} wf_lex_internal_pds_check_spaces_migration_main_input;
+
+typedef struct wf_lex_internal_pds_check_spaces_migration_main_output {
+    const char *did;
+    /** Whether the account's store is at the latest schema. */
+    bool store_migrated;
+    /** The public key of the account's KEM keypair, as a did:key, if it holds
+     * one. */
+    bool has_kem_key;
+    const char *kem_key;
+    /** Whether the account's DID document lists its KEM key. */
+    bool kem_published;
+    /** Why this PDS cannot publish the KEM key, if it cannot. */
+    bool has_unpublishable_reason;
+    const char *unpublishable_reason;
+    /** What is recorded of the KEM key, after any correction. */
+    bool has_recorded_kem_key_state;
+    const char *recorded_kem_key_state;
+} wf_lex_internal_pds_check_spaces_migration_main_output;
+
+typedef struct wf_lex_internal_pds_complete_spaces_migration_main_input {
+    const char *did;
+} wf_lex_internal_pds_complete_spaces_migration_main_input;
+
+typedef struct wf_lex_internal_pds_complete_spaces_migration_main_output {
+    unsigned char _unused;
+} wf_lex_internal_pds_complete_spaces_migration_main_output;
+
+typedef struct wf_lex_internal_pds_prepare_spaces_migration_main_input {
+    const char *did;
+} wf_lex_internal_pds_prepare_spaces_migration_main_input;
+
+typedef struct wf_lex_internal_pds_prepare_spaces_migration_main_output {
+    /** The public key of the account's KEM keypair, as a did:key. */
+    const char *kem_key;
+    /** The account's repo signing key, as a did:key. The DID document must name
+     * it for the caller to publish. */
+    const char *signing_key;
+} wf_lex_internal_pds_prepare_spaces_migration_main_output;
+
+typedef struct wf_lex_internal_pds_recount_spaces_migration_main_input {
+    /** Overwrite the stats with the recount. */
+    bool has_fix;
+    bool fix;
+} wf_lex_internal_pds_recount_spaces_migration_main_input;
+
+typedef struct wf_lex_internal_pds_recount_spaces_migration_main_output {
+    /** The stats as stored, before any fix. */
+    const wf_lex_internal_pds_recount_spaces_migration_stats *stored;
+    const wf_lex_internal_pds_recount_spaces_migration_stats *recounted;
+    /** Whether the stats were overwritten with the recount. */
+    bool fixed;
+} wf_lex_internal_pds_recount_spaces_migration_main_output;
+
+typedef struct wf_lex_internal_pds_recount_spaces_migration_stats {
+    int64_t total;
+    int64_t stores_migrated;
+    int64_t keys_published;
+    int64_t unpublishable;
+    int64_t deactivated;
+    int64_t failing;
+    int64_t sweep_failing;
+} wf_lex_internal_pds_recount_spaces_migration_stats;
+
+/** A display slot containing available issuance-based badges and which one (if
+ * any) is currently selected. */
+typedef struct wf_lex_place_stream_badge_defs_badge_slot {
+    /** The currently selected badge in this slot, if any. */
+    bool has_selected;
+    const wf_lex_place_stream_badge_defs_badge_issuance_view *selected;
+    /** All badges available for this slot. */
+    WF_LEX_ARRAY(const wf_lex_place_stream_badge_defs_badge_issuance_view *)
+    available;
+} wf_lex_place_stream_badge_defs_badge_slot;
+
+/** View of a badge record, with fields resolved for display. If the DID in
+ * issuer is not the current streamplace node, the signature field shall be
+ * required. */
+typedef struct wf_lex_place_stream_badge_defs_badge_view {
+    /** Display name from the badge definition. */
+    bool has_name;
+    const char *name;
+    /** DID of the badge issuer. */
+    const char *issuer;
+    /** Resolved image URL for the badge icon. */
+    bool has_image_url;
+    const char *image_url;
+    const char *badge_type;
+    /** DID of the badge recipient. */
+    const char *recipient;
+    /** TODO: Cryptographic signature of the badge (of a place.stream.key). */
+    bool has_signature;
+    const char *signature;
+    /** Description from the badge definition. */
     bool has_description;
     const char *description;
-    /** Self-label values for this post. Effectively content warnings. */
-    bool has_labels;
-    wf_lex_site_standard_document_main_labels_union labels;
-    /** Array of values describing relationships between this document and
-     * external resources */
-    bool has_links;
-    wf_lex_site_standard_document_main_links_union links;
+} wf_lex_place_stream_badge_defs_badge_view;
+
+/** A resolved view of a badge issuance, including def fields for display. */
+typedef struct wf_lex_place_stream_badge_defs_badge_issuance_view {
+    /** Display name from the badge definition. */
+    bool has_name;
+    const char *name;
+    /** DID of the badge issuer. */
+    const char *issuer;
+    /** Resolved image URL for the badge icon. */
+    bool has_image_url;
+    const char *image_url;
+    /** Whether this badge is currently in the user's chat profile selection. */
+    bool has_selected;
+    bool selected;
+    const char *badge_type;
+    /** Description from the badge definition. */
+    bool has_description;
+    const char *description;
+    /** CID of the place.stream.badge.issuance record. */
+    bool has_issuance_cid;
+    const char *issuance_cid;
+    /** AT URI of the place.stream.badge.issuance record. */
+    const char *issuance_uri;
+} wf_lex_place_stream_badge_defs_badge_issuance_view;
+
+typedef struct wf_lex_place_stream_chat_defs_message_view {
+    const char *cid;
+    const char *uri;
+    const wf_lex_app_bsky_actor_defs_profile_view_basic *author;
+    /** Up to 3 badge tokens to display with the message. First badge is
+     * server-controlled, remaining badges are user-settable. Tokens are looked
+     * up in badges.json for display info. */
+    bool has_badges;
+    WF_LEX_ARRAY(const wf_lex_place_stream_badge_defs_badge_view *) badges;
+    wf_lex_json record;
+    /** If true, this message has been deleted or labeled and should be cleared
+     * from the cache */
+    bool has_deleted;
+    bool deleted;
+    bool has_reply_to;
+    wf_lex_place_stream_chat_defs_message_view_reply_to_union reply_to;
+    const char *indexed_at;
+    bool has_chat_profile;
+    const wf_lex_place_stream_chat_profile_main *chat_profile;
+} wf_lex_place_stream_chat_defs_message_view;
+
+/** View of a pinned chat record with hydrated message data. */
+typedef struct wf_lex_place_stream_chat_defs_pinned_record_view {
+    const char *cid;
+    const char *uri;
+    const wf_lex_place_stream_chat_pinned_record_main *record;
+    bool has_message;
+    const wf_lex_place_stream_chat_defs_message_view *message;
+    bool has_pinned_by;
+    const wf_lex_place_stream_chat_profile_main *pinned_by;
+    const char *indexed_at;
+} wf_lex_place_stream_chat_defs_pinned_record_view;
+
+typedef struct wf_lex_place_stream_chat_pinned_record_main {
+    /** DID of the user who pinned the message. */
+    bool has_pinned_by;
+    const char *pinned_by;
+    /** When this pin was created. */
+    const char *created_at;
+    /** Optional expiration time. If set, the pin is considered inactive after
+     * this time. */
+    bool has_expires_at;
+    const char *expires_at;
+    /** AT-URI of the pinned chat message. */
+    const char *pinned_message;
+} wf_lex_place_stream_chat_pinned_record_main;
+
+typedef struct wf_lex_place_stream_chat_profile_main {
+    bool has_color;
+    const wf_lex_place_stream_chat_profile_color *color;
+    /** Badge selections for display in chat. */
+    bool has_badges;
+    const wf_lex_place_stream_chat_profile_badge_selections *badges;
+    /** Self-applied labels for this profile, e.g. 'bot'. */
+    bool has_self_labels;
+    WF_LEX_ARRAY(const char *) self_labels;
+} wf_lex_place_stream_chat_profile_main;
+
+/** Customizations for the color of a user's name in chat */
+typedef struct wf_lex_place_stream_chat_profile_color {
+    int64_t red;
+    int64_t blue;
+    int64_t green;
+} wf_lex_place_stream_chat_profile_color;
+
+/** Selected badges for display in chat, organized by slot. */
+typedef struct wf_lex_place_stream_chat_profile_badge_selections {
+    /** Selected globally-issued badge (e.g. event badge). */
+    bool has_global_;
+    const wf_lex_com_atproto_repo_strong_ref_main *global_;
+    /** Selected streamer-issued badges, one per streamer channel. */
+    bool has_streamer;
+    WF_LEX_ARRAY(
+        const wf_lex_place_stream_chat_profile_streamer_badge_selection *)
+    streamer;
+} wf_lex_place_stream_chat_profile_badge_selections;
+
+/** A selected badge for a specific streamer's channel. */
+typedef struct wf_lex_place_stream_chat_profile_streamer_badge_selection {
+    /** Strong reference to the selected place.stream.badge.issuance record. */
+    const wf_lex_com_atproto_repo_strong_ref_main *badge;
+    /** DID of the streamer whose channel this selection applies to. */
+    const char *streamer;
+} wf_lex_place_stream_chat_profile_streamer_badge_selection;
+
+typedef struct wf_lex_place_stream_defs_block_view {
+    const char *cid;
+    const char *uri;
+    const wf_lex_app_bsky_graph_block_main *record;
+    const wf_lex_app_bsky_actor_defs_profile_view_basic *blocker;
+    const char *indexed_at;
+} wf_lex_place_stream_defs_block_view;
+
+typedef struct wf_lex_place_stream_defs_rendition {
+    const char *name;
+} wf_lex_place_stream_defs_rendition;
+
+typedef struct wf_lex_place_stream_defs_renditions {
+    WF_LEX_ARRAY(const wf_lex_place_stream_defs_rendition *) renditions;
+} wf_lex_place_stream_defs_renditions;
+
+/** A game from the gamesgamesgamesgames catalog, identified by its AT URI. */
+typedef struct wf_lex_place_stream_defs_activity_game {
+    const char *uri;
+    /** Cached display name of the game. */
+    bool has_name;
+    const char *name;
+} wf_lex_place_stream_defs_activity_game;
+
+/** A non-game activity with a well-known label. */
+typedef struct wf_lex_place_stream_defs_activity_label {
+    const char *label;
+} wf_lex_place_stream_defs_activity_label;
+
+typedef struct wf_lex_place_stream_livestream_main {
+    /** The URL where this stream can be found. This is primarily a hint for
+     * other Streamplace nodes to locate and replicate the stream. */
+    bool has_url;
+    const char *url;
+    /** The post that announced this livestream. */
+    bool has_post;
+    const wf_lex_com_atproto_repo_strong_ref_main *post;
+    /** Freeform tags for this stream. Each tag must be alphanumeric (a-z, A-Z,
+     * 0-9) plus colon. Tags with colons indicate a specific tag group (e.g.
+     * 'lang:en' indicates the stream's primary language). */
+    bool has_tags;
+    WF_LEX_ARRAY(const char *) tags;
+    /** The source of the livestream, if available, in a User Agent format:
+     * `<product> / <product-version> <comment>` e.g. Streamplace/0.7.5 iOS */
+    bool has_agent;
+    const char *agent;
+    bool has_thumb;
+    wf_lex_blob thumb;
+    /** The title of the livestream, as it will be announced to followers. */
+    const char *title;
+    /** Client-declared timestamp when this livestream ended. Ended livestreams
+     * are not supposed to start up again. */
+    bool has_ended_at;
+    const char *ended_at;
+    /** The game or activity being streamed. */
+    bool has_activity;
+    wf_lex_place_stream_livestream_main_activity_union activity;
+    /** Client-declared timestamp when this livestream started. */
+    const char *created_at;
+    /** Client-declared timestamp when this livestream was last seen by the
+     * Streamplace station. */
+    bool has_last_seen_at;
+    const char *last_seen_at;
+    /** The primary URL where this livestream can be viewed, if available. */
+    bool has_canonical_url;
+    const char *canonical_url;
+    /** Time in seconds after which this livestream should be automatically
+     * ended if idle. Zero means no timeout. */
+    bool has_idle_timeout_seconds;
+    int64_t idle_timeout_seconds;
+    bool has_notification_settings;
+    const wf_lex_place_stream_livestream_notification_settings
+        *notification_settings;
+} wf_lex_place_stream_livestream_main;
+
+typedef struct wf_lex_place_stream_livestream_viewer_count {
+    int64_t count;
+} wf_lex_place_stream_livestream_viewer_count;
+
+typedef struct wf_lex_place_stream_livestream_livestream_view {
+    const char *cid;
+    const char *uri;
+    const wf_lex_app_bsky_actor_defs_profile_view_basic *author;
+    wf_lex_json record;
+    const char *indexed_at;
+    /** The number of viewers watching this livestream. Use when you can't
+     * reasonably use #viewerCount directly. */
+    bool has_viewer_count;
+    const wf_lex_place_stream_livestream_viewer_count *viewer_count;
+} wf_lex_place_stream_livestream_livestream_view;
+
+typedef struct wf_lex_place_stream_livestream_teleport_arrival {
+    /** The streamer who is teleporting their viewers here */
+    const wf_lex_app_bsky_actor_defs_profile_view_basic *source;
+    /** When this teleport started */
+    const char *starts_at;
+    /** The chat profile of the source streamer */
+    bool has_chat_profile;
+    const wf_lex_place_stream_chat_profile_main *chat_profile;
+    /** The URI of the teleport record */
+    const char *teleport_uri;
+    /** How many viewers are arriving from this teleport */
+    int64_t viewer_count;
+} wf_lex_place_stream_livestream_teleport_arrival;
+
+typedef struct wf_lex_place_stream_livestream_teleport_canceled {
+    /** Why this teleport was canceled */
+    const char *reason;
+    /** The URI of the teleport record that was canceled */
+    const char *teleport_uri;
+} wf_lex_place_stream_livestream_teleport_canceled;
+
+typedef struct wf_lex_place_stream_livestream_streamplace_anything {
+    wf_lex_place_stream_livestream_streamplace_anything_livestream_union
+        livestream;
+} wf_lex_place_stream_livestream_streamplace_anything;
+
+typedef struct wf_lex_place_stream_livestream_notification_settings {
+    /** Whether this livestream should trigger a push notification to followers.
+     */
+    bool has_push_notification;
+    bool push_notification;
+} wf_lex_place_stream_livestream_notification_settings;
+
+typedef struct wf_lex_site_standard_document_main {
     /** Combine with site or publication url to construct a canonical URL to the
      * document. Prepend with a leading slash. */
     bool has_path;
     const char *path;
-    /** Timestamp of the documents publish time. */
-    const char *published_at;
     /** Points to a publication record (at://) or a publication url (https://)
      * for loose documents. Avoid trailing slashes. */
     const char *site;
@@ -13044,22 +16852,57 @@ typedef struct wf_lex_site_standard_document_main {
      * prepending tags with hashtags. */
     bool has_tags;
     WF_LEX_ARRAY(const char *) tags;
+    /** Array of values describing relationships between this document and
+     * external resources */
+    bool has_links;
+    wf_lex_site_standard_document_main_links_union links;
+    /** Title of the document. */
+    const char *title;
+    /** Self-label values for this post. Effectively content warnings. */
+    bool has_labels;
+    wf_lex_site_standard_document_main_labels_union labels;
+    /** Open union used to define the record's content. Each entry must specify
+     * a $type and may be extended with other lexicons to support additional
+     * content formats. */
+    bool has_content;
+    wf_lex_site_standard_document_main_content_union content;
+    /** Timestamp of the documents last edit. */
+    bool has_updated_at;
+    const char *updated_at;
+    /** Image to used for thumbnail or cover image. Less than 1MB is size. */
+    bool has_cover_image;
+    wf_lex_blob cover_image;
+    /** Strong reference to a Bluesky post. Useful to keep track of comments
+     * off-platform. */
+    bool has_bsky_post_ref;
+    const wf_lex_com_atproto_repo_strong_ref_main *bsky_post_ref;
+    /** A brief description or excerpt from the document. */
+    bool has_description;
+    const char *description;
+    /** Timestamp of the documents publish time. */
+    const char *published_at;
     /** Plaintext representation of the documents contents. Should not contain
      * markdown or other formatting. */
     bool has_text_content;
     const char *text_content;
-    /** Title of the document. */
-    const char *title;
-    /** Timestamp of the documents last edit. */
-    bool has_updated_at;
-    const char *updated_at;
+    bool has_contributors;
+    WF_LEX_ARRAY(const wf_lex_site_standard_document_contributor *)
+    contributors;
 } wf_lex_site_standard_document_main;
 
+typedef struct wf_lex_site_standard_document_contributor {
+    const char *did;
+    bool has_role;
+    const char *role;
+    bool has_display_name;
+    const char *display_name;
+} wf_lex_site_standard_document_contributor;
+
 typedef struct wf_lex_site_standard_graph_recommend_main {
-    const char *created_at;
     /** AT-URI reference to the document record being recommended (ex:
      * at://did:plc:abc123/site.standard.document/xyz789). */
     const char *document;
+    const char *created_at;
 } wf_lex_site_standard_graph_recommend_main;
 
 typedef struct wf_lex_site_standard_graph_subscription_main {
@@ -13071,6 +16914,17 @@ typedef struct wf_lex_site_standard_graph_subscription_main {
 } wf_lex_site_standard_graph_subscription_main;
 
 typedef struct wf_lex_site_standard_publication_main {
+    /** Base publication url (ex: https://standard.site). The canonical document
+     * URL is formed by combining this value with the document path. */
+    const char *url;
+    /** Square image to identify the publication. Should be at least 256x256. */
+    bool has_icon;
+    wf_lex_blob icon;
+    /** Name of the publication. */
+    const char *name;
+    /** Self-label values for this publication. Effectively content warnings. */
+    bool has_labels;
+    wf_lex_site_standard_publication_main_labels_union labels;
     /** Simplified publication theme for tools and apps to utilize when
      * displaying content. */
     bool has_basic_theme;
@@ -13078,21 +16932,10 @@ typedef struct wf_lex_site_standard_publication_main {
     /** Brief description of the publication. */
     bool has_description;
     const char *description;
-    /** Square image to identify the publication. Should be at least 256x256. */
-    bool has_icon;
-    wf_lex_blob icon;
-    /** Self-label values for this publication. Effectively content warnings. */
-    bool has_labels;
-    wf_lex_site_standard_publication_main_labels_union labels;
-    /** Name of the publication. */
-    const char *name;
     /** Object containing platform specific preferences (with a few shared
      * properties). */
     bool has_preferences;
     const wf_lex_site_standard_publication_preferences *preferences;
-    /** Base publication url (ex: https://standard.site). The canonical document
-     * URL is formed by combining this value with the document path. */
-    const char *url;
 } wf_lex_site_standard_publication_main;
 
 typedef struct wf_lex_site_standard_publication_preferences {
@@ -13105,13 +16948,13 @@ typedef struct wf_lex_site_standard_publication_preferences {
 typedef struct wf_lex_site_standard_theme_basic_main {
     /** Color used for links and button backgrounds. */
     wf_lex_site_standard_theme_basic_main_accent_union accent;
-    /** Color used for button text. */
-    wf_lex_site_standard_theme_basic_main_accent_foreground_union
-        accent_foreground;
     /** Color used for content background. */
     wf_lex_site_standard_theme_basic_main_background_union background;
     /** Color used for content text. */
     wf_lex_site_standard_theme_basic_main_foreground_union foreground;
+    /** Color used for button text. */
+    wf_lex_site_standard_theme_basic_main_accent_foreground_union
+        accent_foreground;
 } wf_lex_site_standard_theme_basic_main;
 
 typedef struct wf_lex_site_standard_theme_color_rgb {
@@ -13126,6 +16969,47 @@ typedef struct wf_lex_site_standard_theme_color_rgba {
     int64_t g;
     int64_t r;
 } wf_lex_site_standard_theme_color_rgba;
+
+/** width:height represents an aspect ratio. It may be approximate, and may not
+ * correspond to absolute dimensions in any given unit. */
+typedef struct wf_lex_social_grain_defs_aspect_ratio {
+    int64_t width;
+    int64_t height;
+} wf_lex_social_grain_defs_aspect_ratio;
+
+typedef struct wf_lex_social_grain_favorite_main {
+    const char *subject;
+    const char *created_at;
+} wf_lex_social_grain_favorite_main;
+
+typedef struct wf_lex_social_grain_gallery_main {
+    const char *title;
+    /** Self-label values for this post. Effectively content warnings. */
+    bool has_labels;
+    wf_lex_social_grain_gallery_main_labels_union labels;
+    const char *created_at;
+    bool has_description;
+    const char *description;
+} wf_lex_social_grain_gallery_main;
+
+typedef struct wf_lex_social_grain_gallery_item_main {
+    const char *item;
+    const char *gallery;
+    bool has_position;
+    int64_t position;
+    const char *created_at;
+} wf_lex_social_grain_gallery_item_main;
+
+typedef struct wf_lex_social_grain_photo_main {
+    /** Alt text description of the image, for accessibility. */
+    bool has_alt;
+    const char *alt;
+    wf_lex_blob photo;
+    bool has_created_at;
+    const char *created_at;
+    bool has_aspect_ratio;
+    const wf_lex_social_grain_defs_aspect_ratio *aspect_ratio;
+} wf_lex_social_grain_photo_main;
 
 typedef struct wf_lex_tools_ozone_communication_create_template_main_input {
     /** Name of the template. */
@@ -13241,6 +17125,20 @@ typedef struct wf_lex_tools_ozone_hosting_get_account_history_handle_updated {
     const char *handle;
 } wf_lex_tools_ozone_hosting_get_account_history_handle_updated;
 
+typedef struct wf_lex_tools_ozone_inbox_ack_push_notifications_main_input {
+    WF_LEX_ARRAY(const wf_lex_tools_ozone_inbox_ack_push_notifications_item *)
+    items;
+} wf_lex_tools_ozone_inbox_ack_push_notifications_main_input;
+
+typedef struct wf_lex_tools_ozone_inbox_ack_push_notifications_main_output {
+    WF_LEX_ARRAY(int64_t) acknowledged;
+} wf_lex_tools_ozone_inbox_ack_push_notifications_main_output;
+
+typedef struct wf_lex_tools_ozone_inbox_ack_push_notifications_item {
+    int64_t id;
+    const char *lease_token;
+} wf_lex_tools_ozone_inbox_ack_push_notifications_item;
+
 typedef struct wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_input {
     /** Moderation action being appealed. */
     bool has_action;
@@ -13270,6 +17168,29 @@ typedef struct wf_lex_tools_ozone_inbox_appeal_actioned_subject_label_ref {
 typedef struct wf_lex_tools_ozone_inbox_appeal_actioned_subject_takedown_ref {
     unsigned char _unused;
 } wf_lex_tools_ozone_inbox_appeal_actioned_subject_takedown_ref;
+
+typedef struct wf_lex_tools_ozone_inbox_claim_push_notifications_main_input {
+    bool has_limit;
+    int64_t limit;
+} wf_lex_tools_ozone_inbox_claim_push_notifications_main_input;
+
+typedef struct wf_lex_tools_ozone_inbox_claim_push_notifications_main_output {
+    int64_t processed;
+    int64_t expired;
+    int64_t suppressed;
+    WF_LEX_ARRAY(const wf_lex_tools_ozone_inbox_claim_push_notifications_item *)
+    notifications;
+} wf_lex_tools_ozone_inbox_claim_push_notifications_main_output;
+
+typedef struct wf_lex_tools_ozone_inbox_claim_push_notifications_item {
+    int64_t id;
+    const char *lease_token;
+    const char *recipient_did;
+    const char *reason;
+    const char *category;
+    wf_lex_tools_ozone_inbox_claim_push_notifications_item_target_union target;
+    const char *created_at;
+} wf_lex_tools_ozone_inbox_claim_push_notifications_item;
 
 /** A subject belonging to the viewer that has moderation actions against it. */
 typedef struct wf_lex_tools_ozone_inbox_defs_subject_view {
@@ -13512,6 +17433,15 @@ typedef struct
     const wf_lex_tools_ozone_inbox_defs_notification_preferences *preferences;
 } wf_lex_tools_ozone_inbox_get_notification_preferences_main_output;
 
+typedef struct wf_lex_tools_ozone_inbox_get_push_preference_main_params {
+    const char *recipient_did;
+    const char *category;
+} wf_lex_tools_ozone_inbox_get_push_preference_main_params;
+
+typedef struct wf_lex_tools_ozone_inbox_get_push_preference_main_output {
+    bool enabled;
+} wf_lex_tools_ozone_inbox_get_push_preference_main_output;
+
 typedef struct wf_lex_tools_ozone_inbox_get_report_main_params {
     /** Reporter to preview. Defaults to the authenticated account; another
      * account requires an active moderator, triage, or admin credential. */
@@ -13543,10 +17473,34 @@ typedef struct wf_lex_tools_ozone_inbox_get_report_report_view {
      * record is available. */
     bool has_record;
     wf_lex_json record;
+    /** Current status of the reported account or record owner, independent of
+     * the report's resolution. */
+    bool has_account_status;
+    const wf_lex_tools_ozone_inbox_get_report_account_status *account_status;
+    /** Current status of a reported record, when known. */
+    bool has_subject_status;
+    const wf_lex_tools_ozone_inbox_get_report_record_status *subject_status;
     const char *status;
     const char *created_at;
     const char *updated_at;
 } wf_lex_tools_ozone_inbox_get_report_report_view;
+
+typedef struct wf_lex_tools_ozone_inbox_get_report_account_status {
+    /** Current enforcement by this moderation service. */
+    const char *enforcement;
+    /** Last known account hosting state, omitted when unknown. */
+    bool has_hosting;
+    const char *hosting;
+} wf_lex_tools_ozone_inbox_get_report_account_status;
+
+typedef struct wf_lex_tools_ozone_inbox_get_report_record_status {
+    /** Whether this moderation service has taken down the record. */
+    bool takendown;
+    /** Whether the record has been deleted by its repository, omitted when
+     * unknown. */
+    bool has_deleted;
+    bool deleted;
+} wf_lex_tools_ozone_inbox_get_report_record_status;
 
 typedef struct wf_lex_tools_ozone_inbox_get_report_resolution_view {
     const char *outcome;
@@ -13829,13 +17783,6 @@ typedef struct wf_lex_tools_ozone_moderation_defs_subject_status_view {
     const char *suspend_until;
     bool has_tags;
     WF_LEX_ARRAY(const char *) tags;
-    /** Statistics related to the account subject */
-    bool has_account_stats;
-    const wf_lex_tools_ozone_moderation_defs_account_stats *account_stats;
-    /** Statistics related to the record subjects authored by the subject's
-     * account */
-    bool has_records_stats;
-    const wf_lex_tools_ozone_moderation_defs_records_stats *records_stats;
     /** Strike information for the account (account-level only) */
     bool has_account_strike;
     const wf_lex_tools_ozone_moderation_defs_account_strike *account_strike;
@@ -13862,53 +17809,6 @@ typedef struct wf_lex_tools_ozone_moderation_defs_subject_view {
     bool has_record;
     const wf_lex_tools_ozone_moderation_defs_record_view_detail *record;
 } wf_lex_tools_ozone_moderation_defs_subject_view;
-
-/** Statistics about a particular account subject */
-typedef struct wf_lex_tools_ozone_moderation_defs_account_stats {
-    /** Total number of reports on the account */
-    bool has_report_count;
-    int64_t report_count;
-    /** Total number of appeals against a moderation action on the account */
-    bool has_appeal_count;
-    int64_t appeal_count;
-    /** Number of times the account was suspended */
-    bool has_suspend_count;
-    int64_t suspend_count;
-    /** Number of times the account was escalated */
-    bool has_escalate_count;
-    int64_t escalate_count;
-    /** Number of times the account was taken down */
-    bool has_takedown_count;
-    int64_t takedown_count;
-} wf_lex_tools_ozone_moderation_defs_account_stats;
-
-/** Statistics about a set of record subject items */
-typedef struct wf_lex_tools_ozone_moderation_defs_records_stats {
-    /** Cumulative sum of the number of reports on the items in the set */
-    bool has_total_reports;
-    int64_t total_reports;
-    /** Number of items that were reported at least once */
-    bool has_reported_count;
-    int64_t reported_count;
-    /** Number of items that were escalated at least once */
-    bool has_escalated_count;
-    int64_t escalated_count;
-    /** Number of items that were appealed at least once */
-    bool has_appealed_count;
-    int64_t appealed_count;
-    /** Total number of item in the set */
-    bool has_subject_count;
-    int64_t subject_count;
-    /** Number of item currently in "reviewOpen" or "reviewEscalated" state */
-    bool has_pending_count;
-    int64_t pending_count;
-    /** Number of item currently in "reviewNone" or "reviewClosed" state */
-    bool has_processed_count;
-    int64_t processed_count;
-    /** Number of item currently taken down */
-    bool has_takendown_count;
-    int64_t takendown_count;
-} wf_lex_tools_ozone_moderation_defs_records_stats;
 
 /** Strike information for an account */
 typedef struct wf_lex_tools_ozone_moderation_defs_account_strike {
@@ -13975,6 +17875,10 @@ typedef struct wf_lex_tools_ozone_moderation_defs_mod_event_reverse_takedown {
      * from the last policy infraction's severity. */
     bool has_strike_count;
     int64_t strike_count;
+    /** When the strike should expire. If not provided, the strike never
+     * expires. */
+    bool has_strike_expires_at;
+    const char *strike_expires_at;
 } wf_lex_tools_ozone_moderation_defs_mod_event_reverse_takedown;
 
 /** Resolve appeal on a subject */
@@ -13996,6 +17900,17 @@ typedef struct wf_lex_tools_ozone_moderation_defs_mod_event_comment {
 
 /** Report a subject */
 typedef struct wf_lex_tools_ozone_moderation_defs_mod_event_report {
+    /** Moderator who submitted this appeal on behalf of the affected account.
+     * Returned by moderator event APIs. */
+    bool has_appeal_submitted_by;
+    const char *appeal_submitted_by;
+    /** Action reference type recorded when this appeal was submitted. */
+    bool has_appeal_action_type;
+    const char *appeal_action_type;
+    bool has_appeal_action_id;
+    int64_t appeal_action_id;
+    bool has_appeal_label;
+    const char *appeal_label;
     bool has_comment;
     const char *comment;
     /** Set to true if the reporter was muted from reporting at the time of the
@@ -14488,16 +18403,88 @@ typedef struct wf_lex_tools_ozone_moderation_emit_event_report_action {
     bool has_ids;
     WF_LEX_ARRAY(int64_t) ids;
     /** Target reports matching these report types on the subject (fully
-     * qualified NSIDs) */
+     * qualified NSIDs). Excludes assigned and escalated reports. */
     bool has_types;
     WF_LEX_ARRAY(const char *) types;
-    /** Target ALL reports on the subject */
+    /** Target ALL reports on the subject. Excludes assigned and escalated
+     * reports. */
     bool has_all;
     bool all;
+    /** Target all eligible reports on the account and its owned subjects,
+     * including records, messages, and conversations. Only valid for account
+     * subjects and events that close reports. Excludes assigned, escalated, and
+     * actively assigned reports unless explicitly targeted by ID. */
+    bool has_all_owned;
+    bool all_owned;
+    /** Expands report targeting to include additional subjects. Requires event
+     * subject to be an account. Mutually exclusive with `subjectTypes`. */
+    bool has_subjects;
+    WF_LEX_ARRAY(
+        wf_lex_tools_ozone_moderation_emit_event_report_action_subjects_item_union)
+    subjects;
+    /** Expands report targeting to include owned subjects of these types.
+     * Requires event subject to be an account. Mutually exclusive with
+     * `subjects`. */
+    bool has_subject_types;
+    WF_LEX_ARRAY(const char *) subject_types;
     /** Note to send to reporter(s) when actioning their report */
     bool has_note;
     const char *note;
+    /** Set true when the report activities are created by an automated process.
+     */
+    bool has_is_automated;
+    bool is_automated;
 } wf_lex_tools_ozone_moderation_emit_event_report_action;
+
+typedef struct wf_lex_tools_ozone_moderation_emit_events_main_input {
+    wf_lex_tools_ozone_moderation_emit_events_main_input_event_union event;
+    /** Array of subjects to apply the moderation event to. */
+    WF_LEX_ARRAY(
+        const wf_lex_tools_ozone_moderation_emit_events_subject_entry *)
+    subjects;
+    const char *created_by;
+    bool has_mod_tool;
+    const wf_lex_tools_ozone_moderation_defs_mod_tool *mod_tool;
+} wf_lex_tools_ozone_moderation_emit_events_main_input;
+
+typedef struct wf_lex_tools_ozone_moderation_emit_events_main_output {
+    /** Successfully processed moderation events. */
+    WF_LEX_ARRAY(const wf_lex_tools_ozone_moderation_defs_mod_event_view *)
+    events;
+    /** Events that failed to process. */
+    WF_LEX_ARRAY(const wf_lex_tools_ozone_moderation_emit_events_failed_event *)
+    failed_events;
+} wf_lex_tools_ozone_moderation_emit_events_main_output;
+
+/** A subject with optional blob CIDs, external event ID, and report-level
+ * targeting. Report targeting applies only to this entry. */
+typedef struct wf_lex_tools_ozone_moderation_emit_events_subject_entry {
+    wf_lex_tools_ozone_moderation_emit_events_subject_entry_subject_union
+        subject;
+    bool has_subject_blob_cids;
+    WF_LEX_ARRAY(const char *) subject_blob_cids;
+    /** Deduplicate events of this type for this subject using an external ID.
+     */
+    bool has_external_id;
+    const char *external_id;
+    /** Optional report-level targeting for this subject. Links the event to
+     * matching reports and may notify reporters. */
+    bool has_report_action;
+    const wf_lex_tools_ozone_moderation_emit_event_report_action *report_action;
+} wf_lex_tools_ozone_moderation_emit_events_subject_entry;
+
+/** An event that failed to process. */
+typedef struct wf_lex_tools_ozone_moderation_emit_events_failed_event {
+    /** Error message describing the reason for failure. */
+    const char *error;
+    /** Typed error identifier for programmatic handling. Omitted when the error
+     * is unexpected/uncategorized. */
+    bool has_error_name;
+    const char *error_name;
+    /** The subject from the failed event input. */
+    wf_lex_tools_ozone_moderation_emit_events_failed_event_subject_union
+        subject;
+} wf_lex_tools_ozone_moderation_emit_events_failed_event;
 
 typedef struct
     wf_lex_tools_ozone_moderation_get_account_preferences_main_params {
@@ -14780,6 +18767,8 @@ typedef struct wf_lex_tools_ozone_moderation_query_statuses_main_params {
     /** Get all subject statuses that were reviewed by a specific moderator */
     bool has_last_reviewed_by;
     const char *last_reviewed_by;
+    /** The reportedRecordsCount and takendownRecordsCount values are deprecated
+     * and use lastReportedAt instead. */
     bool has_sort_field;
     const char *sort_field;
     bool has_sort_direction;
@@ -14808,18 +18797,6 @@ typedef struct wf_lex_tools_ozone_moderation_query_statuses_main_params {
      * subject is set, this will be ignored. */
     bool has_subject_type;
     const char *subject_type;
-    /** If specified, only subjects that belong to an account that has at least
-     * this many suspensions will be returned. */
-    bool has_min_account_suspend_count;
-    int64_t min_account_suspend_count;
-    /** If specified, only subjects that belong to an account that has at least
-     * this many reported records will be returned. */
-    bool has_min_reported_records_count;
-    int64_t min_reported_records_count;
-    /** If specified, only subjects that belong to an account that has at least
-     * this many taken down records will be returned. */
-    bool has_min_takendown_records_count;
-    int64_t min_takendown_records_count;
     /** If specified, only subjects that have priority score value above the
      * given value will be returned. */
     bool has_min_priority_score;
@@ -14947,19 +18924,34 @@ typedef struct wf_lex_tools_ozone_queue_create_queue_main_input {
     /** Subject types this queue accepts */
     bool has_subject_types;
     WF_LEX_ARRAY(const char *) subject_types;
-    /** Collection name for record subjects. Required if subjectTypes includes
-     * 'record'. */
+    /** Collection name for record subjects. Omit to accept every collection. */
     bool has_collection;
     const char *collection;
     /** Report reason types (fully qualified NSIDs) */
     bool has_report_types;
     WF_LEX_ARRAY(const char *) report_types;
+    /** Match any listed tag on the account submitting the report. */
+    bool has_reporter_tags;
+    WF_LEX_ARRAY(const char *) reporter_tags;
+    /** Match any of these tags on the account that is being reported against.
+     */
+    bool has_account_tags;
+    WF_LEX_ARRAY(const char *) account_tags;
     /** Optional description of the queue */
     bool has_description;
     const char *description;
     /** Policy keys to recommend when actioning reports in this queue */
     bool has_recommended_policies;
     WF_LEX_ARRAY(const char *) recommended_policies;
+    /** Labels to recommend for this queue and use as fallback appeal routing
+     * mappings */
+    bool has_recommended_labels;
+    WF_LEX_ARRAY(const char *) recommended_labels;
+    /** Admins can always list this queue and browse its reports. Other roles
+     * require an active queue assignment. Individual report and moderation
+     * event access is unchanged. */
+    bool has_strict_access;
+    bool strict_access;
 } wf_lex_tools_ozone_queue_create_queue_main_input;
 
 typedef struct wf_lex_tools_ozone_queue_create_queue_main_output {
@@ -14974,18 +18966,29 @@ typedef struct wf_lex_tools_ozone_queue_defs_queue_view {
     /** Subject types this queue accepts. */
     bool has_subject_types;
     WF_LEX_ARRAY(const char *) subject_types;
-    /** Collection name for record subjects (e.g., 'app.bsky.feed.post') */
+    /** Collection name for record subjects. Omit to accept every collection. */
     bool has_collection;
     const char *collection;
     /** Report reason types this queue accepts (fully qualified NSIDs) */
     bool has_report_types;
     WF_LEX_ARRAY(const char *) report_types;
+    /** Match any listed tag on the account submitting the report. */
+    bool has_reporter_tags;
+    WF_LEX_ARRAY(const char *) reporter_tags;
+    /** Match tags on the account that is being reported against. For record
+     * subjects, use the author account. Match any listed tag. */
+    bool has_account_tags;
+    WF_LEX_ARRAY(const char *) account_tags;
     /** Optional description of the queue */
     bool has_description;
     const char *description;
     /** Policy keys recommended when actioning reports in this queue */
     bool has_recommended_policies;
     WF_LEX_ARRAY(const char *) recommended_policies;
+    /** Labels recommended for this queue and used as a fallback when routing
+     * label appeals */
+    bool has_recommended_labels;
+    WF_LEX_ARRAY(const char *) recommended_labels;
     /** DID of moderator who created this queue */
     const char *created_by;
     const char *created_at;
@@ -14997,30 +19000,79 @@ typedef struct wf_lex_tools_ozone_queue_defs_queue_view {
     const char *deleted_at;
     /** Statistics about this queue */
     const wf_lex_tools_ozone_queue_defs_queue_stats *stats;
+    /** Admins can always list this queue and browse its reports. Other roles
+     * require an active queue assignment. Individual report and moderation
+     * event access is unchanged. */
+    bool has_strict_access;
+    bool strict_access;
 } wf_lex_tools_ozone_queue_defs_queue_view;
 
 typedef struct wf_lex_tools_ozone_queue_defs_queue_stats {
-    /** Number of reports in 'open' status */
+    /** Number of unmuted reports currently not closed. */
     bool has_pending_count;
     int64_t pending_count;
-    /** Number of reports in 'closed' status */
+    /** Unmuted pending reports past their closure target. */
+    bool has_closure_target_overdue_count;
+    int64_t closure_target_overdue_count;
+    /** Reports whose closure meets their closure target. */
+    bool has_closure_target_met_count;
+    int64_t closure_target_met_count;
+    /** Reports whose closure exceeds their closure target. */
+    bool has_closure_target_missed_count;
+    int64_t closure_target_missed_count;
+    /** Percent of reports meeting their closure target. */
+    bool has_closure_target_met_rate;
+    int64_t closure_target_met_rate;
+    /** Number of reports whose current closure falls within this UTC calendar
+     * day. */
+    bool has_closed_count;
+    int64_t closed_count;
+    /** Number of closures whose last report action is label, tag, or takedown.
+     */
     bool has_actioned_count;
     int64_t actioned_count;
-    /** Number of reports in 'escalated' status */
+    /** Number of closures whose last report action is not label, tag, or
+     * takedown. */
+    bool has_acknowledged_count;
+    int64_t acknowledged_count;
+    /** Number of report escalation events during this UTC calendar day. */
     bool has_escalated_count;
     int64_t escalated_count;
-    /** Reports received in this queue in the last 24 hours. */
+    /** Reports received in this queue during this UTC calendar day. */
     bool has_inbound_count;
     int64_t inbound_count;
-    /** Percentage of reports actioned (actionedCount / inboundCount * 100),
-     * rounded to nearest integer. Absent when inboundCount is 0. */
+    /** Closures whose last report action is a label event. */
+    bool has_label_action_count;
+    int64_t label_action_count;
+    /** Closures whose last report action is a tag event. */
+    bool has_tag_action_count;
+    int64_t tag_action_count;
+    /** Closures whose last report action is a takedown event. */
+    bool has_takedown_action_count;
+    int64_t takedown_action_count;
+    /** Sum of report assignment-to-close seconds. */
+    bool has_aht_duration_sec;
+    int64_t aht_duration_sec;
+    /** Number of assigned closed-report samples in ahtDurationSec. */
+    bool has_aht_sample_count;
+    int64_t aht_sample_count;
+    /** Sum of report creation-to-close seconds. */
+    bool has_resolution_duration_sec;
+    int64_t resolution_duration_sec;
+    /** Number of closed-report samples in resolutionDurationSec. */
+    bool has_resolution_sample_count;
+    int64_t resolution_sample_count;
+    /** Percentage of closures actioned (actionedCount / closedCount * 100),
+     * rounded to nearest integer. */
     bool has_action_rate;
     int64_t action_rate;
-    /** Average time in seconds from report creation to close, for reports
-     * closed in this period. */
+    /** Average handling time in seconds from report assignment to close. */
     bool has_avg_handling_time_sec;
     int64_t avg_handling_time_sec;
-    /** When these statistics were last computed */
+    /** Average resolution time in seconds from report creation to close. */
+    bool has_avg_resolution_time_sec;
+    int64_t avg_resolution_time_sec;
+    /** When these statistics were last computed. */
     bool has_last_updated;
     const char *last_updated;
 } wf_lex_tools_ozone_queue_defs_queue_stats;
@@ -15139,6 +19191,15 @@ typedef struct wf_lex_tools_ozone_queue_update_queue_main_input {
     /** Policy keys to recommend when actioning reports in this queue */
     bool has_recommended_policies;
     WF_LEX_ARRAY(const char *) recommended_policies;
+    /** Labels to recommend for this queue and use as fallback appeal routing
+     * mappings */
+    bool has_recommended_labels;
+    WF_LEX_ARRAY(const char *) recommended_labels;
+    /** Admins can always list this queue and browse its reports. Other roles
+     * require an active queue assignment. Individual report and moderation
+     * event access is unchanged. */
+    bool has_strict_access;
+    bool strict_access;
 } wf_lex_tools_ozone_queue_update_queue_main_input;
 
 typedef struct wf_lex_tools_ozone_queue_update_queue_main_output {
@@ -15168,11 +19229,34 @@ typedef struct wf_lex_tools_ozone_report_close_reports_main_input {
     /** Subject DID (account-level reports) or AT-URI (record-level reports)
      * whose reports should be closed. */
     const char *subject;
-    /** If specified, only reports of the given report types (fully qualified
-     * reason NSIDs) are closed. When omitted, all non-closed reports on the
-     * subject are targeted. */
+    /** If true, also close reports on all subjects owned by the account,
+     * including records, messages, and conversations. Only valid when subject
+     * is an account DID. */
+    bool has_include_all_owned;
+    bool include_all_owned;
+    /** An explicitly targeted report in the requested subject scope. It is
+     * included even if assigned, escalated, or not in reportTypes;
+     * excludedReportTypes still applies. */
+    bool has_report_id;
+    int64_t report_id;
+    /** If nonempty, eligible reports of the given report types (fully qualified
+     * reason NSIDs) are closed, in addition to reportId. When omitted or empty,
+     * all eligible reports in the requested subject scope are targeted, except
+     * excludedReportTypes. Assigned, escalated, and actively assigned reports
+     * are excluded unless explicitly targeted by reportId. */
     bool has_report_types;
     WF_LEX_ARRAY(const char *) report_types;
+    /** Reports of these types (fully qualified reason NSIDs) are excluded from
+     * closure and left unchanged. When omitted or empty, no report types are
+     * excluded. */
+    bool has_excluded_report_types;
+    WF_LEX_ARRAY(const char *) excluded_report_types;
+    /** Optional existing moderation event that closes reports. It must target
+     * the exact subject or its owning account; account-wide closure requires an
+     * account event. The event is linked to each closed report and may predate
+     * the report. The link does not imply the action is still in effect. */
+    bool has_action_event_id;
+    int64_t action_event_id;
     /** Optional moderator-only note recorded on each close activity. Not
      * visible to reporters. */
     bool has_internal_note;
@@ -15181,6 +19265,10 @@ typedef struct wf_lex_tools_ozone_report_close_reports_main_input {
      * to false. */
     bool has_is_automated;
     bool is_automated;
+    /** Optional metadata for the report activities. Lifecycle and resolution
+     * fields are controlled by the service. */
+    bool has_meta;
+    wf_lex_json meta;
 } wf_lex_tools_ozone_report_close_reports_main_input;
 
 typedef struct wf_lex_tools_ozone_report_close_reports_main_output {
@@ -15212,6 +19300,10 @@ typedef struct wf_lex_tools_ozone_report_create_activity_main_input {
      * Defaults to false. */
     bool has_is_automated;
     bool is_automated;
+    /** Optional metadata for the report activities. Lifecycle and resolution
+     * fields are controlled by the service. */
+    bool has_meta;
+    wf_lex_json meta;
 } wf_lex_tools_ozone_report_create_activity_main_input;
 
 typedef struct wf_lex_tools_ozone_report_create_activity_main_output {
@@ -15240,6 +19332,22 @@ typedef struct wf_lex_tools_ozone_report_defs_report_view {
     const wf_lex_tools_ozone_moderation_defs_subject_view *subject;
     /** Type of report */
     const char *report_type;
+    /** Priority level assigned to the report. */
+    bool has_priority_level;
+    const char *priority_level;
+    /** Report priority score. Higher scores have higher priority. */
+    bool has_priority_score;
+    int64_t priority_score;
+    /** Target resolution duration in minutes. */
+    bool has_priority_target_minutes;
+    int64_t priority_target_minutes;
+    /** Time from report creation to its last closure. */
+    bool has_resolution_time_sec;
+    int64_t resolution_time_sec;
+    /** Whether the current closure occurred within the report's snapshotted
+     * target. */
+    bool has_priority_target_met;
+    bool priority_target_met;
     /** DID of the user who made the report */
     const char *reported_by;
     /** Full subject view of the reporter account */
@@ -15255,8 +19363,8 @@ typedef struct wf_lex_tools_ozone_report_defs_report_view {
     /** When the report was assigned to its current queue */
     bool has_queued_at;
     const char *queued_at;
-    /** Array of moderation event IDs representing actions taken on this report
-     * (sorted DESC, most recent first) */
+    /** Array of moderation event IDs representing actions taken on this report,
+     * in append order (most recently linked event last) */
     bool has_action_event_ids;
     WF_LEX_ARRAY(int64_t) action_event_ids;
     /** Optional: expanded action events */
@@ -15304,6 +19412,19 @@ typedef struct wf_lex_tools_ozone_report_defs_assignment_activity {
     bool has_previous_status;
     const char *previous_status;
 } wf_lex_tools_ozone_report_defs_assignment_activity;
+
+/** Activity recording a moderator being unassigned from a report. */
+typedef struct wf_lex_tools_ozone_report_defs_unassignment_activity {
+    /** The report's status immediately before the moderator was unassigned. May
+     * be absent on older activities. */
+    bool has_previous_status;
+    const char *previous_status;
+    /** The report's status immediately after the moderator was unassigned. May
+     * equal previousStatus if unassignment did not change the report's status,
+     * or be absent on older activities. */
+    bool has_next_status;
+    const char *next_status;
+} wf_lex_tools_ozone_report_defs_unassignment_activity;
 
 /** Activity recording a report being escalated. */
 typedef struct wf_lex_tools_ozone_report_defs_escalation_activity {
@@ -15373,26 +19494,69 @@ typedef struct wf_lex_tools_ozone_report_defs_report_activity_view {
 /** Live statistics for reports for the current calendar day, filterable by
  * queue, moderator, or report type. */
 typedef struct wf_lex_tools_ozone_report_defs_live_stats {
-    /** Number of reports currently not closed. */
+    /** Number of unmuted reports currently not closed. */
     bool has_pending_count;
     int64_t pending_count;
-    /** Number of reports closed today. */
+    /** Unmuted pending reports past their closure target. */
+    bool has_closure_target_overdue_count;
+    int64_t closure_target_overdue_count;
+    /** Reports whose closure meets their closure target. */
+    bool has_closure_target_met_count;
+    int64_t closure_target_met_count;
+    /** Reports whose closure exceeds their closure target. */
+    bool has_closure_target_missed_count;
+    int64_t closure_target_missed_count;
+    /** Percent of reports meeting their closure target. */
+    bool has_closure_target_met_rate;
+    int64_t closure_target_met_rate;
+    /** Number of close transitions. */
+    bool has_closed_count;
+    int64_t closed_count;
+    /** Number of closures whose last report action is label, tag, or takedown.
+     */
     bool has_actioned_count;
     int64_t actioned_count;
-    /** Number of reports escalated today. */
+    /** Number of closures whose last report action is not label, tag, or
+     * takedown. */
+    bool has_acknowledged_count;
+    int64_t acknowledged_count;
+    /** Number of reports escalated. */
     bool has_escalated_count;
     int64_t escalated_count;
-    /** Reports received today. */
+    /** Reports received. */
     bool has_inbound_count;
     int64_t inbound_count;
-    /** Percentage of reports actioned (actionedCount / inboundCount * 100),
+    /** Closures whose last report action is a label event. */
+    bool has_label_action_count;
+    int64_t label_action_count;
+    /** Closures whose last report action is a tag event. */
+    bool has_tag_action_count;
+    int64_t tag_action_count;
+    /** Closures whose last report action is a takedown event. */
+    bool has_takedown_action_count;
+    int64_t takedown_action_count;
+    /** Sum of report assignment-to-close seconds. */
+    bool has_aht_duration_sec;
+    int64_t aht_duration_sec;
+    /** Number of assigned closed-report samples in ahtDurationSec. */
+    bool has_aht_sample_count;
+    int64_t aht_sample_count;
+    /** Sum of report creation-to-close seconds. */
+    bool has_resolution_duration_sec;
+    int64_t resolution_duration_sec;
+    /** Number of closed-report samples in resolutionDurationSec. */
+    bool has_resolution_sample_count;
+    int64_t resolution_sample_count;
+    /** Percentage of closures actioned (actionedCount / closedCount * 100),
      * rounded to nearest integer. */
     bool has_action_rate;
     int64_t action_rate;
-    /** Average time in seconds from report creation (or moderator assignment)
-     * to close. */
+    /** Average handling time in seconds from report assignment to close. */
     bool has_avg_handling_time_sec;
     int64_t avg_handling_time_sec;
+    /** Average resolution time in seconds from report creation to close. */
+    bool has_avg_resolution_time_sec;
+    int64_t avg_resolution_time_sec;
     /** When these statistics were last computed. */
     bool has_last_updated;
     const char *last_updated;
@@ -15405,26 +19569,72 @@ typedef struct wf_lex_tools_ozone_report_defs_historical_stats {
     /** When this snapshot was last computed. */
     bool has_computed_at;
     const char *computed_at;
-    /** Number of reports not closed at time of computation. */
+    /** Number of unmuted reports not closed at the end of this UTC day, or at
+     * computation time for the current day. */
     bool has_pending_count;
     int64_t pending_count;
-    /** Number of reports closed during this day. */
+    /** Unmuted pending reports past their closure target at the snapshot time.
+     */
+    bool has_closure_target_overdue_count;
+    int64_t closure_target_overdue_count;
+    /** Reports whose closure meets their closure target. */
+    bool has_closure_target_met_count;
+    int64_t closure_target_met_count;
+    /** Reports whose closure exceeds their closure target. */
+    bool has_closure_target_missed_count;
+    int64_t closure_target_missed_count;
+    /** Percent of reports meeting their closure target. */
+    bool has_closure_target_met_rate;
+    int64_t closure_target_met_rate;
+    /** Number of close transitions during this day. */
+    bool has_closed_count;
+    int64_t closed_count;
+    /** Number of closures whose last report action is label, tag, or takedown
+     * during this day. */
     bool has_actioned_count;
     int64_t actioned_count;
+    /** Number of closures whose last report action is not label, tag, or
+     * takedown during this day. */
+    bool has_acknowledged_count;
+    int64_t acknowledged_count;
     /** Number of reports escalated during this day. */
     bool has_escalated_count;
     int64_t escalated_count;
     /** Reports received during this day. */
     bool has_inbound_count;
     int64_t inbound_count;
-    /** Percentage of reports actioned (actionedCount / inboundCount * 100),
+    /** Closures whose last report action is a label event during this day. */
+    bool has_label_action_count;
+    int64_t label_action_count;
+    /** Closures whose last report action is a tag event during this day. */
+    bool has_tag_action_count;
+    int64_t tag_action_count;
+    /** Closures whose last report action is a takedown event during this day.
+     */
+    bool has_takedown_action_count;
+    int64_t takedown_action_count;
+    /** Sum of report assignment-to-close seconds for this day's samples. */
+    bool has_aht_duration_sec;
+    int64_t aht_duration_sec;
+    /** Number of assigned closed-report samples in ahtDurationSec. */
+    bool has_aht_sample_count;
+    int64_t aht_sample_count;
+    /** Sum of report creation-to-close seconds for this day's samples. */
+    bool has_resolution_duration_sec;
+    int64_t resolution_duration_sec;
+    /** Number of closed-report samples in resolutionDurationSec. */
+    bool has_resolution_sample_count;
+    int64_t resolution_sample_count;
+    /** Percentage of closures actioned (actionedCount / closedCount * 100),
      * rounded to nearest integer. */
     bool has_action_rate;
     int64_t action_rate;
-    /** Average time in seconds from report creation (or moderator assignment)
-     * to close. */
+    /** Average handling time in seconds from report assignment to close. */
     bool has_avg_handling_time_sec;
     int64_t avg_handling_time_sec;
+    /** Average resolution time in seconds from report creation to close. */
+    bool has_avg_resolution_time_sec;
+    int64_t avg_resolution_time_sec;
 } wf_lex_tools_ozone_report_defs_historical_stats;
 
 typedef struct wf_lex_tools_ozone_report_defs_assignment_view {
@@ -15524,6 +19734,58 @@ typedef struct wf_lex_tools_ozone_report_get_report_main_params {
     int64_t id;
 } wf_lex_tools_ozone_report_get_report_main_params;
 
+typedef struct wf_lex_tools_ozone_report_get_stat_group_details_main_params {
+    /** Queue stat group. Use -1 for unqueued reports; otherwise use a positive
+     * queue ID. Requires queue access. */
+    bool has_queue_id;
+    int64_t queue_id;
+    /** Moderator stat group, based on current report assignment. Requires
+     * administrator access. */
+    bool has_moderator_did;
+    const char *moderator_did;
+    /** Report-type stat group. Counts only the specified reasons. */
+    bool has_report_types;
+    WF_LEX_ARRAY(const char *) report_types;
+    /** First UTC calendar day to include, inclusive. Defaults to today. The
+     * range must not exceed 120 calendar days. */
+    bool has_start_date;
+    const char *start_date;
+    /** Last UTC calendar day to include, inclusive. Defaults to today. */
+    bool has_end_date;
+    const char *end_date;
+} wf_lex_tools_ozone_report_get_stat_group_details_main_params;
+
+typedef struct wf_lex_tools_ozone_report_get_stat_group_details_main_output {
+    /** When the live query started. */
+    const char *computed_at;
+    /** First included UTC calendar day, at midnight. */
+    const char *start_date;
+    /** Last included UTC calendar day, at midnight. */
+    const char *end_date;
+    const wf_lex_tools_ozone_report_get_stat_group_details_report_type_breakdown
+        *report_type_breakdown;
+} wf_lex_tools_ozone_report_get_stat_group_details_main_output;
+
+typedef struct
+    wf_lex_tools_ozone_report_get_stat_group_details_report_type_stats {
+    /** Fully qualified report reason. */
+    const char *report_type;
+    /** Unmuted reports received during the requested UTC calendar days. */
+    int64_t inbound_count;
+} wf_lex_tools_ozone_report_get_stat_group_details_report_type_stats;
+
+/** Unmuted inbound reports by actual reason, across all statuses, within the
+ * selected stat group and UTC date range. */
+typedef struct
+    wf_lex_tools_ozone_report_get_stat_group_details_report_type_breakdown {
+    /** Total unmuted inbound reports in this breakdown. */
+    int64_t total_count;
+    WF_LEX_ARRAY(
+        const wf_lex_tools_ozone_report_get_stat_group_details_report_type_stats
+            *)
+    stats;
+} wf_lex_tools_ozone_report_get_stat_group_details_report_type_breakdown;
+
 typedef struct wf_lex_tools_ozone_report_list_activities_main_params {
     /** ID of the report whose activities to list */
     int64_t report_id;
@@ -15566,6 +19828,46 @@ typedef struct wf_lex_tools_ozone_report_query_activities_main_output {
     bool has_cursor;
     const char *cursor;
 } wf_lex_tools_ozone_report_query_activities_main_output;
+
+typedef struct wf_lex_tools_ozone_report_query_moderator_activity_main_params {
+    const char *moderator;
+    /** Inclusive UTC lower bound. */
+    const char *created_after;
+    /** Exclusive UTC upper bound. */
+    const char *created_before;
+    bool has_types;
+    WF_LEX_ARRAY(const char *) types;
+    bool has_limit;
+    int64_t limit;
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_tools_ozone_report_query_moderator_activity_main_params;
+
+typedef struct wf_lex_tools_ozone_report_query_moderator_activity_main_output {
+    WF_LEX_ARRAY(
+        const wf_lex_tools_ozone_report_query_moderator_activity_activity_row *)
+    rows;
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_tools_ozone_report_query_moderator_activity_main_output;
+
+typedef struct wf_lex_tools_ozone_report_query_moderator_activity_activity_row {
+    const char *source;
+    int64_t id;
+    const char *created_at;
+    const char *created_by;
+    const char *type;
+    bool has_subject;
+    const char *subject;
+    bool has_report_id;
+    int64_t report_id;
+    bool has_action_event_id;
+    int64_t action_event_id;
+    bool has_event;
+    const wf_lex_tools_ozone_moderation_defs_mod_event_view *event;
+    bool has_activity;
+    const wf_lex_tools_ozone_report_defs_report_activity_view *activity;
+} wf_lex_tools_ozone_report_query_moderator_activity_activity_row;
 
 typedef struct wf_lex_tools_ozone_report_query_reports_main_params {
     /** Filter by queue ID. Use -1 for unassigned reports. */
@@ -15665,6 +19967,9 @@ typedef struct wf_lex_tools_ozone_safelink_add_rule_main_input {
     const char *pattern;
     const char *action;
     const char *reason;
+    /** Source of the rule */
+    bool has_source;
+    const char *source;
     /** Optional comment about the decision */
     bool has_comment;
     const char *comment;
@@ -15683,6 +19988,9 @@ typedef struct wf_lex_tools_ozone_safelink_defs_event {
     const char *pattern;
     const char *action;
     const char *reason;
+    /** Source of the decision */
+    bool has_source;
+    const char *source;
     /** DID of the user who created this rule */
     const char *created_by;
     const char *created_at;
@@ -15691,13 +19999,16 @@ typedef struct wf_lex_tools_ozone_safelink_defs_event {
     const char *comment;
 } wf_lex_tools_ozone_safelink_defs_event;
 
-/** Input for creating a URL safety rule */
+/** An active URL safety rule */
 typedef struct wf_lex_tools_ozone_safelink_defs_url_rule {
     /** The URL or domain to apply the rule to */
     const char *url;
     const char *pattern;
     const char *action;
     const char *reason;
+    /** Source of the rule */
+    bool has_source;
+    const char *source;
     /** Optional comment about the decision */
     bool has_comment;
     const char *comment;
@@ -15753,6 +20064,9 @@ typedef struct wf_lex_tools_ozone_safelink_query_rules_main_input {
     /** Filter by reason type */
     bool has_reason;
     const char *reason;
+    /** Filter by exact rule source. Omit to include all sources. */
+    bool has_source;
+    const char *source;
     /** Filter by rule creator */
     bool has_created_by;
     const char *created_by;
@@ -15772,6 +20086,9 @@ typedef struct wf_lex_tools_ozone_safelink_remove_rule_main_input {
     /** The URL or domain to remove the rule for */
     const char *url;
     const char *pattern;
+    /** Source of the rule to remove */
+    bool has_source;
+    const char *source;
     /** Optional comment about why the rule is being removed */
     bool has_comment;
     const char *comment;
@@ -15807,6 +20124,9 @@ typedef struct wf_lex_tools_ozone_safelink_update_rule_main_input {
     const char *pattern;
     const char *action;
     const char *reason;
+    /** Source of the rule to update */
+    bool has_source;
+    const char *source;
     /** Optional comment about the update */
     bool has_comment;
     const char *comment;
@@ -17431,6 +21751,25 @@ wf_status wf_lex_app_bsky_labeler_get_services_main_call_auth(
     wf_response *out);
 
 /** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_app_bsky_notification_get_grouped_notifications_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_app_bsky_notification_get_grouped_notifications_main_output *
+        *out_value);
+void wf_lex_app_bsky_notification_get_grouped_notifications_main_output_free(
+    wf_lex_app_bsky_notification_get_grouped_notifications_main_output *value);
+wf_status wf_lex_app_bsky_notification_get_grouped_notifications_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_app_bsky_notification_get_grouped_notifications_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_notification_get_grouped_notifications_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_app_bsky_notification_get_grouped_notifications_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
 wf_status wf_lex_app_bsky_notification_get_preferences_main_output_decode_json(
     const char *json, size_t length,
     wf_lex_app_bsky_notification_get_preferences_main_output **out_value);
@@ -17613,6 +21952,209 @@ wf_status wf_lex_app_bsky_unspecced_get_age_assurance_state_main_call(
     wf_xrpc_client *client, wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_age_assurance_state_main_call_auth(
     wf_auth_client *client, wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_output
+        **out_value);
+void wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_output_free(
+    wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_output
+        *value);
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_output **out_value);
+void wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_output_free(
+    wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_output *value);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_output
+        **out_value);
+void wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_output_free(
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_output
+        *value);
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_output
+        **out_value);
+void wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_output_free(
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_output
+        *value);
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_output *
+        *out_value);
+void wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_output_free(
+    wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_output *value);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_output *
+        *out_value);
+void wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_output_free(
+    wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_output
+        *value);
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output *
+        *out_value);
+void wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output_free(
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output *value);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_params
+        *params,
+    wf_response *out);
+
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_input_encode_json(
+    const wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_output *
+        *out_value);
+void wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_output_free(
+    wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_output *value);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_input
+        *input,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_input
+        *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output **out_value);
+void wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output_free(
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output *value);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output *
+        *out_value);
+void wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output_free(
+    wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output *value);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_params
+        *params,
+    wf_response *out);
 
 /** Decode an owning output value; free it with the matching function. */
 wf_status wf_lex_app_bsky_unspecced_get_config_main_output_decode_json(
@@ -19527,6 +24069,64 @@ wf_status wf_lex_com_atproto_lexicon_resolve_lexicon_main_call_auth(
     const wf_lex_com_atproto_lexicon_resolve_lexicon_main_params *params,
     wf_response *out);
 
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_managedspace_check_access_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_managedspace_check_access_main_output **out_value);
+void wf_lex_com_atproto_managedspace_check_access_main_output_free(
+    wf_lex_com_atproto_managedspace_check_access_main_output *value);
+wf_status wf_lex_com_atproto_managedspace_check_access_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_managedspace_check_access_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_managedspace_check_access_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_managedspace_check_access_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_memberspace_list_members_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_memberspace_list_members_main_output **out_value);
+void wf_lex_com_atproto_memberspace_list_members_main_output_free(
+    wf_lex_com_atproto_memberspace_list_members_main_output *value);
+wf_status wf_lex_com_atproto_memberspace_list_members_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_memberspace_list_members_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_memberspace_list_members_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_memberspace_list_members_main_params *params,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_memberspace_put_members_main_input_encode_json(
+    const wf_lex_com_atproto_memberspace_put_members_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_memberspace_put_members_main_json_free(char *json);
+wf_status wf_lex_com_atproto_memberspace_put_members_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_memberspace_put_members_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_memberspace_put_members_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_memberspace_put_members_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_memberspace_remove_members_main_input_encode_json(
+    const wf_lex_com_atproto_memberspace_remove_members_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_memberspace_remove_members_main_json_free(char *json);
+wf_status wf_lex_com_atproto_memberspace_remove_members_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_memberspace_remove_members_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_memberspace_remove_members_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_memberspace_remove_members_main_input *input,
+    wf_response *out);
+
 wf_status wf_lex_com_atproto_moderation_create_report_main_input_encode_json(
     const wf_lex_com_atproto_moderation_create_report_main_input *value,
     char **out_json);
@@ -19985,6 +24585,26 @@ wf_status wf_lex_com_atproto_server_request_password_reset_main_call_auth(
     const wf_lex_com_atproto_server_request_password_reset_main_input *input,
     wf_response *out);
 
+wf_status wf_lex_com_atproto_server_reserve_kem_key_main_input_encode_json(
+    const wf_lex_com_atproto_server_reserve_kem_key_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_server_reserve_kem_key_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_server_reserve_kem_key_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_server_reserve_kem_key_main_output **out_value);
+void wf_lex_com_atproto_server_reserve_kem_key_main_output_free(
+    wf_lex_com_atproto_server_reserve_kem_key_main_output *value);
+wf_status wf_lex_com_atproto_server_reserve_kem_key_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_server_reserve_kem_key_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_server_reserve_kem_key_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_server_reserve_kem_key_main_input *input,
+    wf_response *out);
+
 wf_status wf_lex_com_atproto_server_reserve_signing_key_main_input_encode_json(
     const wf_lex_com_atproto_server_reserve_signing_key_main_input *value,
     char **out_json);
@@ -20045,6 +24665,414 @@ wf_status wf_lex_com_atproto_server_update_email_main_call(
 wf_status wf_lex_com_atproto_server_update_email_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_update_email_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_apply_writes_main_input_encode_json(
+    const wf_lex_com_atproto_space_apply_writes_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_space_apply_writes_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_apply_writes_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_apply_writes_main_output **out_value);
+void wf_lex_com_atproto_space_apply_writes_main_output_free(
+    wf_lex_com_atproto_space_apply_writes_main_output *value);
+wf_status wf_lex_com_atproto_space_apply_writes_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_apply_writes_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_apply_writes_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_apply_writes_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_authorize_space_sync_main_input_encode_json(
+    const wf_lex_com_atproto_space_authorize_space_sync_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_space_authorize_space_sync_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_authorize_space_sync_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_authorize_space_sync_main_output **out_value);
+void wf_lex_com_atproto_space_authorize_space_sync_main_output_free(
+    wf_lex_com_atproto_space_authorize_space_sync_main_output *value);
+wf_status wf_lex_com_atproto_space_authorize_space_sync_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_authorize_space_sync_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_authorize_space_sync_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_authorize_space_sync_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_clear_records_main_input_encode_json(
+    const wf_lex_com_atproto_space_clear_records_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_space_clear_records_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_clear_records_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_clear_records_main_output **out_value);
+void wf_lex_com_atproto_space_clear_records_main_output_free(
+    wf_lex_com_atproto_space_clear_records_main_output *value);
+wf_status wf_lex_com_atproto_space_clear_records_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_clear_records_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_clear_records_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_clear_records_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_confirm_registration_main_input_encode_json(
+    const wf_lex_com_atproto_space_confirm_registration_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_space_confirm_registration_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_confirm_registration_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_confirm_registration_main_output **out_value);
+void wf_lex_com_atproto_space_confirm_registration_main_output_free(
+    wf_lex_com_atproto_space_confirm_registration_main_output *value);
+wf_status wf_lex_com_atproto_space_confirm_registration_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_confirm_registration_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_confirm_registration_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_confirm_registration_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_create_record_main_input_encode_json(
+    const wf_lex_com_atproto_space_create_record_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_space_create_record_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_create_record_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_create_record_main_output **out_value);
+void wf_lex_com_atproto_space_create_record_main_output_free(
+    wf_lex_com_atproto_space_create_record_main_output *value);
+wf_status wf_lex_com_atproto_space_create_record_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_create_record_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_create_record_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_create_record_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_create_space_main_input_encode_json(
+    const wf_lex_com_atproto_space_create_space_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_space_create_space_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_create_space_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_create_space_main_output **out_value);
+void wf_lex_com_atproto_space_create_space_main_output_free(
+    wf_lex_com_atproto_space_create_space_main_output *value);
+wf_status wf_lex_com_atproto_space_create_space_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_create_space_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_create_space_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_create_space_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_delete_record_main_input_encode_json(
+    const wf_lex_com_atproto_space_delete_record_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_space_delete_record_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_delete_record_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_delete_record_main_output **out_value);
+void wf_lex_com_atproto_space_delete_record_main_output_free(
+    wf_lex_com_atproto_space_delete_record_main_output *value);
+wf_status wf_lex_com_atproto_space_delete_record_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_delete_record_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_delete_record_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_delete_record_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_delete_space_main_input_encode_json(
+    const wf_lex_com_atproto_space_delete_space_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_space_delete_space_main_json_free(char *json);
+wf_status wf_lex_com_atproto_space_delete_space_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_delete_space_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_delete_space_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_delete_space_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_export_space_meta_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_export_space_meta_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_export_space_meta_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_export_space_meta_main_params *params,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_get_blob_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_get_blob_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_get_blob_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_get_blob_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_get_delegation_token_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_get_delegation_token_main_output **out_value);
+void wf_lex_com_atproto_space_get_delegation_token_main_output_free(
+    wf_lex_com_atproto_space_get_delegation_token_main_output *value);
+wf_status wf_lex_com_atproto_space_get_delegation_token_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_get_delegation_token_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_get_delegation_token_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_get_delegation_token_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_get_latest_commit_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_get_latest_commit_main_output **out_value);
+void wf_lex_com_atproto_space_get_latest_commit_main_output_free(
+    wf_lex_com_atproto_space_get_latest_commit_main_output *value);
+wf_status wf_lex_com_atproto_space_get_latest_commit_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_get_latest_commit_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_get_latest_commit_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_get_latest_commit_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_get_record_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_get_record_main_output **out_value);
+void wf_lex_com_atproto_space_get_record_main_output_free(
+    wf_lex_com_atproto_space_get_record_main_output *value);
+wf_status wf_lex_com_atproto_space_get_record_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_get_record_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_get_record_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_get_record_main_params *params,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_get_repo_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_get_repo_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_get_repo_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_get_repo_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_get_space_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_get_space_main_output **out_value);
+void wf_lex_com_atproto_space_get_space_main_output_free(
+    wf_lex_com_atproto_space_get_space_main_output *value);
+wf_status wf_lex_com_atproto_space_get_space_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_get_space_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_get_space_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_get_space_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_list_blobs_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_list_blobs_main_output **out_value);
+void wf_lex_com_atproto_space_list_blobs_main_output_free(
+    wf_lex_com_atproto_space_list_blobs_main_output *value);
+wf_status wf_lex_com_atproto_space_list_blobs_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_list_blobs_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_list_blobs_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_list_blobs_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_list_records_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_list_records_main_output **out_value);
+void wf_lex_com_atproto_space_list_records_main_output_free(
+    wf_lex_com_atproto_space_list_records_main_output *value);
+wf_status wf_lex_com_atproto_space_list_records_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_list_records_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_list_records_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_list_records_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_list_repo_ops_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_list_repo_ops_main_output **out_value);
+void wf_lex_com_atproto_space_list_repo_ops_main_output_free(
+    wf_lex_com_atproto_space_list_repo_ops_main_output *value);
+wf_status wf_lex_com_atproto_space_list_repo_ops_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_list_repo_ops_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_list_repo_ops_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_list_repo_ops_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_list_spaces_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_list_spaces_main_output **out_value);
+void wf_lex_com_atproto_space_list_spaces_main_output_free(
+    wf_lex_com_atproto_space_list_spaces_main_output *value);
+wf_status wf_lex_com_atproto_space_list_spaces_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_list_spaces_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_list_spaces_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_list_spaces_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_list_writers_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_list_writers_main_output **out_value);
+void wf_lex_com_atproto_space_list_writers_main_output_free(
+    wf_lex_com_atproto_space_list_writers_main_output *value);
+wf_status wf_lex_com_atproto_space_list_writers_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_list_writers_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_list_writers_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_list_writers_main_params *params,
+    wf_response *out);
+
+wf_status
+wf_lex_com_atproto_space_notify_credentials_revoked_main_input_encode_json(
+    const wf_lex_com_atproto_space_notify_credentials_revoked_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_space_notify_credentials_revoked_main_json_free(
+    char *json);
+wf_status wf_lex_com_atproto_space_notify_credentials_revoked_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_notify_credentials_revoked_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_notify_credentials_revoked_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_notify_credentials_revoked_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_notify_repo_update_main_input_encode_json(
+    const wf_lex_com_atproto_space_notify_repo_update_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_space_notify_repo_update_main_json_free(char *json);
+wf_status wf_lex_com_atproto_space_notify_repo_update_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_notify_repo_update_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_notify_repo_update_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_notify_repo_update_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_notify_space_update_main_input_encode_json(
+    const wf_lex_com_atproto_space_notify_space_update_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_space_notify_space_update_main_json_free(char *json);
+wf_status wf_lex_com_atproto_space_notify_space_update_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_notify_space_update_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_notify_space_update_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_notify_space_update_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_put_record_main_input_encode_json(
+    const wf_lex_com_atproto_space_put_record_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_space_put_record_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_com_atproto_space_put_record_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_com_atproto_space_put_record_main_output **out_value);
+void wf_lex_com_atproto_space_put_record_main_output_free(
+    wf_lex_com_atproto_space_put_record_main_output *value);
+wf_status wf_lex_com_atproto_space_put_record_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_put_record_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_put_record_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_put_record_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_remove_writer_main_input_encode_json(
+    const wf_lex_com_atproto_space_remove_writer_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_space_remove_writer_main_json_free(char *json);
+wf_status wf_lex_com_atproto_space_remove_writer_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_remove_writer_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_remove_writer_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_remove_writer_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_com_atproto_space_update_space_main_input_encode_json(
+    const wf_lex_com_atproto_space_update_space_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_com_atproto_space_update_space_main_json_free(char *json);
+wf_status wf_lex_com_atproto_space_update_space_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_update_space_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_update_space_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_com_atproto_space_update_space_main_input *input,
     wf_response *out);
 
 wf_status wf_lex_com_atproto_sync_get_blob_main_call(
@@ -20366,6 +25394,101 @@ wf_status wf_lex_internal_bsky_actor_get_profiles_main_call_auth(
     const wf_lex_internal_bsky_actor_get_profiles_main_params *params,
     wf_response *out);
 
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_internal_bsky_feed_get_posts_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_internal_bsky_feed_get_posts_main_output **out_value);
+void wf_lex_internal_bsky_feed_get_posts_main_output_free(
+    wf_lex_internal_bsky_feed_get_posts_main_output *value);
+wf_status wf_lex_internal_bsky_feed_get_posts_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_internal_bsky_feed_get_posts_main_params *params,
+    wf_response *out);
+wf_status wf_lex_internal_bsky_feed_get_posts_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_internal_bsky_feed_get_posts_main_params *params,
+    wf_response *out);
+
+wf_status wf_lex_internal_pds_check_spaces_migration_main_input_encode_json(
+    const wf_lex_internal_pds_check_spaces_migration_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_internal_pds_check_spaces_migration_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_internal_pds_check_spaces_migration_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_internal_pds_check_spaces_migration_main_output **out_value);
+void wf_lex_internal_pds_check_spaces_migration_main_output_free(
+    wf_lex_internal_pds_check_spaces_migration_main_output *value);
+wf_status wf_lex_internal_pds_check_spaces_migration_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_internal_pds_check_spaces_migration_main_input *input,
+    wf_response *out);
+wf_status wf_lex_internal_pds_check_spaces_migration_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_internal_pds_check_spaces_migration_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_internal_pds_complete_spaces_migration_main_input_encode_json(
+    const wf_lex_internal_pds_complete_spaces_migration_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_internal_pds_complete_spaces_migration_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_internal_pds_complete_spaces_migration_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_internal_pds_complete_spaces_migration_main_output **out_value);
+void wf_lex_internal_pds_complete_spaces_migration_main_output_free(
+    wf_lex_internal_pds_complete_spaces_migration_main_output *value);
+wf_status wf_lex_internal_pds_complete_spaces_migration_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_internal_pds_complete_spaces_migration_main_input *input,
+    wf_response *out);
+wf_status wf_lex_internal_pds_complete_spaces_migration_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_internal_pds_complete_spaces_migration_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_internal_pds_prepare_spaces_migration_main_input_encode_json(
+    const wf_lex_internal_pds_prepare_spaces_migration_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_internal_pds_prepare_spaces_migration_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_internal_pds_prepare_spaces_migration_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_internal_pds_prepare_spaces_migration_main_output **out_value);
+void wf_lex_internal_pds_prepare_spaces_migration_main_output_free(
+    wf_lex_internal_pds_prepare_spaces_migration_main_output *value);
+wf_status wf_lex_internal_pds_prepare_spaces_migration_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_internal_pds_prepare_spaces_migration_main_input *input,
+    wf_response *out);
+wf_status wf_lex_internal_pds_prepare_spaces_migration_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_internal_pds_prepare_spaces_migration_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_internal_pds_recount_spaces_migration_main_input_encode_json(
+    const wf_lex_internal_pds_recount_spaces_migration_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_internal_pds_recount_spaces_migration_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_internal_pds_recount_spaces_migration_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_internal_pds_recount_spaces_migration_main_output **out_value);
+void wf_lex_internal_pds_recount_spaces_migration_main_output_free(
+    wf_lex_internal_pds_recount_spaces_migration_main_output *value);
+wf_status wf_lex_internal_pds_recount_spaces_migration_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_internal_pds_recount_spaces_migration_main_input *input,
+    wf_response *out);
+wf_status wf_lex_internal_pds_recount_spaces_migration_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_internal_pds_recount_spaces_migration_main_input *input,
+    wf_response *out);
+
 wf_status
 wf_lex_tools_ozone_communication_create_template_main_input_encode_json(
     const wf_lex_tools_ozone_communication_create_template_main_input *value,
@@ -20457,6 +25580,28 @@ wf_status wf_lex_tools_ozone_hosting_get_account_history_main_call_auth(
     wf_response *out);
 
 wf_status
+wf_lex_tools_ozone_inbox_ack_push_notifications_main_input_encode_json(
+    const wf_lex_tools_ozone_inbox_ack_push_notifications_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_tools_ozone_inbox_ack_push_notifications_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_tools_ozone_inbox_ack_push_notifications_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_tools_ozone_inbox_ack_push_notifications_main_output **out_value);
+void wf_lex_tools_ozone_inbox_ack_push_notifications_main_output_free(
+    wf_lex_tools_ozone_inbox_ack_push_notifications_main_output *value);
+wf_status wf_lex_tools_ozone_inbox_ack_push_notifications_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_tools_ozone_inbox_ack_push_notifications_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_ack_push_notifications_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_tools_ozone_inbox_ack_push_notifications_main_input *input,
+    wf_response *out);
+
+wf_status
 wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_input_encode_json(
     const wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_input *value,
     char **out_json);
@@ -20477,6 +25622,29 @@ wf_status wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_call(
 wf_status wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_tools_ozone_inbox_claim_push_notifications_main_input_encode_json(
+    const wf_lex_tools_ozone_inbox_claim_push_notifications_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_tools_ozone_inbox_claim_push_notifications_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_tools_ozone_inbox_claim_push_notifications_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_tools_ozone_inbox_claim_push_notifications_main_output **out_value);
+void wf_lex_tools_ozone_inbox_claim_push_notifications_main_output_free(
+    wf_lex_tools_ozone_inbox_claim_push_notifications_main_output *value);
+wf_status wf_lex_tools_ozone_inbox_claim_push_notifications_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_tools_ozone_inbox_claim_push_notifications_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_claim_push_notifications_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_tools_ozone_inbox_claim_push_notifications_main_input *input,
     wf_response *out);
 
 /** Decode an owning output value; free it with the matching function. */
@@ -20526,6 +25694,21 @@ wf_status wf_lex_tools_ozone_inbox_get_notification_preferences_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_get_notification_preferences_main_params
         *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_tools_ozone_inbox_get_push_preference_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_tools_ozone_inbox_get_push_preference_main_output **out_value);
+void wf_lex_tools_ozone_inbox_get_push_preference_main_output_free(
+    wf_lex_tools_ozone_inbox_get_push_preference_main_output *value);
+wf_status wf_lex_tools_ozone_inbox_get_push_preference_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_tools_ozone_inbox_get_push_preference_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_get_push_preference_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_tools_ozone_inbox_get_push_preference_main_params *params,
     wf_response *out);
 
 /** Decode an owning output value; free it with the matching function. */
@@ -20696,6 +25879,26 @@ wf_status wf_lex_tools_ozone_moderation_emit_event_main_call(
 wf_status wf_lex_tools_ozone_moderation_emit_event_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_emit_event_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_tools_ozone_moderation_emit_events_main_input_encode_json(
+    const wf_lex_tools_ozone_moderation_emit_events_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_tools_ozone_moderation_emit_events_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_tools_ozone_moderation_emit_events_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_tools_ozone_moderation_emit_events_main_output **out_value);
+void wf_lex_tools_ozone_moderation_emit_events_main_output_free(
+    wf_lex_tools_ozone_moderation_emit_events_main_output *value);
+wf_status wf_lex_tools_ozone_moderation_emit_events_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_tools_ozone_moderation_emit_events_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_emit_events_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_tools_ozone_moderation_emit_events_main_input *input,
     wf_response *out);
 
 /** Decode an owning output value; free it with the matching function. */
@@ -21214,6 +26417,22 @@ wf_status wf_lex_tools_ozone_report_get_report_main_call_auth(
     wf_response *out);
 
 /** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_tools_ozone_report_get_stat_group_details_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_tools_ozone_report_get_stat_group_details_main_output **out_value);
+void wf_lex_tools_ozone_report_get_stat_group_details_main_output_free(
+    wf_lex_tools_ozone_report_get_stat_group_details_main_output *value);
+wf_status wf_lex_tools_ozone_report_get_stat_group_details_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_tools_ozone_report_get_stat_group_details_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_report_get_stat_group_details_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_tools_ozone_report_get_stat_group_details_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
 wf_status wf_lex_tools_ozone_report_list_activities_main_output_decode_json(
     const char *json, size_t length,
     wf_lex_tools_ozone_report_list_activities_main_output **out_value);
@@ -21241,6 +26460,24 @@ wf_status wf_lex_tools_ozone_report_query_activities_main_call(
 wf_status wf_lex_tools_ozone_report_query_activities_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_query_activities_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_tools_ozone_report_query_moderator_activity_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_tools_ozone_report_query_moderator_activity_main_output **out_value);
+void wf_lex_tools_ozone_report_query_moderator_activity_main_output_free(
+    wf_lex_tools_ozone_report_query_moderator_activity_main_output *value);
+wf_status wf_lex_tools_ozone_report_query_moderator_activity_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_tools_ozone_report_query_moderator_activity_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_report_query_moderator_activity_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_tools_ozone_report_query_moderator_activity_main_params
+        *params,
     wf_response *out);
 
 /** Decode an owning output value; free it with the matching function. */
