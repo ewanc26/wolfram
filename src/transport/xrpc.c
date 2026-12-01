@@ -1094,21 +1094,48 @@ wf_status wf_xrpc_query(wf_xrpc_client *client, const char *nsid,
     return wf_xrpc_request(client, nsid, query_string, NULL, 0, NULL, 0, out);
 }
 
+/* Percent-encodes s the way curl_easy_escape does: RFC 3986 unreserved
+ * characters pass through, everything else becomes %XX in uppercase hex.
+ * Lumen's Wii U libcurl returned NULL from curl_easy_escape for some short
+ * inputs, so query encoding does not depend on it. Returns a malloc'd string
+ * or NULL. */
+static char *wf_percent_encode(const char *s) {
+    static const char hex[] = "0123456789ABCDEF";
+    size_t len = strlen(s);
+    if (len > (SIZE_MAX - 1) / 3) return NULL;
+    char *out = malloc(len * 3 + 1);
+    if (!out) return NULL;
+    size_t o = 0;
+    for (size_t i = 0; i < len; i++) {
+        unsigned char c = (unsigned char)s[i];
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+            (c >= '0' && c <= '9') || c == '-' || c == '.' || c == '_' ||
+            c == '~') {
+            out[o++] = (char)c;
+        } else {
+            out[o++] = '%';
+            out[o++] = hex[c >> 4];
+            out[o++] = hex[c & 15];
+        }
+    }
+    out[o] = '\0';
+    return out;
+}
+
 static wf_status wf_xrpc_encode_params(const wf_xrpc_param *params,
                                        size_t param_count, char **out_query) {
     if (!out_query || (param_count > 0 && !params)) return WF_ERR_INVALID_ARG;
     *out_query = NULL;
     if (param_count == 0) return WF_OK;
 
-    CURL *curl = curl_easy_init();
-    if (!curl) return WF_ERR_ALLOC;
-
+    /* curl_easy_escape ignores its handle, so pass NULL rather than creating
+     * a handle per query. A handle from curl_easy_init made escaping fail
+     * with NULL on the Wii U libcurl build. */
     char **names = calloc(param_count, sizeof(*names));
     char **values = calloc(param_count, sizeof(*values));
     if (!names || !values) {
         free(names);
         free(values);
-        curl_easy_cleanup(curl);
         return WF_ERR_ALLOC;
     }
 
@@ -1119,8 +1146,8 @@ static wf_status wf_xrpc_encode_params(const wf_xrpc_param *params,
             status = WF_ERR_INVALID_ARG;
             break;
         }
-        names[i] = curl_easy_escape(curl, params[i].name, 0);
-        values[i] = curl_easy_escape(curl, params[i].value, 0);
+        names[i] = wf_percent_encode(params[i].name);
+        values[i] = wf_percent_encode(params[i].value);
         if (!names[i] || !values[i]) {
             status = WF_ERR_ALLOC;
             break;
@@ -1146,12 +1173,11 @@ static wf_status wf_xrpc_encode_params(const wf_xrpc_param *params,
     }
 
     for (size_t i = 0; i < param_count; i++) {
-        curl_free(names[i]);
-        curl_free(values[i]);
+        free(names[i]);
+        free(values[i]);
     }
     free(names);
     free(values);
-    curl_easy_cleanup(curl);
     if (status == WF_OK)
         *out_query = query;
     else
