@@ -1,4 +1,5 @@
 #include "wolfram/validate.h"
+#include "wolfram/spaces/uri.h"
 #include "wolfram/syntax.h"
 #include "wolfram/util.h"
 
@@ -959,9 +960,22 @@ static wf_status wf_validate_string_schema(wf_validation_ctx *ctx,
         } else if (strcmp(fmt, "uri") == 0) {
             valid = wf_is_valid_uri(value->valuestring);
         } else if (strcmp(fmt, "at-uri") == 0) {
-            wf_syntax_aturi parsed;
-            valid = wf_syntax_aturi_parse(value->valuestring, &parsed);
-            if (valid) wf_syntax_aturi_free(&parsed);
+            if (wf_space_uri_has_prefix(value->valuestring)) {
+                wf_space_uri parsed;
+                valid =
+                    wf_space_uri_parse(value->valuestring, &parsed) == WF_OK;
+                if (valid) wf_space_uri_free(&parsed);
+            } else {
+                wf_syntax_aturi parsed;
+                valid = wf_syntax_aturi_parse(value->valuestring, &parsed);
+                if (valid) wf_syntax_aturi_free(&parsed);
+            }
+        } else if (strcmp(fmt, "space-ref") == 0) {
+            wf_space_uri parsed;
+            if (wf_space_uri_parse(value->valuestring, &parsed) == WF_OK) {
+                valid = parsed.author == NULL;
+                wf_space_uri_free(&parsed);
+            }
         } else if (strcmp(fmt, "did") == 0) {
             valid = wf_syntax_did_is_valid(value->valuestring);
         } else if (strcmp(fmt, "handle") == 0) {

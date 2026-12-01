@@ -53,6 +53,7 @@ test(xrpc-server): cover AppView-forwarding request headers
 
 ## Spaces (experimental)
 
+- The `at-uri` and `space-ref` checks in `cpp/wolfram/validate.cpp` parse `at:space/` URIs with `wf_space_uri_parse`.
 - Everything under `include/wolfram/spaces/` and `src/spaces/` is experimental. Say so in every new header; `docs/spaces.md` records the upstream revisions it follows. Move the revisions and the code together.
 - `src/spaces/uri.c` is console-buildable and listed in `tools/embedded-sources.txt`. Keep it free of OpenSSL, cJSON and POSIX.
 - Vectors in `test/vectors/spaces/` come from the field guide or the reference `@atproto/space` package. Never regenerate an expected value from Wolfram's own output.

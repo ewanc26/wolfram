@@ -26,6 +26,9 @@ member makes to their own PDS with OAuth. Calls made with a space credential
 need the signature headers and MAC checks below, which the wrappers do not add.
 `importRepo` and `importSpaceMeta` upload STAR archives and have no wrapper.
 
+Lexicon validation accepts the three-part form for `space-ref`, and both public
+and space URIs for `at-uri`.
+
 ## URIs
 
 `wolfram/spaces/uri.h` builds on every target, consoles included.

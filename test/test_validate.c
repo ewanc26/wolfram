@@ -2,6 +2,7 @@
 #include "test.h"
 
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -513,6 +514,48 @@ int main(void) {
             r, "{\"lexicon\":1,\"id\":\"not-an-nsid\",\"defs\":{}}",
             strlen("{\"lexicon\":1,\"id\":\"not-an-nsid\",\"defs\":{}}")) ==
         WF_ERR_PARSE);
+
+    /* Space URIs: `space-ref` is the three-part form only, while `at-uri`
+     * accepts public and space URIs, as upstream's validators do. */
+    {
+        const char *lex =
+            "{\"lexicon\":1,\"id\":\"com.example.spaced\",\"defs\":{\"main\":{"
+            "\"type\":\"record\",\"key\":\"tid\",\"record\":{\"type\":"
+            "\"object\",\"properties\":{\"space\":{\"type\":\"string\","
+            "\"format\":\"space-ref\"},\"uri\":{\"type\":\"string\","
+            "\"format\":\"at-uri\"}}}}}}";
+        static const struct {
+            const char *field;
+            const char *value;
+            int ok;
+        } cases[] = {
+            {"space", "at:space/did:plc:abc123/com.example.group/default", 1},
+            {"space",
+             "at:space/did:plc:abc123/com.example.group/default/did:plc:user1/"
+             "app.bsky.feed.post/3jzfcijpj2z2a",
+             0},
+            {"space", "at://did:plc:abc123/app.bsky.feed.post/3jzfcijpj2z2a",
+             0},
+            {"uri", "at:space/did:plc:abc123/com.example.group/default", 1},
+            {"uri",
+             "at:space/did:plc:abc123/com.example.group/default/did:plc:user1/"
+             "app.bsky.feed.post/3jzfcijpj2z2a",
+             1},
+            {"uri", "at://did:plc:abc123/app.bsky.feed.post/3jzfcijpj2z2a", 1},
+            {"uri", "at:space/did:plc:abc123", 0},
+            {"uri", "at:space/alice.test/com.example.group/default", 0},
+        };
+        load(r, lex);
+        for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+            char json[512];
+            snprintf(json, sizeof(json), "{\"%s\":\"%s\"}", cases[i].field,
+                     cases[i].value);
+            wf_validate_result res =
+                wf_validate_record(r, "com.example.spaced", json, strlen(json));
+            WF_CHECK(res.success == cases[i].ok);
+            wf_validate_result_free(&res);
+        }
+    }
 
     {
         wf_validate_result res = wf_validate_record(
