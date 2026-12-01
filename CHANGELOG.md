@@ -7,6 +7,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 ### Added
 
 - The vendored lexicons and generated wrappers now follow `bluesky-social/atproto@fe4a2fe`, which has the Spaces beta: `com.atproto.space.*`, `memberspace.*`, `managedspace.*`, `personalspace.*` and `com.atproto.server.reserveKemKey` gain generated types. These wrappers send ordinary XRPC requests: they do not add space credential signatures or check response MACs. `importRepo` and `importSpaceMeta` take STAR archives and have no wrapper yet. ([#35](https://github.com/ewanc26/wolfram/issues/35))
+- Lexicon validation checks the `space-ref` string format, and `at-uri` accepts `at:space/` URIs, as upstream does. A space URI with a fragment is still refused. ([#35](https://github.com/ewanc26/wolfram/issues/35))
 
 ### Changed
 
