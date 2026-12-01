@@ -4,6 +4,8 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+## [0.51.0] - 2026-12-01
+
 ### Added
 
 - The vendored lexicons and generated wrappers now follow `bluesky-social/atproto@fe4a2fe`, which has the Spaces beta: `com.atproto.space.*`, `memberspace.*`, `managedspace.*`, `personalspace.*` and `com.atproto.server.reserveKemKey` gain generated types. These wrappers send ordinary XRPC requests: they do not add space credential signatures or check response MACs. `importRepo` and `importSpaceMeta` take STAR archives and have no wrapper yet. ([#35](https://github.com/ewanc26/wolfram/issues/35))
@@ -586,7 +588,8 @@ Released before this changelog existed. The notes, generated from the commit sub
 
 Released before this changelog existed. The notes, generated from the commit subjects of the time, are on the [release page](https://github.com/ewanc26/wolfram/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.50.1...HEAD
+[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.51.0...HEAD
+[0.51.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.51.0
 [0.50.1]: https://github.com/ewanc26/wolfram/releases/tag/v0.50.1
 [0.50.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.50.0
 [0.49.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.49.0
