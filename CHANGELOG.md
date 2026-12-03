@@ -4,6 +4,10 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+### Fixed
+
+- `wf_agent_login_discovered` now sends the login to the account's own PDS. It used to send it to the host the agent was created with, which refused accounts living anywhere else. ([#314](https://github.com/ewanc26/wolfram/pull/314))
+
 ## [0.51.0] - 2026-12-01
 
 ### Added
