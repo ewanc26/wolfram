@@ -695,7 +695,11 @@ wf_status wf_agent_login_discovered(wf_agent *agent, const char *identifier,
         return status;
     }
 
+    /* createSession goes through the session's own client, not the agent's,
+     * so both are re-pointed; re-pointing only the agent's sent the login to
+     * the entry host, which refuses an account it does not hold. */
     wf_xrpc_client_set_base_url(agent->client, pds);
+    wf_xrpc_client_set_base_url(agent->session->client, pds);
     status = wf_agent_login(agent, identifier, password);
     free(did);
     if (status != WF_OK) {
