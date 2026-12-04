@@ -4,6 +4,8 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+## [0.53.0] - 2026-12-04
+
 ### Added
 
 - `wf_agent_new_from_pairing` builds an agent for a completed OAuth-node pairing: pointed at the node, with the CA bundle and TLS RNG if given, and the bearer set. Returns NULL rather than a half-configured agent. Murmur builds this by hand today. ([#322](https://github.com/ewanc26/wolfram/pull/322))
@@ -607,7 +609,8 @@ Released before this changelog existed. The notes, generated from the commit sub
 
 Released before this changelog existed. The notes, generated from the commit subjects of the time, are on the [release page](https://github.com/ewanc26/wolfram/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.52.0...HEAD
+[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.53.0...HEAD
+[0.53.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.53.0
 [0.52.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.52.0
 [0.51.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.51.0
 [0.50.1]: https://github.com/ewanc26/wolfram/releases/tag/v0.50.1
