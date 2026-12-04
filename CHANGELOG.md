@@ -4,6 +4,10 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+### Changed
+
+- Dependabot branches (`dependabot/...`) are exempt from the `type/slug` branch rule, so `flow / conventions` no longer fails every dependabot PR. Every other branch still has to be `type/slug`. ([#326](https://github.com/ewanc26/wolfram/pull/326))
+
 ### Added
 
 - `wf_sha384`, a streaming SHA-384 (FIPS 180-4). CNSA 1.0 and 2.0 approve it, and Murmur needs it for its first-run seed. ([#325](https://github.com/ewanc26/wolfram/pull/325))
