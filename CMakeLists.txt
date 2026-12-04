@@ -495,6 +495,7 @@ add_library(
   src/retry.c
   src/cdn.c
   src/transport/xrpc_via.c
+  src/media/media_url.c
   src/chat_group.c
   src/drag.c
   src/attach.c
@@ -2018,6 +2019,10 @@ if(WOLFRAM_BUILD_TESTS)
   target_link_libraries(test_xrpc_via PRIVATE wolfram)
   target_include_directories(test_xrpc_via PRIVATE test ${cjson_SOURCE_DIR})
   add_test(NAME xrpc_via COMMAND test_xrpc_via)
+  add_executable(test_media_url test/test_media_url.c)
+  target_link_libraries(test_media_url PRIVATE wolfram)
+  target_include_directories(test_media_url PRIVATE test ${cjson_SOURCE_DIR})
+  add_test(NAME media_url COMMAND test_media_url)
   add_executable(test_cdn test/test_cdn.c)
   target_link_libraries(test_cdn PRIVATE wolfram)
   target_include_directories(test_cdn PRIVATE test ${cjson_SOURCE_DIR})

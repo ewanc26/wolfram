@@ -8,6 +8,7 @@ src/time.c
 src/failure.c
 src/cdn.c
 src/transport/xrpc_via.c
+src/media/media_url.c
 src/chat_group.c
 src/drag.c
 src/crypto/base64url_strict.c
