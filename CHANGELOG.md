@@ -4,6 +4,8 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-12-04
+
 ### Added
 
 - Colibri's `social.colibri.beta.*` lexicons are vendored under `lexicons/social/colibri/` (MIT, from colibri-social/api at ca427b5), with typed wrappers in `atproto_lex.h`. Murmur reads and writes Colibri through them. ([#316](https://github.com/ewanc26/wolfram/pull/316))
@@ -597,7 +599,8 @@ Released before this changelog existed. The notes, generated from the commit sub
 
 Released before this changelog existed. The notes, generated from the commit subjects of the time, are on the [release page](https://github.com/ewanc26/wolfram/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.51.0...HEAD
+[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.52.0...HEAD
+[0.52.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.52.0
 [0.51.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.51.0
 [0.50.1]: https://github.com/ewanc26/wolfram/releases/tag/v0.50.1
 [0.50.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.50.0
