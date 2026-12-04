@@ -30,7 +30,9 @@ if ! [[ "$title" =~ ^(${types}|revert)(\([a-z0-9._/-]+\))?!?:\ [^[:space:]].*$ ]
 fi
 
 # Branch: type/slug, so the title and the branch say the same kind of thing.
-if ! [[ "$branch" =~ ^(${types})/[a-z0-9][a-z0-9._-]*$ ]]; then
+# Dependabot names its own branches (dependabot/<ecosystem>/...) and cannot
+# follow this rule, so those are exempt. Human branches still must comply.
+if [[ "$branch" != dependabot/* ]] && ! [[ "$branch" =~ ^(${types})/[a-z0-9][a-z0-9._-]*$ ]]; then
 	bad "branch must be 'type/slug' (type: ${types}; slug lowercase a-z 0-9 . _ -), got: ${branch}"
 fi
 

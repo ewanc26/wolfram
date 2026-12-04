@@ -6,7 +6,7 @@ The short, agent-facing version is the `flow` block in [AGENTS.md](../AGENTS.md)
 
 ## The path of a change
 
-1. Branch from `main`, named `type/slug`: `feat/muted-words`, `fix/relay-macos`. Types are `feat fix docs ci chore refactor test perf build ui release`.
+1. Branch from `main`, named `type/slug`: `feat/muted-words`, `fix/relay-macos`. Types are `feat fix docs ci chore refactor test perf build ui release`. Branches that Dependabot creates, `dependabot/...`, are exempt: it names them itself, so the check accepts that prefix and nothing else.
 2. Commit in small, focused steps. Subjects are [Conventional Commits](https://www.conventionalcommits.org/): `fix(sync): close the socket on a short read`. I do not push empty commits.
 3. Open a pull request against `main` using the template. The title is a Conventional Commit too.
 4. Wait for CI. Nothing merges red.

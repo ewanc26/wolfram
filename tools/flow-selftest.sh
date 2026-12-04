@@ -37,6 +37,9 @@ expect fail "title missing space after colon" -- chk "fix:thing" "fix/x" "$good_
 expect fail "title over 100 chars" -- chk "fix: $(printf 'a%.0s' $(seq 1 100))" "fix/x" "$good_body"
 expect fail "branch without a type" -- chk "fix: a thing" "my-branch" "$good_body"
 expect fail "branch with uppercase" -- chk "fix: a thing" "fix/Thing" "$good_body"
+expect pass "dependabot branch (exempt)" -- chk "build(deps): bump x from 1 to 2" "dependabot/github_actions/actions/cache-6.1.0" "$good_body"
+expect pass "dependabot npm branch (exempt)" -- chk "chore(deps): bump x from 1 to 2" "dependabot/npm_and_yarn/production-91d3659e0c" "$good_body"
+expect fail "human branch named like dependabot without the slash" -- chk "fix: a thing" "dependabot-fix" "$good_body"
 expect fail "body missing Verification" -- chk "fix: a thing" "fix/x" $'## What this changes\nx\n\n## Docs\ny\n'
 expect fail "empty template body" -- chk "fix: a thing" "fix/x" "$(cat "$here/.github/PULL_REQUEST_TEMPLATE.md")"
 expect fail "section holding only a comment" -- chk "fix: a thing" "fix/x" $'## What this changes\nx\n\n## Verification\n<!-- todo -->\n\n## Docs\ny\n'
