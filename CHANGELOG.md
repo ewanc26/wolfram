@@ -4,6 +4,10 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+### Added
+
+- `wf_xrpc_query_params_via` and `wf_xrpc_procedure_via` send one XRPC request through a named service and restore the client's own proxy afterwards on every path, so a later call cannot inherit the route. Murmur needs this for Colibri's AppView reads and writes. (Murmur, pending its PR)
+
 ### Fixed
 
 - `wf_agent_login_discovered` now sends the login to the account's own PDS. It used to send it to the host the agent was created with, which refused accounts living anywhere else. ([#314](https://github.com/ewanc26/wolfram/pull/314))

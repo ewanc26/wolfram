@@ -494,6 +494,7 @@ add_library(
   src/rate_limit.c
   src/retry.c
   src/cdn.c
+  src/transport/xrpc_via.c
   src/chat_group.c
   src/drag.c
   src/attach.c
@@ -2013,6 +2014,10 @@ if(WOLFRAM_BUILD_TESTS)
   target_link_libraries(test_attach PRIVATE wolfram)
   target_include_directories(test_attach PRIVATE test ${cjson_SOURCE_DIR})
   add_test(NAME attach COMMAND test_attach)
+  add_executable(test_xrpc_via test/test_xrpc_via.c)
+  target_link_libraries(test_xrpc_via PRIVATE wolfram)
+  target_include_directories(test_xrpc_via PRIVATE test ${cjson_SOURCE_DIR})
+  add_test(NAME xrpc_via COMMAND test_xrpc_via)
   add_executable(test_cdn test/test_cdn.c)
   target_link_libraries(test_cdn PRIVATE wolfram)
   target_include_directories(test_cdn PRIVATE test ${cjson_SOURCE_DIR})

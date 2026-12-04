@@ -324,6 +324,31 @@ wf_status wf_xrpc_procedure(wf_xrpc_client *client, const char *nsid,
                             const char *json_body, wf_response *out);
 
 /**
+ * Issue an XRPC query through a named service, then restore the client's
+ * proxy. `proxy_did` is "<did>#<service>" (for example
+ * "did:web:api.colibri.social#colibri_appview"). NULL leaves the client's
+ * own proxy in place for this call.
+ *
+ * A non-NULL `proxy_did` replaces the client's own proxy for this call only.
+ * The saved proxy is put back afterwards on every path, success or failure,
+ * so a later call cannot inherit the route. Same parameter rules as
+ * wf_xrpc_query_params. Returns WF_ERR_ALLOC if the saved proxy cannot be
+ * copied; the call is not made in that case.
+ */
+wf_status wf_xrpc_query_params_via(wf_xrpc_client *client,
+                                   const char *proxy_did, const char *nsid,
+                                   const wf_xrpc_param *params,
+                                   size_t param_count, wf_response *out);
+
+/**
+ * As wf_xrpc_query_params_via, for an `xrpc/{nsid}` POST with a JSON body
+ * (see wf_xrpc_procedure).
+ */
+wf_status wf_xrpc_procedure_via(wf_xrpc_client *client, const char *proxy_did,
+                                const char *nsid, const char *json_body,
+                                wf_response *out);
+
+/**
  * Issue an `xrpc/{nsid}` POST with a binary body.
  *
  * `data` must point to `data_len` bytes and `content_type` is used as the
