@@ -4,6 +4,10 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+### Added
+
+- `wf_media_url_set_variant` rewrites the `variant` of a signed media link, and `wf_media_url_expiry` reads its `exp`. Murmur parses these by hand today. ([#324](https://github.com/ewanc26/wolfram/pull/324))
+
 ## [0.53.0] - 2026-12-04
 
 ### Added
