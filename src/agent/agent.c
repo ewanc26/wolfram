@@ -9,6 +9,7 @@
 #include "wolfram/session.h"
 #include "wolfram/syntax.h"
 #include "wolfram/store.h"
+#include "wolfram/oauth_pairing.h"
 
 #include "_agent_struct.h"
 
@@ -2243,4 +2244,25 @@ wf_status wf_agent_send_interactions(wf_agent *agent, const char *feed_uri,
         agent->client, "app.bsky.feed.sendInteractions", json, out);
     free(json);
     return status;
+}
+
+wf_agent *wf_agent_new_from_pairing(const struct wf_oauth_pair_poll *poll,
+                                    const char *ca_bundle, wf_tls_rng_fn rng,
+                                    void *rng_userdata) {
+    wf_agent *agent;
+    if (!poll || poll->state != WF_OAUTH_POLL_COMPLETE || !poll->service[0]) {
+        return NULL;
+    }
+    agent = wf_agent_new(poll->service);
+    if (!agent) {
+        return NULL;
+    }
+    if ((ca_bundle && wf_agent_set_ca_bundle(agent, ca_bundle) != WF_OK) ||
+        (rng && wf_agent_set_tls_rng(agent, rng, rng_userdata) != WF_OK) ||
+        wf_agent_set_bearer(agent, poll->token, poll->handle, poll->did) !=
+            WF_OK) {
+        wf_agent_free(agent);
+        return NULL;
+    }
+    return agent;
 }
