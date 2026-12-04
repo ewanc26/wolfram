@@ -97,6 +97,17 @@ wf_status wf_agent_resume(wf_agent *agent, const wf_session_data *data);
 wf_status wf_agent_set_bearer(wf_agent *agent, const char *access_token,
                               const char *handle, const char *did);
 
+/* Build an agent for a completed OAuth-node pairing. `poll` must be in state
+ * WF_OAUTH_POLL_COMPLETE; the agent is pointed at poll->service (the node's
+ * base URL, which is the bearer's only audience), given `ca_bundle` and
+ * `rng` when they are not NULL, and then given the bearer. Returns NULL on
+ * any failure, and the agent is then freed, so the caller never receives a
+ * half-configured one. Free the result with wf_agent_free. */
+struct wf_oauth_pair_poll;
+wf_agent *wf_agent_new_from_pairing(const struct wf_oauth_pair_poll *poll,
+                                    const char *ca_bundle, wf_tls_rng_fn rng,
+                                    void *rng_userdata);
+
 wf_status wf_agent_get_session(wf_agent *agent);
 wf_status wf_agent_logout(wf_agent *agent);
 /* Copies the current session credentials; free the copy with

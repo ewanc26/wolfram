@@ -5,6 +5,7 @@
  * the bearer token never reaches stderr, where wf_log writes.
  */
 
+#include "wolfram/agent.h"
 #include "wolfram/oauth_pairing.h"
 
 #include "test.h"
@@ -281,6 +282,32 @@ static void check_args(void) {
     WF_CHECK(strcmp(WF_OAUTH_PAIR_POLL_NSID, "uk.ewancroft.oauth.poll") == 0);
 }
 
+/* A completed poll becomes an agent aimed at the node with the bearer set;
+ * anything else yields NULL, never a half-built agent. */
+static void check_agent_from_pairing(void) {
+    wf_oauth_pair_poll poll;
+    wf_agent *agent;
+    memset(&poll, 0, sizeof(poll));
+    agent = wf_agent_new_from_pairing(&poll, NULL, NULL, NULL);
+    WF_CHECK(agent == NULL); /* pending: state is zero (PENDING) */
+
+    poll.state = WF_OAUTH_POLL_COMPLETE;
+    WF_CHECK(wf_agent_new_from_pairing(&poll, NULL, NULL, NULL) ==
+             NULL); /* no service */
+
+    snprintf(poll.service, sizeof(poll.service), "https://node.example");
+    snprintf(poll.token, sizeof(poll.token), "tok-test");
+    snprintf(poll.handle, sizeof(poll.handle), "alice.example");
+    snprintf(poll.did, sizeof(poll.did), "did:plc:abcdefghijklmnopqrstuvwx");
+    agent = wf_agent_new_from_pairing(&poll, NULL, NULL, NULL);
+    WF_CHECK(agent != NULL);
+    if (agent) {
+        WF_CHECK(strcmp(wf_agent_get_did(agent), poll.did) == 0);
+        wf_agent_free(agent);
+    }
+    WF_CHECK(wf_agent_new_from_pairing(NULL, NULL, NULL, NULL) == NULL);
+}
+
 int main(void) {
     char path[512];
     snprintf(path, sizeof path, "%s/oauth_pairing.json", WF_TEST_VECTOR_DIR);
@@ -305,5 +332,6 @@ int main(void) {
     }
     check_driver_edges();
     check_args();
+    check_agent_from_pairing();
     WF_TEST_SUMMARY();
 }
