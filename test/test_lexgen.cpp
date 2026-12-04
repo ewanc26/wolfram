@@ -747,6 +747,16 @@ wf_status wf_auth_client_procedure(wf_auth_client *client, const char *nsid,
                                     const char *json, wf_response *out) {
     (void)client; (void)nsid; (void)json; (void)out; return WF_OK;
 }
+wf_status wf_xrpc_procedure_via(wf_xrpc_client *client, const char *proxy_did,
+                                const char *nsid, const char *json,
+                                wf_response *out) {
+    (void)client; (void)proxy_did; (void)nsid; (void)json; (void)out; return WF_OK;
+}
+wf_status wf_xrpc_query_params_via(wf_xrpc_client *client, const char *proxy_did,
+                                   const char *nsid, const wf_xrpc_param *params,
+                                   size_t count, wf_response *out) {
+    (void)client; (void)proxy_did; (void)nsid; (void)params; (void)count; (void)out; return WF_OK;
+}
 int main(void) {
     wf_lex_com_example_inline_main_input_entries_item entries[] = {{2}, {3}};
     wf_lex_com_example_inline_main_input input = {0};
@@ -789,6 +799,16 @@ wf_status wf_auth_client_procedure(wf_auth_client *client, const char *nsid,
     (void)client; (void)nsid; (void)json; (void)out; return WF_OK;
 }
 
+wf_status wf_xrpc_procedure_via(wf_xrpc_client *client, const char *proxy_did,
+                                const char *nsid, const char *json,
+                                wf_response *out) {
+    (void)client; (void)proxy_did; (void)nsid; (void)json; (void)out; return WF_OK;
+}
+wf_status wf_xrpc_query_params_via(wf_xrpc_client *client, const char *proxy_did,
+                                   const char *nsid, const wf_xrpc_param *params,
+                                   size_t count, wf_response *out) {
+    (void)client; (void)proxy_did; (void)nsid; (void)params; (void)count; (void)out; return WF_OK;
+}
 int main(void) {
     const wf_lex_json metadata = {"{\"n\":1}", 7};
     const wf_lex_com_example_refs_config first = {"one", metadata};
@@ -838,6 +858,10 @@ static void test_generates_json_codec_and_transport_wrapper() {
                     "$link lookup");
     assert_contains(generated, "wf_xrpc_procedure(client, \"com.example.echo\"",
                     "procedure wrapper");
+    assert_contains(
+        generated,
+        "wf_xrpc_procedure_via(client, proxy_did, \"com.example.echo\"",
+        "routed procedure wrapper");
     generate(ROOT + "/test/fixtures/lexicons/com.example.echo.json", header,
              source);
     assert_true(generated == read_file(source), "regenerated source differs");
@@ -901,6 +925,16 @@ wf_status wf_auth_client_query_params(wf_auth_client *client, const char *nsid,
     (void)client; (void)nsid; (void)params; (void)count; (void)out; return WF_OK;
 }
 
+wf_status wf_xrpc_procedure_via(wf_xrpc_client *client, const char *proxy_did,
+                                const char *nsid, const char *json,
+                                wf_response *out) {
+    (void)client; (void)proxy_did; (void)nsid; (void)json; (void)out; return WF_OK;
+}
+wf_status wf_xrpc_query_params_via(wf_xrpc_client *client, const char *proxy_did,
+                                   const char *nsid, const wf_xrpc_param *params,
+                                   size_t count, wf_response *out) {
+    (void)client; (void)proxy_did; (void)nsid; (void)params; (void)count; (void)out; return WF_OK;
+}
 int main(void) {
     const char *dids[] = {"did:plc:a", "did:plc:b"};
     int64_t ids[] = {-7, 9};
@@ -947,6 +981,16 @@ wf_status wf_xrpc_procedure(wf_xrpc_client *client, const char *nsid,
 wf_status wf_auth_client_procedure(wf_auth_client *client, const char *nsid,
                                     const char *json, wf_response *out) {
     (void)client; (void)nsid; (void)json; (void)out; return WF_OK;
+}
+wf_status wf_xrpc_procedure_via(wf_xrpc_client *client, const char *proxy_did,
+                                const char *nsid, const char *json,
+                                wf_response *out) {
+    (void)client; (void)proxy_did; (void)nsid; (void)json; (void)out; return WF_OK;
+}
+wf_status wf_xrpc_query_params_via(wf_xrpc_client *client, const char *proxy_did,
+                                   const char *nsid, const wf_xrpc_param *params,
+                                   size_t count, wf_response *out) {
+    (void)client; (void)proxy_did; (void)nsid; (void)params; (void)count; (void)out; return WF_OK;
 }
 int main(void) {
     const char *tags[] = {"a", "b"};

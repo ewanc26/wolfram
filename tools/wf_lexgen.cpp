@@ -1466,10 +1466,19 @@ class Generator {
                         out.push_back("    const " + *input_type +
                                       " *input, wf_response *out);");
                         out.push_back("wf_status " + base +
+                                      "_call_via(wf_xrpc_client *client,");
+                        out.push_back("    const char *proxy_did, const " +
+                                      *input_type +
+                                      " *input, wf_response *out);");
+                        out.push_back("wf_status " + base +
                                       "_call_auth(wf_auth_client *client,");
                         out.push_back("    const " + *input_type +
                                       " *input, wf_response *out);");
                     } else if (!has_binary_input) {
+                        out.push_back(
+                            "wf_status " + base +
+                            "_call_via(wf_xrpc_client *client, "
+                            "const char *proxy_did, wf_response *out);");
                         out.push_back(
                             "wf_status " + base +
                             "_call(wf_xrpc_client *client, wf_response *out);");
@@ -1485,6 +1494,10 @@ class Generator {
                         has_params ? "const " + base + "_params *params, " : "";
                     out.push_back("wf_status " + base +
                                   "_call(wf_xrpc_client *client,");
+                    out.push_back("    " + arg + "wf_response *out);");
+                    out.push_back("wf_status " + base +
+                                  "_call_via(wf_xrpc_client *client, "
+                                  "const char *proxy_did,");
                     out.push_back("    " + arg + "wf_response *out);");
                     out.push_back("wf_status " + base +
                                   "_call_auth(wf_auth_client *client,");
@@ -1865,6 +1878,26 @@ class Generator {
                         out.push_back("}");
                         out.push_back("");
                         out.push_back("wf_status " + base +
+                                      "_call_via(wf_xrpc_client *client,");
+                        out.push_back("    const char *proxy_did, const " +
+                                      *input_type +
+                                      " *input, wf_response *response) {");
+                        out.push_back("    if (!client || !input || !response) "
+                                      "return WF_ERR_INVALID_ARG;");
+                        out.push_back("    char *json = NULL;");
+                        out.push_back("    wf_status status = " + base +
+                                      "_input_encode_json(input, &json);");
+                        out.push_back(
+                            "    if (status != WF_OK) return status;");
+                        out.push_back(
+                            "    status = wf_xrpc_procedure_via(client, "
+                            "proxy_did, \"" +
+                            nsid + "\", json, response);");
+                        out.push_back("    cJSON_free(json);");
+                        out.push_back("    return status;");
+                        out.push_back("}");
+                        out.push_back("");
+                        out.push_back("wf_status " + base +
                                       "_call_auth(wf_auth_client *client,");
                         out.push_back("    const " + *input_type +
                                       " *input, wf_response *response) {");
@@ -1894,6 +1927,18 @@ class Generator {
                         out.push_back("}");
                         out.push_back("");
                         out.push_back("wf_status " + base +
+                                      "_call_via(wf_xrpc_client *client, "
+                                      "const char *proxy_did, "
+                                      "wf_response *response) {");
+                        out.push_back("    if (!client || !response) return "
+                                      "WF_ERR_INVALID_ARG;");
+                        out.push_back(
+                            "    return wf_xrpc_procedure_via(client, "
+                            "proxy_did, \"" +
+                            nsid + "\", NULL, response);");
+                        out.push_back("}");
+                        out.push_back("");
+                        out.push_back("wf_status " + base +
                                       "_call_auth(wf_auth_client *client, "
                                       "wf_response *response) {");
                         out.push_back("    if (!client || !response) return "
@@ -1920,6 +1965,17 @@ class Generator {
                                   "WF_ERR_INVALID_ARG;");
                     out.push_back("    return wf_xrpc_query(client, \"" + nsid +
                                   "\", NULL, response);");
+                    out.push_back("}");
+                    out.push_back("");
+                    out.push_back("wf_status " + base +
+                                  "_call_via(wf_xrpc_client *client, "
+                                  "const char *proxy_did, "
+                                  "wf_response *response) {");
+                    out.push_back("    if (!client || !response) return "
+                                  "WF_ERR_INVALID_ARG;");
+                    out.push_back("    return wf_xrpc_query_params_via("
+                                  "client, proxy_did, \"" +
+                                  nsid + "\", NULL, 0, response);");
                     out.push_back("}");
                     out.push_back("");
                     out.push_back("wf_status " + base +
@@ -2138,6 +2194,21 @@ class Generator {
                     out.insert(out.end(), call_body.begin(), call_body.end());
                     out.push_back("    wf_status status = "
                                   "wf_xrpc_query_params(client, \"" +
+                                  nsid + "\", encoded, count, response);");
+                    out.push_back("    free(encoded); free(number_values); "
+                                  "return status;");
+                    out.push_back("}");
+                    out.push_back("");
+                    out.push_back("wf_status " + base +
+                                  "_call_via(wf_xrpc_client *client,");
+                    out.push_back("    const char *proxy_did, const " + base +
+                                  "_params *params, wf_response *response) {");
+                    out.push_back(
+                        "    if (!client) return WF_ERR_INVALID_ARG;");
+                    out.insert(out.end(), call_body.begin(), call_body.end());
+                    out.push_back("    wf_status status = "
+                                  "wf_xrpc_query_params_via(client, proxy_did, "
+                                  "\"" +
                                   nsid + "\", encoded, count, response);");
                     out.push_back("    free(encoded); free(number_values); "
                                   "return status;");

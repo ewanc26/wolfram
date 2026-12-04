@@ -189245,6 +189245,36 @@ wf_status wf_lex_app_bsky_actor_get_preferences_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_actor_get_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_actor_get_preferences_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.actor.getPreferences",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_actor_get_preferences_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_actor_get_preferences_main_params *params,
@@ -189333,6 +189363,40 @@ wf_status wf_lex_app_bsky_actor_get_profile_main_call(
     encoded[count++] = (wf_xrpc_param){"actor", params->actor};
     wf_status status = wf_xrpc_query_params(client, "app.bsky.actor.getProfile",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_actor_get_profile_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_actor_get_profile_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "app.bsky.actor.getProfile",
+                                 encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -189436,6 +189500,46 @@ wf_status wf_lex_app_bsky_actor_get_profiles_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.actor.getProfiles", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_actor_get_profiles_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_actor_get_profiles_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->actors.count && !params->actors.items)
+        return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->actors.count; ++i)
+        if (!params->actors.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->actors.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->actors.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->actors.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"actors", params->actors.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.actor.getProfiles",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -189561,6 +189665,57 @@ wf_status wf_lex_app_bsky_actor_get_suggestions_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_actor_get_suggestions_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_actor_get_suggestions_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.actor.getSuggestions",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_actor_get_suggestions_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_actor_get_suggestions_main_params *params,
@@ -189643,6 +189798,22 @@ wf_status wf_lex_app_bsky_actor_put_preferences_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "app.bsky.actor.putPreferences", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_actor_put_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_actor_put_preferences_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_actor_put_preferences_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.actor.putPreferences", json, response);
     cJSON_free(json);
     return status;
 }
@@ -189755,6 +189926,73 @@ wf_status wf_lex_app_bsky_actor_search_actors_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.actor.searchActors", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_actor_search_actors_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_actor_search_actors_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_term) {
+        if (!params->term) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_q) {
+        if (!params->q) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_term) {
+        encoded[count++] = (wf_xrpc_param){"term", params->term};
+    }
+    if (params->has_q) {
+        encoded[count++] = (wf_xrpc_param){"q", params->q};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.actor.searchActors",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -189917,6 +190155,65 @@ wf_status wf_lex_app_bsky_actor_search_actors_typeahead_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_actor_search_actors_typeahead_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_actor_search_actors_typeahead_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_term) {
+        if (!params->term) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_q) {
+        if (!params->q) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_term) {
+        encoded[count++] = (wf_xrpc_param){"term", params->term};
+    }
+    if (params->has_q) {
+        encoded[count++] = (wf_xrpc_param){"q", params->q};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.actor.searchActorsTypeahead", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_actor_search_actors_typeahead_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_actor_search_actors_typeahead_main_params *params,
@@ -190041,6 +190338,21 @@ wf_status wf_lex_app_bsky_ageassurance_begin_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_ageassurance_begin_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_ageassurance_begin_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_ageassurance_begin_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.ageassurance.begin", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_ageassurance_begin_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_ageassurance_begin_main_input *input,
@@ -190092,6 +190404,14 @@ wf_lex_app_bsky_ageassurance_get_config_main_call(wf_xrpc_client *client,
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_query(client, "app.bsky.ageassurance.getConfig", NULL,
                          response);
+}
+
+wf_status wf_lex_app_bsky_ageassurance_get_config_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "app.bsky.ageassurance.getConfig", NULL, 0,
+                                    response);
 }
 
 wf_status
@@ -190174,6 +190494,48 @@ wf_status wf_lex_app_bsky_ageassurance_get_state_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_ageassurance_get_state_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_ageassurance_get_state_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->country_code) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_region_code) {
+        if (!params->region_code) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"countryCode", params->country_code};
+    if (params->has_region_code) {
+        encoded[count++] = (wf_xrpc_param){"regionCode", params->region_code};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.ageassurance.getState", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_ageassurance_get_state_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_ageassurance_get_state_main_params *params,
@@ -190251,6 +190613,22 @@ wf_status wf_lex_app_bsky_bookmark_create_bookmark_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_bookmark_create_bookmark_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_bookmark_create_bookmark_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_bookmark_create_bookmark_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.bookmark.createBookmark", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_bookmark_create_bookmark_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_bookmark_create_bookmark_main_input *input,
@@ -190299,6 +190677,22 @@ wf_status wf_lex_app_bsky_bookmark_delete_bookmark_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "app.bsky.bookmark.deleteBookmark", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_bookmark_delete_bookmark_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_bookmark_delete_bookmark_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_bookmark_delete_bookmark_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.bookmark.deleteBookmark", json, response);
     cJSON_free(json);
     return status;
 }
@@ -190395,6 +190789,57 @@ wf_status wf_lex_app_bsky_bookmark_get_bookmarks_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.bookmark.getBookmarks", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_bookmark_get_bookmarks_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_bookmark_get_bookmarks_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.bookmark.getBookmarks", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -190517,6 +190962,22 @@ wf_status wf_lex_app_bsky_contact_dismiss_match_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_contact_dismiss_match_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_contact_dismiss_match_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_contact_dismiss_match_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.contact.dismissMatch", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_contact_dismiss_match_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_contact_dismiss_match_main_input *input,
@@ -190609,6 +191070,57 @@ wf_status wf_lex_app_bsky_contact_get_matches_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.contact.getMatches", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_contact_get_matches_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_contact_get_matches_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.contact.getMatches",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -190724,6 +191236,36 @@ wf_status wf_lex_app_bsky_contact_get_sync_status_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_contact_get_sync_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_contact_get_sync_status_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.contact.getSyncStatus", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_contact_get_sync_status_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_contact_get_sync_status_main_params *params,
@@ -190820,6 +191362,22 @@ wf_status wf_lex_app_bsky_contact_import_contacts_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_contact_import_contacts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_contact_import_contacts_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_contact_import_contacts_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.contact.importContacts", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_contact_import_contacts_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_contact_import_contacts_main_input *input,
@@ -190903,6 +191461,22 @@ wf_status wf_lex_app_bsky_contact_remove_data_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_contact_remove_data_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_contact_remove_data_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_contact_remove_data_main_input_encode_json(input,
+                                                                   &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.contact.removeData", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_contact_remove_data_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_contact_remove_data_main_input *input,
@@ -190982,6 +191556,22 @@ wf_status wf_lex_app_bsky_contact_send_notification_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "app.bsky.contact.sendNotification",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_contact_send_notification_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_contact_send_notification_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_contact_send_notification_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.contact.sendNotification", json, response);
     cJSON_free(json);
     return status;
 }
@@ -191074,6 +191664,23 @@ wf_status wf_lex_app_bsky_contact_start_phone_verification_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_contact_start_phone_verification_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_contact_start_phone_verification_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_contact_start_phone_verification_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "app.bsky.contact.startPhoneVerification",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_contact_start_phone_verification_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_contact_start_phone_verification_main_input *input,
@@ -191153,6 +191760,22 @@ wf_status wf_lex_app_bsky_contact_verify_phone_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "app.bsky.contact.verifyPhone", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_contact_verify_phone_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_contact_verify_phone_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_contact_verify_phone_main_input_encode_json(input,
+                                                                    &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.contact.verifyPhone", json, response);
     cJSON_free(json);
     return status;
 }
@@ -191239,6 +191862,21 @@ wf_status wf_lex_app_bsky_draft_create_draft_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_draft_create_draft_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_draft_create_draft_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_draft_create_draft_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.draft.createDraft", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_draft_create_draft_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_draft_create_draft_main_input *input,
@@ -191285,6 +191923,21 @@ wf_status wf_lex_app_bsky_draft_delete_draft_main_call(
     if (status != WF_OK) return status;
     status =
         wf_xrpc_procedure(client, "app.bsky.draft.deleteDraft", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_draft_delete_draft_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_draft_delete_draft_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_draft_delete_draft_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.draft.deleteDraft", json, response);
     cJSON_free(json);
     return status;
 }
@@ -191384,6 +192037,57 @@ wf_status wf_lex_app_bsky_draft_get_drafts_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_draft_get_drafts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_draft_get_drafts_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "app.bsky.draft.getDrafts",
+                                 encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_draft_get_drafts_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_draft_get_drafts_main_params *params,
@@ -191465,6 +192169,21 @@ wf_status wf_lex_app_bsky_draft_update_draft_main_call(
     if (status != WF_OK) return status;
     status =
         wf_xrpc_procedure(client, "app.bsky.draft.updateDraft", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_draft_update_draft_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_draft_update_draft_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_draft_update_draft_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.draft.updateDraft", json, response);
     cJSON_free(json);
     return status;
 }
@@ -191573,6 +192292,63 @@ wf_status wf_lex_app_bsky_embed_get_embed_external_view_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_embed_get_embed_external_view_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_embed_get_embed_external_view_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->url) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_canonical_uri) {
+        if (!params->canonical_uri) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_uris) {
+        if (params->uris.count && !params->uris.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->uris.count; ++i)
+            if (!params->uris.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->uris.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->uris.count;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"url", params->url};
+    if (params->has_canonical_uri) {
+        encoded[count++] =
+            (wf_xrpc_param){"canonicalUri", params->canonical_uri};
+    }
+    if (params->has_uris) {
+        for (size_t i = 0; i < params->uris.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"uris", params->uris.items[i]};
+        }
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.embed.getEmbedExternalView", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_embed_get_embed_external_view_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_embed_get_embed_external_view_main_params *params,
@@ -191670,6 +192446,14 @@ wf_lex_app_bsky_feed_describe_feed_generator_main_call(wf_xrpc_client *client,
                          response);
 }
 
+wf_status wf_lex_app_bsky_feed_describe_feed_generator_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "app.bsky.feed.describeFeedGenerator", NULL,
+                                    0, response);
+}
+
 wf_status wf_lex_app_bsky_feed_describe_feed_generator_main_call_auth(
     wf_auth_client *client, wf_response *response) {
     if (!client || !response) return WF_ERR_INVALID_ARG;
@@ -191757,6 +192541,61 @@ wf_status wf_lex_app_bsky_feed_get_actor_feeds_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.feed.getActorFeeds", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_feed_get_actor_feeds_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_actor_feeds_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.feed.getActorFeeds",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -191896,6 +192735,61 @@ wf_status wf_lex_app_bsky_feed_get_actor_likes_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.feed.getActorLikes", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_feed_get_actor_likes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_actor_likes_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.feed.getActorLikes",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -192056,6 +192950,77 @@ wf_status wf_lex_app_bsky_feed_get_author_feed_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_feed_get_author_feed_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_author_feed_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_filter) {
+        if (!params->filter) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_include_pins) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_filter) {
+        encoded[count++] = (wf_xrpc_param){"filter", params->filter};
+    }
+    if (params->has_include_pins) {
+        encoded[count++] = (wf_xrpc_param){
+            "includePins", (params->include_pins ? "true" : "false")};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.feed.getAuthorFeed",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_feed_get_author_feed_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_get_author_feed_main_params *params,
@@ -192210,6 +193175,60 @@ wf_status wf_lex_app_bsky_feed_get_feed_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_feed_get_feed_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_feed_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->feed) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"feed", params->feed};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.feed.getFeed", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_feed_get_feed_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_get_feed_main_params *params,
@@ -192328,6 +193347,40 @@ wf_status wf_lex_app_bsky_feed_get_feed_generator_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_feed_get_feed_generator_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_feed_generator_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->feed) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"feed", params->feed};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.feed.getFeedGenerator", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_feed_get_feed_generator_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_get_feed_generator_main_params *params,
@@ -192425,6 +193478,45 @@ wf_status wf_lex_app_bsky_feed_get_feed_generators_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.feed.getFeedGenerators", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_feed_get_feed_generators_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_feed_generators_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->feeds.count && !params->feeds.items) return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->feeds.count; ++i)
+        if (!params->feeds.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->feeds.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->feeds.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->feeds.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"feeds", params->feeds.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.feed.getFeedGenerators", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -192548,6 +193640,61 @@ wf_status wf_lex_app_bsky_feed_get_feed_skeleton_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.feed.getFeedSkeleton", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_feed_get_feed_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_feed_skeleton_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->feed) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"feed", params->feed};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.feed.getFeedSkeleton",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -192694,6 +193841,68 @@ wf_status wf_lex_app_bsky_feed_get_likes_main_call(
     }
     wf_status status = wf_xrpc_query_params(client, "app.bsky.feed.getLikes",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_feed_get_likes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_likes_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->uri) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_cid) {
+        if (!params->cid) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"uri", params->uri};
+    if (params->has_cid) {
+        encoded[count++] = (wf_xrpc_param){"cid", params->cid};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.feed.getLikes", encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -192854,6 +194063,69 @@ wf_status wf_lex_app_bsky_feed_get_list_feed_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_feed_get_list_feed_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_list_feed_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->list) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_since) {
+        if (!params->since) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"list", params->list};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_since) {
+        encoded[count++] = (wf_xrpc_param){"since", params->since};
+    }
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "app.bsky.feed.getListFeed",
+                                 encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_feed_get_list_feed_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_get_list_feed_main_params *params,
@@ -193006,6 +194278,66 @@ wf_status wf_lex_app_bsky_feed_get_post_thread_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_feed_get_post_thread_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_post_thread_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->uri) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_depth) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_parent_height) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"uri", params->uri};
+    if (params->has_depth) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->depth);
+        encoded[count++] =
+            (wf_xrpc_param){"depth", number_values[number_count++]};
+    }
+    if (params->has_parent_height) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->parent_height);
+        encoded[count++] =
+            (wf_xrpc_param){"parentHeight", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.feed.getPostThread",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_feed_get_post_thread_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_get_post_thread_main_params *params,
@@ -193128,6 +194460,44 @@ wf_status wf_lex_app_bsky_feed_get_posts_main_call(
     }
     wf_status status = wf_xrpc_query_params(client, "app.bsky.feed.getPosts",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_feed_get_posts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_posts_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->uris.count && !params->uris.items) return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->uris.count; ++i)
+        if (!params->uris.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->uris.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->uris.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->uris.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"uris", params->uris.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.feed.getPosts", encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -193266,6 +194636,76 @@ wf_status wf_lex_app_bsky_feed_get_quotes_main_call(
     }
     wf_status status = wf_xrpc_query_params(client, "app.bsky.feed.getQuotes",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_feed_get_quotes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_quotes_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->uri) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_cid) {
+        if (!params->cid) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort) {
+        if (!params->sort) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"uri", params->uri};
+    if (params->has_cid) {
+        encoded[count++] = (wf_xrpc_param){"cid", params->cid};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_sort) {
+        encoded[count++] = (wf_xrpc_param){"sort", params->sort};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.feed.getQuotes", encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -193434,6 +194874,69 @@ wf_status wf_lex_app_bsky_feed_get_reposted_by_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_feed_get_reposted_by_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_reposted_by_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->uri) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_cid) {
+        if (!params->cid) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"uri", params->uri};
+    if (params->has_cid) {
+        encoded[count++] = (wf_xrpc_param){"cid", params->cid};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.feed.getRepostedBy",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_feed_get_reposted_by_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_get_reposted_by_main_params *params,
@@ -193572,6 +195075,57 @@ wf_status wf_lex_app_bsky_feed_get_suggested_feeds_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.feed.getSuggestedFeeds", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_feed_get_suggested_feeds_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_suggested_feeds_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.feed.getSuggestedFeeds", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -193719,6 +195273,73 @@ wf_status wf_lex_app_bsky_feed_get_timeline_main_call(
     }
     wf_status status = wf_xrpc_query_params(client, "app.bsky.feed.getTimeline",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_feed_get_timeline_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_timeline_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_algorithm) {
+        if (!params->algorithm) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_since) {
+        if (!params->since) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_algorithm) {
+        encoded[count++] = (wf_xrpc_param){"algorithm", params->algorithm};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_since) {
+        encoded[count++] = (wf_xrpc_param){"since", params->since};
+    }
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "app.bsky.feed.getTimeline",
+                                 encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -193947,6 +195568,138 @@ wf_status wf_lex_app_bsky_feed_search_posts_main_call(
     }
     wf_status status = wf_xrpc_query_params(client, "app.bsky.feed.searchPosts",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_feed_search_posts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_search_posts_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->q) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_sort) {
+        if (!params->sort) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_since) {
+        if (!params->since) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_until) {
+        if (!params->until) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_mentions) {
+        if (!params->mentions) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_author) {
+        if (!params->author) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_lang) {
+        if (!params->lang) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_domain) {
+        if (!params->domain) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_url) {
+        if (!params->url) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_tag) {
+        if (params->tag.count && !params->tag.items) return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->tag.count; ++i)
+            if (!params->tag.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->tag.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->tag.count;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"q", params->q};
+    if (params->has_sort) {
+        encoded[count++] = (wf_xrpc_param){"sort", params->sort};
+    }
+    if (params->has_since) {
+        encoded[count++] = (wf_xrpc_param){"since", params->since};
+    }
+    if (params->has_until) {
+        encoded[count++] = (wf_xrpc_param){"until", params->until};
+    }
+    if (params->has_mentions) {
+        encoded[count++] = (wf_xrpc_param){"mentions", params->mentions};
+    }
+    if (params->has_author) {
+        encoded[count++] = (wf_xrpc_param){"author", params->author};
+    }
+    if (params->has_lang) {
+        encoded[count++] = (wf_xrpc_param){"lang", params->lang};
+    }
+    if (params->has_domain) {
+        encoded[count++] = (wf_xrpc_param){"domain", params->domain};
+    }
+    if (params->has_url) {
+        encoded[count++] = (wf_xrpc_param){"url", params->url};
+    }
+    if (params->has_tag) {
+        for (size_t i = 0; i < params->tag.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"tag", params->tag.items[i]};
+        }
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "app.bsky.feed.searchPosts",
+                                 encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -194484,6 +196237,377 @@ wf_status wf_lex_app_bsky_feed_search_posts_v2_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_feed_search_posts_v2_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_search_posts_v2_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_query) {
+        if (!params->query) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort) {
+        if (!params->sort) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_authors) {
+        if (params->authors.count && !params->authors.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->authors.count; ++i)
+            if (!params->authors.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->authors.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->authors.count;
+    }
+    if (params->has_mentions) {
+        if (params->mentions.count && !params->mentions.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->mentions.count; ++i)
+            if (!params->mentions.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->mentions.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->mentions.count;
+    }
+    if (params->has_domains) {
+        if (params->domains.count && !params->domains.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->domains.count; ++i)
+            if (!params->domains.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->domains.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->domains.count;
+    }
+    if (params->has_urls) {
+        if (params->urls.count && !params->urls.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->urls.count; ++i)
+            if (!params->urls.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->urls.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->urls.count;
+    }
+    if (params->has_embedded_at_uris) {
+        if (params->embedded_at_uris.count && !params->embedded_at_uris.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->embedded_at_uris.count; ++i)
+            if (!params->embedded_at_uris.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->embedded_at_uris.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->embedded_at_uris.count;
+    }
+    if (params->has_hashtags) {
+        if (params->hashtags.count && !params->hashtags.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->hashtags.count; ++i)
+            if (!params->hashtags.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->hashtags.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->hashtags.count;
+    }
+    if (params->has_exclude_authors) {
+        if (params->exclude_authors.count && !params->exclude_authors.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->exclude_authors.count; ++i)
+            if (!params->exclude_authors.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->exclude_authors.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->exclude_authors.count;
+    }
+    if (params->has_exclude_mentions) {
+        if (params->exclude_mentions.count && !params->exclude_mentions.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->exclude_mentions.count; ++i)
+            if (!params->exclude_mentions.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->exclude_mentions.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->exclude_mentions.count;
+    }
+    if (params->has_exclude_domains) {
+        if (params->exclude_domains.count && !params->exclude_domains.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->exclude_domains.count; ++i)
+            if (!params->exclude_domains.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->exclude_domains.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->exclude_domains.count;
+    }
+    if (params->has_exclude_urls) {
+        if (params->exclude_urls.count && !params->exclude_urls.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->exclude_urls.count; ++i)
+            if (!params->exclude_urls.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->exclude_urls.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->exclude_urls.count;
+    }
+    if (params->has_exclude_embedded_at_uris) {
+        if (params->exclude_embedded_at_uris.count &&
+            !params->exclude_embedded_at_uris.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->exclude_embedded_at_uris.count; ++i)
+            if (!params->exclude_embedded_at_uris.items[i])
+                return WF_ERR_INVALID_ARG;
+        if (params->exclude_embedded_at_uris.count >
+            SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->exclude_embedded_at_uris.count;
+    }
+    if (params->has_exclude_hashtags) {
+        if (params->exclude_hashtags.count && !params->exclude_hashtags.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->exclude_hashtags.count; ++i)
+            if (!params->exclude_hashtags.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->exclude_hashtags.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->exclude_hashtags.count;
+    }
+    if (params->has_since) {
+        if (!params->since) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_until) {
+        if (!params->until) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_all_time) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_languages) {
+        if (params->languages.count && !params->languages.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->languages.count; ++i)
+            if (!params->languages.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->languages.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->languages.count;
+    }
+    if (params->has_exclude_languages) {
+        if (params->exclude_languages.count && !params->exclude_languages.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->exclude_languages.count; ++i)
+            if (!params->exclude_languages.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->exclude_languages.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->exclude_languages.count;
+    }
+    if (params->has_has_media) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_has_video) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_reply_parent_uri) {
+        if (!params->reply_parent_uri) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_thread_root_uri) {
+        if (!params->thread_root_uri) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_exclude_replies) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_replies_only) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_following) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_query_language) {
+        if (!params->query_language) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_query) {
+        encoded[count++] = (wf_xrpc_param){"query", params->query};
+    }
+    if (params->has_sort) {
+        encoded[count++] = (wf_xrpc_param){"sort", params->sort};
+    }
+    if (params->has_authors) {
+        for (size_t i = 0; i < params->authors.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"authors", params->authors.items[i]};
+        }
+    }
+    if (params->has_mentions) {
+        for (size_t i = 0; i < params->mentions.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"mentions", params->mentions.items[i]};
+        }
+    }
+    if (params->has_domains) {
+        for (size_t i = 0; i < params->domains.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"domains", params->domains.items[i]};
+        }
+    }
+    if (params->has_urls) {
+        for (size_t i = 0; i < params->urls.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"urls", params->urls.items[i]};
+        }
+    }
+    if (params->has_embedded_at_uris) {
+        for (size_t i = 0; i < params->embedded_at_uris.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){
+                "embeddedAtUris", params->embedded_at_uris.items[i]};
+        }
+    }
+    if (params->has_hashtags) {
+        for (size_t i = 0; i < params->hashtags.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"hashtags", params->hashtags.items[i]};
+        }
+    }
+    if (params->has_exclude_authors) {
+        for (size_t i = 0; i < params->exclude_authors.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){
+                "excludeAuthors", params->exclude_authors.items[i]};
+        }
+    }
+    if (params->has_exclude_mentions) {
+        for (size_t i = 0; i < params->exclude_mentions.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){
+                "excludeMentions", params->exclude_mentions.items[i]};
+        }
+    }
+    if (params->has_exclude_domains) {
+        for (size_t i = 0; i < params->exclude_domains.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){
+                "excludeDomains", params->exclude_domains.items[i]};
+        }
+    }
+    if (params->has_exclude_urls) {
+        for (size_t i = 0; i < params->exclude_urls.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"excludeUrls", params->exclude_urls.items[i]};
+        }
+    }
+    if (params->has_exclude_embedded_at_uris) {
+        for (size_t i = 0; i < params->exclude_embedded_at_uris.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"excludeEmbeddedAtUris",
+                                params->exclude_embedded_at_uris.items[i]};
+        }
+    }
+    if (params->has_exclude_hashtags) {
+        for (size_t i = 0; i < params->exclude_hashtags.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){
+                "excludeHashtags", params->exclude_hashtags.items[i]};
+        }
+    }
+    if (params->has_since) {
+        encoded[count++] = (wf_xrpc_param){"since", params->since};
+    }
+    if (params->has_until) {
+        encoded[count++] = (wf_xrpc_param){"until", params->until};
+    }
+    if (params->has_all_time) {
+        encoded[count++] =
+            (wf_xrpc_param){"allTime", (params->all_time ? "true" : "false")};
+    }
+    if (params->has_languages) {
+        for (size_t i = 0; i < params->languages.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"languages", params->languages.items[i]};
+        }
+    }
+    if (params->has_exclude_languages) {
+        for (size_t i = 0; i < params->exclude_languages.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){
+                "excludeLanguages", params->exclude_languages.items[i]};
+        }
+    }
+    if (params->has_has_media) {
+        encoded[count++] =
+            (wf_xrpc_param){"hasMedia", (params->has_media ? "true" : "false")};
+    }
+    if (params->has_has_video) {
+        encoded[count++] =
+            (wf_xrpc_param){"hasVideo", (params->has_video ? "true" : "false")};
+    }
+    if (params->has_reply_parent_uri) {
+        encoded[count++] =
+            (wf_xrpc_param){"replyParentUri", params->reply_parent_uri};
+    }
+    if (params->has_thread_root_uri) {
+        encoded[count++] =
+            (wf_xrpc_param){"threadRootUri", params->thread_root_uri};
+    }
+    if (params->has_exclude_replies) {
+        encoded[count++] = (wf_xrpc_param){
+            "excludeReplies", (params->exclude_replies ? "true" : "false")};
+    }
+    if (params->has_replies_only) {
+        encoded[count++] = (wf_xrpc_param){
+            "repliesOnly", (params->replies_only ? "true" : "false")};
+    }
+    if (params->has_following) {
+        encoded[count++] = (wf_xrpc_param){
+            "following", (params->following ? "true" : "false")};
+    }
+    if (params->has_query_language) {
+        encoded[count++] =
+            (wf_xrpc_param){"queryLanguage", params->query_language};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.feed.searchPostsV2",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_feed_search_posts_v2_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_search_posts_v2_main_params *params,
@@ -194921,6 +197045,22 @@ wf_status wf_lex_app_bsky_feed_send_interactions_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_feed_send_interactions_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_send_interactions_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_feed_send_interactions_main_input_encode_json(input,
+                                                                      &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.feed.sendInteractions", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_feed_send_interactions_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_send_interactions_main_input *input,
@@ -195019,6 +197159,61 @@ wf_status wf_lex_app_bsky_graph_get_actor_starter_packs_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "app.bsky.graph.getActorStarterPacks",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_graph_get_actor_starter_packs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_actor_starter_packs_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.graph.getActorStarterPacks", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -195154,6 +197349,57 @@ wf_status wf_lex_app_bsky_graph_get_blocks_main_call(
     }
     wf_status status = wf_xrpc_query_params(client, "app.bsky.graph.getBlocks",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_graph_get_blocks_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_blocks_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "app.bsky.graph.getBlocks",
+                                 encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -195297,6 +197543,69 @@ wf_status wf_lex_app_bsky_graph_get_followers_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.graph.getFollowers", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_graph_get_followers_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_followers_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort) {
+        if (!params->sort) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_sort) {
+        encoded[count++] = (wf_xrpc_param){"sort", params->sort};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.graph.getFollowers",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -195457,6 +197766,69 @@ wf_status wf_lex_app_bsky_graph_get_follows_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_graph_get_follows_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_follows_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort) {
+        if (!params->sort) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_sort) {
+        encoded[count++] = (wf_xrpc_param){"sort", params->sort};
+    }
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "app.bsky.graph.getFollows",
+                                 encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_graph_get_follows_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_follows_main_params *params,
@@ -195604,6 +197976,61 @@ wf_status wf_lex_app_bsky_graph_get_known_followers_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_graph_get_known_followers_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_known_followers_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.graph.getKnownFollowers", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_graph_get_known_followers_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_known_followers_main_params *params,
@@ -195737,6 +198164,60 @@ wf_status wf_lex_app_bsky_graph_get_list_main_call(
     }
     wf_status status = wf_xrpc_query_params(client, "app.bsky.graph.getList",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_graph_get_list_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_list_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->list) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"list", params->list};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.graph.getList", encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -195877,6 +198358,57 @@ wf_status wf_lex_app_bsky_graph_get_list_blocks_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_graph_get_list_blocks_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_list_blocks_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.graph.getListBlocks",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_graph_get_list_blocks_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_list_blocks_main_params *params,
@@ -196003,6 +198535,57 @@ wf_status wf_lex_app_bsky_graph_get_list_mutes_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.graph.getListMutes", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_graph_get_list_mutes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_list_mutes_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.graph.getListMutes",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -196152,6 +198735,75 @@ wf_status wf_lex_app_bsky_graph_get_lists_main_call(
     }
     wf_status status = wf_xrpc_query_params(client, "app.bsky.graph.getLists",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_graph_get_lists_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_lists_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_purposes) {
+        if (params->purposes.count && !params->purposes.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->purposes.count; ++i)
+            if (!params->purposes.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->purposes.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->purposes.count;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_purposes) {
+        for (size_t i = 0; i < params->purposes.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"purposes", params->purposes.items[i]};
+        }
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.graph.getLists", encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -196329,6 +198981,76 @@ wf_status wf_lex_app_bsky_graph_get_lists_with_membership_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_graph_get_lists_with_membership_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_lists_with_membership_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_purposes) {
+        if (params->purposes.count && !params->purposes.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->purposes.count; ++i)
+            if (!params->purposes.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->purposes.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->purposes.count;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_purposes) {
+        for (size_t i = 0; i < params->purposes.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"purposes", params->purposes.items[i]};
+        }
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.graph.getListsWithMembership", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_graph_get_lists_with_membership_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_lists_with_membership_main_params *params,
@@ -196479,6 +199201,56 @@ wf_status wf_lex_app_bsky_graph_get_mutes_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_graph_get_mutes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_mutes_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.graph.getMutes", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_graph_get_mutes_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_mutes_main_params *params,
@@ -196608,6 +199380,55 @@ wf_status wf_lex_app_bsky_graph_get_relationships_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_graph_get_relationships_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_relationships_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_others) {
+        if (params->others.count && !params->others.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->others.count; ++i)
+            if (!params->others.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->others.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->others.count;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    if (params->has_others) {
+        for (size_t i = 0; i < params->others.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"others", params->others.items[i]};
+        }
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.graph.getRelationships", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_graph_get_relationships_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_relationships_main_params *params,
@@ -196720,6 +199541,40 @@ wf_status wf_lex_app_bsky_graph_get_starter_pack_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_graph_get_starter_pack_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_starter_pack_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->starter_pack) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"starterPack", params->starter_pack};
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.graph.getStarterPack",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_graph_get_starter_pack_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_starter_pack_main_params *params,
@@ -196817,6 +199672,45 @@ wf_status wf_lex_app_bsky_graph_get_starter_packs_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.graph.getStarterPacks", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_graph_get_starter_packs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_starter_packs_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->uris.count && !params->uris.items) return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->uris.count; ++i)
+        if (!params->uris.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->uris.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->uris.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->uris.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"uris", params->uris.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.graph.getStarterPacks", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -196951,6 +199845,62 @@ wf_status wf_lex_app_bsky_graph_get_starter_packs_with_membership_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_graph_get_starter_packs_with_membership_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_starter_packs_with_membership_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.graph.getStarterPacksWithMembership",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status
 wf_lex_app_bsky_graph_get_starter_packs_with_membership_main_call_auth(
     wf_auth_client *client,
@@ -197077,6 +200027,41 @@ wf_status wf_lex_app_bsky_graph_get_suggested_follows_by_actor_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_graph_get_suggested_follows_by_actor_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_suggested_follows_by_actor_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.graph.getSuggestedFollowsByActor", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_graph_get_suggested_follows_by_actor_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_suggested_follows_by_actor_main_params
@@ -197146,6 +200131,21 @@ wf_status wf_lex_app_bsky_graph_mute_actor_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_graph_mute_actor_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_mute_actor_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_graph_mute_actor_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "app.bsky.graph.muteActor", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_graph_mute_actor_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_mute_actor_main_input *input,
@@ -197197,6 +200197,22 @@ wf_status wf_lex_app_bsky_graph_mute_actor_list_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_graph_mute_actor_list_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_mute_actor_list_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_graph_mute_actor_list_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.graph.muteActorList", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_graph_mute_actor_list_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_mute_actor_list_main_input *input,
@@ -197244,6 +200260,21 @@ wf_status wf_lex_app_bsky_graph_mute_thread_main_call(
     if (status != WF_OK) return status;
     status =
         wf_xrpc_procedure(client, "app.bsky.graph.muteThread", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_graph_mute_thread_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_mute_thread_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_graph_mute_thread_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "app.bsky.graph.muteThread", json, response);
     cJSON_free(json);
     return status;
 }
@@ -197343,6 +200374,61 @@ wf_status wf_lex_app_bsky_graph_search_starter_packs_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.graph.searchStarterPacks", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_graph_search_starter_packs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_search_starter_packs_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->q) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"q", params->q};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.graph.searchStarterPacks", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -197489,6 +200575,61 @@ wf_status wf_lex_app_bsky_graph_search_starter_packs_v2_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_graph_search_starter_packs_v2_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_search_starter_packs_v2_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->q) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"q", params->q};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.graph.searchStarterPacksV2", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_graph_search_starter_packs_v2_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_search_starter_packs_v2_main_params *params,
@@ -197579,6 +200720,21 @@ wf_status wf_lex_app_bsky_graph_unmute_actor_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_graph_unmute_actor_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_unmute_actor_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_graph_unmute_actor_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.graph.unmuteActor", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_graph_unmute_actor_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_unmute_actor_main_input *input,
@@ -197626,6 +200782,22 @@ wf_status wf_lex_app_bsky_graph_unmute_actor_list_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "app.bsky.graph.unmuteActorList", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_graph_unmute_actor_list_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_unmute_actor_list_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_graph_unmute_actor_list_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.graph.unmuteActorList", json, response);
     cJSON_free(json);
     return status;
 }
@@ -197678,6 +200850,22 @@ wf_status wf_lex_app_bsky_graph_unmute_thread_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "app.bsky.graph.unmuteThread", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_graph_unmute_thread_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_unmute_thread_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_graph_unmute_thread_main_input_encode_json(input,
+                                                                   &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.graph.unmuteThread", json, response);
     cJSON_free(json);
     return status;
 }
@@ -197770,6 +200958,53 @@ wf_status wf_lex_app_bsky_labeler_get_services_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.labeler.getServices", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_labeler_get_services_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_labeler_get_services_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->dids.count && !params->dids.items) return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->dids.count; ++i)
+        if (!params->dids.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->dids.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->dids.count;
+    if (params->has_detailed) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->dids.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"dids", params->dids.items[i]};
+    }
+    if (params->has_detailed) {
+        encoded[count++] =
+            (wf_xrpc_param){"detailed", (params->detailed ? "true" : "false")};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.labeler.getServices",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -197915,6 +201150,66 @@ wf_status wf_lex_app_bsky_notification_get_grouped_notifications_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_notification_get_grouped_notifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_get_grouped_notifications_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_feed) {
+        if (!params->feed) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_feed) {
+        encoded[count++] = (wf_xrpc_param){"feed", params->feed};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.notification.getGroupedNotifications",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_notification_get_grouped_notifications_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_notification_get_grouped_notifications_main_params
@@ -198037,6 +201332,36 @@ wf_status wf_lex_app_bsky_notification_get_preferences_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_notification_get_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_get_preferences_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.notification.getPreferences", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_notification_get_preferences_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_notification_get_preferences_main_params *params,
@@ -198140,6 +201465,52 @@ wf_status wf_lex_app_bsky_notification_get_unread_count_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "app.bsky.notification.getUnreadCount",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_notification_get_unread_count_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_get_unread_count_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_priority) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_seen_at) {
+        if (!params->seen_at) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_priority) {
+        encoded[count++] =
+            (wf_xrpc_param){"priority", (params->priority ? "true" : "false")};
+    }
+    if (params->has_seen_at) {
+        encoded[count++] = (wf_xrpc_param){"seenAt", params->seen_at};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.notification.getUnreadCount", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -198273,6 +201644,59 @@ wf_status wf_lex_app_bsky_notification_list_activity_subscriptions_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.notification.listActivitySubscriptions", encoded,
         count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
+wf_lex_app_bsky_notification_list_activity_subscriptions_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_list_activity_subscriptions_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.notification.listActivitySubscriptions",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -198446,6 +201870,88 @@ wf_status wf_lex_app_bsky_notification_list_notifications_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_notification_list_notifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_list_notifications_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_reasons) {
+        if (params->reasons.count && !params->reasons.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->reasons.count; ++i)
+            if (!params->reasons.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->reasons.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->reasons.count;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_priority) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_seen_at) {
+        if (!params->seen_at) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_reasons) {
+        for (size_t i = 0; i < params->reasons.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"reasons", params->reasons.items[i]};
+        }
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_priority) {
+        encoded[count++] =
+            (wf_xrpc_param){"priority", (params->priority ? "true" : "false")};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_seen_at) {
+        encoded[count++] = (wf_xrpc_param){"seenAt", params->seen_at};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.notification.listNotifications", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_notification_list_notifications_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_notification_list_notifications_main_params *params,
@@ -198604,6 +202110,24 @@ wf_status wf_lex_app_bsky_notification_put_activity_subscription_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_notification_put_activity_subscription_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_put_activity_subscription_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_notification_put_activity_subscription_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.notification.putActivitySubscription",
+        json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_notification_put_activity_subscription_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_notification_put_activity_subscription_main_input
@@ -198655,6 +202179,23 @@ wf_status wf_lex_app_bsky_notification_put_preferences_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "app.bsky.notification.putPreferences",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_notification_put_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_put_preferences_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_notification_put_preferences_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "app.bsky.notification.putPreferences", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -198747,6 +202288,23 @@ wf_status wf_lex_app_bsky_notification_put_preferences_v2_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_notification_put_preferences_v2_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_put_preferences_v2_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_notification_put_preferences_v2_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "app.bsky.notification.putPreferencesV2",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_notification_put_preferences_v2_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_notification_put_preferences_v2_main_input *input,
@@ -198796,6 +202354,23 @@ wf_status wf_lex_app_bsky_notification_register_push_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "app.bsky.notification.registerPush",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_notification_register_push_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_register_push_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_notification_register_push_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "app.bsky.notification.registerPush", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -198853,6 +202428,23 @@ wf_status wf_lex_app_bsky_notification_unregister_push_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_notification_unregister_push_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_unregister_push_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_notification_unregister_push_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "app.bsky.notification.unregisterPush", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_notification_unregister_push_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_notification_unregister_push_main_input *input,
@@ -198901,6 +202493,22 @@ wf_status wf_lex_app_bsky_notification_update_seen_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "app.bsky.notification.updateSeen", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_notification_update_seen_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_update_seen_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_notification_update_seen_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.notification.updateSeen", json, response);
     cJSON_free(json);
     return status;
 }
@@ -198958,6 +202566,14 @@ wf_status wf_lex_app_bsky_unspecced_get_age_assurance_state_main_call(
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_query(client, "app.bsky.unspecced.getAgeAssuranceState",
                          NULL, response);
+}
+
+wf_status wf_lex_app_bsky_unspecced_get_age_assurance_state_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "app.bsky.unspecced.getAgeAssuranceState",
+                                    NULL, 0, response);
 }
 
 wf_status wf_lex_app_bsky_unspecced_get_age_assurance_state_main_call_auth(
@@ -199050,6 +202666,60 @@ wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getAtmosphereActivityRecommendations",
         encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did,
+        "app.bsky.unspecced.getAtmosphereActivityRecommendations", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -199178,6 +202848,44 @@ wf_status wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_category) {
+        if (!params->category) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_category) {
+        encoded[count++] = (wf_xrpc_param){"category", params->category};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getAtmosphereApps", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_params *params,
@@ -199298,6 +203006,60 @@ wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_ca
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getAtmosphereExploreArticleRecommendations",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did,
+        "app.bsky.unspecced.getAtmosphereExploreArticleRecommendations",
         encoded, count, response);
     free(encoded);
     free(number_values);
@@ -199446,6 +203208,60 @@ wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_ca
 }
 
 wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did,
+        "app.bsky.unspecced.getAtmosphereExploreGalleryRecommendations",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
 wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_params
@@ -199572,6 +203388,51 @@ wf_status wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getAtmosphereExploreTab", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_langs) {
+        if (params->langs.count && !params->langs.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->langs.count; ++i)
+            if (!params->langs.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->langs.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->langs.count;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_langs) {
+        for (size_t i = 0; i < params->langs.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"langs", params->langs.items[i]};
+        }
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getAtmosphereExploreTab",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -199717,6 +203578,66 @@ wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_call(
 }
 
 wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_langs) {
+        if (params->langs.count && !params->langs.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->langs.count; ++i)
+            if (!params->langs.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->langs.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->langs.count;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_langs) {
+        for (size_t i = 0; i < params->langs.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"langs", params->langs.items[i]};
+        }
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did,
+        "app.bsky.unspecced.getAtmosphereRecommendedActivity", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
 wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_params
@@ -199852,6 +203773,49 @@ wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->uri) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_cid) {
+        if (!params->cid) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"uri", params->uri};
+    if (params->has_cid) {
+        encoded[count++] = (wf_xrpc_param){"cid", params->cid};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getAtmosphereRecordView",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_params
@@ -199970,6 +203934,24 @@ wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.unspecced.getAtmosphereRecordViews", json,
+        response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_input
@@ -200053,6 +204035,44 @@ wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "app.bsky.unspecced.getAtmosphereTimeline",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getAtmosphereTimeline", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -200169,6 +204189,45 @@ wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getAtmosphereTimelineV2",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_params
@@ -200245,6 +204304,13 @@ wf_lex_app_bsky_unspecced_get_config_main_call(wf_xrpc_client *client,
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_query(client, "app.bsky.unspecced.getConfig", NULL,
                          response);
+}
+
+wf_status wf_lex_app_bsky_unspecced_get_config_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getConfig", NULL, 0, response);
 }
 
 wf_status
@@ -200330,6 +204396,52 @@ wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getOnboardingSuggestedStarterPacks",
         encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
+wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did,
+        "app.bsky.unspecced.getOnboardingSuggestedStarterPacks", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -200462,6 +204574,60 @@ wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_skeleton_main_c
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getOnboardingSuggestedStarterPacksSkeleton",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
+wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_skeleton_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did,
+        "app.bsky.unspecced.getOnboardingSuggestedStarterPacksSkeleton",
         encoded, count, response);
     free(encoded);
     free(number_values);
@@ -200612,6 +204778,68 @@ wf_lex_app_bsky_unspecced_get_onboarding_suggested_users_skeleton_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getOnboardingSuggestedUsersSkeleton",
         encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
+wf_lex_app_bsky_unspecced_get_onboarding_suggested_users_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_onboarding_suggested_users_skeleton_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_category) {
+        if (!params->category) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_category) {
+        encoded[count++] = (wf_xrpc_param){"category", params->category};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did,
+        "app.bsky.unspecced.getOnboardingSuggestedUsersSkeleton", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -200772,6 +205000,66 @@ wf_status wf_lex_app_bsky_unspecced_get_popular_feed_generators_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_unspecced_get_popular_feed_generators_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_popular_feed_generators_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_query) {
+        if (!params->query) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_query) {
+        encoded[count++] = (wf_xrpc_param){"query", params->query};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getPopularFeedGenerators",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_unspecced_get_popular_feed_generators_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_popular_feed_generators_main_params
@@ -200896,6 +205184,41 @@ wf_status wf_lex_app_bsky_unspecced_get_post_thread_other_v2_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "app.bsky.unspecced.getPostThreadOtherV2",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_unspecced_get_post_thread_other_v2_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_post_thread_other_v2_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->anchor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"anchor", params->anchor};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getPostThreadOtherV2", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -201038,6 +205361,82 @@ wf_status wf_lex_app_bsky_unspecced_get_post_thread_v2_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getPostThreadV2", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_unspecced_get_post_thread_v2_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_post_thread_v2_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->anchor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_above) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_below) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_branching_factor) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_sort) {
+        if (!params->sort) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"anchor", params->anchor};
+    if (params->has_above) {
+        encoded[count++] =
+            (wf_xrpc_param){"above", (params->above ? "true" : "false")};
+    }
+    if (params->has_below) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->below);
+        encoded[count++] =
+            (wf_xrpc_param){"below", number_values[number_count++]};
+    }
+    if (params->has_branching_factor) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->branching_factor);
+        encoded[count++] =
+            (wf_xrpc_param){"branchingFactor", number_values[number_count++]};
+    }
+    if (params->has_sort) {
+        encoded[count++] = (wf_xrpc_param){"sort", params->sort};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getPostThreadV2", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -201193,6 +205592,49 @@ wf_status wf_lex_app_bsky_unspecced_get_suggested_feeds_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_unspecced_get_suggested_feeds_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_feeds_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getSuggestedFeeds", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_unspecced_get_suggested_feeds_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_suggested_feeds_main_params *params,
@@ -201317,6 +205759,58 @@ wf_status wf_lex_app_bsky_unspecced_get_suggested_feeds_skeleton_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getSuggestedFeedsSkeleton", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_unspecced_get_suggested_feeds_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_feeds_skeleton_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getSuggestedFeedsSkeleton",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -201462,6 +205956,59 @@ wf_status wf_lex_app_bsky_unspecced_get_suggested_onboarding_users_main_call(
 }
 
 wf_status
+wf_lex_app_bsky_unspecced_get_suggested_onboarding_users_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_onboarding_users_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_category) {
+        if (!params->category) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_category) {
+        encoded[count++] = (wf_xrpc_param){"category", params->category};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getSuggestedOnboardingUsers",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
 wf_lex_app_bsky_unspecced_get_suggested_onboarding_users_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_suggested_onboarding_users_main_params
@@ -201587,6 +206134,50 @@ wf_status wf_lex_app_bsky_unspecced_get_suggested_starter_packs_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getSuggestedStarterPacks", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_unspecced_get_suggested_starter_packs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_starter_packs_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getSuggestedStarterPacks",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -201719,6 +206310,60 @@ wf_lex_app_bsky_unspecced_get_suggested_starter_packs_skeleton_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getSuggestedStarterPacksSkeleton", encoded,
         count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
+wf_lex_app_bsky_unspecced_get_suggested_starter_packs_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_starter_packs_skeleton_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did,
+        "app.bsky.unspecced.getSuggestedStarterPacksSkeleton", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -201860,6 +206505,57 @@ wf_status wf_lex_app_bsky_unspecced_get_suggested_users_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_unspecced_get_suggested_users_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_category) {
+        if (!params->category) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_category) {
+        encoded[count++] = (wf_xrpc_param){"category", params->category};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getSuggestedUsers", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_unspecced_get_suggested_users_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_suggested_users_main_params *params,
@@ -201985,6 +206681,51 @@ wf_status wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getSuggestedUsersForDiscover", encoded,
         count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
+wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getSuggestedUsersForDiscover",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -202118,6 +206859,60 @@ wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_skeleton_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getSuggestedUsersForDiscoverSkeleton",
         encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
+wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_skeleton_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did,
+        "app.bsky.unspecced.getSuggestedUsersForDiscoverSkeleton", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -202258,6 +207053,59 @@ wf_status wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getSuggestedUsersForExplore", encoded,
         count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
+wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_category) {
+        if (!params->category) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_category) {
+        encoded[count++] = (wf_xrpc_param){"category", params->category};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getSuggestedUsersForExplore",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -202413,6 +207261,68 @@ wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_skeleton_main_call(
 }
 
 wf_status
+wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_skeleton_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_category) {
+        if (!params->category) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_category) {
+        encoded[count++] = (wf_xrpc_param){"category", params->category};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did,
+        "app.bsky.unspecced.getSuggestedUsersForExploreSkeleton", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
 wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_skeleton_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_skeleton_main_params
@@ -202555,6 +207465,59 @@ wf_status wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getSuggestedUsersForSeeMore", encoded,
         count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
+wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_category) {
+        if (!params->category) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_category) {
+        encoded[count++] = (wf_xrpc_param){"category", params->category};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getSuggestedUsersForSeeMore",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -202710,6 +207673,68 @@ wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_skeleton_main_call(
 }
 
 wf_status
+wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_skeleton_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_category) {
+        if (!params->category) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_category) {
+        encoded[count++] = (wf_xrpc_param){"category", params->category};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did,
+        "app.bsky.unspecced.getSuggestedUsersForSeeMoreSkeleton", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
 wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_skeleton_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_skeleton_main_params
@@ -202859,6 +207884,66 @@ wf_status wf_lex_app_bsky_unspecced_get_suggested_users_skeleton_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getSuggestedUsersSkeleton", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_unspecced_get_suggested_users_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_skeleton_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_category) {
+        if (!params->category) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_category) {
+        encoded[count++] = (wf_xrpc_param){"category", params->category};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getSuggestedUsersSkeleton",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -203027,6 +208112,75 @@ wf_status wf_lex_app_bsky_unspecced_get_suggestions_skeleton_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_unspecced_get_suggestions_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggestions_skeleton_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_relative_to_did) {
+        if (!params->relative_to_did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_relative_to_did) {
+        encoded[count++] =
+            (wf_xrpc_param){"relativeToDid", params->relative_to_did};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getSuggestionsSkeleton", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_unspecced_get_suggestions_skeleton_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_suggestions_skeleton_main_params
@@ -203159,6 +208313,36 @@ wf_status wf_lex_app_bsky_unspecced_get_tagged_suggestions_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_unspecced_get_tagged_suggestions_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_tagged_suggestions_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getTaggedSuggestions", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_unspecced_get_tagged_suggestions_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_tagged_suggestions_main_params *params,
@@ -203267,6 +208451,57 @@ wf_status wf_lex_app_bsky_unspecced_get_trending_topics_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "app.bsky.unspecced.getTrendingTopics",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_unspecced_get_trending_topics_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_trending_topics_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getTrendingTopics", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -203391,6 +208626,49 @@ wf_status wf_lex_app_bsky_unspecced_get_trends_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.unspecced.getTrends", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_unspecced_get_trends_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_trends_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.unspecced.getTrends",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -203521,6 +208799,57 @@ wf_status wf_lex_app_bsky_unspecced_get_trends_skeleton_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_unspecced_get_trends_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_trends_skeleton_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.getTrendsSkeleton", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_unspecced_get_trends_skeleton_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_trends_skeleton_main_params *params,
@@ -203640,6 +208969,23 @@ wf_status wf_lex_app_bsky_unspecced_init_age_assurance_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_unspecced_init_age_assurance_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_init_age_assurance_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_unspecced_init_age_assurance_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "app.bsky.unspecced.initAgeAssurance", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_unspecced_init_age_assurance_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_init_age_assurance_main_input *input,
@@ -203755,6 +209101,77 @@ wf_status wf_lex_app_bsky_unspecced_search_actors_skeleton_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "app.bsky.unspecced.searchActorsSkeleton",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_unspecced_search_actors_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_search_actors_skeleton_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->q) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_typeahead) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"q", params->q};
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_typeahead) {
+        encoded[count++] = (wf_xrpc_param){
+            "typeahead", (params->typeahead ? "true" : "false")};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.searchActorsSkeleton", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -204004,6 +209421,146 @@ wf_status wf_lex_app_bsky_unspecced_search_posts_skeleton_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_unspecced_search_posts_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_search_posts_skeleton_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->q) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_sort) {
+        if (!params->sort) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_since) {
+        if (!params->since) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_until) {
+        if (!params->until) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_mentions) {
+        if (!params->mentions) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_author) {
+        if (!params->author) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_lang) {
+        if (!params->lang) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_domain) {
+        if (!params->domain) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_url) {
+        if (!params->url) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_tag) {
+        if (params->tag.count && !params->tag.items) return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->tag.count; ++i)
+            if (!params->tag.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->tag.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->tag.count;
+    }
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"q", params->q};
+    if (params->has_sort) {
+        encoded[count++] = (wf_xrpc_param){"sort", params->sort};
+    }
+    if (params->has_since) {
+        encoded[count++] = (wf_xrpc_param){"since", params->since};
+    }
+    if (params->has_until) {
+        encoded[count++] = (wf_xrpc_param){"until", params->until};
+    }
+    if (params->has_mentions) {
+        encoded[count++] = (wf_xrpc_param){"mentions", params->mentions};
+    }
+    if (params->has_author) {
+        encoded[count++] = (wf_xrpc_param){"author", params->author};
+    }
+    if (params->has_lang) {
+        encoded[count++] = (wf_xrpc_param){"lang", params->lang};
+    }
+    if (params->has_domain) {
+        encoded[count++] = (wf_xrpc_param){"domain", params->domain};
+    }
+    if (params->has_url) {
+        encoded[count++] = (wf_xrpc_param){"url", params->url};
+    }
+    if (params->has_tag) {
+        for (size_t i = 0; i < params->tag.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"tag", params->tag.items[i]};
+        }
+    }
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.searchPostsSkeleton", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_unspecced_search_posts_skeleton_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_search_posts_skeleton_main_params *params,
@@ -204243,6 +209800,70 @@ wf_status wf_lex_app_bsky_unspecced_search_starter_packs_skeleton_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_unspecced_search_starter_packs_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_search_starter_packs_skeleton_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->q) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"q", params->q};
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.unspecced.searchStarterPacksSkeleton",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status
 wf_lex_app_bsky_unspecced_search_starter_packs_skeleton_main_call_auth(
     wf_auth_client *client,
@@ -204374,6 +209995,21 @@ wf_status wf_lex_app_bsky_video_abort_upload_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_video_abort_upload_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_video_abort_upload_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_video_abort_upload_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.video.abortUpload", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_video_abort_upload_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_video_abort_upload_main_input *input,
@@ -204452,6 +210088,22 @@ wf_status wf_lex_app_bsky_video_finish_upload_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "app.bsky.video.finishUpload", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_video_finish_upload_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_video_finish_upload_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_video_finish_upload_main_input_encode_json(input,
+                                                                   &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.video.finishUpload", json, response);
     cJSON_free(json);
     return status;
 }
@@ -204536,6 +210188,40 @@ wf_status wf_lex_app_bsky_video_get_job_status_main_call(
     return status;
 }
 
+wf_status wf_lex_app_bsky_video_get_job_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_video_get_job_status_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->job_id) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"jobId", params->job_id};
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "app.bsky.video.getJobStatus",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_app_bsky_video_get_job_status_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_video_get_job_status_main_params *params,
@@ -204608,6 +210294,13 @@ wf_lex_app_bsky_video_get_upload_limits_main_call(wf_xrpc_client *client,
                          response);
 }
 
+wf_status wf_lex_app_bsky_video_get_upload_limits_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.video.getUploadLimits", NULL, 0, response);
+}
+
 wf_status
 wf_lex_app_bsky_video_get_upload_limits_main_call_auth(wf_auth_client *client,
                                                        wf_response *response) {
@@ -204675,6 +210368,40 @@ wf_status wf_lex_app_bsky_video_get_upload_status_main_call(
     encoded[count++] = (wf_xrpc_param){"jobId", params->job_id};
     wf_status status = wf_xrpc_query_params(
         client, "app.bsky.video.getUploadStatus", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_video_get_upload_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_video_get_upload_status_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->job_id) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"jobId", params->job_id};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "app.bsky.video.getUploadStatus", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -204775,6 +210502,21 @@ wf_status wf_lex_app_bsky_video_start_upload_main_call(
     if (status != WF_OK) return status;
     status =
         wf_xrpc_procedure(client, "app.bsky.video.startUpload", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_app_bsky_video_start_upload_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_video_start_upload_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_app_bsky_video_start_upload_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "app.bsky.video.startUpload", json, response);
     cJSON_free(json);
     return status;
 }
@@ -204895,6 +210637,13 @@ wf_lex_chat_bsky_actor_delete_account_main_call(wf_xrpc_client *client,
                              response);
 }
 
+wf_status wf_lex_chat_bsky_actor_delete_account_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.actor.deleteAccount", NULL, response);
+}
+
 wf_status
 wf_lex_chat_bsky_actor_delete_account_main_call_auth(wf_auth_client *client,
                                                      wf_response *response) {
@@ -204909,6 +210658,14 @@ wf_lex_chat_bsky_actor_export_account_data_main_call(wf_xrpc_client *client,
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_query(client, "chat.bsky.actor.exportAccountData", NULL,
                          response);
+}
+
+wf_status wf_lex_chat_bsky_actor_export_account_data_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "chat.bsky.actor.exportAccountData", NULL,
+                                    0, response);
 }
 
 wf_status wf_lex_chat_bsky_actor_export_account_data_main_call_auth(
@@ -204953,6 +210710,13 @@ wf_status wf_lex_chat_bsky_actor_get_status_main_call(wf_xrpc_client *client,
                                                       wf_response *response) {
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_query(client, "chat.bsky.actor.getStatus", NULL, response);
+}
+
+wf_status wf_lex_chat_bsky_actor_get_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(
+        client, proxy_did, "chat.bsky.actor.getStatus", NULL, 0, response);
 }
 
 wf_status
@@ -205026,6 +210790,22 @@ wf_status wf_lex_chat_bsky_convo_accept_convo_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "chat.bsky.convo.acceptConvo", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_convo_accept_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_accept_convo_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_convo_accept_convo_main_input_encode_json(input,
+                                                                   &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.convo.acceptConvo", json, response);
     cJSON_free(json);
     return status;
 }
@@ -205109,6 +210889,22 @@ wf_status wf_lex_chat_bsky_convo_add_reaction_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "chat.bsky.convo.addReaction", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_convo_add_reaction_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_add_reaction_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_convo_add_reaction_main_input_encode_json(input,
+                                                                   &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.convo.addReaction", json, response);
     cJSON_free(json);
     return status;
 }
@@ -205198,6 +210994,23 @@ wf_status wf_lex_chat_bsky_convo_delete_message_for_self_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_convo_delete_message_for_self_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_delete_message_for_self_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_convo_delete_message_for_self_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "chat.bsky.convo.deleteMessageForSelf", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_convo_delete_message_for_self_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_delete_message_for_self_main_input *input,
@@ -205272,6 +211085,40 @@ wf_status wf_lex_chat_bsky_convo_get_convo_main_call(
     encoded[count++] = (wf_xrpc_param){"convoId", params->convo_id};
     wf_status status = wf_xrpc_query_params(client, "chat.bsky.convo.getConvo",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_convo_get_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_get_convo_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->convo_id) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"convoId", params->convo_id};
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "chat.bsky.convo.getConvo",
+                                 encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -205377,6 +211224,46 @@ wf_status wf_lex_chat_bsky_convo_get_convo_availability_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "chat.bsky.convo.getConvoAvailability",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_convo_get_convo_availability_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_get_convo_availability_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->members.count && !params->members.items)
+        return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->members.count; ++i)
+        if (!params->members.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->members.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->members.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->members.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"members", params->members.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "chat.bsky.convo.getConvoAvailability", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -205488,6 +211375,46 @@ wf_status wf_lex_chat_bsky_convo_get_convo_for_members_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "chat.bsky.convo.getConvoForMembers", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_convo_get_convo_for_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_get_convo_for_members_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->members.count && !params->members.items)
+        return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->members.count; ++i)
+        if (!params->members.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->members.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->members.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->members.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"members", params->members.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "chat.bsky.convo.getConvoForMembers", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -205617,6 +211544,61 @@ wf_status wf_lex_chat_bsky_convo_get_convo_members_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_convo_get_convo_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_get_convo_members_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->convo_id) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"convoId", params->convo_id};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "chat.bsky.convo.getConvoMembers", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_convo_get_convo_members_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_get_convo_members_main_params *params,
@@ -205733,6 +211715,43 @@ wf_status wf_lex_chat_bsky_convo_get_log_main_call(
     }
     wf_status status = wf_xrpc_query_params(client, "chat.bsky.convo.getLog",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_convo_get_log_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_get_log_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "chat.bsky.convo.getLog", encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -205855,6 +211874,61 @@ wf_status wf_lex_chat_bsky_convo_get_messages_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "chat.bsky.convo.getMessages", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_convo_get_messages_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_get_messages_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->convo_id) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"convoId", params->convo_id};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "chat.bsky.convo.getMessages",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -205983,6 +212057,45 @@ wf_status wf_lex_chat_bsky_convo_get_unread_counts_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_convo_get_unread_counts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_get_unread_counts_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_include_group_chats) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_include_group_chats) {
+        encoded[count++] =
+            (wf_xrpc_param){"includeGroupChats",
+                            (params->include_group_chats ? "true" : "false")};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "chat.bsky.convo.getUnreadCounts", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_convo_get_unread_counts_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_get_unread_counts_main_params *params,
@@ -206087,6 +212200,21 @@ wf_status wf_lex_chat_bsky_convo_leave_convo_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_convo_leave_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_leave_convo_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_convo_leave_convo_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.convo.leaveConvo", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_convo_leave_convo_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_leave_convo_main_input *input,
@@ -206178,6 +212306,57 @@ wf_status wf_lex_chat_bsky_convo_list_convo_requests_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "chat.bsky.convo.listConvoRequests", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_convo_list_convo_requests_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_list_convo_requests_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "chat.bsky.convo.listConvoRequests", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -206346,6 +212525,89 @@ wf_status wf_lex_chat_bsky_convo_list_convos_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_convo_list_convos_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_list_convos_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_read_state) {
+        if (!params->read_state) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_status) {
+        if (!params->status) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_kind) {
+        if (!params->kind) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_lock_status) {
+        if (!params->lock_status) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_read_state) {
+        encoded[count++] = (wf_xrpc_param){"readState", params->read_state};
+    }
+    if (params->has_status) {
+        encoded[count++] = (wf_xrpc_param){"status", params->status};
+    }
+    if (params->has_kind) {
+        encoded[count++] = (wf_xrpc_param){"kind", params->kind};
+    }
+    if (params->has_lock_status) {
+        encoded[count++] = (wf_xrpc_param){"lockStatus", params->lock_status};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "chat.bsky.convo.listConvos",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_convo_list_convos_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_list_convos_main_params *params,
@@ -206494,6 +212756,21 @@ wf_status wf_lex_chat_bsky_convo_lock_convo_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_convo_lock_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_lock_convo_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_convo_lock_convo_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "chat.bsky.convo.lockConvo", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_convo_lock_convo_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_lock_convo_main_input *input,
@@ -206571,6 +212848,21 @@ wf_status wf_lex_chat_bsky_convo_mute_convo_main_call(
     if (status != WF_OK) return status;
     status =
         wf_xrpc_procedure(client, "chat.bsky.convo.muteConvo", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_convo_mute_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_mute_convo_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_convo_mute_convo_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "chat.bsky.convo.muteConvo", json, response);
     cJSON_free(json);
     return status;
 }
@@ -206657,6 +212949,22 @@ wf_status wf_lex_chat_bsky_convo_remove_reaction_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_convo_remove_reaction_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_remove_reaction_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_convo_remove_reaction_main_input_encode_json(input,
+                                                                      &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.convo.removeReaction", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_convo_remove_reaction_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_remove_reaction_main_input *input,
@@ -206735,6 +213043,22 @@ wf_status wf_lex_chat_bsky_convo_send_message_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "chat.bsky.convo.sendMessage", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_convo_send_message_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_send_message_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_convo_send_message_main_input_encode_json(input,
+                                                                   &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.convo.sendMessage", json, response);
     cJSON_free(json);
     return status;
 }
@@ -206822,6 +213146,22 @@ wf_status wf_lex_chat_bsky_convo_send_message_batch_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_convo_send_message_batch_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_send_message_batch_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_convo_send_message_batch_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.convo.sendMessageBatch", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_convo_send_message_batch_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_send_message_batch_main_input *input,
@@ -206901,6 +213241,22 @@ wf_status wf_lex_chat_bsky_convo_unlock_convo_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "chat.bsky.convo.unlockConvo", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_convo_unlock_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_unlock_convo_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_convo_unlock_convo_main_input_encode_json(input,
+                                                                   &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.convo.unlockConvo", json, response);
     cJSON_free(json);
     return status;
 }
@@ -206988,6 +213344,22 @@ wf_status wf_lex_chat_bsky_convo_unmute_convo_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_convo_unmute_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_unmute_convo_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_convo_unmute_convo_main_input_encode_json(input,
+                                                                   &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.convo.unmuteConvo", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_convo_unmute_convo_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_unmute_convo_main_input *input,
@@ -207067,6 +213439,22 @@ wf_status wf_lex_chat_bsky_convo_update_all_read_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "chat.bsky.convo.updateAllRead", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_convo_update_all_read_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_update_all_read_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_convo_update_all_read_main_input_encode_json(input,
+                                                                      &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.convo.updateAllRead", json, response);
     cJSON_free(json);
     return status;
 }
@@ -207153,6 +213541,21 @@ wf_status wf_lex_chat_bsky_convo_update_read_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_convo_update_read_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_update_read_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_convo_update_read_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.convo.updateRead", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_convo_update_read_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_update_read_main_input *input,
@@ -207230,6 +213633,21 @@ wf_status wf_lex_chat_bsky_group_add_members_main_call(
     if (status != WF_OK) return status;
     status =
         wf_xrpc_procedure(client, "chat.bsky.group.addMembers", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_group_add_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_add_members_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_group_add_members_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.group.addMembers", json, response);
     cJSON_free(json);
     return status;
 }
@@ -207317,6 +213735,23 @@ wf_status wf_lex_chat_bsky_group_approve_join_request_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_group_approve_join_request_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_approve_join_request_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_group_approve_join_request_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "chat.bsky.group.approveJoinRequest", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_group_approve_join_request_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_approve_join_request_main_input *input,
@@ -207396,6 +213831,22 @@ wf_status wf_lex_chat_bsky_group_create_group_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "chat.bsky.group.createGroup", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_group_create_group_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_create_group_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_group_create_group_main_input_encode_json(input,
+                                                                   &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.group.createGroup", json, response);
     cJSON_free(json);
     return status;
 }
@@ -207483,6 +213934,22 @@ wf_status wf_lex_chat_bsky_group_create_join_link_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_group_create_join_link_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_create_join_link_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_group_create_join_link_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.group.createJoinLink", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_group_create_join_link_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_create_join_link_main_input *input,
@@ -207562,6 +214029,22 @@ wf_status wf_lex_chat_bsky_group_disable_join_link_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "chat.bsky.group.disableJoinLink", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_group_disable_join_link_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_disable_join_link_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_group_disable_join_link_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.group.disableJoinLink", json, response);
     cJSON_free(json);
     return status;
 }
@@ -207648,6 +214131,21 @@ wf_status wf_lex_chat_bsky_group_edit_group_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_group_edit_group_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_edit_group_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_group_edit_group_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "chat.bsky.group.editGroup", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_group_edit_group_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_edit_group_main_input *input,
@@ -207726,6 +214224,22 @@ wf_status wf_lex_chat_bsky_group_edit_join_link_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "chat.bsky.group.editJoinLink", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_group_edit_join_link_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_edit_join_link_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_group_edit_join_link_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.group.editJoinLink", json, response);
     cJSON_free(json);
     return status;
 }
@@ -207813,6 +214327,22 @@ wf_status wf_lex_chat_bsky_group_enable_join_link_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_group_enable_join_link_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_enable_join_link_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_group_enable_join_link_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.group.enableJoinLink", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_group_enable_join_link_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_enable_join_link_main_input *input,
@@ -207895,6 +214425,45 @@ wf_status wf_lex_chat_bsky_group_get_join_link_previews_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "chat.bsky.group.getJoinLinkPreviews",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_group_get_join_link_previews_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_get_join_link_previews_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->codes.count && !params->codes.items) return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->codes.count; ++i)
+        if (!params->codes.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->codes.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->codes.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->codes.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"codes", params->codes.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "chat.bsky.group.getJoinLinkPreviews", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -208019,6 +214588,61 @@ wf_status wf_lex_chat_bsky_group_list_join_requests_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "chat.bsky.group.listJoinRequests", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_group_list_join_requests_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_list_join_requests_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->convo_id) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"convoId", params->convo_id};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "chat.bsky.group.listJoinRequests", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -208163,6 +214787,61 @@ wf_status wf_lex_chat_bsky_group_list_mutual_groups_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_group_list_mutual_groups_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_list_mutual_groups_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->subject) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"subject", params->subject};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "chat.bsky.group.listMutualGroups", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_group_list_mutual_groups_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_list_mutual_groups_main_params *params,
@@ -208285,6 +214964,22 @@ wf_status wf_lex_chat_bsky_group_reject_join_request_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_group_reject_join_request_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_reject_join_request_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_group_reject_join_request_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.group.rejectJoinRequest", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_group_reject_join_request_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_reject_join_request_main_input *input,
@@ -208368,6 +215063,22 @@ wf_status wf_lex_chat_bsky_group_remove_members_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_group_remove_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_remove_members_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_group_remove_members_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.group.removeMembers", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_group_remove_members_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_remove_members_main_input *input,
@@ -208447,6 +215158,22 @@ wf_status wf_lex_chat_bsky_group_request_join_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "chat.bsky.group.requestJoin", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_group_request_join_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_request_join_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_group_request_join_main_input_encode_json(input,
+                                                                   &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "chat.bsky.group.requestJoin", json, response);
     cJSON_free(json);
     return status;
 }
@@ -208539,6 +215266,23 @@ wf_status wf_lex_chat_bsky_group_update_join_requests_read_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_group_update_join_requests_read_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_update_join_requests_read_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_group_update_join_requests_read_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "chat.bsky.group.updateJoinRequestsRead",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_group_update_join_requests_read_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_update_join_requests_read_main_input *input,
@@ -208624,6 +215368,23 @@ wf_status wf_lex_chat_bsky_group_withdraw_join_request_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_group_withdraw_join_request_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_withdraw_join_request_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_group_withdraw_join_request_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "chat.bsky.group.withdrawJoinRequest", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_group_withdraw_join_request_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_withdraw_join_request_main_input *input,
@@ -208702,6 +215463,40 @@ wf_status wf_lex_chat_bsky_moderation_get_actor_metadata_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "chat.bsky.moderation.getActorMetadata",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_moderation_get_actor_metadata_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_moderation_get_actor_metadata_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "chat.bsky.moderation.getActorMetadata", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -208800,6 +215595,40 @@ wf_status wf_lex_chat_bsky_moderation_get_convo_main_call(
     encoded[count++] = (wf_xrpc_param){"convoId", params->convo_id};
     wf_status status = wf_xrpc_query_params(
         client, "chat.bsky.moderation.getConvo", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_moderation_get_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_moderation_get_convo_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->convo_id) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"convoId", params->convo_id};
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "chat.bsky.moderation.getConvo",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -208920,6 +215749,61 @@ wf_status wf_lex_chat_bsky_moderation_get_convo_members_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "chat.bsky.moderation.getConvoMembers",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_moderation_get_convo_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_moderation_get_convo_members_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->convo_id) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"convoId", params->convo_id};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "chat.bsky.moderation.getConvoMembers", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -209046,6 +215930,47 @@ wf_status wf_lex_chat_bsky_moderation_get_convos_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "chat.bsky.moderation.getConvos", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_chat_bsky_moderation_get_convos_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_moderation_get_convos_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->convo_ids.count && !params->convo_ids.items)
+        return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->convo_ids.count; ++i)
+        if (!params->convo_ids.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->convo_ids.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->convo_ids.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->convo_ids.count; ++i) {
+        encoded[count++] =
+            (wf_xrpc_param){"convoIds", params->convo_ids.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "chat.bsky.moderation.getConvos", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -209205,6 +216130,87 @@ wf_status wf_lex_chat_bsky_moderation_get_message_context_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_moderation_get_message_context_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_moderation_get_message_context_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_convo_id) {
+        if (!params->convo_id) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (!params->message_id) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_before) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_after) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_max_interleaved_system_messages) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_convo_id) {
+        encoded[count++] = (wf_xrpc_param){"convoId", params->convo_id};
+    }
+    encoded[count++] = (wf_xrpc_param){"messageId", params->message_id};
+    if (params->has_before) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->before);
+        encoded[count++] =
+            (wf_xrpc_param){"before", number_values[number_count++]};
+    }
+    if (params->has_after) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->after);
+        encoded[count++] =
+            (wf_xrpc_param){"after", number_values[number_count++]};
+    }
+    if (params->has_max_interleaved_system_messages) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->max_interleaved_system_messages);
+        encoded[count++] = (wf_xrpc_param){"maxInterleavedSystemMessages",
+                                           number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "chat.bsky.moderation.getMessageContext", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_moderation_get_message_context_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_moderation_get_message_context_main_params *params,
@@ -209325,6 +216331,23 @@ wf_status wf_lex_chat_bsky_moderation_update_actor_access_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_moderation_update_actor_access_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_moderation_update_actor_access_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_moderation_update_actor_access_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "chat.bsky.moderation.updateActorAccess",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_moderation_update_actor_access_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_moderation_update_actor_access_main_input *input,
@@ -209379,6 +216402,14 @@ wf_lex_chat_bsky_notification_get_preferences_main_call(wf_xrpc_client *client,
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_query(client, "chat.bsky.notification.getPreferences", NULL,
                          response);
+}
+
+wf_status wf_lex_chat_bsky_notification_get_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "chat.bsky.notification.getPreferences",
+                                    NULL, 0, response);
 }
 
 wf_status wf_lex_chat_bsky_notification_get_preferences_main_call_auth(
@@ -209457,6 +216488,23 @@ wf_status wf_lex_chat_bsky_notification_put_preferences_main_call(
     return status;
 }
 
+wf_status wf_lex_chat_bsky_notification_put_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_notification_put_preferences_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_chat_bsky_notification_put_preferences_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "chat.bsky.notification.putPreferences",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_chat_bsky_notification_put_preferences_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_notification_put_preferences_main_input *input,
@@ -209505,6 +216553,22 @@ wf_status wf_lex_com_atproto_admin_delete_account_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.admin.deleteAccount", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_admin_delete_account_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_delete_account_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_admin_delete_account_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.admin.deleteAccount", json, response);
     cJSON_free(json);
     return status;
 }
@@ -209564,6 +216628,23 @@ wf_status wf_lex_com_atproto_admin_disable_account_invites_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_admin_disable_account_invites_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_disable_account_invites_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_admin_disable_account_invites_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.admin.disableAccountInvites",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_admin_disable_account_invites_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_disable_account_invites_main_input *input,
@@ -209613,6 +216694,23 @@ wf_status wf_lex_com_atproto_admin_disable_invite_codes_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.admin.disableInviteCodes",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_admin_disable_invite_codes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_disable_invite_codes_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_admin_disable_invite_codes_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.admin.disableInviteCodes", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -209668,6 +216766,23 @@ wf_status wf_lex_com_atproto_admin_enable_account_invites_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.admin.enableAccountInvites",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_admin_enable_account_invites_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_enable_account_invites_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_admin_enable_account_invites_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.admin.enableAccountInvites",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -209746,6 +216861,40 @@ wf_status wf_lex_com_atproto_admin_get_account_info_main_call(
     encoded[count++] = (wf_xrpc_param){"did", params->did};
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.admin.getAccountInfo", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_admin_get_account_info_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_get_account_info_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.admin.getAccountInfo", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -209848,6 +216997,45 @@ wf_status wf_lex_com_atproto_admin_get_account_infos_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.admin.getAccountInfos", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_admin_get_account_infos_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_get_account_infos_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->dids.count && !params->dids.items) return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->dids.count; ++i)
+        if (!params->dids.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->dids.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->dids.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->dids.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"dids", params->dids.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.admin.getAccountInfos", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -209975,6 +217163,65 @@ wf_status wf_lex_com_atproto_admin_get_invite_codes_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.admin.getInviteCodes", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_admin_get_invite_codes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_get_invite_codes_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_sort) {
+        if (!params->sort) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_sort) {
+        encoded[count++] = (wf_xrpc_param){"sort", params->sort};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.admin.getInviteCodes", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -210122,6 +217369,60 @@ wf_status wf_lex_com_atproto_admin_get_subject_status_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_admin_get_subject_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_get_subject_status_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_did) {
+        if (!params->did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_uri) {
+        if (!params->uri) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_blob) {
+        if (!params->blob) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_did) {
+        encoded[count++] = (wf_xrpc_param){"did", params->did};
+    }
+    if (params->has_uri) {
+        encoded[count++] = (wf_xrpc_param){"uri", params->uri};
+    }
+    if (params->has_blob) {
+        encoded[count++] = (wf_xrpc_param){"blob", params->blob};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.admin.getSubjectStatus", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_admin_get_subject_status_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_get_subject_status_main_params *params,
@@ -210264,6 +217565,65 @@ wf_status wf_lex_com_atproto_admin_search_accounts_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_admin_search_accounts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_search_accounts_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_email) {
+        if (!params->email) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_email) {
+        encoded[count++] = (wf_xrpc_param){"email", params->email};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.admin.searchAccounts", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_admin_search_accounts_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_search_accounts_main_params *params,
@@ -210389,6 +217749,22 @@ wf_status wf_lex_com_atproto_admin_send_email_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_admin_send_email_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_send_email_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_admin_send_email_main_input_encode_json(input,
+                                                                   &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.admin.sendEmail", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_admin_send_email_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_send_email_main_input *input,
@@ -210442,6 +217818,23 @@ wf_status wf_lex_com_atproto_admin_update_account_email_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_admin_update_account_email_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_update_account_email_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_admin_update_account_email_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.admin.updateAccountEmail", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_admin_update_account_email_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_update_account_email_main_input *input,
@@ -210491,6 +217884,23 @@ wf_status wf_lex_com_atproto_admin_update_account_handle_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.admin.updateAccountHandle",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_admin_update_account_handle_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_update_account_handle_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_admin_update_account_handle_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.admin.updateAccountHandle",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -210550,6 +217960,23 @@ wf_status wf_lex_com_atproto_admin_update_account_password_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_admin_update_account_password_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_update_account_password_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_admin_update_account_password_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.admin.updateAccountPassword",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_admin_update_account_password_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_update_account_password_main_input *input,
@@ -210601,6 +218028,23 @@ wf_status wf_lex_com_atproto_admin_update_account_signing_key_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "com.atproto.admin.updateAccountSigningKey", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_admin_update_account_signing_key_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_update_account_signing_key_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_admin_update_account_signing_key_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.admin.updateAccountSigningKey",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -210691,6 +218135,23 @@ wf_status wf_lex_com_atproto_admin_update_subject_status_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_admin_update_subject_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_update_subject_status_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_admin_update_subject_status_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.admin.updateSubjectStatus",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_admin_update_subject_status_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_update_subject_status_main_input *input,
@@ -210748,6 +218209,15 @@ wf_status wf_lex_com_atproto_identity_get_recommended_did_credentials_main_call(
     return wf_xrpc_query(client,
                          "com.atproto.identity.getRecommendedDidCredentials",
                          NULL, response);
+}
+
+wf_status
+wf_lex_com_atproto_identity_get_recommended_did_credentials_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.identity.getRecommendedDidCredentials",
+        NULL, 0, response);
 }
 
 wf_status
@@ -210827,6 +218297,23 @@ wf_status wf_lex_com_atproto_identity_refresh_identity_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_identity_refresh_identity_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_identity_refresh_identity_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_identity_refresh_identity_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.identity.refreshIdentity", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_identity_refresh_identity_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_identity_refresh_identity_main_input *input,
@@ -210849,6 +218336,15 @@ wf_status wf_lex_com_atproto_identity_request_plc_operation_signature_main_call(
     return wf_xrpc_procedure(
         client, "com.atproto.identity.requestPlcOperationSignature", NULL,
         response);
+}
+
+wf_status
+wf_lex_com_atproto_identity_request_plc_operation_signature_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.identity.requestPlcOperationSignature",
+        NULL, response);
 }
 
 wf_status
@@ -210919,6 +218415,40 @@ wf_status wf_lex_com_atproto_identity_resolve_did_main_call(
     encoded[count++] = (wf_xrpc_param){"did", params->did};
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.identity.resolveDid", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_identity_resolve_did_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_identity_resolve_did_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.identity.resolveDid", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -211021,6 +218551,40 @@ wf_status wf_lex_com_atproto_identity_resolve_handle_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_identity_resolve_handle_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_identity_resolve_handle_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->handle) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"handle", params->handle};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.identity.resolveHandle", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_identity_resolve_handle_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_identity_resolve_handle_main_params *params,
@@ -211114,6 +218678,40 @@ wf_status wf_lex_com_atproto_identity_resolve_identity_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "com.atproto.identity.resolveIdentity",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_identity_resolve_identity_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_identity_resolve_identity_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->identifier) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"identifier", params->identifier};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.identity.resolveIdentity", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -211223,6 +218821,23 @@ wf_status wf_lex_com_atproto_identity_sign_plc_operation_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_identity_sign_plc_operation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_identity_sign_plc_operation_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_identity_sign_plc_operation_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.identity.signPlcOperation",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_identity_sign_plc_operation_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_identity_sign_plc_operation_main_input *input,
@@ -211278,6 +218893,23 @@ wf_status wf_lex_com_atproto_identity_submit_plc_operation_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_identity_submit_plc_operation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_identity_submit_plc_operation_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_identity_submit_plc_operation_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.identity.submitPlcOperation",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_identity_submit_plc_operation_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_identity_submit_plc_operation_main_input *input,
@@ -211326,6 +218958,22 @@ wf_status wf_lex_com_atproto_identity_update_handle_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.identity.updateHandle",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_identity_update_handle_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_identity_update_handle_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_identity_update_handle_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.identity.updateHandle", json, response);
     cJSON_free(json);
     return status;
 }
@@ -211448,6 +219096,83 @@ wf_status wf_lex_com_atproto_label_query_labels_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.label.queryLabels", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_label_query_labels_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_label_query_labels_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->uri_patterns.count && !params->uri_patterns.items)
+        return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->uri_patterns.count; ++i)
+        if (!params->uri_patterns.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->uri_patterns.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->uri_patterns.count;
+    if (params->has_sources) {
+        if (params->sources.count && !params->sources.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->sources.count; ++i)
+            if (!params->sources.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->sources.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->sources.count;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->uri_patterns.count; ++i) {
+        encoded[count++] =
+            (wf_xrpc_param){"uriPatterns", params->uri_patterns.items[i]};
+    }
+    if (params->has_sources) {
+        for (size_t i = 0; i < params->sources.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"sources", params->sources.items[i]};
+        }
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.label.queryLabels",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -211593,6 +219318,40 @@ wf_status wf_lex_com_atproto_lexicon_resolve_lexicon_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_lexicon_resolve_lexicon_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_lexicon_resolve_lexicon_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->nsid) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"nsid", params->nsid};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.lexicon.resolveLexicon", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_lexicon_resolve_lexicon_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_lexicon_resolve_lexicon_main_params *params,
@@ -211703,6 +219462,56 @@ wf_status wf_lex_com_atproto_managedspace_check_access_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "com.atproto.managedspace.checkAccess",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_managedspace_check_access_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_managedspace_check_access_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_repo) {
+        if (!params->repo) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_client_id) {
+        if (!params->client_id) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    if (params->has_repo) {
+        encoded[count++] = (wf_xrpc_param){"repo", params->repo};
+    }
+    if (params->has_client_id) {
+        encoded[count++] = (wf_xrpc_param){"clientId", params->client_id};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.managedspace.checkAccess", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -211844,6 +219653,61 @@ wf_status wf_lex_com_atproto_memberspace_list_members_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_memberspace_list_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_memberspace_list_members_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.memberspace.listMembers", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_memberspace_list_members_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_memberspace_list_members_main_params *params,
@@ -211936,6 +219800,23 @@ wf_status wf_lex_com_atproto_memberspace_put_members_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_memberspace_put_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_memberspace_put_members_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_memberspace_put_members_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.memberspace.putMembers", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_memberspace_put_members_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_memberspace_put_members_main_input *input,
@@ -211985,6 +219866,23 @@ wf_status wf_lex_com_atproto_memberspace_remove_members_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.memberspace.removeMembers",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_memberspace_remove_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_memberspace_remove_members_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_memberspace_remove_members_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.memberspace.removeMembers",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -212073,6 +219971,23 @@ wf_status wf_lex_com_atproto_moderation_create_report_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_moderation_create_report_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_moderation_create_report_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_moderation_create_report_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.moderation.createReport", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_moderation_create_report_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_moderation_create_report_main_input *input,
@@ -212152,6 +220067,22 @@ wf_status wf_lex_com_atproto_repo_apply_writes_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.repo.applyWrites", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_repo_apply_writes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_repo_apply_writes_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_repo_apply_writes_main_input_encode_json(input,
+                                                                    &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.repo.applyWrites", json, response);
     cJSON_free(json);
     return status;
 }
@@ -212239,6 +220170,22 @@ wf_status wf_lex_com_atproto_repo_create_record_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_repo_create_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_repo_create_record_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_repo_create_record_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.repo.createRecord", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_repo_create_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_repo_create_record_main_input *input,
@@ -212322,6 +220269,22 @@ wf_status wf_lex_com_atproto_repo_delete_record_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_repo_delete_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_repo_delete_record_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_repo_delete_record_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.repo.deleteRecord", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_repo_delete_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_repo_delete_record_main_input *input,
@@ -212397,6 +220360,40 @@ wf_status wf_lex_com_atproto_repo_describe_repo_main_call(
     encoded[count++] = (wf_xrpc_param){"repo", params->repo};
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.repo.describeRepo", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_repo_describe_repo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_repo_describe_repo_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->repo) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"repo", params->repo};
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.repo.describeRepo",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -212510,6 +220507,56 @@ wf_status wf_lex_com_atproto_repo_get_record_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.repo.getRecord", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_repo_get_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_repo_get_record_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->repo) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->collection) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->rkey) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_cid) {
+        if (!params->cid) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"repo", params->repo};
+    encoded[count++] = (wf_xrpc_param){"collection", params->collection};
+    encoded[count++] = (wf_xrpc_param){"rkey", params->rkey};
+    if (params->has_cid) {
+        encoded[count++] = (wf_xrpc_param){"cid", params->cid};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.repo.getRecord",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -212640,6 +220687,57 @@ wf_status wf_lex_com_atproto_repo_list_missing_blobs_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.repo.listMissingBlobs", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_repo_list_missing_blobs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_repo_list_missing_blobs_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.repo.listMissingBlobs", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -212792,6 +220890,73 @@ wf_status wf_lex_com_atproto_repo_list_records_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_repo_list_records_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_repo_list_records_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->repo) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->collection) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_reverse) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"repo", params->repo};
+    encoded[count++] = (wf_xrpc_param){"collection", params->collection};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_reverse) {
+        encoded[count++] =
+            (wf_xrpc_param){"reverse", (params->reverse ? "true" : "false")};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.repo.listRecords",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_repo_list_records_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_repo_list_records_main_params *params,
@@ -212924,6 +221089,21 @@ wf_status wf_lex_com_atproto_repo_put_record_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_repo_put_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_repo_put_record_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_repo_put_record_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.repo.putRecord", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_repo_put_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_repo_put_record_main_input *input,
@@ -212978,6 +221158,14 @@ wf_lex_com_atproto_server_activate_account_main_call(wf_xrpc_client *client,
                              response);
 }
 
+wf_status wf_lex_com_atproto_server_activate_account_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_procedure_via(client, proxy_did,
+                                 "com.atproto.server.activateAccount", NULL,
+                                 response);
+}
+
 wf_status wf_lex_com_atproto_server_activate_account_main_call_auth(
     wf_auth_client *client, wf_response *response) {
     if (!client || !response) return WF_ERR_INVALID_ARG;
@@ -213025,6 +221213,14 @@ wf_status wf_lex_com_atproto_server_check_account_status_main_call(
                          response);
 }
 
+wf_status wf_lex_com_atproto_server_check_account_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "com.atproto.server.checkAccountStatus",
+                                    NULL, 0, response);
+}
+
 wf_status wf_lex_com_atproto_server_check_account_status_main_call_auth(
     wf_auth_client *client, wf_response *response) {
     if (!client || !response) return WF_ERR_INVALID_ARG;
@@ -213064,6 +221260,22 @@ wf_status wf_lex_com_atproto_server_confirm_email_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.server.confirmEmail", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_server_confirm_email_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_confirm_email_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_server_confirm_email_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.server.confirmEmail", json, response);
     cJSON_free(json);
     return status;
 }
@@ -213147,6 +221359,22 @@ wf_status wf_lex_com_atproto_server_create_account_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.server.createAccount", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_server_create_account_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_create_account_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_server_create_account_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.server.createAccount", json, response);
     cJSON_free(json);
     return status;
 }
@@ -213236,6 +221464,23 @@ wf_status wf_lex_com_atproto_server_create_app_password_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_server_create_app_password_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_create_app_password_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_server_create_app_password_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.server.createAppPassword", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_server_create_app_password_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_create_app_password_main_input *input,
@@ -213317,6 +221562,23 @@ wf_status wf_lex_com_atproto_server_create_invite_code_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.server.createInviteCode",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_server_create_invite_code_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_create_invite_code_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_server_create_invite_code_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.server.createInviteCode", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -213406,6 +221668,23 @@ wf_status wf_lex_com_atproto_server_create_invite_codes_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_server_create_invite_codes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_create_invite_codes_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_server_create_invite_codes_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.server.createInviteCodes", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_server_create_invite_codes_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_create_invite_codes_main_input *input,
@@ -213489,6 +221768,22 @@ wf_status wf_lex_com_atproto_server_create_session_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_server_create_session_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_create_session_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_server_create_session_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.server.createSession", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_server_create_session_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_create_session_main_input *input,
@@ -213538,6 +221833,23 @@ wf_status wf_lex_com_atproto_server_deactivate_account_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.server.deactivateAccount",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_server_deactivate_account_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_deactivate_account_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_server_deactivate_account_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.server.deactivateAccount", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -213594,6 +221906,22 @@ wf_status wf_lex_com_atproto_server_delete_account_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_server_delete_account_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_delete_account_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_server_delete_account_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.server.deleteAccount", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_server_delete_account_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_delete_account_main_input *input,
@@ -213616,6 +221944,13 @@ wf_lex_com_atproto_server_delete_session_main_call(wf_xrpc_client *client,
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_procedure(client, "com.atproto.server.deleteSession", NULL,
                              response);
+}
+
+wf_status wf_lex_com_atproto_server_delete_session_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.server.deleteSession", NULL, response);
 }
 
 wf_status
@@ -213663,6 +221998,14 @@ wf_lex_com_atproto_server_describe_server_main_call(wf_xrpc_client *client,
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_query(client, "com.atproto.server.describeServer", NULL,
                          response);
+}
+
+wf_status wf_lex_com_atproto_server_describe_server_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "com.atproto.server.describeServer", NULL,
+                                    0, response);
 }
 
 wf_status wf_lex_com_atproto_server_describe_server_main_call_auth(
@@ -213748,6 +222091,53 @@ wf_status wf_lex_com_atproto_server_get_account_invite_codes_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "com.atproto.server.getAccountInviteCodes",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_server_get_account_invite_codes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_get_account_invite_codes_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_include_used) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_create_available) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_include_used) {
+        encoded[count++] = (wf_xrpc_param){
+            "includeUsed", (params->include_used ? "true" : "false")};
+    }
+    if (params->has_create_available) {
+        encoded[count++] = (wf_xrpc_param){
+            "createAvailable", (params->create_available ? "true" : "false")};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.server.getAccountInviteCodes", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -213884,6 +222274,60 @@ wf_status wf_lex_com_atproto_server_get_service_auth_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_server_get_service_auth_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_get_service_auth_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->aud) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_exp) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_lxm) {
+        if (!params->lxm) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"aud", params->aud};
+    if (params->has_exp) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64, params->exp);
+        encoded[count++] =
+            (wf_xrpc_param){"exp", number_values[number_count++]};
+    }
+    if (params->has_lxm) {
+        encoded[count++] = (wf_xrpc_param){"lxm", params->lxm};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.server.getServiceAuth", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_server_get_service_auth_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_get_service_auth_main_params *params,
@@ -213976,6 +222420,13 @@ wf_lex_com_atproto_server_get_session_main_call(wf_xrpc_client *client,
                          response);
 }
 
+wf_status wf_lex_com_atproto_server_get_session_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.server.getSession", NULL, 0, response);
+}
+
 wf_status
 wf_lex_com_atproto_server_get_session_main_call_auth(wf_auth_client *client,
                                                      wf_response *response) {
@@ -214024,6 +222475,14 @@ wf_lex_com_atproto_server_list_app_passwords_main_call(wf_xrpc_client *client,
                          response);
 }
 
+wf_status wf_lex_com_atproto_server_list_app_passwords_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "com.atproto.server.listAppPasswords", NULL,
+                                    0, response);
+}
+
 wf_status wf_lex_com_atproto_server_list_app_passwords_main_call_auth(
     wf_auth_client *client, wf_response *response) {
     if (!client || !response) return WF_ERR_INVALID_ARG;
@@ -214070,6 +222529,13 @@ wf_lex_com_atproto_server_refresh_session_main_call(wf_xrpc_client *client,
                              response);
 }
 
+wf_status wf_lex_com_atproto_server_refresh_session_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.server.refreshSession", NULL, response);
+}
+
 wf_status wf_lex_com_atproto_server_refresh_session_main_call_auth(
     wf_auth_client *client, wf_response *response) {
     if (!client || !response) return WF_ERR_INVALID_ARG;
@@ -214084,6 +222550,14 @@ wf_status wf_lex_com_atproto_server_request_account_delete_main_call(
                              NULL, response);
 }
 
+wf_status wf_lex_com_atproto_server_request_account_delete_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_procedure_via(client, proxy_did,
+                                 "com.atproto.server.requestAccountDelete",
+                                 NULL, response);
+}
+
 wf_status wf_lex_com_atproto_server_request_account_delete_main_call_auth(
     wf_auth_client *client, wf_response *response) {
     if (!client || !response) return WF_ERR_INVALID_ARG;
@@ -214096,6 +222570,14 @@ wf_status wf_lex_com_atproto_server_request_email_confirmation_main_call(
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_procedure(
         client, "com.atproto.server.requestEmailConfirmation", NULL, response);
+}
+
+wf_status wf_lex_com_atproto_server_request_email_confirmation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_procedure_via(client, proxy_did,
+                                 "com.atproto.server.requestEmailConfirmation",
+                                 NULL, response);
 }
 
 wf_status wf_lex_com_atproto_server_request_email_confirmation_main_call_auth(
@@ -214145,6 +222627,14 @@ wf_status wf_lex_com_atproto_server_request_email_update_main_call(
                              NULL, response);
 }
 
+wf_status wf_lex_com_atproto_server_request_email_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_procedure_via(client, proxy_did,
+                                 "com.atproto.server.requestEmailUpdate", NULL,
+                                 response);
+}
+
 wf_status wf_lex_com_atproto_server_request_email_update_main_call_auth(
     wf_auth_client *client, wf_response *response) {
     if (!client || !response) return WF_ERR_INVALID_ARG;
@@ -214187,6 +222677,23 @@ wf_status wf_lex_com_atproto_server_request_password_reset_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "com.atproto.server.requestPasswordReset", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_server_request_password_reset_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_request_password_reset_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_server_request_password_reset_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.server.requestPasswordReset",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -214270,6 +222777,22 @@ wf_status wf_lex_com_atproto_server_reserve_kem_key_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.server.reserveKemKey", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_server_reserve_kem_key_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_reserve_kem_key_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_server_reserve_kem_key_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.server.reserveKemKey", json, response);
     cJSON_free(json);
     return status;
 }
@@ -214359,6 +222882,23 @@ wf_status wf_lex_com_atproto_server_reserve_signing_key_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_server_reserve_signing_key_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_reserve_signing_key_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_server_reserve_signing_key_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.server.reserveSigningKey", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_server_reserve_signing_key_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_reserve_signing_key_main_input *input,
@@ -214407,6 +222947,22 @@ wf_status wf_lex_com_atproto_server_reset_password_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.server.resetPassword", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_server_reset_password_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_reset_password_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_server_reset_password_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.server.resetPassword", json, response);
     cJSON_free(json);
     return status;
 }
@@ -214464,6 +223020,23 @@ wf_status wf_lex_com_atproto_server_revoke_app_password_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_server_revoke_app_password_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_revoke_app_password_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_server_revoke_app_password_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.server.revokeAppPassword", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_server_revoke_app_password_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_revoke_app_password_main_input *input,
@@ -214512,6 +223085,22 @@ wf_status wf_lex_com_atproto_server_update_email_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.server.updateEmail", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_server_update_email_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_update_email_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_server_update_email_main_input_encode_json(input,
+                                                                      &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.server.updateEmail", json, response);
     cJSON_free(json);
     return status;
 }
@@ -214595,6 +223184,22 @@ wf_status wf_lex_com_atproto_space_apply_writes_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.space.applyWrites", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_space_apply_writes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_apply_writes_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_space_apply_writes_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.space.applyWrites", json, response);
     cJSON_free(json);
     return status;
 }
@@ -214684,6 +223289,23 @@ wf_status wf_lex_com_atproto_space_authorize_space_sync_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_space_authorize_space_sync_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_authorize_space_sync_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_space_authorize_space_sync_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.space.authorizeSpaceSync", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_space_authorize_space_sync_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_authorize_space_sync_main_input *input,
@@ -214763,6 +223385,22 @@ wf_status wf_lex_com_atproto_space_clear_records_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.space.clearRecords", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_space_clear_records_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_clear_records_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_space_clear_records_main_input_encode_json(input,
+                                                                      &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.space.clearRecords", json, response);
     cJSON_free(json);
     return status;
 }
@@ -214852,6 +223490,23 @@ wf_status wf_lex_com_atproto_space_confirm_registration_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_space_confirm_registration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_confirm_registration_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_space_confirm_registration_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.space.confirmRegistration",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_space_confirm_registration_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_confirm_registration_main_input *input,
@@ -214931,6 +223586,22 @@ wf_status wf_lex_com_atproto_space_create_record_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.space.createRecord", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_space_create_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_create_record_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_space_create_record_main_input_encode_json(input,
+                                                                      &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.space.createRecord", json, response);
     cJSON_free(json);
     return status;
 }
@@ -215018,6 +223689,22 @@ wf_status wf_lex_com_atproto_space_create_space_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_space_create_space_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_create_space_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_space_create_space_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.space.createSpace", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_space_create_space_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_create_space_main_input *input,
@@ -215101,6 +223788,22 @@ wf_status wf_lex_com_atproto_space_delete_record_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_space_delete_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_delete_record_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_space_delete_record_main_input_encode_json(input,
+                                                                      &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.space.deleteRecord", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_space_delete_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_delete_record_main_input *input,
@@ -215153,6 +223856,22 @@ wf_status wf_lex_com_atproto_space_delete_space_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_space_delete_space_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_delete_space_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_space_delete_space_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.space.deleteSpace", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_space_delete_space_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_delete_space_main_input *input,
@@ -215197,6 +223916,40 @@ wf_status wf_lex_com_atproto_space_export_space_meta_main_call(
     encoded[count++] = (wf_xrpc_param){"space", params->space};
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.space.exportSpaceMeta", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_space_export_space_meta_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_export_space_meta_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.space.exportSpaceMeta", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -215271,6 +224024,48 @@ wf_status wf_lex_com_atproto_space_get_blob_main_call(
     encoded[count++] = (wf_xrpc_param){"cid", params->cid};
     wf_status status = wf_xrpc_query_params(client, "com.atproto.space.getBlob",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_space_get_blob_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_get_blob_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->repo) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->cid) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    encoded[count++] = (wf_xrpc_param){"repo", params->repo};
+    encoded[count++] = (wf_xrpc_param){"cid", params->cid};
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "com.atproto.space.getBlob",
+                                 encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -215383,6 +224178,40 @@ wf_status wf_lex_com_atproto_space_get_delegation_token_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_space_get_delegation_token_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_get_delegation_token_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.space.getDelegationToken", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_space_get_delegation_token_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_get_delegation_token_main_params *params,
@@ -215480,6 +224309,44 @@ wf_status wf_lex_com_atproto_space_get_latest_commit_main_call(
     encoded[count++] = (wf_xrpc_param){"repo", params->repo};
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.space.getLatestCommit", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_space_get_latest_commit_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_get_latest_commit_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->repo) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    encoded[count++] = (wf_xrpc_param){"repo", params->repo};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.space.getLatestCommit", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -215598,6 +224465,52 @@ wf_status wf_lex_com_atproto_space_get_record_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_space_get_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_get_record_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->repo) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->collection) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->rkey) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    encoded[count++] = (wf_xrpc_param){"repo", params->repo};
+    encoded[count++] = (wf_xrpc_param){"collection", params->collection};
+    encoded[count++] = (wf_xrpc_param){"rkey", params->rkey};
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.space.getRecord",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_space_get_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_get_record_main_params *params,
@@ -215675,6 +224588,44 @@ wf_status wf_lex_com_atproto_space_get_repo_main_call(
     encoded[count++] = (wf_xrpc_param){"repo", params->repo};
     wf_status status = wf_xrpc_query_params(client, "com.atproto.space.getRepo",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_space_get_repo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_get_repo_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->repo) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    encoded[count++] = (wf_xrpc_param){"repo", params->repo};
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "com.atproto.space.getRepo",
+                                 encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -215776,6 +224727,40 @@ wf_status wf_lex_com_atproto_space_get_space_main_call(
     encoded[count++] = (wf_xrpc_param){"space", params->space};
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.space.getSpace", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_space_get_space_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_get_space_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.space.getSpace",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -215898,6 +224883,65 @@ wf_status wf_lex_com_atproto_space_list_blobs_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.space.listBlobs", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_space_list_blobs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_list_blobs_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->repo) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    encoded[count++] = (wf_xrpc_param){"repo", params->repo};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.space.listBlobs",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -216061,6 +225105,81 @@ wf_status wf_lex_com_atproto_space_list_records_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.space.listRecords", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_space_list_records_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_list_records_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->repo) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_collection) {
+        if (!params->collection) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_exclude_values) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    encoded[count++] = (wf_xrpc_param){"repo", params->repo};
+    if (params->has_collection) {
+        encoded[count++] = (wf_xrpc_param){"collection", params->collection};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_exclude_values) {
+        encoded[count++] = (wf_xrpc_param){
+            "excludeValues", (params->exclude_values ? "true" : "false")};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.space.listRecords",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -216245,6 +225364,81 @@ wf_status wf_lex_com_atproto_space_list_repo_ops_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_space_list_repo_ops_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_list_repo_ops_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->repo) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_since) {
+        if (!params->since) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_exclude_values) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    encoded[count++] = (wf_xrpc_param){"repo", params->repo};
+    if (params->has_since) {
+        encoded[count++] = (wf_xrpc_param){"since", params->since};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_exclude_values) {
+        encoded[count++] = (wf_xrpc_param){
+            "excludeValues", (params->exclude_values ? "true" : "false")};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.space.listRepoOps",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_space_list_repo_ops_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_list_repo_ops_main_params *params,
@@ -216416,6 +225610,73 @@ wf_status wf_lex_com_atproto_space_list_spaces_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_space_list_spaces_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_list_spaces_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_space_did) {
+        if (!params->space_did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_space_type) {
+        if (!params->space_type) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_space_did) {
+        encoded[count++] = (wf_xrpc_param){"spaceDid", params->space_did};
+    }
+    if (params->has_space_type) {
+        encoded[count++] = (wf_xrpc_param){"spaceType", params->space_type};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.space.listSpaces",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_space_list_spaces_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_list_spaces_main_params *params,
@@ -216567,6 +225828,61 @@ wf_status wf_lex_com_atproto_space_list_writers_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_space_list_writers_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_list_writers_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.space.listWriters",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_space_list_writers_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_list_writers_main_params *params,
@@ -216660,6 +225976,23 @@ wf_status wf_lex_com_atproto_space_notify_credentials_revoked_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_space_notify_credentials_revoked_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_notify_credentials_revoked_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_space_notify_credentials_revoked_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.space.notifyCredentialsRevoked",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_space_notify_credentials_revoked_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_notify_credentials_revoked_main_input *input,
@@ -216713,6 +226046,23 @@ wf_status wf_lex_com_atproto_space_notify_repo_update_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_space_notify_repo_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_notify_repo_update_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_space_notify_repo_update_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.space.notifyRepoUpdate", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_space_notify_repo_update_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_notify_repo_update_main_input *input,
@@ -216762,6 +226112,23 @@ wf_status wf_lex_com_atproto_space_notify_space_update_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.space.notifySpaceUpdate",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_space_notify_space_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_notify_space_update_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_space_notify_space_update_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.space.notifySpaceUpdate", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -216849,6 +226216,22 @@ wf_status wf_lex_com_atproto_space_put_record_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_space_put_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_put_record_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_space_put_record_main_input_encode_json(input,
+                                                                   &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.space.putRecord", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_space_put_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_put_record_main_input *input,
@@ -216897,6 +226280,22 @@ wf_status wf_lex_com_atproto_space_remove_writer_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.space.removeWriter", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_space_remove_writer_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_remove_writer_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_space_remove_writer_main_input_encode_json(input,
+                                                                      &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.space.removeWriter", json, response);
     cJSON_free(json);
     return status;
 }
@@ -216953,6 +226352,22 @@ wf_status wf_lex_com_atproto_space_update_space_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_space_update_space_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_update_space_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_space_update_space_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.space.updateSpace", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_space_update_space_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_update_space_main_input *input,
@@ -217001,6 +226416,44 @@ wf_status wf_lex_com_atproto_sync_get_blob_main_call(
     encoded[count++] = (wf_xrpc_param){"cid", params->cid};
     wf_status status = wf_xrpc_query_params(client, "com.atproto.sync.getBlob",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_sync_get_blob_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_get_blob_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->cid) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    encoded[count++] = (wf_xrpc_param){"cid", params->cid};
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "com.atproto.sync.getBlob",
+                                 encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -217085,6 +226538,49 @@ wf_status wf_lex_com_atproto_sync_get_blocks_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_sync_get_blocks_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_get_blocks_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->cids.count && !params->cids.items) return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->cids.count; ++i)
+        if (!params->cids.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->cids.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->cids.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    for (size_t i = 0; i < params->cids.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"cids", params->cids.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.sync.getBlocks",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_sync_get_blocks_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_sync_get_blocks_main_params *params,
@@ -217155,6 +226651,40 @@ wf_status wf_lex_com_atproto_sync_get_checkout_main_call(
     encoded[count++] = (wf_xrpc_param){"did", params->did};
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.sync.getCheckout", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_sync_get_checkout_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_get_checkout_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.sync.getCheckout",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -217251,6 +226781,40 @@ wf_status wf_lex_com_atproto_sync_get_head_main_call(
     encoded[count++] = (wf_xrpc_param){"did", params->did};
     wf_status status = wf_xrpc_query_params(client, "com.atproto.sync.getHead",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_sync_get_head_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_get_head_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "com.atproto.sync.getHead",
+                                 encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -217353,6 +226917,40 @@ wf_status wf_lex_com_atproto_sync_get_host_status_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_sync_get_host_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_get_host_status_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->hostname) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"hostname", params->hostname};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.sync.getHostStatus", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_sync_get_host_status_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_sync_get_host_status_main_params *params,
@@ -217450,6 +227048,40 @@ wf_status wf_lex_com_atproto_sync_get_latest_commit_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_sync_get_latest_commit_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_get_latest_commit_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.sync.getLatestCommit", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_sync_get_latest_commit_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_sync_get_latest_commit_main_params *params,
@@ -217519,6 +227151,48 @@ wf_status wf_lex_com_atproto_sync_get_record_main_call(
     encoded[count++] = (wf_xrpc_param){"rkey", params->rkey};
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.sync.getRecord", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_sync_get_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_get_record_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->collection) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->rkey) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    encoded[count++] = (wf_xrpc_param){"collection", params->collection};
+    encoded[count++] = (wf_xrpc_param){"rkey", params->rkey};
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.sync.getRecord",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -217601,6 +227275,48 @@ wf_status wf_lex_com_atproto_sync_get_repo_main_call(
     }
     wf_status status = wf_xrpc_query_params(client, "com.atproto.sync.getRepo",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_sync_get_repo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_get_repo_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_since) {
+        if (!params->since) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    if (params->has_since) {
+        encoded[count++] = (wf_xrpc_param){"since", params->since};
+    }
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "com.atproto.sync.getRepo",
+                                 encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -217706,6 +227422,40 @@ wf_status wf_lex_com_atproto_sync_get_repo_status_main_call(
     encoded[count++] = (wf_xrpc_param){"did", params->did};
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.sync.getRepoStatus", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_sync_get_repo_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_get_repo_status_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.sync.getRepoStatus", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -217832,6 +227582,69 @@ wf_status wf_lex_com_atproto_sync_list_blobs_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.sync.listBlobs", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_sync_list_blobs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_list_blobs_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_since) {
+        if (!params->since) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    if (params->has_since) {
+        encoded[count++] = (wf_xrpc_param){"since", params->since};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.sync.listBlobs",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -217980,6 +227793,57 @@ wf_status wf_lex_com_atproto_sync_list_hosts_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_sync_list_hosts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_list_hosts_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.sync.listHosts",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_sync_list_hosts_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_sync_list_hosts_main_params *params,
@@ -218106,6 +227970,57 @@ wf_status wf_lex_com_atproto_sync_list_repos_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.sync.listRepos", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_sync_list_repos_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_list_repos_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.sync.listRepos",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -218249,6 +228164,61 @@ wf_status wf_lex_com_atproto_sync_list_repos_by_collection_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_sync_list_repos_by_collection_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_list_repos_by_collection_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->collection) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"collection", params->collection};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.sync.listReposByCollection", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_sync_list_repos_by_collection_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_sync_list_repos_by_collection_main_params *params,
@@ -218340,6 +228310,22 @@ wf_status wf_lex_com_atproto_sync_notify_of_update_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_sync_notify_of_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_notify_of_update_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_sync_notify_of_update_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.sync.notifyOfUpdate", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_sync_notify_of_update_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_sync_notify_of_update_main_input *input,
@@ -218388,6 +228374,22 @@ wf_status wf_lex_com_atproto_sync_request_crawl_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.sync.requestCrawl", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_sync_request_crawl_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_request_crawl_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_sync_request_crawl_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "com.atproto.sync.requestCrawl", json, response);
     cJSON_free(json);
     return status;
 }
@@ -218472,6 +228474,23 @@ wf_status wf_lex_com_atproto_temp_add_reserved_handle_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "com.atproto.temp.addReservedHandle",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_temp_add_reserved_handle_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_temp_add_reserved_handle_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_temp_add_reserved_handle_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.temp.addReservedHandle", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -218575,6 +228594,56 @@ wf_status wf_lex_com_atproto_temp_check_handle_availability_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_temp_check_handle_availability_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_temp_check_handle_availability_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->handle) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_email) {
+        if (!params->email) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_birth_date) {
+        if (!params->birth_date) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"handle", params->handle};
+    if (params->has_email) {
+        encoded[count++] = (wf_xrpc_param){"email", params->email};
+    }
+    if (params->has_birth_date) {
+        encoded[count++] = (wf_xrpc_param){"birthDate", params->birth_date};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.temp.checkHandleAvailability", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_temp_check_handle_availability_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_temp_check_handle_availability_main_params *params,
@@ -218664,6 +228733,14 @@ wf_lex_com_atproto_temp_check_signup_queue_main_call(wf_xrpc_client *client,
                          response);
 }
 
+wf_status wf_lex_com_atproto_temp_check_signup_queue_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "com.atproto.temp.checkSignupQueue", NULL,
+                                    0, response);
+}
+
 wf_status wf_lex_com_atproto_temp_check_signup_queue_main_call_auth(
     wf_auth_client *client, wf_response *response) {
     if (!client || !response) return WF_ERR_INVALID_ARG;
@@ -218730,6 +228807,40 @@ wf_status wf_lex_com_atproto_temp_dereference_scope_main_call(
     encoded[count++] = (wf_xrpc_param){"scope", params->scope};
     wf_status status = wf_xrpc_query_params(
         client, "com.atproto.temp.dereferenceScope", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_temp_dereference_scope_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_temp_dereference_scope_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->scope) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"scope", params->scope};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "com.atproto.temp.dereferenceScope", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -218854,6 +228965,62 @@ wf_status wf_lex_com_atproto_temp_fetch_labels_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_temp_fetch_labels_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_temp_fetch_labels_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_since) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_since) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->since);
+        encoded[count++] =
+            (wf_xrpc_param){"since", number_values[number_count++]};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "com.atproto.temp.fetchLabels",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_temp_fetch_labels_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_temp_fetch_labels_main_params *params,
@@ -218948,6 +229115,23 @@ wf_status wf_lex_com_atproto_temp_request_phone_verification_main_call(
     return status;
 }
 
+wf_status wf_lex_com_atproto_temp_request_phone_verification_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_temp_request_phone_verification_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_temp_request_phone_verification_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.temp.requestPhoneVerification",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_com_atproto_temp_request_phone_verification_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_temp_request_phone_verification_main_input *input,
@@ -218999,6 +229183,23 @@ wf_status wf_lex_com_atproto_temp_revoke_account_credentials_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "com.atproto.temp.revokeAccountCredentials", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_com_atproto_temp_revoke_account_credentials_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_temp_revoke_account_credentials_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_com_atproto_temp_revoke_account_credentials_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "com.atproto.temp.revokeAccountCredentials",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -219106,6 +229307,68 @@ wf_status wf_lex_internal_bsky_actor_get_profiles_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "internal.bsky.actor.getProfiles", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_internal_bsky_actor_get_profiles_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_internal_bsky_actor_get_profiles_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->dids.count && !params->dids.items) return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->dids.count; ++i)
+        if (!params->dids.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->dids.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->dids.count;
+    if (params->has_social_proof) {
+        if (params->social_proof.count && !params->social_proof.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->social_proof.count; ++i)
+            if (!params->social_proof.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->social_proof.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->social_proof.count;
+    }
+    if (params->has_include_takedowns) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->dids.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"dids", params->dids.items[i]};
+    }
+    if (params->has_social_proof) {
+        for (size_t i = 0; i < params->social_proof.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"socialProof", params->social_proof.items[i]};
+        }
+    }
+    if (params->has_include_takedowns) {
+        encoded[count++] = (wf_xrpc_param){
+            "includeTakedowns", (params->include_takedowns ? "true" : "false")};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "internal.bsky.actor.getProfiles", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -219257,6 +229520,61 @@ wf_status wf_lex_internal_bsky_feed_get_posts_main_call(
     return status;
 }
 
+wf_status wf_lex_internal_bsky_feed_get_posts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_internal_bsky_feed_get_posts_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->uris.count && !params->uris.items) return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->uris.count; ++i)
+        if (!params->uris.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->uris.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->uris.count;
+    if (params->has_include_takedowns) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_include3p_blocks) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->uris.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"uris", params->uris.items[i]};
+    }
+    if (params->has_include_takedowns) {
+        encoded[count++] = (wf_xrpc_param){
+            "includeTakedowns", (params->include_takedowns ? "true" : "false")};
+    }
+    if (params->has_include3p_blocks) {
+        encoded[count++] = (wf_xrpc_param){
+            "include3pBlocks", (params->include3p_blocks ? "true" : "false")};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "internal.bsky.feed.getPosts",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_internal_bsky_feed_get_posts_main_call_auth(
     wf_auth_client *client,
     const wf_lex_internal_bsky_feed_get_posts_main_params *params,
@@ -219379,6 +229697,22 @@ wf_status wf_lex_internal_pds_check_spaces_migration_main_call(
     return status;
 }
 
+wf_status wf_lex_internal_pds_check_spaces_migration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_internal_pds_check_spaces_migration_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_internal_pds_check_spaces_migration_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "internal.pds.checkSpacesMigration", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_internal_pds_check_spaces_migration_main_call_auth(
     wf_auth_client *client,
     const wf_lex_internal_pds_check_spaces_migration_main_input *input,
@@ -219460,6 +229794,23 @@ wf_status wf_lex_internal_pds_complete_spaces_migration_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "internal.pds.completeSpacesMigration",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_internal_pds_complete_spaces_migration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_internal_pds_complete_spaces_migration_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_internal_pds_complete_spaces_migration_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "internal.pds.completeSpacesMigration", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -219549,6 +229900,23 @@ wf_status wf_lex_internal_pds_prepare_spaces_migration_main_call(
     return status;
 }
 
+wf_status wf_lex_internal_pds_prepare_spaces_migration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_internal_pds_prepare_spaces_migration_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_internal_pds_prepare_spaces_migration_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "internal.pds.prepareSpacesMigration", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_internal_pds_prepare_spaces_migration_main_call_auth(
     wf_auth_client *client,
     const wf_lex_internal_pds_prepare_spaces_migration_main_input *input,
@@ -219630,6 +229998,23 @@ wf_status wf_lex_internal_pds_recount_spaces_migration_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "internal.pds.recountSpacesMigration",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_internal_pds_recount_spaces_migration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_internal_pds_recount_spaces_migration_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_internal_pds_recount_spaces_migration_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "internal.pds.recountSpacesMigration", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -219722,6 +230107,23 @@ wf_status wf_lex_social_colibri_beta_actor_delete_account_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_actor_delete_account_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_actor_delete_account_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_actor_delete_account_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.actor.deleteAccount",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_actor_delete_account_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_actor_delete_account_main_input *input,
@@ -219779,6 +230181,14 @@ wf_status wf_lex_social_colibri_beta_actor_get_deletion_status_main_call(
                          NULL, response);
 }
 
+wf_status wf_lex_social_colibri_beta_actor_get_deletion_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.actor.getDeletionStatus", NULL,
+        0, response);
+}
+
 wf_status wf_lex_social_colibri_beta_actor_get_deletion_status_main_call_auth(
     wf_auth_client *client, wf_response *response) {
     if (!client || !response) return WF_ERR_INVALID_ARG;
@@ -219824,6 +230234,14 @@ wf_status wf_lex_social_colibri_beta_actor_get_preferences_main_call(
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_query(client, "social.colibri.beta.actor.getPreferences",
                          NULL, response);
+}
+
+wf_status wf_lex_social_colibri_beta_actor_get_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "social.colibri.beta.actor.getPreferences",
+                                    NULL, 0, response);
 }
 
 wf_status wf_lex_social_colibri_beta_actor_get_preferences_main_call_auth(
@@ -219894,6 +230312,40 @@ wf_status wf_lex_social_colibri_beta_actor_get_profile_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "social.colibri.beta.actor.getProfile",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_actor_get_profile_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_actor_get_profile_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->actor) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"actor", params->actor};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.actor.getProfile", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -220006,6 +230458,23 @@ wf_status wf_lex_social_colibri_beta_actor_grant_space_access_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_actor_grant_space_access_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_actor_grant_space_access_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_actor_grant_space_access_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.actor.grantSpaceAccess",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_actor_grant_space_access_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_actor_grant_space_access_main_input *input,
@@ -220060,6 +230529,14 @@ wf_status wf_lex_social_colibri_beta_actor_list_communities_main_call(
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_query(client, "social.colibri.beta.actor.listCommunities",
                          NULL, response);
+}
+
+wf_status wf_lex_social_colibri_beta_actor_list_communities_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "social.colibri.beta.actor.listCommunities",
+                                    NULL, 0, response);
 }
 
 wf_status wf_lex_social_colibri_beta_actor_list_communities_main_call_auth(
@@ -220133,6 +230610,23 @@ wf_status wf_lex_social_colibri_beta_actor_put_blocks_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.actor.putBlocks",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_actor_put_blocks_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_actor_put_blocks_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_actor_put_blocks_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.actor.putBlocks", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -220221,6 +230715,23 @@ wf_status wf_lex_social_colibri_beta_actor_put_mutes_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_actor_put_mutes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_actor_put_mutes_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_actor_put_mutes_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.actor.putMutes", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_actor_put_mutes_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_actor_put_mutes_main_input *input,
@@ -220302,6 +230813,23 @@ wf_status wf_lex_social_colibri_beta_actor_put_settings_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.actor.putSettings",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_actor_put_settings_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_actor_put_settings_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_actor_put_settings_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.actor.putSettings",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -220393,6 +230921,24 @@ wf_status wf_lex_social_colibri_beta_actor_put_space_moderation_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "social.colibri.beta.actor.putSpaceModeration", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_actor_put_space_moderation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_actor_put_space_moderation_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_actor_put_space_moderation_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.actor.putSpaceModeration", json,
+        response);
     cJSON_free(json);
     return status;
 }
@@ -220491,6 +231037,24 @@ wf_status wf_lex_social_colibri_beta_actor_put_space_notification_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_actor_put_space_notification_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_actor_put_space_notification_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_actor_put_space_notification_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.actor.putSpaceNotification",
+        json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status
 wf_lex_social_colibri_beta_actor_put_space_notification_main_call_auth(
     wf_auth_client *client,
@@ -220574,6 +231138,23 @@ wf_status wf_lex_social_colibri_beta_actor_set_status_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.actor.setStatus",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_actor_set_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_actor_set_status_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_actor_set_status_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.actor.setStatus", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -220678,6 +231259,96 @@ wf_status wf_lex_social_colibri_beta_blob_get_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "social.colibri.beta.blob.get", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_blob_get_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_blob_get_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->cid) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_space) {
+        if (!params->space) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_variant) {
+        if (!params->variant) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_filename) {
+        if (!params->filename) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_viewer) {
+        if (!params->viewer) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_exp) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_sig) {
+        if (!params->sig) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    encoded[count++] = (wf_xrpc_param){"cid", params->cid};
+    if (params->has_space) {
+        encoded[count++] = (wf_xrpc_param){"space", params->space};
+    }
+    if (params->has_variant) {
+        encoded[count++] = (wf_xrpc_param){"variant", params->variant};
+    }
+    if (params->has_filename) {
+        encoded[count++] = (wf_xrpc_param){"filename", params->filename};
+    }
+    if (params->has_viewer) {
+        encoded[count++] = (wf_xrpc_param){"viewer", params->viewer};
+    }
+    if (params->has_exp) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64, params->exp);
+        encoded[count++] =
+            (wf_xrpc_param){"exp", number_values[number_count++]};
+    }
+    if (params->has_sig) {
+        encoded[count++] = (wf_xrpc_param){"sig", params->sig};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "social.colibri.beta.blob.get",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -220842,6 +231513,23 @@ wf_status wf_lex_social_colibri_beta_bridge_add_reaction_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_bridge_add_reaction_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_add_reaction_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_add_reaction_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.addReaction",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_bridge_add_reaction_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_add_reaction_main_input *input,
@@ -220926,6 +231614,23 @@ wf_status wf_lex_social_colibri_beta_bridge_create_pairing_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "social.colibri.beta.bridge.createPairing", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_bridge_create_pairing_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_create_pairing_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_create_pairing_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.createPairing",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -221018,6 +231723,23 @@ wf_status wf_lex_social_colibri_beta_bridge_create_thread_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_bridge_create_thread_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_create_thread_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_create_thread_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.createThread",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_bridge_create_thread_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_create_thread_main_input *input,
@@ -221102,6 +231824,23 @@ wf_status wf_lex_social_colibri_beta_bridge_delete_message_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "social.colibri.beta.bridge.deleteMessage", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_bridge_delete_message_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_delete_message_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_delete_message_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.deleteMessage",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -221194,6 +231933,23 @@ wf_status wf_lex_social_colibri_beta_bridge_delete_thread_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_bridge_delete_thread_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_delete_thread_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_delete_thread_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.deleteThread",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_bridge_delete_thread_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_delete_thread_main_input *input,
@@ -221280,6 +232036,23 @@ wf_status wf_lex_social_colibri_beta_bridge_edit_message_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_bridge_edit_message_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_edit_message_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_edit_message_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.editMessage",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_bridge_edit_message_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_edit_message_main_input *input,
@@ -221356,6 +232129,37 @@ wf_status wf_lex_social_colibri_beta_bridge_get_configuration_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "social.colibri.beta.bridge.getConfiguration", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_bridge_get_configuration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_get_configuration_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.bridge.getConfiguration",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -221469,6 +232273,56 @@ wf_status wf_lex_social_colibri_beta_bridge_get_member_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "social.colibri.beta.bridge.getMember",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_bridge_get_member_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_get_member_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->registration) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_channel) {
+        if (!params->channel) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    encoded[count++] = (wf_xrpc_param){"registration", params->registration};
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    if (params->has_channel) {
+        encoded[count++] = (wf_xrpc_param){"channel", params->channel};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.bridge.getMember", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -221590,6 +232444,40 @@ wf_status wf_lex_social_colibri_beta_bridge_get_pairing_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_bridge_get_pairing_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_get_pairing_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->code) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"code", params->code};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.bridge.getPairing", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_bridge_get_pairing_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_get_pairing_main_params *params,
@@ -221694,6 +232582,23 @@ wf_status wf_lex_social_colibri_beta_bridge_hide_message_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_bridge_hide_message_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_hide_message_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_hide_message_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.hideMessage",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_bridge_hide_message_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_hide_message_main_input *input,
@@ -221782,6 +232687,23 @@ wf_status wf_lex_social_colibri_beta_bridge_import_messages_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_bridge_import_messages_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_import_messages_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_import_messages_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.importMessages",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_bridge_import_messages_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_import_messages_main_input *input,
@@ -221861,6 +232783,23 @@ wf_status wf_lex_social_colibri_beta_bridge_install_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.bridge.install",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_bridge_install_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_install_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_install_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.install", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -221948,6 +232887,22 @@ wf_status wf_lex_social_colibri_beta_bridge_leave_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_bridge_leave_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_leave_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_leave_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.bridge.leave", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_bridge_leave_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_leave_main_input *input,
@@ -222030,6 +232985,44 @@ wf_status wf_lex_social_colibri_beta_bridge_list_channels_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "social.colibri.beta.bridge.listChannels",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_bridge_list_channels_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_list_channels_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->registration) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    encoded[count++] = (wf_xrpc_param){"registration", params->registration};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.bridge.listChannels", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -222142,6 +233135,41 @@ wf_status wf_lex_social_colibri_beta_bridge_list_registrations_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_bridge_list_registrations_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_list_registrations_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.bridge.listRegistrations",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_bridge_list_registrations_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_list_registrations_main_params
@@ -222245,6 +233273,45 @@ wf_status wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "social.colibri.beta.bridge.listRemoteRooms", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->registration) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    encoded[count++] = (wf_xrpc_param){"registration", params->registration};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.bridge.listRemoteRooms",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -222359,6 +233426,23 @@ wf_status wf_lex_social_colibri_beta_bridge_post_message_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_bridge_post_message_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_post_message_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_post_message_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.postMessage",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_bridge_post_message_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_post_message_main_input *input,
@@ -222444,6 +233528,23 @@ wf_status wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "social.colibri.beta.bridge.putRemoteRooms", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.putRemoteRooms",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -222536,6 +233637,23 @@ wf_status wf_lex_social_colibri_beta_bridge_redeem_pairing_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_bridge_redeem_pairing_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_redeem_pairing_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_redeem_pairing_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.redeemPairing",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_bridge_redeem_pairing_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_redeem_pairing_main_input *input,
@@ -222620,6 +233738,23 @@ wf_status wf_lex_social_colibri_beta_bridge_remove_reaction_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "social.colibri.beta.bridge.removeReaction", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_bridge_remove_reaction_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_remove_reaction_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_remove_reaction_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.removeReaction",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -222712,6 +233847,23 @@ wf_status wf_lex_social_colibri_beta_bridge_replace_avatar_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_bridge_replace_avatar_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_replace_avatar_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_replace_avatar_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.replaceAvatar",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_bridge_replace_avatar_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_replace_avatar_main_input *input,
@@ -222800,6 +233952,23 @@ wf_status wf_lex_social_colibri_beta_bridge_report_backfill_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_bridge_report_backfill_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_report_backfill_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_report_backfill_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.reportBackfill",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_bridge_report_backfill_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_report_backfill_main_input *input,
@@ -222883,6 +234052,22 @@ wf_status wf_lex_social_colibri_beta_bridge_revoke_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_bridge_revoke_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_revoke_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_revoke_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.bridge.revoke", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_bridge_revoke_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_revoke_main_input *input,
@@ -222962,6 +234147,22 @@ wf_status wf_lex_social_colibri_beta_bridge_update_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.bridge.update",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_bridge_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_update_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_update_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.bridge.update", json, response);
     cJSON_free(json);
     return status;
 }
@@ -223050,6 +234251,23 @@ wf_status wf_lex_social_colibri_beta_bridge_update_thread_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "social.colibri.beta.bridge.updateThread", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_bridge_update_thread_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_update_thread_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_bridge_update_thread_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.bridge.updateThread",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -223170,6 +234388,23 @@ wf_status wf_lex_social_colibri_beta_category_create_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_category_create_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_category_create_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_category_create_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.category.create", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_category_create_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_category_create_main_input *input,
@@ -223250,6 +234485,23 @@ wf_status wf_lex_social_colibri_beta_category_delete_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.category.delete",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_category_delete_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_category_delete_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_category_delete_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.category.delete", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -223338,6 +234590,23 @@ wf_status wf_lex_social_colibri_beta_category_update_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_category_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_category_update_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_category_update_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.category.update", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_category_update_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_category_update_main_input *input,
@@ -223417,6 +234686,23 @@ wf_status wf_lex_social_colibri_beta_channel_create_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.channel.create",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_channel_create_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_create_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_channel_create_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.channel.create", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -223504,6 +234790,23 @@ wf_status wf_lex_social_colibri_beta_channel_delete_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_channel_delete_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_delete_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_channel_delete_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.channel.delete", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_channel_delete_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_channel_delete_main_input *input,
@@ -223582,6 +234885,40 @@ wf_status wf_lex_social_colibri_beta_channel_get_channel_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "social.colibri.beta.channel.getChannel",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_channel_get_channel_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_get_channel_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->channel) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"channel", params->channel};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.channel.getChannel", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -223720,6 +235057,77 @@ wf_status wf_lex_social_colibri_beta_channel_list_messages_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "social.colibri.beta.channel.listMessages",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_channel_list_messages_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_list_messages_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->channel) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_reverse) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_around) {
+        if (!params->around) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"channel", params->channel};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_reverse) {
+        encoded[count++] =
+            (wf_xrpc_param){"reverse", (params->reverse ? "true" : "false")};
+    }
+    if (params->has_around) {
+        encoded[count++] = (wf_xrpc_param){"around", params->around};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.channel.listMessages", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -223900,6 +235308,77 @@ wf_status wf_lex_social_colibri_beta_channel_list_reactions_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_channel_list_reactions_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_list_reactions_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->channel) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->message_author) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->message_rkey) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_emoji) {
+        if (!params->emoji) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"channel", params->channel};
+    encoded[count++] = (wf_xrpc_param){"messageAuthor", params->message_author};
+    encoded[count++] = (wf_xrpc_param){"messageRkey", params->message_rkey};
+    if (params->has_emoji) {
+        encoded[count++] = (wf_xrpc_param){"emoji", params->emoji};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.channel.listReactions", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_channel_list_reactions_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_channel_list_reactions_main_params *params,
@@ -224038,6 +235517,40 @@ wf_status wf_lex_social_colibri_beta_channel_list_summaries_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_channel_list_summaries_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_list_summaries_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.channel.listSummaries", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_channel_list_summaries_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_channel_list_summaries_main_params *params,
@@ -224153,6 +235666,58 @@ wf_status wf_lex_social_colibri_beta_channel_list_unread_status_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "social.colibri.beta.channel.listUnreadStatus", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_channel_list_unread_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_list_unread_status_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_community) {
+        if (!params->community) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_community) {
+        encoded[count++] = (wf_xrpc_param){"community", params->community};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.channel.listUnreadStatus",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -224283,6 +235848,23 @@ wf_status wf_lex_social_colibri_beta_channel_put_read_cursors_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_channel_put_read_cursors_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_put_read_cursors_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_channel_put_read_cursors_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.channel.putReadCursors",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_channel_put_read_cursors_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_channel_put_read_cursors_main_input *input,
@@ -224367,6 +235949,23 @@ wf_status wf_lex_social_colibri_beta_channel_reorder_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_channel_reorder_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_reorder_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_channel_reorder_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.channel.reorder", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_channel_reorder_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_channel_reorder_main_input *input,
@@ -224446,6 +236045,23 @@ wf_status wf_lex_social_colibri_beta_channel_update_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.channel.update",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_channel_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_update_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_channel_update_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.channel.update", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -224534,6 +236150,23 @@ wf_status wf_lex_social_colibri_beta_community_adopt_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_adopt_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_adopt_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_adopt_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.community.adopt", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_community_adopt_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_adopt_main_input *input,
@@ -224618,6 +236251,23 @@ wf_status wf_lex_social_colibri_beta_community_apply_label_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "social.colibri.beta.community.applyLabel", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_apply_label_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_apply_label_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_apply_label_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.community.applyLabel",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -224716,6 +236366,25 @@ wf_status wf_lex_social_colibri_beta_community_approve_application_main_call(
 }
 
 wf_status
+wf_lex_social_colibri_beta_community_approve_application_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_approve_application_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_approve_application_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.community.approveApplication",
+        json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status
 wf_lex_social_colibri_beta_community_approve_application_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_approve_application_main_input
@@ -224807,6 +236476,23 @@ wf_status wf_lex_social_colibri_beta_community_authorize_host_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_authorize_host_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_authorize_host_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_authorize_host_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.community.authorizeHost", json,
+        response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_community_authorize_host_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_authorize_host_main_input *input,
@@ -224886,6 +236572,22 @@ wf_status wf_lex_social_colibri_beta_community_ban_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.community.ban",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_ban_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_ban_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_ban_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.community.ban", json, response);
     cJSON_free(json);
     return status;
 }
@@ -224970,6 +236672,23 @@ wf_status wf_lex_social_colibri_beta_community_create_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.community.create",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_create_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_create_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_create_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.community.create", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -225066,6 +236785,24 @@ wf_status wf_lex_social_colibri_beta_community_create_invitation_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_create_invitation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_create_invitation_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_create_invitation_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.community.createInvitation",
+        json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_community_create_invitation_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_create_invitation_main_input
@@ -225148,6 +236885,23 @@ wf_status wf_lex_social_colibri_beta_community_delete_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.community.delete",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_delete_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_delete_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_delete_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.community.delete", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -225277,6 +237031,24 @@ wf_status wf_lex_social_colibri_beta_community_delete_invitation_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_delete_invitation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_delete_invitation_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_delete_invitation_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.community.deleteInvitation",
+        json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_community_delete_invitation_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_delete_invitation_main_input
@@ -225373,6 +237145,25 @@ wf_status wf_lex_social_colibri_beta_community_dismiss_application_main_call(
 }
 
 wf_status
+wf_lex_social_colibri_beta_community_dismiss_application_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_dismiss_application_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_dismiss_application_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.community.dismissApplication",
+        json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status
 wf_lex_social_colibri_beta_community_dismiss_application_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_dismiss_application_main_input
@@ -225455,6 +237246,41 @@ wf_status wf_lex_social_colibri_beta_community_get_community_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "social.colibri.beta.community.getCommunity", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_get_community_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_get_community_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.community.getCommunity",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -225566,6 +237392,42 @@ wf_status wf_lex_social_colibri_beta_community_get_host_authorization_main_call(
 }
 
 wf_status
+wf_lex_social_colibri_beta_community_get_host_authorization_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_get_host_authorization_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->request) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"request", params->request};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.community.getHostAuthorization",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
 wf_lex_social_colibri_beta_community_get_host_authorization_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_get_host_authorization_main_params
@@ -225663,6 +237525,40 @@ wf_status wf_lex_social_colibri_beta_community_get_hosting_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "social.colibri.beta.community.getHosting",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_get_hosting_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_get_hosting_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.community.getHosting", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -225774,6 +237670,49 @@ wf_status wf_lex_social_colibri_beta_community_get_invitation_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "social.colibri.beta.community.getInvitation", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_get_invitation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_get_invitation_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->code) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_community) {
+        if (!params->community) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"code", params->code};
+    if (params->has_community) {
+        encoded[count++] = (wf_xrpc_param){"community", params->community};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.community.getInvitation",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -225895,6 +237834,23 @@ wf_status wf_lex_social_colibri_beta_community_hand_over_host_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_hand_over_host_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_hand_over_host_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_hand_over_host_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.community.handOverHost",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_community_hand_over_host_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_hand_over_host_main_input *input,
@@ -225974,6 +237930,23 @@ wf_status wf_lex_social_colibri_beta_community_join_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.community.join",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_join_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_join_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_join_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.community.join", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -226061,6 +238034,23 @@ wf_status wf_lex_social_colibri_beta_community_kick_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_kick_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_kick_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_kick_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.community.kick", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_community_kick_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_kick_main_input *input,
@@ -226141,6 +238131,23 @@ wf_status wf_lex_social_colibri_beta_community_leave_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.community.leave",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_leave_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_leave_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_leave_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.community.leave", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -226254,6 +238261,70 @@ wf_status wf_lex_social_colibri_beta_community_list_applications_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "social.colibri.beta.community.listApplications", encoded,
         count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_list_applications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_list_applications_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_include_dismissed) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    if (params->has_include_dismissed) {
+        encoded[count++] = (wf_xrpc_param){
+            "includeDismissed", (params->include_dismissed ? "true" : "false")};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.community.listApplications",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -226411,6 +238482,61 @@ wf_status wf_lex_social_colibri_beta_community_list_bans_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_list_bans_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_list_bans_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.community.listBans", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_community_list_bans_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_list_bans_main_params *params,
@@ -226535,6 +238661,41 @@ wf_status wf_lex_social_colibri_beta_community_list_categories_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_list_categories_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_list_categories_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.community.listCategories",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_community_list_categories_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_list_categories_main_params
@@ -226634,6 +238795,41 @@ wf_status wf_lex_social_colibri_beta_community_list_channels_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "social.colibri.beta.community.listChannels", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_list_channels_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_list_channels_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.community.listChannels",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -226759,6 +238955,62 @@ wf_status wf_lex_social_colibri_beta_community_list_invitations_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "social.colibri.beta.community.listInvitations", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_list_invitations_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_list_invitations_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.community.listInvitations",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -226916,6 +239168,69 @@ wf_status wf_lex_social_colibri_beta_community_list_members_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_list_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_list_members_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_role) {
+        if (!params->role) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    if (params->has_role) {
+        encoded[count++] = (wf_xrpc_param){"role", params->role};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.community.listMembers", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_community_list_members_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_list_members_main_params *params,
@@ -227053,6 +239368,46 @@ wf_status wf_lex_social_colibri_beta_community_list_migratable_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_list_migratable_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_list_migratable_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_include_unadministered) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_include_unadministered) {
+        encoded[count++] = (wf_xrpc_param){
+            "includeUnadministered",
+            (params->include_unadministered ? "true" : "false")};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.community.listMigratable",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_community_list_migratable_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_list_migratable_main_params
@@ -227185,6 +239540,63 @@ wf_status wf_lex_social_colibri_beta_community_list_moderation_log_main_call(
 }
 
 wf_status
+wf_lex_social_colibri_beta_community_list_moderation_log_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_list_moderation_log_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.community.listModerationLog",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
 wf_lex_social_colibri_beta_community_list_moderation_log_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_list_moderation_log_main_params
@@ -227308,6 +239720,40 @@ wf_status wf_lex_social_colibri_beta_community_list_roles_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_list_roles_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_list_roles_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.community.listRoles", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_community_list_roles_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_list_roles_main_params *params,
@@ -227411,6 +239857,23 @@ wf_status wf_lex_social_colibri_beta_community_migrate_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_migrate_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_migrate_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_migrate_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.community.migrate",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_community_migrate_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_migrate_main_input *input,
@@ -227495,6 +239958,23 @@ wf_status wf_lex_social_colibri_beta_community_negate_label_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "social.colibri.beta.community.negateLabel", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_negate_label_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_negate_label_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_negate_label_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.community.negateLabel",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -227626,6 +240106,25 @@ wf_status wf_lex_social_colibri_beta_community_register_credentials_main_call(
 }
 
 wf_status
+wf_lex_social_colibri_beta_community_register_credentials_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_register_credentials_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_register_credentials_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.community.registerCredentials",
+        json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status
 wf_lex_social_colibri_beta_community_register_credentials_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_register_credentials_main_input
@@ -227717,6 +240216,24 @@ wf_status wf_lex_social_colibri_beta_community_reorder_categories_main_call(
     status = wf_xrpc_procedure(
         client, "social.colibri.beta.community.reorderCategories", json,
         response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_reorder_categories_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_reorder_categories_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_reorder_categories_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.community.reorderCategories",
+        json, response);
     cJSON_free(json);
     return status;
 }
@@ -227815,6 +240332,24 @@ wf_status wf_lex_social_colibri_beta_community_set_member_roles_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_set_member_roles_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_set_member_roles_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_set_member_roles_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.community.setMemberRoles", json,
+        response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_community_set_member_roles_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_set_member_roles_main_input
@@ -227909,6 +240444,24 @@ wf_status wf_lex_social_colibri_beta_community_transfer_ownership_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_transfer_ownership_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_transfer_ownership_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_transfer_ownership_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.community.transferOwnership",
+        json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status
 wf_lex_social_colibri_beta_community_transfer_ownership_main_call_auth(
     wf_auth_client *client,
@@ -227992,6 +240545,23 @@ wf_status wf_lex_social_colibri_beta_community_unban_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.community.unban",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_community_unban_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_unban_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_unban_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.community.unban", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -228090,6 +240660,25 @@ wf_status wf_lex_social_colibri_beta_community_undismiss_application_main_call(
 }
 
 wf_status
+wf_lex_social_colibri_beta_community_undismiss_application_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_undismiss_application_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_undismiss_application_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.community.undismissApplication",
+        json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status
 wf_lex_social_colibri_beta_community_undismiss_application_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_undismiss_application_main_input
@@ -228176,6 +240765,23 @@ wf_status wf_lex_social_colibri_beta_community_update_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_community_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_update_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_community_update_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.community.update", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_community_update_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_update_main_input *input,
@@ -228231,6 +240837,51 @@ wf_status wf_lex_social_colibri_beta_embed_get_image_main_call(
     encoded[count++] = (wf_xrpc_param){"sig", params->sig};
     wf_status status = wf_xrpc_query_params(
         client, "social.colibri.beta.embed.getImage", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_embed_get_image_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_embed_get_image_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->url) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++number_capacity;
+    if (!params->sig) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"url", params->url};
+    snprintf(number_values[number_count], sizeof(number_values[number_count]),
+             "%" PRId64, params->exp);
+    encoded[count++] = (wf_xrpc_param){"exp", number_values[number_count++]};
+    encoded[count++] = (wf_xrpc_param){"sig", params->sig};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.embed.getImage", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -228346,6 +240997,40 @@ wf_status wf_lex_social_colibri_beta_embed_get_metadata_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_embed_get_metadata_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_embed_get_metadata_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->uri) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"uri", params->uri};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.embed.getMetadata", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_embed_get_metadata_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_embed_get_metadata_main_params *params,
@@ -228419,6 +241104,51 @@ wf_status wf_lex_social_colibri_beta_embed_get_video_main_call(
     encoded[count++] = (wf_xrpc_param){"sig", params->sig};
     wf_status status = wf_xrpc_query_params(
         client, "social.colibri.beta.embed.getVideo", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_embed_get_video_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_embed_get_video_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->url) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++number_capacity;
+    if (!params->sig) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"url", params->url};
+    snprintf(number_values[number_count], sizeof(number_values[number_count]),
+             "%" PRId64, params->exp);
+    encoded[count++] = (wf_xrpc_param){"exp", number_values[number_count++]};
+    encoded[count++] = (wf_xrpc_param){"sig", params->sig};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.embed.getVideo", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -228506,6 +241236,14 @@ wf_status wf_lex_social_colibri_beta_embed_gif_categories_main_call(
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_query(client, "social.colibri.beta.embed.gifCategories",
                          NULL, response);
+}
+
+wf_status wf_lex_social_colibri_beta_embed_gif_categories_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "social.colibri.beta.embed.gifCategories",
+                                    NULL, 0, response);
 }
 
 wf_status wf_lex_social_colibri_beta_embed_gif_categories_main_call_auth(
@@ -228597,6 +241335,61 @@ wf_status wf_lex_social_colibri_beta_embed_search_gifs_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "social.colibri.beta.embed.searchGifs",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_embed_search_gifs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_embed_search_gifs_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->q) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"q", params->q};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.embed.searchGifs", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -228741,6 +241534,57 @@ wf_status wf_lex_social_colibri_beta_embed_trending_gifs_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_embed_trending_gifs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_embed_trending_gifs_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.embed.trendingGifs", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_embed_trending_gifs_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_embed_trending_gifs_main_params *params,
@@ -228861,6 +241705,23 @@ wf_status wf_lex_social_colibri_beta_emoji_create_pack_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_emoji_create_pack_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_emoji_create_pack_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_emoji_create_pack_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.emoji.createPack", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_emoji_create_pack_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_emoji_create_pack_main_input *input,
@@ -228940,6 +241801,22 @@ wf_status wf_lex_social_colibri_beta_emoji_delete_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.emoji.delete", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_emoji_delete_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_emoji_delete_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_emoji_delete_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.emoji.delete", json, response);
     cJSON_free(json);
     return status;
 }
@@ -229029,6 +241906,23 @@ wf_status wf_lex_social_colibri_beta_emoji_delete_pack_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_emoji_delete_pack_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_emoji_delete_pack_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_emoji_delete_pack_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.emoji.deletePack", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_emoji_delete_pack_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_emoji_delete_pack_main_input *input,
@@ -229106,6 +242000,40 @@ wf_status wf_lex_social_colibri_beta_emoji_get_catalog_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "social.colibri.beta.emoji.getCatalog",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_emoji_get_catalog_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_emoji_get_catalog_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->owner) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"owner", params->owner};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.emoji.getCatalog", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -229215,6 +242143,45 @@ wf_status wf_lex_social_colibri_beta_emoji_get_emojis_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_emoji_get_emojis_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_emoji_get_emojis_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->uris.count && !params->uris.items) return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->uris.count; ++i)
+        if (!params->uris.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->uris.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->uris.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->uris.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"uris", params->uris.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.emoji.getEmojis", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_emoji_get_emojis_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_emoji_get_emojis_main_params *params,
@@ -229294,6 +242261,14 @@ wf_lex_social_colibri_beta_emoji_get_library_main_call(wf_xrpc_client *client,
                          response);
 }
 
+wf_status wf_lex_social_colibri_beta_emoji_get_library_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "social.colibri.beta.emoji.getLibrary",
+                                    NULL, 0, response);
+}
+
 wf_status wf_lex_social_colibri_beta_emoji_get_library_main_call_auth(
     wf_auth_client *client, wf_response *response) {
     if (!client || !response) return WF_ERR_INVALID_ARG;
@@ -229365,6 +242340,23 @@ wf_status wf_lex_social_colibri_beta_emoji_put_follow_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.emoji.putFollow",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_emoji_put_follow_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_emoji_put_follow_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_emoji_put_follow_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.emoji.putFollow", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -229452,6 +242444,22 @@ wf_status wf_lex_social_colibri_beta_emoji_rename_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_emoji_rename_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_emoji_rename_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_emoji_rename_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.emoji.rename", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_emoji_rename_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_emoji_rename_main_input *input,
@@ -229533,6 +242541,23 @@ wf_status wf_lex_social_colibri_beta_emoji_update_pack_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.emoji.updatePack",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_emoji_update_pack_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_emoji_update_pack_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_emoji_update_pack_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.emoji.updatePack", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -229662,6 +242687,25 @@ wf_status wf_lex_social_colibri_beta_federation_deliver_notification_main_call(
 }
 
 wf_status
+wf_lex_social_colibri_beta_federation_deliver_notification_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_federation_deliver_notification_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_federation_deliver_notification_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.federation.deliverNotification",
+        json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status
 wf_lex_social_colibri_beta_federation_deliver_notification_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_federation_deliver_notification_main_input
@@ -229753,6 +242797,23 @@ wf_status wf_lex_social_colibri_beta_federation_deliver_read_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_federation_deliver_read_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_federation_deliver_read_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_federation_deliver_read_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.federation.deliverRead",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_federation_deliver_read_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_federation_deliver_read_main_input *input,
@@ -229834,6 +242895,23 @@ wf_status wf_lex_social_colibri_beta_federation_retract_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.federation.retract",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_federation_retract_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_federation_retract_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_federation_retract_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.federation.retract",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -229923,6 +243001,23 @@ wf_status wf_lex_social_colibri_beta_notification_clear_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_notification_clear_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_notification_clear_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_notification_clear_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.notification.clear",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_notification_clear_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_notification_clear_main_input *input,
@@ -229980,6 +243075,15 @@ wf_status wf_lex_social_colibri_beta_notification_get_unread_count_main_call(
     return wf_xrpc_query(client,
                          "social.colibri.beta.notification.getUnreadCount",
                          NULL, response);
+}
+
+wf_status
+wf_lex_social_colibri_beta_notification_get_unread_count_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.notification.getUnreadCount",
+        NULL, 0, response);
 }
 
 wf_status
@@ -230068,6 +243172,54 @@ wf_status wf_lex_social_colibri_beta_notification_get_unseen_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "social.colibri.beta.notification.getUnseen", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_notification_get_unseen_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_notification_get_unseen_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->channel) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"channel", params->channel};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.notification.getUnseen",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -230209,6 +243361,59 @@ wf_status wf_lex_social_colibri_beta_notification_list_notifications_main_call(
 }
 
 wf_status
+wf_lex_social_colibri_beta_notification_list_notifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_notification_list_notifications_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.notification.listNotifications",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status
 wf_lex_social_colibri_beta_notification_list_notifications_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_notification_list_notifications_main_params
@@ -230340,6 +243545,26 @@ wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_call(
 }
 
 wf_status
+wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did,
+        "social.colibri.beta.notification.markReadFromNotification", json,
+        response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status
 wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_input
@@ -230430,6 +243655,24 @@ wf_status wf_lex_social_colibri_beta_notification_register_push_main_call(
     status = wf_xrpc_procedure(client,
                                "social.colibri.beta.notification.registerPush",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_notification_register_push_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_notification_register_push_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_notification_register_push_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.notification.registerPush",
+        json, response);
     cJSON_free(json);
     return status;
 }
@@ -230529,6 +243772,24 @@ wf_status wf_lex_social_colibri_beta_notification_unregister_push_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_notification_unregister_push_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_notification_unregister_push_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_notification_unregister_push_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.notification.unregisterPush",
+        json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status
 wf_lex_social_colibri_beta_notification_unregister_push_main_call_auth(
     wf_auth_client *client,
@@ -230617,6 +243878,23 @@ wf_status wf_lex_social_colibri_beta_notification_update_seen_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "social.colibri.beta.notification.updateSeen", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_notification_update_seen_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_notification_update_seen_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_notification_update_seen_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.notification.updateSeen", json,
+        response);
     cJSON_free(json);
     return status;
 }
@@ -230716,6 +243994,26 @@ wf_lex_social_colibri_beta_notification_update_seen_for_message_main_call(
 }
 
 wf_status
+wf_lex_social_colibri_beta_notification_update_seen_for_message_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_notification_update_seen_for_message_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_notification_update_seen_for_message_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did,
+        "social.colibri.beta.notification.updateSeenForMessage", json,
+        response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status
 wf_lex_social_colibri_beta_notification_update_seen_for_message_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_notification_update_seen_for_message_main_input
@@ -230806,6 +244104,23 @@ wf_status wf_lex_social_colibri_beta_polyfill_apply_writes_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_polyfill_apply_writes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_polyfill_apply_writes_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_polyfill_apply_writes_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.polyfill.applyWrites",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_polyfill_apply_writes_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_polyfill_apply_writes_main_input *input,
@@ -230891,6 +244206,23 @@ wf_status wf_lex_social_colibri_beta_polyfill_begin_migration_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "social.colibri.beta.polyfill.beginMigration", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_polyfill_begin_migration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_polyfill_begin_migration_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_polyfill_begin_migration_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.polyfill.beginMigration", json,
+        response);
     cJSON_free(json);
     return status;
 }
@@ -230987,6 +244319,24 @@ wf_status wf_lex_social_colibri_beta_polyfill_complete_migration_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_polyfill_complete_migration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_polyfill_complete_migration_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_polyfill_complete_migration_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.polyfill.completeMigration",
+        json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_polyfill_complete_migration_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_polyfill_complete_migration_main_input
@@ -231042,6 +244392,48 @@ wf_status wf_lex_social_colibri_beta_polyfill_get_blob_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "social.colibri.beta.polyfill.getBlob",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_polyfill_get_blob_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_polyfill_get_blob_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->cid) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_space) {
+        if (!params->space) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"cid", params->cid};
+    if (params->has_space) {
+        encoded[count++] = (wf_xrpc_param){"space", params->space};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.polyfill.getBlob", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -231163,6 +244555,48 @@ wf_status wf_lex_social_colibri_beta_polyfill_get_record_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_polyfill_get_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_polyfill_get_record_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->collection) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->rkey) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    encoded[count++] = (wf_xrpc_param){"collection", params->collection};
+    encoded[count++] = (wf_xrpc_param){"rkey", params->rkey};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.polyfill.getRecord", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_polyfill_get_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_polyfill_get_record_main_params *params,
@@ -231243,6 +244677,14 @@ wf_status wf_lex_social_colibri_beta_polyfill_get_status_main_call(
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_query(client, "social.colibri.beta.polyfill.getStatus", NULL,
                          response);
+}
+
+wf_status wf_lex_social_colibri_beta_polyfill_get_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "social.colibri.beta.polyfill.getStatus",
+                                    NULL, 0, response);
 }
 
 wf_status wf_lex_social_colibri_beta_polyfill_get_status_main_call_auth(
@@ -231337,6 +244779,62 @@ wf_status wf_lex_social_colibri_beta_polyfill_list_for_migration_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "social.colibri.beta.polyfill.listForMigration", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_polyfill_list_for_migration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_polyfill_list_for_migration_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.polyfill.listForMigration",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -231493,6 +244991,73 @@ wf_status wf_lex_social_colibri_beta_polyfill_list_records_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "social.colibri.beta.polyfill.listRecords",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_polyfill_list_records_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_polyfill_list_records_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->space) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->collection) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_reverse) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"space", params->space};
+    encoded[count++] = (wf_xrpc_param){"collection", params->collection};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_reverse) {
+        encoded[count++] =
+            (wf_xrpc_param){"reverse", (params->reverse ? "true" : "false")};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.polyfill.listRecords", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -231665,6 +245230,22 @@ wf_status wf_lex_social_colibri_beta_role_create_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_role_create_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_role_create_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_role_create_main_input_encode_json(input,
+                                                                      &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.role.create", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_role_create_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_role_create_main_input *input,
@@ -231744,6 +245325,22 @@ wf_status wf_lex_social_colibri_beta_role_delete_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.role.delete", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_role_delete_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_role_delete_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_role_delete_main_input_encode_json(input,
+                                                                      &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.role.delete", json, response);
     cJSON_free(json);
     return status;
 }
@@ -231864,6 +245461,22 @@ wf_status wf_lex_social_colibri_beta_role_update_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_role_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_role_update_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_role_update_main_input_encode_json(input,
+                                                                      &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.role.update", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_role_update_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_role_update_main_input *input,
@@ -231920,6 +245533,14 @@ wf_status wf_lex_social_colibri_beta_server_describe_server_main_call(
                          NULL, response);
 }
 
+wf_status wf_lex_social_colibri_beta_server_describe_server_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "social.colibri.beta.server.describeServer",
+                                    NULL, 0, response);
+}
+
 wf_status wf_lex_social_colibri_beta_server_describe_server_main_call_auth(
     wf_auth_client *client, wf_response *response) {
     if (!client || !response) return WF_ERR_INVALID_ARG;
@@ -231965,6 +245586,14 @@ wf_lex_social_colibri_beta_server_list_nodes_main_call(wf_xrpc_client *client,
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_query(client, "social.colibri.beta.server.listNodes", NULL,
                          response);
+}
+
+wf_status wf_lex_social_colibri_beta_server_list_nodes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "social.colibri.beta.server.listNodes",
+                                    NULL, 0, response);
 }
 
 wf_status wf_lex_social_colibri_beta_server_list_nodes_main_call_auth(
@@ -232037,6 +245666,22 @@ wf_status wf_lex_social_colibri_beta_thread_create_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.thread.create",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_thread_create_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_thread_create_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_thread_create_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.thread.create", json, response);
     cJSON_free(json);
     return status;
 }
@@ -232124,6 +245769,22 @@ wf_status wf_lex_social_colibri_beta_thread_delete_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_thread_delete_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_thread_delete_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_thread_delete_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.thread.delete", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_thread_delete_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_thread_delete_main_input *input,
@@ -232201,6 +245862,40 @@ wf_status wf_lex_social_colibri_beta_thread_get_thread_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "social.colibri.beta.thread.getThread",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_thread_get_thread_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_thread_get_thread_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->thread) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"thread", params->thread};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.thread.getThread", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -232302,6 +245997,40 @@ wf_status wf_lex_social_colibri_beta_thread_list_members_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "social.colibri.beta.thread.listMembers",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_thread_list_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_thread_list_members_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->thread) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"thread", params->thread};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.thread.listMembers", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -232440,6 +246169,77 @@ wf_status wf_lex_social_colibri_beta_thread_list_threads_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "social.colibri.beta.thread.listThreads",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_thread_list_threads_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_thread_list_threads_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->community) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_channel) {
+        if (!params->channel) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_filter) {
+        if (!params->filter) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"community", params->community};
+    if (params->has_channel) {
+        encoded[count++] = (wf_xrpc_param){"channel", params->channel};
+    }
+    if (params->has_filter) {
+        encoded[count++] = (wf_xrpc_param){"filter", params->filter};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "social.colibri.beta.thread.listThreads", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -232588,6 +246388,23 @@ wf_status wf_lex_social_colibri_beta_thread_move_messages_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_thread_move_messages_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_thread_move_messages_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_thread_move_messages_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.thread.moveMessages",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_thread_move_messages_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_thread_move_messages_main_input *input,
@@ -232667,6 +246484,23 @@ wf_status wf_lex_social_colibri_beta_thread_repoint_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.thread.repoint",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_thread_repoint_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_thread_repoint_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_thread_repoint_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.thread.repoint", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -232754,6 +246588,22 @@ wf_status wf_lex_social_colibri_beta_thread_update_main_call(
     return status;
 }
 
+wf_status wf_lex_social_colibri_beta_thread_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_thread_update_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_thread_update_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "social.colibri.beta.thread.update", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_social_colibri_beta_thread_update_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_thread_update_main_input *input,
@@ -232833,6 +246683,23 @@ wf_status wf_lex_social_colibri_beta_voice_moderate_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "social.colibri.beta.voice.moderate",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_social_colibri_beta_voice_moderate_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_voice_moderate_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_social_colibri_beta_voice_moderate_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "social.colibri.beta.voice.moderate", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -232924,6 +246791,23 @@ wf_status wf_lex_tools_ozone_communication_create_template_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_communication_create_template_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_communication_create_template_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_communication_create_template_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "tools.ozone.communication.createTemplate",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_communication_create_template_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_communication_create_template_main_input *input,
@@ -232975,6 +246859,23 @@ wf_status wf_lex_tools_ozone_communication_delete_template_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "tools.ozone.communication.deleteTemplate", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_communication_delete_template_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_communication_delete_template_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_communication_delete_template_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "tools.ozone.communication.deleteTemplate",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -233033,6 +246934,14 @@ wf_status wf_lex_tools_ozone_communication_list_templates_main_call(
     if (!client || !response) return WF_ERR_INVALID_ARG;
     return wf_xrpc_query(client, "tools.ozone.communication.listTemplates",
                          NULL, response);
+}
+
+wf_status wf_lex_tools_ozone_communication_list_templates_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "tools.ozone.communication.listTemplates",
+                                    NULL, 0, response);
 }
 
 wf_status wf_lex_tools_ozone_communication_list_templates_main_call_auth(
@@ -233109,6 +247018,23 @@ wf_status wf_lex_tools_ozone_communication_update_template_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "tools.ozone.communication.updateTemplate", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_communication_update_template_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_communication_update_template_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_communication_update_template_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "tools.ozone.communication.updateTemplate",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -233227,6 +247153,76 @@ wf_status wf_lex_tools_ozone_hosting_get_account_history_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "tools.ozone.hosting.getAccountHistory",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_hosting_get_account_history_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_hosting_get_account_history_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_events) {
+        if (params->events.count && !params->events.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->events.count; ++i)
+            if (!params->events.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->events.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->events.count;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    if (params->has_events) {
+        for (size_t i = 0; i < params->events.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"events", params->events.items[i]};
+        }
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.hosting.getAccountHistory", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -233374,6 +247370,23 @@ wf_status wf_lex_tools_ozone_inbox_ack_push_notifications_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_inbox_ack_push_notifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_ack_push_notifications_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_inbox_ack_push_notifications_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "tools.ozone.inbox.ackPushNotifications",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_inbox_ack_push_notifications_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_ack_push_notifications_main_input *input,
@@ -233456,6 +247469,23 @@ wf_status wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "tools.ozone.inbox.appealActionedSubject", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "tools.ozone.inbox.appealActionedSubject",
+                                   json, response);
     cJSON_free(json);
     return status;
 }
@@ -233548,6 +247578,23 @@ wf_status wf_lex_tools_ozone_inbox_claim_push_notifications_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_inbox_claim_push_notifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_claim_push_notifications_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_inbox_claim_push_notifications_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "tools.ozone.inbox.claimPushNotifications",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_inbox_claim_push_notifications_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_claim_push_notifications_main_input *input,
@@ -233627,6 +247674,44 @@ wf_status wf_lex_tools_ozone_inbox_get_account_status_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.inbox.getAccountStatus", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_inbox_get_account_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_get_account_status_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_did) {
+        if (!params->did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_did) {
+        encoded[count++] = (wf_xrpc_param){"did", params->did};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.inbox.getAccountStatus", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -233758,6 +247843,69 @@ wf_status wf_lex_tools_ozone_inbox_get_actioned_subject_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "tools.ozone.inbox.getActionedSubject",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_inbox_get_actioned_subject_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_get_actioned_subject_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_did) {
+        if (!params->did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (!params->subject) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_did) {
+        encoded[count++] = (wf_xrpc_param){"did", params->did};
+    }
+    encoded[count++] = (wf_xrpc_param){"subject", params->subject};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.inbox.getActionedSubject", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -233899,6 +248047,45 @@ wf_status wf_lex_tools_ozone_inbox_get_notification_preferences_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_inbox_get_notification_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_get_notification_preferences_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_did) {
+        if (!params->did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_did) {
+        encoded[count++] = (wf_xrpc_param){"did", params->did};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.inbox.getNotificationPreferences",
+        encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_inbox_get_notification_preferences_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_get_notification_preferences_main_params
@@ -234003,6 +248190,44 @@ wf_status wf_lex_tools_ozone_inbox_get_push_preference_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "tools.ozone.inbox.getPushPreference",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_inbox_get_push_preference_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_get_push_preference_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->recipient_did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->category) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"recipientDid", params->recipient_did};
+    encoded[count++] = (wf_xrpc_param){"category", params->category};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.inbox.getPushPreference", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -234116,6 +248341,51 @@ wf_status wf_lex_tools_ozone_inbox_get_report_main_call(
     encoded[count++] = (wf_xrpc_param){"id", number_values[number_count++]};
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.inbox.getReport", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_inbox_get_report_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_get_report_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_did) {
+        if (!params->did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++number_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_did) {
+        encoded[count++] = (wf_xrpc_param){"did", params->did};
+    }
+    snprintf(number_values[number_count], sizeof(number_values[number_count]),
+             "%" PRId64, params->id);
+    encoded[count++] = (wf_xrpc_param){"id", number_values[number_count++]};
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "tools.ozone.inbox.getReport",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -234236,6 +248506,52 @@ wf_status wf_lex_tools_ozone_inbox_get_unread_count_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.inbox.getUnreadCount", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_inbox_get_unread_count_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_get_unread_count_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_section) {
+        if (!params->section) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_did) {
+        if (!params->did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_section) {
+        encoded[count++] = (wf_xrpc_param){"section", params->section};
+    }
+    if (params->has_did) {
+        encoded[count++] = (wf_xrpc_param){"did", params->did};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.inbox.getUnreadCount", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -234398,6 +248714,90 @@ wf_status wf_lex_tools_ozone_inbox_list_actioned_subjects_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "tools.ozone.inbox.listActionedSubjects",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_inbox_list_actioned_subjects_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_list_actioned_subjects_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_did) {
+        if (!params->did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_filter) {
+        if (!params->filter) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort_field) {
+        if (!params->sort_field) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort_direction) {
+        if (!params->sort_direction) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_did) {
+        encoded[count++] = (wf_xrpc_param){"did", params->did};
+    }
+    if (params->has_filter) {
+        encoded[count++] = (wf_xrpc_param){"filter", params->filter};
+    }
+    if (params->has_sort_field) {
+        encoded[count++] = (wf_xrpc_param){"sortField", params->sort_field};
+    }
+    if (params->has_sort_direction) {
+        encoded[count++] =
+            (wf_xrpc_param){"sortDirection", params->sort_direction};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.inbox.listActionedSubjects", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -234608,6 +249008,96 @@ wf_status wf_lex_tools_ozone_inbox_list_notifications_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_inbox_list_notifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_list_notifications_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_section) {
+        if (!params->section) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_reasons) {
+        if (params->reasons.count && !params->reasons.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->reasons.count; ++i)
+            if (!params->reasons.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->reasons.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->reasons.count;
+    }
+    if (params->has_unread_only) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_did) {
+        if (!params->did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_section) {
+        encoded[count++] = (wf_xrpc_param){"section", params->section};
+    }
+    if (params->has_reasons) {
+        for (size_t i = 0; i < params->reasons.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"reasons", params->reasons.items[i]};
+        }
+    }
+    if (params->has_unread_only) {
+        encoded[count++] = (wf_xrpc_param){
+            "unreadOnly", (params->unread_only ? "true" : "false")};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_did) {
+        encoded[count++] = (wf_xrpc_param){"did", params->did};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.inbox.listNotifications", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_inbox_list_notifications_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_list_notifications_main_params *params,
@@ -234812,6 +249302,90 @@ wf_status wf_lex_tools_ozone_inbox_list_reports_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_inbox_list_reports_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_list_reports_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_did) {
+        if (!params->did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_filter) {
+        if (!params->filter) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort_field) {
+        if (!params->sort_field) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort_direction) {
+        if (!params->sort_direction) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_did) {
+        encoded[count++] = (wf_xrpc_param){"did", params->did};
+    }
+    if (params->has_filter) {
+        encoded[count++] = (wf_xrpc_param){"filter", params->filter};
+    }
+    if (params->has_sort_field) {
+        encoded[count++] = (wf_xrpc_param){"sortField", params->sort_field};
+    }
+    if (params->has_sort_direction) {
+        encoded[count++] =
+            (wf_xrpc_param){"sortDirection", params->sort_direction};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "tools.ozone.inbox.listReports",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_inbox_list_reports_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_list_reports_main_params *params,
@@ -234970,6 +249544,24 @@ wf_status wf_lex_tools_ozone_inbox_put_notification_preferences_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_inbox_put_notification_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_put_notification_preferences_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_inbox_put_notification_preferences_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.inbox.putNotificationPreferences", json,
+        response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_inbox_put_notification_preferences_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_put_notification_preferences_main_input
@@ -235050,6 +249642,22 @@ wf_status wf_lex_tools_ozone_inbox_update_seen_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "tools.ozone.inbox.updateSeen", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_inbox_update_seen_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_update_seen_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_inbox_update_seen_main_input_encode_json(input,
+                                                                    &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.inbox.updateSeen", json, response);
     cJSON_free(json);
     return status;
 }
@@ -235146,6 +249754,24 @@ wf_status wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.moderation.cancelScheduledActions",
+        json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_input
@@ -235227,6 +249853,22 @@ wf_status wf_lex_tools_ozone_moderation_emit_event_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "tools.ozone.moderation.emitEvent", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_moderation_emit_event_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_emit_event_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_moderation_emit_event_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.moderation.emitEvent", json, response);
     cJSON_free(json);
     return status;
 }
@@ -235314,6 +249956,22 @@ wf_status wf_lex_tools_ozone_moderation_emit_events_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_moderation_emit_events_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_emit_events_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_moderation_emit_events_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.moderation.emitEvents", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_moderation_emit_events_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_emit_events_main_input *input,
@@ -235394,6 +250052,41 @@ wf_status wf_lex_tools_ozone_moderation_get_account_preferences_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.moderation.getAccountPreferences", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_moderation_get_account_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_get_account_preferences_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.moderation.getAccountPreferences",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -235503,6 +250196,41 @@ wf_status wf_lex_tools_ozone_moderation_get_account_timeline_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_moderation_get_account_timeline_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_get_account_timeline_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.moderation.getAccountTimeline", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_moderation_get_account_timeline_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_get_account_timeline_main_params
@@ -235601,6 +250329,43 @@ wf_status wf_lex_tools_ozone_moderation_get_event_main_call(
     encoded[count++] = (wf_xrpc_param){"id", number_values[number_count++]};
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.moderation.getEvent", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_moderation_get_event_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_get_event_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++number_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    snprintf(number_values[number_count], sizeof(number_values[number_count]),
+             "%" PRId64, params->id);
+    encoded[count++] = (wf_xrpc_param){"id", number_values[number_count++]};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.moderation.getEvent", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -235709,6 +250474,48 @@ wf_status wf_lex_tools_ozone_moderation_get_record_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.moderation.getRecord", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_moderation_get_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_get_record_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->uri) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_cid) {
+        if (!params->cid) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"uri", params->uri};
+    if (params->has_cid) {
+        encoded[count++] = (wf_xrpc_param){"cid", params->cid};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.moderation.getRecord", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -235824,6 +250631,45 @@ wf_status wf_lex_tools_ozone_moderation_get_records_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_moderation_get_records_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_get_records_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->uris.count && !params->uris.items) return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->uris.count; ++i)
+        if (!params->uris.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->uris.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->uris.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->uris.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"uris", params->uris.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.moderation.getRecords", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_moderation_get_records_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_get_records_main_params *params,
@@ -235921,6 +250767,40 @@ wf_status wf_lex_tools_ozone_moderation_get_repo_main_call(
     encoded[count++] = (wf_xrpc_param){"did", params->did};
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.moderation.getRepo", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_moderation_get_repo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_get_repo_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.moderation.getRepo", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -236026,6 +250906,45 @@ wf_status wf_lex_tools_ozone_moderation_get_reporter_stats_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "tools.ozone.moderation.getReporterStats",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_moderation_get_reporter_stats_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_get_reporter_stats_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->dids.count && !params->dids.items) return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->dids.count; ++i)
+        if (!params->dids.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->dids.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->dids.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->dids.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"dids", params->dids.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.moderation.getReporterStats", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -236139,6 +251058,45 @@ wf_status wf_lex_tools_ozone_moderation_get_repos_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_moderation_get_repos_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_get_repos_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->dids.count && !params->dids.items) return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->dids.count; ++i)
+        if (!params->dids.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->dids.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->dids.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->dids.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"dids", params->dids.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.moderation.getRepos", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_moderation_get_repos_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_get_repos_main_params *params,
@@ -236243,6 +251201,47 @@ wf_status wf_lex_tools_ozone_moderation_get_subjects_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.moderation.getSubjects", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_moderation_get_subjects_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_get_subjects_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->subjects.count && !params->subjects.items)
+        return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->subjects.count; ++i)
+        if (!params->subjects.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->subjects.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->subjects.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->subjects.count; ++i) {
+        encoded[count++] =
+            (wf_xrpc_param){"subjects", params->subjects.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.moderation.getSubjects", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -236359,6 +251358,24 @@ wf_status wf_lex_tools_ozone_moderation_list_scheduled_actions_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "tools.ozone.moderation.listScheduledActions", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_moderation_list_scheduled_actions_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_list_scheduled_actions_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_moderation_list_scheduled_actions_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.moderation.listScheduledActions", json,
+        response);
     cJSON_free(json);
     return status;
 }
@@ -236691,6 +251708,292 @@ wf_status wf_lex_tools_ozone_moderation_query_events_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.moderation.queryEvents", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_moderation_query_events_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_query_events_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_types) {
+        if (params->types.count && !params->types.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->types.count; ++i)
+            if (!params->types.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->types.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->types.count;
+    }
+    if (params->has_created_by) {
+        if (!params->created_by) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort_direction) {
+        if (!params->sort_direction) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_created_after) {
+        if (!params->created_after) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_created_before) {
+        if (!params->created_before) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_subject) {
+        if (!params->subject) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_collections) {
+        if (params->collections.count && !params->collections.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->collections.count; ++i)
+            if (!params->collections.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->collections.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->collections.count;
+    }
+    if (params->has_subject_type) {
+        if (!params->subject_type) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_include_all_user_records) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_has_comment_value) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_comment) {
+        if (!params->comment) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_added_labels) {
+        if (params->added_labels.count && !params->added_labels.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->added_labels.count; ++i)
+            if (!params->added_labels.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->added_labels.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->added_labels.count;
+    }
+    if (params->has_removed_labels) {
+        if (params->removed_labels.count && !params->removed_labels.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->removed_labels.count; ++i)
+            if (!params->removed_labels.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->removed_labels.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->removed_labels.count;
+    }
+    if (params->has_added_tags) {
+        if (params->added_tags.count && !params->added_tags.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->added_tags.count; ++i)
+            if (!params->added_tags.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->added_tags.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->added_tags.count;
+    }
+    if (params->has_removed_tags) {
+        if (params->removed_tags.count && !params->removed_tags.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->removed_tags.count; ++i)
+            if (!params->removed_tags.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->removed_tags.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->removed_tags.count;
+    }
+    if (params->has_report_types) {
+        if (params->report_types.count && !params->report_types.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->report_types.count; ++i)
+            if (!params->report_types.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->report_types.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->report_types.count;
+    }
+    if (params->has_policies) {
+        if (params->policies.count && !params->policies.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->policies.count; ++i)
+            if (!params->policies.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->policies.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->policies.count;
+    }
+    if (params->has_mod_tool) {
+        if (params->mod_tool.count && !params->mod_tool.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->mod_tool.count; ++i)
+            if (!params->mod_tool.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->mod_tool.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->mod_tool.count;
+    }
+    if (params->has_batch_id) {
+        if (!params->batch_id) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_age_assurance_state) {
+        if (!params->age_assurance_state) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_with_strike) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_types) {
+        for (size_t i = 0; i < params->types.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"types", params->types.items[i]};
+        }
+    }
+    if (params->has_created_by) {
+        encoded[count++] = (wf_xrpc_param){"createdBy", params->created_by};
+    }
+    if (params->has_sort_direction) {
+        encoded[count++] =
+            (wf_xrpc_param){"sortDirection", params->sort_direction};
+    }
+    if (params->has_created_after) {
+        encoded[count++] =
+            (wf_xrpc_param){"createdAfter", params->created_after};
+    }
+    if (params->has_created_before) {
+        encoded[count++] =
+            (wf_xrpc_param){"createdBefore", params->created_before};
+    }
+    if (params->has_subject) {
+        encoded[count++] = (wf_xrpc_param){"subject", params->subject};
+    }
+    if (params->has_collections) {
+        for (size_t i = 0; i < params->collections.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"collections", params->collections.items[i]};
+        }
+    }
+    if (params->has_subject_type) {
+        encoded[count++] = (wf_xrpc_param){"subjectType", params->subject_type};
+    }
+    if (params->has_include_all_user_records) {
+        encoded[count++] = (wf_xrpc_param){
+            "includeAllUserRecords",
+            (params->include_all_user_records ? "true" : "false")};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_has_comment_value) {
+        encoded[count++] = (wf_xrpc_param){
+            "hasComment", (params->has_comment_value ? "true" : "false")};
+    }
+    if (params->has_comment) {
+        encoded[count++] = (wf_xrpc_param){"comment", params->comment};
+    }
+    if (params->has_added_labels) {
+        for (size_t i = 0; i < params->added_labels.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"addedLabels", params->added_labels.items[i]};
+        }
+    }
+    if (params->has_removed_labels) {
+        for (size_t i = 0; i < params->removed_labels.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"removedLabels",
+                                               params->removed_labels.items[i]};
+        }
+    }
+    if (params->has_added_tags) {
+        for (size_t i = 0; i < params->added_tags.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"addedTags", params->added_tags.items[i]};
+        }
+    }
+    if (params->has_removed_tags) {
+        for (size_t i = 0; i < params->removed_tags.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"removedTags", params->removed_tags.items[i]};
+        }
+    }
+    if (params->has_report_types) {
+        for (size_t i = 0; i < params->report_types.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"reportTypes", params->report_types.items[i]};
+        }
+    }
+    if (params->has_policies) {
+        for (size_t i = 0; i < params->policies.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"policies", params->policies.items[i]};
+        }
+    }
+    if (params->has_mod_tool) {
+        for (size_t i = 0; i < params->mod_tool.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"modTool", params->mod_tool.items[i]};
+        }
+    }
+    if (params->has_batch_id) {
+        encoded[count++] = (wf_xrpc_param){"batchId", params->batch_id};
+    }
+    if (params->has_age_assurance_state) {
+        encoded[count++] =
+            (wf_xrpc_param){"ageAssuranceState", params->age_assurance_state};
+    }
+    if (params->has_with_strike) {
+        encoded[count++] = (wf_xrpc_param){
+            "withStrike", (params->with_strike ? "true" : "false")};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.moderation.queryEvents", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -237378,6 +252681,371 @@ wf_status wf_lex_tools_ozone_moderation_query_statuses_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_moderation_query_statuses_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_query_statuses_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_queue_count) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_queue_index) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_queue_seed) {
+        if (!params->queue_seed) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_include_all_user_records) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_subject) {
+        if (!params->subject) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_comment) {
+        if (!params->comment) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_reported_after) {
+        if (!params->reported_after) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_reported_before) {
+        if (!params->reported_before) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_reviewed_after) {
+        if (!params->reviewed_after) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_hosting_deleted_after) {
+        if (!params->hosting_deleted_after) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_hosting_deleted_before) {
+        if (!params->hosting_deleted_before) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_hosting_updated_after) {
+        if (!params->hosting_updated_after) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_hosting_updated_before) {
+        if (!params->hosting_updated_before) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_hosting_statuses) {
+        if (params->hosting_statuses.count && !params->hosting_statuses.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->hosting_statuses.count; ++i)
+            if (!params->hosting_statuses.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->hosting_statuses.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->hosting_statuses.count;
+    }
+    if (params->has_reviewed_before) {
+        if (!params->reviewed_before) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_include_muted) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_only_muted) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_review_state) {
+        if (!params->review_state) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_ignore_subjects) {
+        if (params->ignore_subjects.count && !params->ignore_subjects.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->ignore_subjects.count; ++i)
+            if (!params->ignore_subjects.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->ignore_subjects.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->ignore_subjects.count;
+    }
+    if (params->has_last_reviewed_by) {
+        if (!params->last_reviewed_by) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort_field) {
+        if (!params->sort_field) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort_direction) {
+        if (!params->sort_direction) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_takendown) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_appealed) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_tags) {
+        if (params->tags.count && !params->tags.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->tags.count; ++i)
+            if (!params->tags.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->tags.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->tags.count;
+    }
+    if (params->has_exclude_tags) {
+        if (params->exclude_tags.count && !params->exclude_tags.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->exclude_tags.count; ++i)
+            if (!params->exclude_tags.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->exclude_tags.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->exclude_tags.count;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_collections) {
+        if (params->collections.count && !params->collections.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->collections.count; ++i)
+            if (!params->collections.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->collections.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->collections.count;
+    }
+    if (params->has_subject_type) {
+        if (!params->subject_type) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_min_priority_score) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_min_strike_count) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_age_assurance_state) {
+        if (!params->age_assurance_state) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_queue_count) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->queue_count);
+        encoded[count++] =
+            (wf_xrpc_param){"queueCount", number_values[number_count++]};
+    }
+    if (params->has_queue_index) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->queue_index);
+        encoded[count++] =
+            (wf_xrpc_param){"queueIndex", number_values[number_count++]};
+    }
+    if (params->has_queue_seed) {
+        encoded[count++] = (wf_xrpc_param){"queueSeed", params->queue_seed};
+    }
+    if (params->has_include_all_user_records) {
+        encoded[count++] = (wf_xrpc_param){
+            "includeAllUserRecords",
+            (params->include_all_user_records ? "true" : "false")};
+    }
+    if (params->has_subject) {
+        encoded[count++] = (wf_xrpc_param){"subject", params->subject};
+    }
+    if (params->has_comment) {
+        encoded[count++] = (wf_xrpc_param){"comment", params->comment};
+    }
+    if (params->has_reported_after) {
+        encoded[count++] =
+            (wf_xrpc_param){"reportedAfter", params->reported_after};
+    }
+    if (params->has_reported_before) {
+        encoded[count++] =
+            (wf_xrpc_param){"reportedBefore", params->reported_before};
+    }
+    if (params->has_reviewed_after) {
+        encoded[count++] =
+            (wf_xrpc_param){"reviewedAfter", params->reviewed_after};
+    }
+    if (params->has_hosting_deleted_after) {
+        encoded[count++] = (wf_xrpc_param){"hostingDeletedAfter",
+                                           params->hosting_deleted_after};
+    }
+    if (params->has_hosting_deleted_before) {
+        encoded[count++] = (wf_xrpc_param){"hostingDeletedBefore",
+                                           params->hosting_deleted_before};
+    }
+    if (params->has_hosting_updated_after) {
+        encoded[count++] = (wf_xrpc_param){"hostingUpdatedAfter",
+                                           params->hosting_updated_after};
+    }
+    if (params->has_hosting_updated_before) {
+        encoded[count++] = (wf_xrpc_param){"hostingUpdatedBefore",
+                                           params->hosting_updated_before};
+    }
+    if (params->has_hosting_statuses) {
+        for (size_t i = 0; i < params->hosting_statuses.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){
+                "hostingStatuses", params->hosting_statuses.items[i]};
+        }
+    }
+    if (params->has_reviewed_before) {
+        encoded[count++] =
+            (wf_xrpc_param){"reviewedBefore", params->reviewed_before};
+    }
+    if (params->has_include_muted) {
+        encoded[count++] = (wf_xrpc_param){
+            "includeMuted", (params->include_muted ? "true" : "false")};
+    }
+    if (params->has_only_muted) {
+        encoded[count++] = (wf_xrpc_param){
+            "onlyMuted", (params->only_muted ? "true" : "false")};
+    }
+    if (params->has_review_state) {
+        encoded[count++] = (wf_xrpc_param){"reviewState", params->review_state};
+    }
+    if (params->has_ignore_subjects) {
+        for (size_t i = 0; i < params->ignore_subjects.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){
+                "ignoreSubjects", params->ignore_subjects.items[i]};
+        }
+    }
+    if (params->has_last_reviewed_by) {
+        encoded[count++] =
+            (wf_xrpc_param){"lastReviewedBy", params->last_reviewed_by};
+    }
+    if (params->has_sort_field) {
+        encoded[count++] = (wf_xrpc_param){"sortField", params->sort_field};
+    }
+    if (params->has_sort_direction) {
+        encoded[count++] =
+            (wf_xrpc_param){"sortDirection", params->sort_direction};
+    }
+    if (params->has_takendown) {
+        encoded[count++] = (wf_xrpc_param){
+            "takendown", (params->takendown ? "true" : "false")};
+    }
+    if (params->has_appealed) {
+        encoded[count++] =
+            (wf_xrpc_param){"appealed", (params->appealed ? "true" : "false")};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_tags) {
+        for (size_t i = 0; i < params->tags.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"tags", params->tags.items[i]};
+        }
+    }
+    if (params->has_exclude_tags) {
+        for (size_t i = 0; i < params->exclude_tags.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"excludeTags", params->exclude_tags.items[i]};
+        }
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_collections) {
+        for (size_t i = 0; i < params->collections.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"collections", params->collections.items[i]};
+        }
+    }
+    if (params->has_subject_type) {
+        encoded[count++] = (wf_xrpc_param){"subjectType", params->subject_type};
+    }
+    if (params->has_min_priority_score) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->min_priority_score);
+        encoded[count++] =
+            (wf_xrpc_param){"minPriorityScore", number_values[number_count++]};
+    }
+    if (params->has_min_strike_count) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->min_strike_count);
+        encoded[count++] =
+            (wf_xrpc_param){"minStrikeCount", number_values[number_count++]};
+    }
+    if (params->has_age_assurance_state) {
+        encoded[count++] =
+            (wf_xrpc_param){"ageAssuranceState", params->age_assurance_state};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.moderation.queryStatuses", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_moderation_query_statuses_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_query_statuses_main_params *params,
@@ -237812,6 +253480,23 @@ wf_status wf_lex_tools_ozone_moderation_schedule_action_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_moderation_schedule_action_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_schedule_action_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_moderation_schedule_action_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "tools.ozone.moderation.scheduleAction",
+                                   json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_moderation_schedule_action_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_schedule_action_main_input *input,
@@ -237920,6 +253605,73 @@ wf_status wf_lex_tools_ozone_moderation_search_repos_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.moderation.searchRepos", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_moderation_search_repos_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_search_repos_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_term) {
+        if (!params->term) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_q) {
+        if (!params->q) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_term) {
+        encoded[count++] = (wf_xrpc_param){"term", params->term};
+    }
+    if (params->has_q) {
+        encoded[count++] = (wf_xrpc_param){"q", params->q};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.moderation.searchRepos", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -238058,6 +253810,22 @@ wf_status wf_lex_tools_ozone_queue_assign_moderator_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_queue_assign_moderator_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_queue_assign_moderator_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_queue_assign_moderator_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.queue.assignModerator", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_queue_assign_moderator_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_queue_assign_moderator_main_input *input,
@@ -238141,6 +253909,22 @@ wf_status wf_lex_tools_ozone_queue_create_queue_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_queue_create_queue_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_queue_create_queue_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_queue_create_queue_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.queue.createQueue", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_queue_create_queue_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_queue_create_queue_main_input *input,
@@ -238220,6 +254004,22 @@ wf_status wf_lex_tools_ozone_queue_delete_queue_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "tools.ozone.queue.deleteQueue", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_queue_delete_queue_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_queue_delete_queue_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_queue_delete_queue_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.queue.deleteQueue", json, response);
     cJSON_free(json);
     return status;
 }
@@ -238357,6 +254157,98 @@ wf_status wf_lex_tools_ozone_queue_get_assignments_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.queue.getAssignments", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_queue_get_assignments_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_queue_get_assignments_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_only_active) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_queue_ids) {
+        if (params->queue_ids.count && !params->queue_ids.items)
+            return WF_ERR_INVALID_ARG;
+        if (params->queue_ids.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->queue_ids.count;
+        if (params->queue_ids.count > SIZE_MAX - number_capacity)
+            return WF_ERR_INVALID_ARG;
+        number_capacity += params->queue_ids.count;
+    }
+    if (params->has_dids) {
+        if (params->dids.count && !params->dids.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->dids.count; ++i)
+            if (!params->dids.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->dids.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->dids.count;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_only_active) {
+        encoded[count++] = (wf_xrpc_param){
+            "onlyActive", (params->only_active ? "true" : "false")};
+    }
+    if (params->has_queue_ids) {
+        for (size_t i = 0; i < params->queue_ids.count; ++i) {
+            snprintf(number_values[number_count],
+                     sizeof(number_values[number_count]), "%" PRId64,
+                     params->queue_ids.items[i]);
+            encoded[count++] =
+                (wf_xrpc_param){"queueIds", number_values[number_count++]};
+        }
+    }
+    if (params->has_dids) {
+        for (size_t i = 0; i < params->dids.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"dids", params->dids.items[i]};
+        }
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.queue.getAssignments", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -238573,6 +254465,96 @@ wf_status wf_lex_tools_ozone_queue_list_queues_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_queue_list_queues_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_queue_list_queues_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_enabled) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_subject_type) {
+        if (!params->subject_type) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_collection) {
+        if (!params->collection) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_report_types) {
+        if (params->report_types.count && !params->report_types.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->report_types.count; ++i)
+            if (!params->report_types.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->report_types.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->report_types.count;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_enabled) {
+        encoded[count++] =
+            (wf_xrpc_param){"enabled", (params->enabled ? "true" : "false")};
+    }
+    if (params->has_subject_type) {
+        encoded[count++] = (wf_xrpc_param){"subjectType", params->subject_type};
+    }
+    if (params->has_collection) {
+        encoded[count++] = (wf_xrpc_param){"collection", params->collection};
+    }
+    if (params->has_report_types) {
+        for (size_t i = 0; i < params->report_types.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"reportTypes", params->report_types.items[i]};
+        }
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "tools.ozone.queue.listQueues",
+                                                encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_queue_list_queues_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_queue_list_queues_main_params *params,
@@ -238729,6 +254711,22 @@ wf_status wf_lex_tools_ozone_queue_route_reports_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_queue_route_reports_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_queue_route_reports_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_queue_route_reports_main_input_encode_json(input,
+                                                                      &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.queue.routeReports", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_queue_route_reports_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_queue_route_reports_main_input *input,
@@ -238778,6 +254776,23 @@ wf_status wf_lex_tools_ozone_queue_unassign_moderator_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "tools.ozone.queue.unassignModerator",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_queue_unassign_moderator_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_queue_unassign_moderator_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_queue_unassign_moderator_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "tools.ozone.queue.unassignModerator", json,
+                                   response);
     cJSON_free(json);
     return status;
 }
@@ -238861,6 +254876,22 @@ wf_status wf_lex_tools_ozone_queue_update_queue_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "tools.ozone.queue.updateQueue", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_queue_update_queue_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_queue_update_queue_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_queue_update_queue_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.queue.updateQueue", json, response);
     cJSON_free(json);
     return status;
 }
@@ -238949,6 +254980,23 @@ wf_status wf_lex_tools_ozone_report_assign_moderator_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_report_assign_moderator_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_assign_moderator_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_report_assign_moderator_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "tools.ozone.report.assignModerator", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_report_assign_moderator_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_assign_moderator_main_input *input,
@@ -239032,6 +255080,22 @@ wf_status wf_lex_tools_ozone_report_close_reports_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_report_close_reports_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_close_reports_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_report_close_reports_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.report.closeReports", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_report_close_reports_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_close_reports_main_input *input,
@@ -239111,6 +255175,22 @@ wf_status wf_lex_tools_ozone_report_create_activity_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "tools.ozone.report.createActivity",
                                json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_report_create_activity_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_create_activity_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_report_create_activity_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.report.createActivity", json, response);
     cJSON_free(json);
     return status;
 }
@@ -239248,6 +255328,98 @@ wf_status wf_lex_tools_ozone_report_get_assignments_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.report.getAssignments", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_report_get_assignments_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_get_assignments_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_only_active) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_report_ids) {
+        if (params->report_ids.count && !params->report_ids.items)
+            return WF_ERR_INVALID_ARG;
+        if (params->report_ids.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->report_ids.count;
+        if (params->report_ids.count > SIZE_MAX - number_capacity)
+            return WF_ERR_INVALID_ARG;
+        number_capacity += params->report_ids.count;
+    }
+    if (params->has_dids) {
+        if (params->dids.count && !params->dids.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->dids.count; ++i)
+            if (!params->dids.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->dids.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->dids.count;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_only_active) {
+        encoded[count++] = (wf_xrpc_param){
+            "onlyActive", (params->only_active ? "true" : "false")};
+    }
+    if (params->has_report_ids) {
+        for (size_t i = 0; i < params->report_ids.count; ++i) {
+            snprintf(number_values[number_count],
+                     sizeof(number_values[number_count]), "%" PRId64,
+                     params->report_ids.items[i]);
+            encoded[count++] =
+                (wf_xrpc_param){"reportIds", number_values[number_count++]};
+        }
+    }
+    if (params->has_dids) {
+        for (size_t i = 0; i < params->dids.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"dids", params->dids.items[i]};
+        }
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.report.getAssignments", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -239481,6 +255653,110 @@ wf_status wf_lex_tools_ozone_report_get_historical_stats_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_report_get_historical_stats_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_get_historical_stats_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_queue_id) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_moderator_did) {
+        if (!params->moderator_did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_report_types) {
+        if (params->report_types.count && !params->report_types.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->report_types.count; ++i)
+            if (!params->report_types.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->report_types.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->report_types.count;
+    }
+    if (params->has_start_date) {
+        if (!params->start_date) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_end_date) {
+        if (!params->end_date) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_queue_id) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->queue_id);
+        encoded[count++] =
+            (wf_xrpc_param){"queueId", number_values[number_count++]};
+    }
+    if (params->has_moderator_did) {
+        encoded[count++] =
+            (wf_xrpc_param){"moderatorDid", params->moderator_did};
+    }
+    if (params->has_report_types) {
+        for (size_t i = 0; i < params->report_types.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"reportTypes", params->report_types.items[i]};
+        }
+    }
+    if (params->has_start_date) {
+        encoded[count++] = (wf_xrpc_param){"startDate", params->start_date};
+    }
+    if (params->has_end_date) {
+        encoded[count++] = (wf_xrpc_param){"endDate", params->end_date};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.report.getHistoricalStats", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_report_get_historical_stats_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_get_historical_stats_main_params *params,
@@ -239645,6 +255921,36 @@ wf_status wf_lex_tools_ozone_report_get_latest_report_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_report_get_latest_report_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_get_latest_report_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.report.getLatestReport", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_report_get_latest_report_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_get_latest_report_main_params *params,
@@ -239766,6 +256072,73 @@ wf_status wf_lex_tools_ozone_report_get_live_stats_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.report.getLiveStats", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_report_get_live_stats_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_get_live_stats_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_queue_id) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_moderator_did) {
+        if (!params->moderator_did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_report_types) {
+        if (params->report_types.count && !params->report_types.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->report_types.count; ++i)
+            if (!params->report_types.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->report_types.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->report_types.count;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_queue_id) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->queue_id);
+        encoded[count++] =
+            (wf_xrpc_param){"queueId", number_values[number_count++]};
+    }
+    if (params->has_moderator_did) {
+        encoded[count++] =
+            (wf_xrpc_param){"moderatorDid", params->moderator_did};
+    }
+    if (params->has_report_types) {
+        for (size_t i = 0; i < params->report_types.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"reportTypes", params->report_types.items[i]};
+        }
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.report.getLiveStats", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -239898,6 +256271,43 @@ wf_status wf_lex_tools_ozone_report_get_report_main_call(
     encoded[count++] = (wf_xrpc_param){"id", number_values[number_count++]};
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.report.getReport", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_report_get_report_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_get_report_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++number_capacity;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    snprintf(number_values[number_count], sizeof(number_values[number_count]),
+             "%" PRId64, params->id);
+    encoded[count++] = (wf_xrpc_param){"id", number_values[number_count++]};
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "tools.ozone.report.getReport",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -240050,6 +256460,89 @@ wf_status wf_lex_tools_ozone_report_get_stat_group_details_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "tools.ozone.report.getStatGroupDetails",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_report_get_stat_group_details_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_get_stat_group_details_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_queue_id) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_moderator_did) {
+        if (!params->moderator_did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_report_types) {
+        if (params->report_types.count && !params->report_types.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->report_types.count; ++i)
+            if (!params->report_types.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->report_types.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->report_types.count;
+    }
+    if (params->has_start_date) {
+        if (!params->start_date) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_end_date) {
+        if (!params->end_date) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_queue_id) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->queue_id);
+        encoded[count++] =
+            (wf_xrpc_param){"queueId", number_values[number_count++]};
+    }
+    if (params->has_moderator_did) {
+        encoded[count++] =
+            (wf_xrpc_param){"moderatorDid", params->moderator_did};
+    }
+    if (params->has_report_types) {
+        for (size_t i = 0; i < params->report_types.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"reportTypes", params->report_types.items[i]};
+        }
+    }
+    if (params->has_start_date) {
+        encoded[count++] = (wf_xrpc_param){"startDate", params->start_date};
+    }
+    if (params->has_end_date) {
+        encoded[count++] = (wf_xrpc_param){"endDate", params->end_date};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.report.getStatGroupDetails", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -240222,6 +256715,65 @@ wf_status wf_lex_tools_ozone_report_list_activities_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.report.listActivities", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_report_list_activities_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_list_activities_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++number_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    snprintf(number_values[number_count], sizeof(number_values[number_count]),
+             "%" PRId64, params->report_id);
+    encoded[count++] =
+        (wf_xrpc_param){"reportId", number_values[number_count++]};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.report.listActivities", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -240403,6 +256955,99 @@ wf_status wf_lex_tools_ozone_report_query_activities_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.report.queryActivities", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_report_query_activities_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_query_activities_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_activity_types) {
+        if (params->activity_types.count && !params->activity_types.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->activity_types.count; ++i)
+            if (!params->activity_types.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->activity_types.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->activity_types.count;
+    }
+    if (params->has_created_after) {
+        if (!params->created_after) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_created_before) {
+        if (!params->created_before) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort_direction) {
+        if (!params->sort_direction) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_activity_types) {
+        for (size_t i = 0; i < params->activity_types.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"activityTypes",
+                                               params->activity_types.items[i]};
+        }
+    }
+    if (params->has_created_after) {
+        encoded[count++] =
+            (wf_xrpc_param){"createdAfter", params->created_after};
+    }
+    if (params->has_created_before) {
+        encoded[count++] =
+            (wf_xrpc_param){"createdBefore", params->created_before};
+    }
+    if (params->has_sort_direction) {
+        encoded[count++] =
+            (wf_xrpc_param){"sortDirection", params->sort_direction};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.report.queryActivities", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -240607,6 +257252,84 @@ wf_status wf_lex_tools_ozone_report_query_moderator_activity_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.report.queryModeratorActivity", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_report_query_moderator_activity_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_query_moderator_activity_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->moderator) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->created_after) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (!params->created_before) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_types) {
+        if (params->types.count && !params->types.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->types.count; ++i)
+            if (!params->types.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->types.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->types.count;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"moderator", params->moderator};
+    encoded[count++] = (wf_xrpc_param){"createdAfter", params->created_after};
+    encoded[count++] = (wf_xrpc_param){"createdBefore", params->created_before};
+    if (params->has_types) {
+        for (size_t i = 0; i < params->types.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"types", params->types.items[i]};
+        }
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.report.queryModeratorActivity", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -240893,6 +257616,179 @@ wf_status wf_lex_tools_ozone_report_query_reports_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_report_query_reports_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_query_reports_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_queue_id) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_report_types) {
+        if (params->report_types.count && !params->report_types.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->report_types.count; ++i)
+            if (!params->report_types.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->report_types.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->report_types.count;
+    }
+    if (!params->status) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_subject) {
+        if (!params->subject) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_did) {
+        if (!params->did) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_subject_type) {
+        if (!params->subject_type) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_collections) {
+        if (params->collections.count && !params->collections.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->collections.count; ++i)
+            if (!params->collections.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->collections.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->collections.count;
+    }
+    if (params->has_reported_after) {
+        if (!params->reported_after) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_reported_before) {
+        if (!params->reported_before) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_is_muted) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_assigned_to) {
+        if (!params->assigned_to) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort_field) {
+        if (!params->sort_field) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort_direction) {
+        if (!params->sort_direction) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_queue_id) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->queue_id);
+        encoded[count++] =
+            (wf_xrpc_param){"queueId", number_values[number_count++]};
+    }
+    if (params->has_report_types) {
+        for (size_t i = 0; i < params->report_types.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"reportTypes", params->report_types.items[i]};
+        }
+    }
+    encoded[count++] = (wf_xrpc_param){"status", params->status};
+    if (params->has_subject) {
+        encoded[count++] = (wf_xrpc_param){"subject", params->subject};
+    }
+    if (params->has_did) {
+        encoded[count++] = (wf_xrpc_param){"did", params->did};
+    }
+    if (params->has_subject_type) {
+        encoded[count++] = (wf_xrpc_param){"subjectType", params->subject_type};
+    }
+    if (params->has_collections) {
+        for (size_t i = 0; i < params->collections.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"collections", params->collections.items[i]};
+        }
+    }
+    if (params->has_reported_after) {
+        encoded[count++] =
+            (wf_xrpc_param){"reportedAfter", params->reported_after};
+    }
+    if (params->has_reported_before) {
+        encoded[count++] =
+            (wf_xrpc_param){"reportedBefore", params->reported_before};
+    }
+    if (params->has_is_muted) {
+        encoded[count++] =
+            (wf_xrpc_param){"isMuted", (params->is_muted ? "true" : "false")};
+    }
+    if (params->has_assigned_to) {
+        encoded[count++] = (wf_xrpc_param){"assignedTo", params->assigned_to};
+    }
+    if (params->has_sort_field) {
+        encoded[count++] = (wf_xrpc_param){"sortField", params->sort_field};
+    }
+    if (params->has_sort_direction) {
+        encoded[count++] =
+            (wf_xrpc_param){"sortDirection", params->sort_direction};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.report.queryReports", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_report_query_reports_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_query_reports_main_params *params,
@@ -241132,6 +258028,22 @@ wf_status wf_lex_tools_ozone_report_reassign_queue_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_report_reassign_queue_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_reassign_queue_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_report_reassign_queue_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.report.reassignQueue", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_report_reassign_queue_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_reassign_queue_main_input *input,
@@ -241211,6 +258123,22 @@ wf_status wf_lex_tools_ozone_report_refresh_stats_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "tools.ozone.report.refreshStats", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_report_refresh_stats_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_refresh_stats_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_report_refresh_stats_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.report.refreshStats", json, response);
     cJSON_free(json);
     return status;
 }
@@ -241299,6 +258227,23 @@ wf_status wf_lex_tools_ozone_report_unassign_moderator_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_report_unassign_moderator_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_unassign_moderator_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_report_unassign_moderator_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "tools.ozone.report.unassignModerator", json,
+                                   response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_report_unassign_moderator_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_unassign_moderator_main_input *input,
@@ -241377,6 +258322,22 @@ wf_status wf_lex_tools_ozone_safelink_add_rule_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "tools.ozone.safelink.addRule", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_safelink_add_rule_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_safelink_add_rule_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_safelink_add_rule_main_input_encode_json(input,
+                                                                    &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.safelink.addRule", json, response);
     cJSON_free(json);
     return status;
 }
@@ -241464,6 +258425,22 @@ wf_status wf_lex_tools_ozone_safelink_query_events_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_safelink_query_events_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_safelink_query_events_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_safelink_query_events_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.safelink.queryEvents", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_safelink_query_events_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_safelink_query_events_main_input *input,
@@ -241547,6 +258524,22 @@ wf_status wf_lex_tools_ozone_safelink_query_rules_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_safelink_query_rules_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_safelink_query_rules_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_safelink_query_rules_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.safelink.queryRules", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_safelink_query_rules_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_safelink_query_rules_main_input *input,
@@ -241625,6 +258618,22 @@ wf_status wf_lex_tools_ozone_safelink_remove_rule_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "tools.ozone.safelink.removeRule", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_safelink_remove_rule_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_safelink_remove_rule_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_safelink_remove_rule_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.safelink.removeRule", json, response);
     cJSON_free(json);
     return status;
 }
@@ -241712,6 +258721,22 @@ wf_status wf_lex_tools_ozone_safelink_sync_source_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_safelink_sync_source_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_safelink_sync_source_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_safelink_sync_source_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.safelink.syncSource", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_safelink_sync_source_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_safelink_sync_source_main_input *input,
@@ -241794,6 +258819,22 @@ wf_status wf_lex_tools_ozone_safelink_update_rule_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_safelink_update_rule_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_safelink_update_rule_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_safelink_update_rule_main_input_encode_json(input,
+                                                                       &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.safelink.updateRule", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_safelink_update_rule_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_safelink_update_rule_main_input *input,
@@ -241849,6 +258890,14 @@ wf_lex_tools_ozone_server_get_capabilities_main_call(wf_xrpc_client *client,
                          response);
 }
 
+wf_status wf_lex_tools_ozone_server_get_capabilities_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(client, proxy_did,
+                                    "tools.ozone.server.getCapabilities", NULL,
+                                    0, response);
+}
+
 wf_status wf_lex_tools_ozone_server_get_capabilities_main_call_auth(
     wf_auth_client *client, wf_response *response) {
     if (!client || !response) return WF_ERR_INVALID_ARG;
@@ -241895,6 +258944,13 @@ wf_lex_tools_ozone_server_get_config_main_call(wf_xrpc_client *client,
                          response);
 }
 
+wf_status wf_lex_tools_ozone_server_get_config_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *response) {
+    if (!client || !response) return WF_ERR_INVALID_ARG;
+    return wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.server.getConfig", NULL, 0, response);
+}
+
 wf_status
 wf_lex_tools_ozone_server_get_config_main_call_auth(wf_auth_client *client,
                                                     wf_response *response) {
@@ -241934,6 +258990,21 @@ wf_status wf_lex_tools_ozone_set_add_values_main_call(
     if (status != WF_OK) return status;
     status =
         wf_xrpc_procedure(client, "tools.ozone.set.addValues", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_set_add_values_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_set_add_values_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_set_add_values_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "tools.ozone.set.addValues", json, response);
     cJSON_free(json);
     return status;
 }
@@ -242019,6 +259090,21 @@ wf_status wf_lex_tools_ozone_set_delete_set_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_set_delete_set_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_set_delete_set_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_set_delete_set_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "tools.ozone.set.deleteSet", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_set_delete_set_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_set_delete_set_main_input *input,
@@ -242066,6 +259152,22 @@ wf_status wf_lex_tools_ozone_set_delete_values_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "tools.ozone.set.deleteValues", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_set_delete_values_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_set_delete_values_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_set_delete_values_main_input_encode_json(input,
+                                                                    &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.set.deleteValues", json, response);
     cJSON_free(json);
     return status;
 }
@@ -242166,6 +259268,61 @@ wf_status wf_lex_tools_ozone_set_get_values_main_call(
     }
     wf_status status = wf_xrpc_query_params(client, "tools.ozone.set.getValues",
                                             encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_set_get_values_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_set_get_values_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->name) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"name", params->name};
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "tools.ozone.set.getValues",
+                                 encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -242331,6 +259488,82 @@ wf_status wf_lex_tools_ozone_set_query_sets_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_set_query_sets_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_set_query_sets_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_name_prefix) {
+        if (!params->name_prefix) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort_by) {
+        if (!params->sort_by) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_sort_direction) {
+        if (!params->sort_direction) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_name_prefix) {
+        encoded[count++] = (wf_xrpc_param){"namePrefix", params->name_prefix};
+    }
+    if (params->has_sort_by) {
+        encoded[count++] = (wf_xrpc_param){"sortBy", params->sort_by};
+    }
+    if (params->has_sort_direction) {
+        encoded[count++] =
+            (wf_xrpc_param){"sortDirection", params->sort_direction};
+    }
+    wf_status status =
+        wf_xrpc_query_params_via(client, proxy_did, "tools.ozone.set.querySets",
+                                 encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_set_query_sets_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_set_query_sets_main_params *params,
@@ -242470,6 +259703,21 @@ wf_status wf_lex_tools_ozone_set_upsert_set_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_set_upsert_set_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_set_upsert_set_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_set_upsert_set_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(client, proxy_did,
+                                   "tools.ozone.set.upsertSet", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_set_upsert_set_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_set_upsert_set_main_input *input,
@@ -242591,6 +259839,87 @@ wf_status wf_lex_tools_ozone_setting_list_options_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.setting.listOptions", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_setting_list_options_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_setting_list_options_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_scope) {
+        if (!params->scope) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_prefix) {
+        if (!params->prefix) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_keys) {
+        if (params->keys.count && !params->keys.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->keys.count; ++i)
+            if (!params->keys.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->keys.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->keys.count;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_scope) {
+        encoded[count++] = (wf_xrpc_param){"scope", params->scope};
+    }
+    if (params->has_prefix) {
+        encoded[count++] = (wf_xrpc_param){"prefix", params->prefix};
+    }
+    if (params->has_keys) {
+        for (size_t i = 0; i < params->keys.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"keys", params->keys.items[i]};
+        }
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.setting.listOptions", encoded, count,
+        response);
     free(encoded);
     free(number_values);
     return status;
@@ -242743,6 +260072,22 @@ wf_status wf_lex_tools_ozone_setting_remove_options_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_setting_remove_options_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_setting_remove_options_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_setting_remove_options_main_input_encode_json(input,
+                                                                         &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.setting.removeOptions", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_setting_remove_options_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_setting_remove_options_main_input *input,
@@ -242822,6 +260167,22 @@ wf_status wf_lex_tools_ozone_setting_upsert_option_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "tools.ozone.setting.upsertOption", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_setting_upsert_option_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_setting_upsert_option_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_setting_upsert_option_main_input_encode_json(input,
+                                                                        &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.setting.upsertOption", json, response);
     cJSON_free(json);
     return status;
 }
@@ -242908,6 +260269,45 @@ wf_status wf_lex_tools_ozone_signature_find_correlation_main_call(
     wf_status status =
         wf_xrpc_query_params(client, "tools.ozone.signature.findCorrelation",
                              encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_signature_find_correlation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_signature_find_correlation_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->dids.count && !params->dids.items) return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->dids.count; ++i)
+        if (!params->dids.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->dids.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->dids.count;
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->dids.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"dids", params->dids.items[i]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.signature.findCorrelation", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -243037,6 +260437,62 @@ wf_status wf_lex_tools_ozone_signature_find_related_accounts_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.signature.findRelatedAccounts", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_signature_find_related_accounts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_signature_find_related_accounts_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (!params->did) return WF_ERR_INVALID_ARG;
+    if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+    ++encoded_capacity;
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    encoded[count++] = (wf_xrpc_param){"did", params->did};
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.signature.findRelatedAccounts", encoded,
+        count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -243191,6 +260647,67 @@ wf_status wf_lex_tools_ozone_signature_search_accounts_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_signature_search_accounts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_signature_search_accounts_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->values.count && !params->values.items)
+        return WF_ERR_INVALID_ARG;
+    for (size_t i = 0; i < params->values.count; ++i)
+        if (!params->values.items[i]) return WF_ERR_INVALID_ARG;
+    if (params->values.count > SIZE_MAX - encoded_capacity)
+        return WF_ERR_INVALID_ARG;
+    encoded_capacity += params->values.count;
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    for (size_t i = 0; i < params->values.count; ++i) {
+        encoded[count++] = (wf_xrpc_param){"values", params->values.items[i]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.signature.searchAccounts", encoded,
+        count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_signature_search_accounts_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_signature_search_accounts_main_params *params,
@@ -243317,6 +260834,21 @@ wf_status wf_lex_tools_ozone_team_add_member_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_team_add_member_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_team_add_member_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_team_add_member_main_input_encode_json(input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.team.addMember", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_team_add_member_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_team_add_member_main_input *input,
@@ -243364,6 +260896,22 @@ wf_status wf_lex_tools_ozone_team_delete_member_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(client, "tools.ozone.team.deleteMember", json,
                                response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_team_delete_member_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_team_delete_member_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_team_delete_member_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.team.deleteMember", json, response);
     cJSON_free(json);
     return status;
 }
@@ -243490,6 +261038,87 @@ wf_status wf_lex_tools_ozone_team_list_members_main_call(
     }
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.team.listMembers", encoded, count, response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_team_list_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_team_list_members_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_q) {
+        if (!params->q) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_disabled) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_roles) {
+        if (params->roles.count && !params->roles.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->roles.count; ++i)
+            if (!params->roles.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->roles.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->roles.count;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_q) {
+        encoded[count++] = (wf_xrpc_param){"q", params->q};
+    }
+    if (params->has_disabled) {
+        encoded[count++] =
+            (wf_xrpc_param){"disabled", (params->disabled ? "true" : "false")};
+    }
+    if (params->has_roles) {
+        for (size_t i = 0; i < params->roles.count; ++i) {
+            encoded[count++] = (wf_xrpc_param){"roles", params->roles.items[i]};
+        }
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    wf_status status = wf_xrpc_query_params_via(client, proxy_did,
+                                                "tools.ozone.team.listMembers",
+                                                encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -243648,6 +261277,49 @@ wf_status wf_lex_tools_ozone_team_list_online_members_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_team_list_online_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_team_list_online_members_main_params *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.team.listOnlineMembers", encoded, count,
+        response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_team_list_online_members_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_team_list_online_members_main_params *params,
@@ -243756,6 +261428,22 @@ wf_status wf_lex_tools_ozone_team_update_member_main_call(
     return status;
 }
 
+wf_status wf_lex_tools_ozone_team_update_member_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_team_update_member_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_team_update_member_main_input_encode_json(input,
+                                                                     &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.team.updateMember", json, response);
+    cJSON_free(json);
+    return status;
+}
+
 wf_status wf_lex_tools_ozone_team_update_member_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_team_update_member_main_input *input,
@@ -243841,6 +261529,23 @@ wf_status wf_lex_tools_ozone_verification_grant_verifications_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "tools.ozone.verification.grantVerifications", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_verification_grant_verifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_verification_grant_verifications_main_input *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_verification_grant_verifications_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.verification.grantVerifications", json,
+        response);
     cJSON_free(json);
     return status;
 }
@@ -244007,6 +261712,123 @@ wf_status wf_lex_tools_ozone_verification_list_verifications_main_call(
     wf_status status = wf_xrpc_query_params(
         client, "tools.ozone.verification.listVerifications", encoded, count,
         response);
+    free(encoded);
+    free(number_values);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_verification_list_verifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_verification_list_verifications_main_params
+        *params,
+    wf_response *response) {
+    if (!client) return WF_ERR_INVALID_ARG;
+    if (!params || !response) return WF_ERR_INVALID_ARG;
+    size_t encoded_capacity = 0, number_capacity = 0;
+    if (params->has_cursor) {
+        if (!params->cursor) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_limit) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+        if (number_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++number_capacity;
+    }
+    if (params->has_created_after) {
+        if (!params->created_after) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_created_before) {
+        if (!params->created_before) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_issuers) {
+        if (params->issuers.count && !params->issuers.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->issuers.count; ++i)
+            if (!params->issuers.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->issuers.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->issuers.count;
+    }
+    if (params->has_subjects) {
+        if (params->subjects.count && !params->subjects.items)
+            return WF_ERR_INVALID_ARG;
+        for (size_t i = 0; i < params->subjects.count; ++i)
+            if (!params->subjects.items[i]) return WF_ERR_INVALID_ARG;
+        if (params->subjects.count > SIZE_MAX - encoded_capacity)
+            return WF_ERR_INVALID_ARG;
+        encoded_capacity += params->subjects.count;
+    }
+    if (params->has_sort_direction) {
+        if (!params->sort_direction) return WF_ERR_INVALID_ARG;
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (params->has_is_revoked) {
+        if (encoded_capacity == SIZE_MAX) return WF_ERR_INVALID_ARG;
+        ++encoded_capacity;
+    }
+    if (encoded_capacity > SIZE_MAX / sizeof(wf_xrpc_param) ||
+        number_capacity > SIZE_MAX / sizeof(char[32]))
+        return WF_ERR_INVALID_ARG;
+    wf_xrpc_param *encoded =
+        encoded_capacity ? calloc(encoded_capacity, sizeof(*encoded)) : NULL;
+    char(*number_values)[32] =
+        number_capacity ? malloc(number_capacity * sizeof(*number_values))
+                        : NULL;
+    if ((encoded_capacity && !encoded) || (number_capacity && !number_values)) {
+        free(encoded);
+        free(number_values);
+        return WF_ERR_ALLOC;
+    }
+    size_t count = 0, number_count = 0;
+    (void)number_count;
+    if (params->has_cursor) {
+        encoded[count++] = (wf_xrpc_param){"cursor", params->cursor};
+    }
+    if (params->has_limit) {
+        snprintf(number_values[number_count],
+                 sizeof(number_values[number_count]), "%" PRId64,
+                 params->limit);
+        encoded[count++] =
+            (wf_xrpc_param){"limit", number_values[number_count++]};
+    }
+    if (params->has_created_after) {
+        encoded[count++] =
+            (wf_xrpc_param){"createdAfter", params->created_after};
+    }
+    if (params->has_created_before) {
+        encoded[count++] =
+            (wf_xrpc_param){"createdBefore", params->created_before};
+    }
+    if (params->has_issuers) {
+        for (size_t i = 0; i < params->issuers.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"issuers", params->issuers.items[i]};
+        }
+    }
+    if (params->has_subjects) {
+        for (size_t i = 0; i < params->subjects.count; ++i) {
+            encoded[count++] =
+                (wf_xrpc_param){"subjects", params->subjects.items[i]};
+        }
+    }
+    if (params->has_sort_direction) {
+        encoded[count++] =
+            (wf_xrpc_param){"sortDirection", params->sort_direction};
+    }
+    if (params->has_is_revoked) {
+        encoded[count++] = (wf_xrpc_param){
+            "isRevoked", (params->is_revoked ? "true" : "false")};
+    }
+    wf_status status = wf_xrpc_query_params_via(
+        client, proxy_did, "tools.ozone.verification.listVerifications",
+        encoded, count, response);
     free(encoded);
     free(number_values);
     return status;
@@ -244200,6 +262022,24 @@ wf_status wf_lex_tools_ozone_verification_revoke_verifications_main_call(
     if (status != WF_OK) return status;
     status = wf_xrpc_procedure(
         client, "tools.ozone.verification.revokeVerifications", json, response);
+    cJSON_free(json);
+    return status;
+}
+
+wf_status wf_lex_tools_ozone_verification_revoke_verifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_verification_revoke_verifications_main_input
+        *input,
+    wf_response *response) {
+    if (!client || !input || !response) return WF_ERR_INVALID_ARG;
+    char *json = NULL;
+    wf_status status =
+        wf_lex_tools_ozone_verification_revoke_verifications_main_input_encode_json(
+            input, &json);
+    if (status != WF_OK) return status;
+    status = wf_xrpc_procedure_via(
+        client, proxy_did, "tools.ozone.verification.revokeVerifications", json,
+        response);
     cJSON_free(json);
     return status;
 }
