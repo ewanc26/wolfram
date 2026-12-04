@@ -2144,6 +2144,1267 @@ typedef struct wf_lex_blob {
 #define WF_LEX_SITE_STANDARD_THEME_COLOR_NSID "site.standard.theme.color"
 #define WF_LEX_SITE_STANDARD_THEME_COLOR_KIND "definition"
 
+/** The AppViews a user lets act for them. Lives in the user's public
+ * repository. An AppView that manages a community accepts a request forwarded
+ * on the user's behalf only from an AppView listed here, and sends the user's
+ * notifications to the AppViews listed here. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_APPVIEW_NSID                          \
+    "social.colibri.beta.actor.appview"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_APPVIEW_KIND "record"
+
+/** A blocked user. One record per block, so unblocking is a delete. The block
+ * is private: it stops notifications from the blocked user and collapses their
+ * messages for the blocker only, and the blocked user is never told. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_BLOCK_NSID                            \
+    "social.colibri.beta.actor.block"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_BLOCK_KIND "record"
+
+/** Client settings that follow the user across devices. Every field is optional
+ * and a client applies its own default for an absent one. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_CLIENT_PREFERENCES_NSID               \
+    "social.colibri.beta.actor.clientPreferences"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_CLIENT_PREFERENCES_KIND "record"
+
+/** Emoji usage, skin tone and recent GIFs, kept apart from
+ * social.colibri.beta.actor.clientPreferences because it changes with every
+ * message. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_COMPOSER_STATE_NSID                   \
+    "social.colibri.beta.actor.composerState"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_COMPOSER_STATE_KIND "record"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_DEFS_NSID                             \
+    "social.colibri.beta.actor.defs"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_DEFS_KIND "definition"
+
+/** Erases the requesting user's Colibri data held by this AppView. This does
+ * not touch the user's repos, which only they control. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_DELETE_ACCOUNT_NSID                   \
+    "social.colibri.beta.actor.deleteAccount"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_DELETE_ACCOUNT_KIND "procedure"
+
+/** Gets what would happen if the requesting user deleted their account. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_GET_DELETION_STATUS_NSID              \
+    "social.colibri.beta.actor.getDeletionStatus"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_GET_DELETION_STATUS_KIND "query"
+
+/** Gets the requesting user's own settings, as the AppView currently holds
+ * them. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_GET_PREFERENCES_NSID                  \
+    "social.colibri.beta.actor.getPreferences"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_GET_PREFERENCES_KIND "query"
+
+/** Gets a user's profile. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_GET_PROFILE_NSID                      \
+    "social.colibri.beta.actor.getProfile"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_GET_PROFILE_KIND "query"
+
+/** Hands the AppView access to one of the requesting user's personal spaces.
+ * The client mints a delegation token on its own PDS for the space and passes
+ * it here, because a delegation token is single-use and short-lived and the
+ * AppView has no OAuth session of its own. The AppView exchanges the token for
+ * a space credential and syncs the space. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_GRANT_SPACE_ACCESS_NSID               \
+    "social.colibri.beta.actor.grantSpaceAccess"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_GRANT_SPACE_ACCESS_KIND "procedure"
+
+/** Gets the requesting user's communities, in their preferred order.
+ * Communities another AppView manages come from the user's
+ * social.colibri.beta.actor.remoteSpace records. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_LIST_COMMUNITIES_NSID                 \
+    "social.colibri.beta.actor.listCommunities"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_LIST_COMMUNITIES_KIND "query"
+
+/** A muted subject. One record per mute, so unmuting is a delete rather than a
+ * rewrite of a list. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_MUTE_NSID                             \
+    "social.colibri.beta.actor.mute"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_MUTE_KIND "record"
+
+/** A user's own Colibri settings, client preferences, composer state, mutes,
+ * blocks, per-Space notification and moderation preferences, emoji follows,
+ * read state and the communities the user joined on other AppViews. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_PREFERENCES_NSID                      \
+    "social.colibri.beta.actor.preferences"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_PREFERENCES_KIND "space"
+
+/** A Colibri profile. A public record on the user's own repo, kept separate
+ * from app.bsky.actor.profile so Colibri never needs write access to the
+ * Bluesky record. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_PROFILE_NSID                          \
+    "social.colibri.beta.actor.profile"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_PROFILE_KIND "record"
+
+/** Pushes the requesting user's block list to the AppView, so it takes effect
+ * immediately instead of waiting for a sync notification. The client writes the
+ * underlying block records to its own personal space first, then calls this.
+ * The list replaces the AppView's whole copy. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_PUT_BLOCKS_NSID                       \
+    "social.colibri.beta.actor.putBlocks"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_PUT_BLOCKS_KIND "procedure"
+
+/** Pushes the requesting user's mute list and list of left threads to the
+ * AppView, so they take effect immediately instead of waiting for a sync
+ * notification. The client writes the underlying mute records to its own
+ * personal space first, then calls this. Each list the request carries replaces
+ * the AppView's whole copy of that list. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_PUT_MUTES_NSID                        \
+    "social.colibri.beta.actor.putMutes"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_PUT_MUTES_KIND "procedure"
+
+/** Pushes the requesting user's social.colibri.beta.actor.settings record to
+ * the AppView, so it takes effect immediately instead of waiting for a sync
+ * notification. The client writes the record to its own personal space first,
+ * then calls this. An absent field leaves the current value unchanged. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_PUT_SETTINGS_NSID                     \
+    "social.colibri.beta.actor.putSettings"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_PUT_SETTINGS_KIND "procedure"
+
+/** Pushes one of the requesting user's
+ * social.colibri.beta.actor.spaceModeration records to the AppView, so it takes
+ * effect immediately instead of waiting for a sync notification. The client
+ * writes or deletes the record in its own personal space first, then calls
+ * this. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_PUT_SPACE_MODERATION_NSID             \
+    "social.colibri.beta.actor.putSpaceModeration"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_PUT_SPACE_MODERATION_KIND "procedure"
+
+/** Pushes one of the requesting user's
+ * social.colibri.beta.actor.spaceNotification records to the AppView, so it
+ * takes effect immediately instead of waiting for a sync notification. The
+ * client writes or deletes the record in its own personal space first, then
+ * calls this. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_PUT_SPACE_NOTIFICATION_NSID           \
+    "social.colibri.beta.actor.putSpaceNotification"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_PUT_SPACE_NOTIFICATION_KIND "procedure"
+
+/** A community the user joined, whichever AppView manages it. Lives in the
+ * user's preferences space, so every AppView the user grants access to can list
+ * it, including communities they joined while using another AppView. The record
+ * key is the community's DID. Deleting the record removes the community from
+ * the list. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_REMOTE_SPACE_NSID                     \
+    "social.colibri.beta.actor.remoteSpace"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_REMOTE_SPACE_KIND "record"
+
+/** Sets the requesting user's off-protocol presence. An absent field leaves the
+ * current value unchanged. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_SET_STATUS_NSID                       \
+    "social.colibri.beta.actor.setStatus"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_SET_STATUS_KIND "procedure"
+
+/** A user's Colibri settings. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_SETTINGS_NSID                         \
+    "social.colibri.beta.actor.settings"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_SETTINGS_KIND "record"
+
+/** Moderation view options for one community, overriding the ones in
+ * social.colibri.beta.actor.clientPreferences. The record key is the
+ * community's DID. Deleting the record returns the community to the global
+ * options. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_SPACE_MODERATION_NSID                 \
+    "social.colibri.beta.actor.spaceModeration"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_SPACE_MODERATION_KIND "record"
+
+/** A notification level for one community, overriding the level in
+ * social.colibri.beta.actor.settings. The record key is the community's DID.
+ * Deleting the record returns the community to the global level. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_SPACE_NOTIFICATION_NSID               \
+    "social.colibri.beta.actor.spaceNotification"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ACTOR_SPACE_NOTIFICATION_KIND "record"
+
+/** Serves a blob from a permissioned space through the AppView, which holds the
+ * space credential the client does not. Every byte is verified against the CID
+ * before it is served, and the content type is sniffed rather than trusted.
+ * Supports HTTP range requests. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BLOB_GET_NSID "social.colibri.beta.blob.get"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BLOB_GET_KIND "query"
+
+/** Adds a reaction from someone on another service to a message in a linked or
+ * open channel. The community writes the reaction, attributed to that person.
+ */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_ADD_REACTION_NSID                    \
+    "social.colibri.beta.bridge.addReaction"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_ADD_REACTION_KIND "procedure"
+
+/** Starts pairing a bridge with a community. Called by the bridge, which shows
+ * the returned code to an admin on the other service. A Colibri admin then
+ * redeems the code, which proves both sides agreed. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_CREATE_PAIRING_NSID                  \
+    "social.colibri.beta.bridge.createPairing"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_CREATE_PAIRING_KIND "procedure"
+
+/** Opens a thread beside a linked or open channel for someone on another
+ * service. The community writes the thread, attributed to that person. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_CREATE_THREAD_NSID                   \
+    "social.colibri.beta.bridge.createThread"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_CREATE_THREAD_KIND "procedure"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_DEFS_NSID                            \
+    "social.colibri.beta.bridge.defs"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_DEFS_KIND "definition"
+
+/** Deletes a message the calling bridge posted. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_DELETE_MESSAGE_NSID                  \
+    "social.colibri.beta.bridge.deleteMessage"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_DELETE_MESSAGE_KIND "procedure"
+
+/** Deletes a thread the calling bridge opened, along with its space. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_DELETE_THREAD_NSID                   \
+    "social.colibri.beta.bridge.deleteThread"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_DELETE_THREAD_KIND "procedure"
+
+/** Replaces the text of a message the calling bridge posted. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_EDIT_MESSAGE_NSID                    \
+    "social.colibri.beta.bridge.editMessage"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_EDIT_MESSAGE_KIND "procedure"
+
+/** Lists every registration held by the calling bridge, with its linked
+ * channels. A bridge calls this at startup and whenever a registration change
+ * reaches it. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_GET_CONFIGURATION_NSID               \
+    "social.colibri.beta.bridge.getConfiguration"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_GET_CONFIGURATION_KIND "query"
+
+/** Gets an account's standing in a community for the bridge that holds the
+ * registration: whether it is a member, whether it owns the community, its
+ * roles and its effective permissions. Bridges use it to decide who may run
+ * their commands. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_GET_MEMBER_NSID                      \
+    "social.colibri.beta.bridge.getMember"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_GET_MEMBER_KIND "query"
+
+/** Describes a pending pairing code so an admin can see which bridge they are
+ * about to connect. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_GET_PAIRING_NSID                     \
+    "social.colibri.beta.bridge.getPairing"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_GET_PAIRING_KIND "query"
+
+/** Hides a Colibri member's message after a moderator removed its copy on the
+ * other service. The community applies a hidden label to the message. Works
+ * only when an admin has turned on moderation mirroring for the registration.
+ */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_HIDE_MESSAGE_NSID                    \
+    "social.colibri.beta.bridge.hideMessage"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_HIDE_MESSAGE_KIND "procedure"
+
+/** Imports earlier messages from someone on another service into a linked
+ * channel or a thread beside it, after an admin asked for a history import. The
+ * community writes each message at its original time, and clients see them only
+ * when they load history. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_IMPORT_MESSAGES_NSID                 \
+    "social.colibri.beta.bridge.importMessages"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_IMPORT_MESSAGES_KIND "procedure"
+
+/** Connects a bridge to a community by its handle or DID, for bridges that set
+ * up rooms with commands in the channels they can use. Writes a registration
+ * with no linked or open channels. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_INSTALL_NSID                         \
+    "social.colibri.beta.bridge.install"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_INSTALL_KIND "procedure"
+
+/** Disconnects the calling bridge from a community and deletes its
+ * registration, for when the remote space removed the bridge. Messages it
+ * already relayed stay. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_LEAVE_NSID                           \
+    "social.colibri.beta.bridge.leave"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_LEAVE_KIND "procedure"
+
+/** Lists the text and voice channels where a member with the default role can
+ * read messages. Only the bridge that holds the registration can call this
+ * query. Each channel's viewer state says whether the registration may read and
+ * post in it now. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_LIST_CHANNELS_NSID                   \
+    "social.colibri.beta.bridge.listChannels"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_LIST_CHANNELS_KIND "query"
+
+/** Lists the bridges connected to a community. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_LIST_REGISTRATIONS_NSID              \
+    "social.colibri.beta.bridge.listRegistrations"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_LIST_REGISTRATIONS_KIND "query"
+
+/** Lists the rooms a bridge reported on the other service, for linking them to
+ * channels. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_LIST_REMOTE_ROOMS_NSID               \
+    "social.colibri.beta.bridge.listRemoteRooms"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_LIST_REMOTE_ROOMS_KIND "query"
+
+/** Posts a message from someone on another service into a linked or open
+ * channel. The community writes the message, attributed to that person. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_POST_MESSAGE_NSID                    \
+    "social.colibri.beta.bridge.postMessage"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_POST_MESSAGE_KIND "procedure"
+
+/** Replaces the list of rooms the calling bridge can see on the other service,
+ * offered to admins when linking channels. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_PUT_REMOTE_ROOMS_NSID                \
+    "social.colibri.beta.bridge.putRemoteRooms"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_PUT_REMOTE_ROOMS_KIND "procedure"
+
+/** Connects a bridge to a community by redeeming its pairing code. Writes a
+ * registration with no linked channels. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_REDEEM_PAIRING_NSID                  \
+    "social.colibri.beta.bridge.redeemPairing"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_REDEEM_PAIRING_KIND "procedure"
+
+/** A bridge the community has paired with. Lives in the community's
+ * configuration space, so every member can see which bridges are connected and
+ * which channels they relay. Written only by the community. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_REGISTRATION_NSID                    \
+    "social.colibri.beta.bridge.registration"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_REGISTRATION_KIND "record"
+
+/** Removes a reaction the calling bridge added. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_REMOVE_REACTION_NSID                 \
+    "social.colibri.beta.bridge.removeReaction"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_REMOVE_REACTION_KIND "procedure"
+
+/** Swaps the avatar on every message and thread attributed to one remote author
+ * of this registration, so the previous avatar blob is no longer referenced. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_REPLACE_AVATAR_NSID                  \
+    "social.colibri.beta.bridge.replaceAvatar"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_REPLACE_AVATAR_KIND "procedure"
+
+/** Reports how far a history import has got, so admins can follow it. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_REPORT_BACKFILL_NSID                 \
+    "social.colibri.beta.bridge.reportBackfill"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_REPORT_BACKFILL_KIND "procedure"
+
+/** Disconnects a bridge from a community and deletes its registration. Messages
+ * it already relayed stay. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_REVOKE_NSID                          \
+    "social.colibri.beta.bridge.revoke"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_REVOKE_KIND "procedure"
+
+/** Changes which channels a bridge relays, or pauses and resumes it. Omitted
+ * fields stay as they are. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_UPDATE_NSID                          \
+    "social.colibri.beta.bridge.update"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_UPDATE_KIND "procedure"
+
+/** Renames a thread the calling bridge opened. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_UPDATE_THREAD_NSID                   \
+    "social.colibri.beta.bridge.updateThread"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_UPDATE_THREAD_KIND "procedure"
+
+/** Uploads a file to the community's repo for use in a bridged message or as a
+ * bridged author's avatar. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_UPLOAD_BLOB_NSID                     \
+    "social.colibri.beta.bridge.uploadBlob"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_BRIDGE_UPLOAD_BLOB_KIND "procedure"
+
+/** A named group of channels within a community. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CATEGORY_NSID "social.colibri.beta.category"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CATEGORY_KIND "record"
+
+/** Creates a category in a community. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CATEGORY_CREATE_NSID                        \
+    "social.colibri.beta.category.create"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CATEGORY_CREATE_KIND "procedure"
+
+/** Deletes a category. Its channels are not deleted: they become uncategorised
+ * until moved to another category. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CATEGORY_DELETE_NSID                        \
+    "social.colibri.beta.category.delete"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CATEGORY_DELETE_KIND "procedure"
+
+/** Updates a category's name and the permissions its channels inherit. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CATEGORY_UPDATE_NSID                        \
+    "social.colibri.beta.category.update"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CATEGORY_UPDATE_KIND "procedure"
+
+/** A channel's configuration. Lives at key 'self' in the channel's own space.
+ * The space type says whether it is a text or voice channel, and the space key
+ * is the channel's identity. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_NSID "social.colibri.beta.channel"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_KIND "record"
+
+/** Creates a channel. This creates a space for the channel, then writes the
+ * channel's configuration record at key 'self' inside that space. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_CREATE_NSID                         \
+    "social.colibri.beta.channel.create"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_CREATE_KIND "procedure"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_DEFS_NSID                           \
+    "social.colibri.beta.channel.defs"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_DEFS_KIND "definition"
+
+/** Deletes a channel's space. Messages members wrote in it stay in their own
+ * repos and become unreadable to everyone but their authors. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_DELETE_NSID                         \
+    "social.colibri.beta.channel.delete"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_DELETE_KIND "procedure"
+
+/** Gets one channel. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_GET_CHANNEL_NSID                    \
+    "social.colibri.beta.channel.getChannel"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_GET_CHANNEL_KIND "query"
+
+/** Lists messages in a channel or in a thread, newest first by default.
+ * Messages from the repo-backed channel this one was migrated from are included
+ * and marked legacy. Messages moved in from another space are included in their
+ * move order, and messages moved out are absent. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_LIST_MESSAGES_NSID                  \
+    "social.colibri.beta.channel.listMessages"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_LIST_MESSAGES_KIND "query"
+
+/** Lists everyone who reacted to one message, for the hover card. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_LIST_REACTIONS_NSID                 \
+    "social.colibri.beta.channel.listReactions"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_LIST_REACTIONS_KIND "query"
+
+/** Gets the latest message of every text channel in a community that the
+ * requesting user may read, for channel list previews. Channels with no message
+ * the user may see are absent. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_LIST_SUMMARIES_NSID                 \
+    "social.colibri.beta.channel.listSummaries"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_LIST_SUMMARIES_KIND "query"
+
+/** Lists per-channel unread state for the requesting user. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_LIST_UNREAD_STATUS_NSID             \
+    "social.colibri.beta.channel.listUnreadStatus"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_LIST_UNREAD_STATUS_KIND "query"
+
+/** Pushes the requesting user's read cursors for one community to the AppView,
+ * so unread counts update immediately instead of waiting for a sync
+ * notification. The client writes its social.colibri.beta.channel.read record
+ * for the community to its own personal space first, then calls this. Clients
+ * should debounce this rather than calling it on every message. The user's
+ * other sessions receive the cursors that moved as a
+ * social.colibri.beta.sync.defs#readCursorEvent. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_PUT_READ_CURSORS_NSID               \
+    "social.colibri.beta.channel.putReadCursors"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_PUT_READ_CURSORS_KIND "procedure"
+
+/** Read state for one community's channels. The record key is the community
+ * DID, which bounds each record to a community's channel count and makes
+ * leaving a community a single delete. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_READ_NSID                           \
+    "social.colibri.beta.channel.read"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_READ_KIND "record"
+
+/** Sets the channel order within one category, or of the channels outside any
+ * category. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_REORDER_NSID                        \
+    "social.colibri.beta.channel.reorder"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_REORDER_KIND "procedure"
+
+/** A text channel. The space key is the channel's identity, and the channel's
+ * own configuration is the social.colibri.beta.channel record at key 'self'
+ * inside it. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_TEXT_NSID                           \
+    "social.colibri.beta.channel.text"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_TEXT_KIND "space"
+
+/** A thread beside a text channel. The space key is the thread's identity, and
+ * the thread's own configuration is the social.colibri.beta.thread record at
+ * key 'self' inside it. That record carries the link to the parent channel and
+ * only the community may write it, so a thread cannot claim a channel its
+ * community did not put it in. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_THREAD_NSID                         \
+    "social.colibri.beta.channel.thread"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_THREAD_KIND "space"
+
+/** Updates a channel's configuration. An absent field leaves the current value
+ * unchanged. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_UPDATE_NSID                         \
+    "social.colibri.beta.channel.update"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_UPDATE_KIND "procedure"
+
+/** A voice channel. Holds its configuration record and the messages, reactions
+ * and labels of its text chat. Call state is off-protocol. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_VOICE_NSID                          \
+    "social.colibri.beta.channel.voice"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_CHANNEL_VOICE_KIND "space"
+
+/** A community's public identity. Lives in the community's profile space, which
+ * only members can read unless the community is discoverable. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_NSID                              \
+    "social.colibri.beta.community"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_KIND "record"
+
+/** Adopts an existing account as a community: this AppView takes custody of its
+ * credentials, creates the four community spaces on whichever PDS already hosts
+ * it, and seeds the same starter layout social.colibri.beta.community.create
+ * does. The account keeps its own DID, handle and PDS, and the caller becomes
+ * its owner. Use this instead of community.create to bring your own DID. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_ADOPT_NSID                        \
+    "social.colibri.beta.community.adopt"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_ADOPT_KIND "procedure"
+
+/** Applies a label to a record in one of the community's spaces. This is how
+ * content is hidden, marked as a spoiler, or has its link previews suppressed.
+ * The record itself is untouched, since it lives in its author's own repo, but
+ * a `hidden` label stops this AppView serving the record: it is withheld from
+ * reads and from the events socket, and replies to it see a deletedMessageView
+ * in its place. Moderators holding `label.apply` and the record's own author
+ * still see it. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_APPLY_LABEL_NSID                  \
+    "social.colibri.beta.community.applyLabel"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_APPLY_LABEL_KIND "procedure"
+
+/** Approves a pending application, admitting the subject as a member. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_APPROVE_APPLICATION_NSID          \
+    "social.colibri.beta.community.approveApplication"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_APPROVE_APPLICATION_KIND          \
+    "procedure"
+
+/** Starts a sign-in as a community host account. The requesting user opens the
+ * returned URL, signs in as that account on its own server and allows the
+ * AppView to act for it. The AppView then adopts the account as a new
+ * community, or reconnects an existing community after its sign-in lapsed or
+ * its account moved. Poll getHostAuthorization with the returned request to
+ * learn the outcome. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_AUTHORIZE_HOST_NSID               \
+    "social.colibri.beta.community.authorizeHost"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_AUTHORIZE_HOST_KIND "procedure"
+
+/** Bans a member from a community. This removes their member record and stops
+ * the community issuing them space credentials. Their existing content is not
+ * deleted: it stays in their own repo, where it can still be labelled or
+ * filtered. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_BAN_NSID                          \
+    "social.colibri.beta.community.ban"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_BAN_KIND "procedure"
+
+/** A community's operational settings and its category layout. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_CONFIGURATION_NSID                \
+    "social.colibri.beta.community.configuration"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_CONFIGURATION_KIND "space"
+
+/** Provisions a new community: an account on the AppView's PDS, its four
+ * spaces, an owner role, and a starter layout of two categories holding one
+ * text channel and one voice channel between them. This call runs long enough
+ * that progress is also emitted over social.colibri.beta.sync.subscribeEvents.
+ */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_CREATE_NSID                       \
+    "social.colibri.beta.community.create"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_CREATE_KIND "procedure"
+
+/** Creates an invitation code for a community. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_CREATE_INVITATION_NSID            \
+    "social.colibri.beta.community.createInvitation"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_CREATE_INVITATION_KIND "procedure"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_DEFS_NSID                         \
+    "social.colibri.beta.community.defs"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_DEFS_KIND "definition"
+
+/** Deletes the community's spaces and its account. Members' own records stay in
+ * their own repos and simply become unreadable. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_DELETE_NSID                       \
+    "social.colibri.beta.community.delete"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_DELETE_KIND "procedure"
+
+/** Clears a community's picture or banner. Idempotent: clearing an image that
+ * was never set succeeds. The blob itself is left in the community's repo
+ * rather than deleted, so an older record revision still resolves. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_DELETE_IMAGE_NSID                 \
+    "social.colibri.beta.community.deleteImage"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_DELETE_IMAGE_KIND "procedure"
+
+/** Deletes an invitation code. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_DELETE_INVITATION_NSID            \
+    "social.colibri.beta.community.deleteInvitation"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_DELETE_INVITATION_KIND "procedure"
+
+/** Hides a pending application from the active queue without refusing it. This
+ * is an AppView-local change and is never written to the community's repo. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_DISMISS_APPLICATION_NSID          \
+    "social.colibri.beta.community.dismissApplication"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_DISMISS_APPLICATION_KIND          \
+    "procedure"
+
+/** Gets a community by DID or handle. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_GET_COMMUNITY_NSID                \
+    "social.colibri.beta.community.getCommunity"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_GET_COMMUNITY_KIND "query"
+
+/** Reports the outcome of a sign-in started with authorizeHost. Only the user
+ * who started it can read it. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_GET_HOST_AUTHORIZATION_NSID       \
+    "social.colibri.beta.community.getHostAuthorization"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_GET_HOST_AUTHORIZATION_KIND "query"
+
+/** Describes where a community's account lives and whether the AppView can
+ * still act for it. Only administrators of the community can read it. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_GET_HOSTING_NSID                  \
+    "social.colibri.beta.community.getHosting"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_GET_HOSTING_KIND "query"
+
+/** Resolves an invitation code, so a client can show what it leads to before
+ * the user accepts. This is readable without membership. With community set, an
+ * AppView that doesn't manage that community forwards the call to the one that
+ * does. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_GET_INVITATION_NSID               \
+    "social.colibri.beta.community.getInvitation"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_GET_INVITATION_KIND "query"
+
+/** Gives an administrator access to a community account that lives on this
+ * AppView's server, so they can move it to another server. The AppView sets the
+ * given email on the account, so codes the server sends reach the
+ * administrator, and returns a new password once. The password works for 60
+ * minutes. If the account has not moved by then, the AppView replaces it and
+ * signs out every session. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_HAND_OVER_HOST_NSID               \
+    "social.colibri.beta.community.handOverHost"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_HAND_OVER_HOST_KIND "procedure"
+
+/** Names the AppView that manages a community. Lives in the community account's
+ * public repository, so any AppView can find where to send requests about the
+ * community without being a member. Written by the managing AppView. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_HOST_NSID                         \
+    "social.colibri.beta.community.host"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_HOST_KIND "record"
+
+/** Admits the requesting user to a community. Joining is an AppView procedure
+ * rather than a record the user writes, because admission is what makes the
+ * community's spaces readable to them. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_JOIN_NSID                         \
+    "social.colibri.beta.community.join"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_JOIN_KIND "procedure"
+
+/** Removes a member from a community. The member may rejoin unless the
+ * community requires approval to join. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_KICK_NSID                         \
+    "social.colibri.beta.community.kick"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_KICK_KIND "procedure"
+
+/** Removes the requesting user's membership in a community. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LEAVE_NSID                        \
+    "social.colibri.beta.community.leave"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LEAVE_KIND "procedure"
+
+/** Lists pending requests to join a community that requires approval. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_APPLICATIONS_NSID            \
+    "social.colibri.beta.community.listApplications"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_APPLICATIONS_KIND "query"
+
+/** Lists the members currently banned from a community. Being banned means the
+ * community declines to issue them space credentials, so they cannot read it.
+ * Their existing messages stay in their own repos. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_BANS_NSID                    \
+    "social.colibri.beta.community.listBans"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_BANS_KIND "query"
+
+/** Gets the community's category layout, each category with its channels
+ * already nested. This is what a client needs to draw the sidebar in one call.
+ */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_CATEGORIES_NSID              \
+    "social.colibri.beta.community.listCategories"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_CATEGORIES_KIND "query"
+
+/** Lists a community's channels as a flat list, for clients that do not need
+ * the category grouping. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_CHANNELS_NSID                \
+    "social.colibri.beta.community.listChannels"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_CHANNELS_KIND "query"
+
+/** Lists a community's invitation codes. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_INVITATIONS_NSID             \
+    "social.colibri.beta.community.listInvitations"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_INVITATIONS_KIND "query"
+
+/** Lists a community's admitted members. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_MEMBERS_NSID                 \
+    "social.colibri.beta.community.listMembers"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_MEMBERS_KIND "query"
+
+/** Lists the repo-backed communities the requesting user belongs to that have
+ * not finished moving onto spaces. The AppView reads this live from the user's
+ * own public repo and each candidate's public repo. A community that cannot
+ * move, such as one inside its owner's repo or one whose repo did not respond,
+ * is listed in state blocked with a reason. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_MIGRATABLE_NSID              \
+    "social.colibri.beta.community.listMigratable"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_MIGRATABLE_KIND "query"
+
+/** Lists a community's moderation audit log. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_MODERATION_LOG_NSID          \
+    "social.colibri.beta.community.listModerationLog"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_MODERATION_LOG_KIND "query"
+
+/** Lists a community's roles. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_ROLES_NSID                   \
+    "social.colibri.beta.community.listRoles"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_LIST_ROLES_KIND "query"
+
+/** A community's membership and the roles that can be assigned within it. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_MEMBERS_NSID                      \
+    "social.colibri.beta.community.members"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_MEMBERS_KIND "space"
+
+/** Starts moving a repo-backed community onto spaces and returns once the move
+ * is queued. Structure, roles, members and bans are recreated in spaces stamped
+ * with migratedFrom. Message history of current members is copied from their
+ * public repos and served alongside as read-only legacy messages. The move runs
+ * in the background and reports progress through
+ * social.colibri.beta.sync.defs#communityProgressEvent. Calling it again while
+ * it runs returns the current state, and calling it after a failed attempt
+ * resumes from the last finished step. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_MIGRATE_NSID                      \
+    "social.colibri.beta.community.migrate"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_MIGRATE_KIND "procedure"
+
+/** A community's moderation audit log. Kept in its own space so it can be read
+ * by moderators without being readable by the whole membership. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_MODERATION_NSID                   \
+    "social.colibri.beta.community.moderation"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_MODERATION_KIND "space"
+
+/** Retracts a label by writing a negating one. The original label record is
+ * left in place. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_NEGATE_LABEL_NSID                 \
+    "social.colibri.beta.community.negateLabel"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_NEGATE_LABEL_KIND "procedure"
+
+/** A community's public identity: the one part of a community that can be read
+ * before joining it. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_PROFILE_NSID                      \
+    "social.colibri.beta.community.profile"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_PROFILE_KIND "space"
+
+/** Sets a community's picture or banner. The bytes are uploaded to the
+ * community's own repo, which is why this goes through the AppView: a
+ * community's blobs can only be written with the community credentials the
+ * AppView holds, and a space record must reference a blob living in the repo
+ * that holds the record. Replaces whatever was there before. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_PUT_IMAGE_NSID                    \
+    "social.colibri.beta.community.putImage"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_PUT_IMAGE_KIND "procedure"
+
+/** Hands the AppView credentials for a community hosted elsewhere, so it can
+ * administer a community it did not create. The password is stored encrypted at
+ * rest. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_REGISTER_CREDENTIALS_NSID         \
+    "social.colibri.beta.community.registerCredentials"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_REGISTER_CREDENTIALS_KIND         \
+    "procedure"
+
+/** Sets the complete display order of a community's categories. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_REORDER_CATEGORIES_NSID           \
+    "social.colibri.beta.community.reorderCategories"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_REORDER_CATEGORIES_KIND "procedure"
+
+/** Sets the complete set of roles a member holds. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_SET_MEMBER_ROLES_NSID             \
+    "social.colibri.beta.community.setMemberRoles"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_SET_MEMBER_ROLES_KIND "procedure"
+
+/** A community's operational settings. Separate from the profile record so the
+ * two have different read audiences. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_SETTINGS_NSID                     \
+    "social.colibri.beta.community.settings"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_SETTINGS_KIND "record"
+
+/** Hands the community's protected owner role from the caller to another
+ * member. The subject gains every protected role the caller holds, then the
+ * caller loses them. The caller keeps their other roles. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_TRANSFER_OWNERSHIP_NSID           \
+    "social.colibri.beta.community.transferOwnership"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_TRANSFER_OWNERSHIP_KIND "procedure"
+
+/** Lifts a ban, letting the community issue the subject space credentials
+ * again. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_UNBAN_NSID                        \
+    "social.colibri.beta.community.unban"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_UNBAN_KIND "procedure"
+
+/** Restores a dismissed application to the active queue. This is an
+ * AppView-local change and is never written to the community's repo. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_UNDISMISS_APPLICATION_NSID        \
+    "social.colibri.beta.community.undismissApplication"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_UNDISMISS_APPLICATION_KIND        \
+    "procedure"
+
+/** Updates a community's settings. A field left absent stays unchanged. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_UPDATE_NSID                       \
+    "social.colibri.beta.community.update"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_COMMUNITY_UPDATE_KIND "procedure"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_DEFS_NSID "social.colibri.beta.defs"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_DEFS_KIND "definition"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMBED_DEFS_NSID                             \
+    "social.colibri.beta.embed.defs"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMBED_DEFS_KIND "definition"
+
+/** Proxies an image from a link embed through the AppView, so the viewer's
+ * address never reaches the origin. The URL comes signed in an embed view,
+ * which lets an img element load it without a bearer header. The origin's
+ * content type must be an allowed image type. Supports HTTP range requests. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMBED_GET_IMAGE_NSID                        \
+    "social.colibri.beta.embed.getImage"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMBED_GET_IMAGE_KIND "query"
+
+/** Fetches and parses a link preview. The AppView fetches the URL on the
+ * client's behalf, so the client's address is never exposed to the target site.
+ */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMBED_GET_METADATA_NSID                     \
+    "social.colibri.beta.embed.getMetadata"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMBED_GET_METADATA_KIND "query"
+
+/** Proxies a video from a link embed through the AppView, so the viewer's
+ * address never reaches the origin. The URL comes signed in an embed view,
+ * which lets a video element load it without a bearer header. The origin's
+ * content type must be an allowed video type. Supports HTTP range requests. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMBED_GET_VIDEO_NSID                        \
+    "social.colibri.beta.embed.getVideo"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMBED_GET_VIDEO_KIND "query"
+
+/** Lists the categories shown in the GIF picker. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMBED_GIF_CATEGORIES_NSID                   \
+    "social.colibri.beta.embed.gifCategories"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMBED_GIF_CATEGORIES_KIND "query"
+
+/** Searches the GIF picker's provider. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMBED_SEARCH_GIFS_NSID                      \
+    "social.colibri.beta.embed.searchGifs"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMBED_SEARCH_GIFS_KIND "query"
+
+/** Gets trending GIFs from the GIF picker's provider. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMBED_TRENDING_GIFS_NSID                    \
+    "social.colibri.beta.embed.trendingGifs"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMBED_TRENDING_GIFS_KIND "query"
+
+/** Creates a pack of a community's custom emoji. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_CREATE_PACK_NSID                      \
+    "social.colibri.beta.emoji.createPack"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_CREATE_PACK_KIND "procedure"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_DEFS_NSID                             \
+    "social.colibri.beta.emoji.defs"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_DEFS_KIND "definition"
+
+/** Deletes a community's custom emoji and removes it from every pack of the
+ * community. Copies other people made stay in their repos. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_DELETE_NSID                           \
+    "social.colibri.beta.emoji.delete"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_DELETE_KIND "procedure"
+
+/** Deletes a community's pack. The emoji in it stay. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_DELETE_PACK_NSID                      \
+    "social.colibri.beta.emoji.deletePack"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_DELETE_PACK_KIND "procedure"
+
+/** Marks its author as following a custom emoji pack or a single custom emoji.
+ * Presence means following and deleting it means unfollowing. The user writes
+ * it into their own social.colibri.beta.actor.preferences space, so only they
+ * and the AppView can read it. The subject is referenced by URI without a CID,
+ * so renames, new images and pack membership changes reach the follower. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_FOLLOW_NSID                           \
+    "social.colibri.beta.emoji.follow"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_FOLLOW_KIND "record"
+
+/** Lists the custom emoji and packs in one repo, from every supported emoji
+ * provider. Works for communities and users alike, since the records are
+ * public. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_GET_CATALOG_NSID                      \
+    "social.colibri.beta.emoji.getCatalog"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_GET_CATALOG_KIND "query"
+
+/** Gets custom emoji by record URI, across any number of repos and every
+ * supported emoji provider. URIs that name no emoji are left out. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_GET_EMOJIS_NSID                       \
+    "social.colibri.beta.emoji.getEmojis"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_GET_EMOJIS_KIND "query"
+
+/** Gets the requesting user's emoji library: the emoji and packs they uploaded,
+ * plus everything they follow, hydrated with images. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_GET_LIBRARY_NSID                      \
+    "social.colibri.beta.emoji.getLibrary"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_GET_LIBRARY_KIND "query"
+
+/** Pushes one social.colibri.beta.emoji.follow record to the AppView, so it
+ * takes effect immediately instead of waiting for a sync notification. The
+ * client writes or deletes the record in its own preferences space first, then
+ * calls this. The AppView starts tracking the subject's owner and answers with
+ * the followed item as the picker shows it. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_PUT_FOLLOW_NSID                       \
+    "social.colibri.beta.emoji.putFollow"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_PUT_FOLLOW_KIND "procedure"
+
+/** Renames a community's custom emoji. Providers that key records by name move
+ * the record to a new key and repoint pack memberships, so the emoji's URI
+ * changes. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_RENAME_NSID                           \
+    "social.colibri.beta.emoji.rename"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_RENAME_KIND "procedure"
+
+/** Renames a community's pack or replaces its emoji. Omitted fields stay as
+ * they are. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_UPDATE_PACK_NSID                      \
+    "social.colibri.beta.emoji.updatePack"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_UPDATE_PACK_KIND "procedure"
+
+/** Adds a custom emoji to a community. The bytes are uploaded to the
+ * community's own repo and the AppView writes the provider's record there with
+ * the community's credentials. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_UPLOAD_NSID                           \
+    "social.colibri.beta.emoji.upload"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_EMOJI_UPLOAD_KIND "procedure"
+
+/** Hands a notification to one of the AppViews a user declared. The managing
+ * AppView of the notification's community calls it with service auth as itself.
+ * The receiving AppView stores the notification, counts it toward the user's
+ * badge and pushes it to the user's devices. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_FEDERATION_DELIVER_NOTIFICATION_NSID        \
+    "social.colibri.beta.federation.deliverNotification"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_FEDERATION_DELIVER_NOTIFICATION_KIND        \
+    "procedure"
+
+/** Tells one of the AppViews a user declared that the user read a channel or
+ * thread up to a message, so it clears the matching notifications on every
+ * device. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_FEDERATION_DELIVER_READ_NSID                \
+    "social.colibri.beta.federation.deliverRead"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_FEDERATION_DELIVER_READ_KIND "procedure"
+
+/** Tells one of the AppViews a user declared that a message behind one of the
+ * user's notifications was deleted or hidden, so it drops the notification and
+ * its pushed banner. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_FEDERATION_RETRACT_NSID                     \
+    "social.colibri.beta.federation.retract"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_FEDERATION_RETRACT_KIND "procedure"
+
+/** A label applied to a record in the same space. Permissioned content cannot
+ * be taken down by anyone but its author, so moderation of content is advisory:
+ * a reader honours the labels published by the labelers its community names. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_LABEL_NSID "social.colibri.beta.label"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_LABEL_KIND "record"
+
+/** A community member. The record key is the member's DID, so membership is a
+ * direct lookup and a member cannot hold two of these. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_MEMBER_NSID "social.colibri.beta.member"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_MEMBER_KIND "record"
+
+/** A message in a channel. Lives in the author's own permissioned repo for the
+ * channel's space. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_MESSAGE_NSID "social.colibri.beta.message"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_MESSAGE_KIND "record"
+
+/** An audit log entry for a moderation action taken by the community.
+ * Enforcement is the space authority declining to issue credentials, and this
+ * records that it happened. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_MODERATION_NSID                             \
+    "social.colibri.beta.moderation"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_MODERATION_KIND "record"
+
+/** Clears the requesting user's inbox up to a point in time. Every notification
+ * raised at or before it is marked seen and left out of listNotifications,
+ * getUnreadCount and getUnseen from then on. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_CLEAR_NSID                     \
+    "social.colibri.beta.notification.clear"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_CLEAR_KIND "procedure"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_DEFS_NSID                      \
+    "social.colibri.beta.notification.defs"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_DEFS_KIND "definition"
+
+/** Gets how many of the requesting user's notifications are unread. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_GET_UNREAD_COUNT_NSID          \
+    "social.colibri.beta.notification.getUnreadCount"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_GET_UNREAD_COUNT_KIND "query"
+
+/** Gets the requesting user's unseen notifications for one channel, used to
+ * render that channel's unread badge detail. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_GET_UNSEEN_NSID                \
+    "social.colibri.beta.notification.getUnseen"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_GET_UNSEEN_KIND "query"
+
+/** Gets the requesting user's notifications, newest first. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_LIST_NOTIFICATIONS_NSID        \
+    "social.colibri.beta.notification.listNotifications"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_LIST_NOTIFICATIONS_KIND "query"
+
+/** Marks a channel or thread read through the message a push notification
+ * announced, from the notification's Mark as read action. Takes no auth: the
+ * signed token from the push payload's readToken names the user, the channel
+ * and the message, and expires after seven days. Moves the user's read cursor
+ * forward, marks that channel's notifications through the message seen, and
+ * tells the user's sessions and push devices. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_MARK_READ_FROM_NOTIFICATION_NSID \
+    "social.colibri.beta.notification.markReadFromNotification"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_MARK_READ_FROM_NOTIFICATION_KIND \
+    "procedure"
+
+/** Registers a push endpoint for the requesting user's device. Web Push
+ * requires endpoint, p256dh, and auth. FCM requires token. APNs requires token
+ * and environment. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_REGISTER_PUSH_NSID             \
+    "social.colibri.beta.notification.registerPush"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_REGISTER_PUSH_KIND "procedure"
+
+/** Removes a previously registered push endpoint. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_UNREGISTER_PUSH_NSID           \
+    "social.colibri.beta.notification.unregisterPush"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_UNREGISTER_PUSH_KIND "procedure"
+
+/** Marks every notification raised at or before a point in time seen. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_UPDATE_SEEN_NSID               \
+    "social.colibri.beta.notification.updateSeen"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_UPDATE_SEEN_KIND "procedure"
+
+/** Marks the notifications raised by one message seen. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_UPDATE_SEEN_FOR_MESSAGE_NSID   \
+    "social.colibri.beta.notification.updateSeenForMessage"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_NOTIFICATION_UPDATE_SEEN_FOR_MESSAGE_KIND   \
+    "procedure"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_PERMISSION_ACCOUNT_NSID                     \
+    "social.colibri.beta.permissionAccount"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_PERMISSION_ACCOUNT_KIND "permission-set"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_PERMISSION_BRIDGE_NSID                      \
+    "social.colibri.beta.permissionBridge"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_PERMISSION_BRIDGE_KIND "permission-set"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_PERMISSION_COMMUNITY_NSID                   \
+    "social.colibri.beta.permissionCommunity"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_PERMISSION_COMMUNITY_KIND "permission-set"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_PERMISSION_HOST_NSID                        \
+    "social.colibri.beta.permissionHost"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_PERMISSION_HOST_KIND "permission-set"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_PERMISSION_MESSAGING_NSID                   \
+    "social.colibri.beta.permissionMessaging"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_PERMISSION_MESSAGING_KIND "permission-set"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_PERMISSION_NOTIFICATION_NSID                \
+    "social.colibri.beta.permissionNotification"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_PERMISSION_NOTIFICATION_KIND "permission-set"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_PERMISSION_PUSH_NSID                        \
+    "social.colibri.beta.permissionPush"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_PERMISSION_PUSH_KIND "permission-set"
+
+/** Writes records to the requesting user's repo in a space the AppView hosts
+ * for them. The write is authorized the way the space's authority would
+ * authorize it, stored, and indexed like a synced write. Records keep the URIs
+ * they will have on the user's PDS after a migration. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_APPLY_WRITES_NSID                  \
+    "social.colibri.beta.polyfill.applyWrites"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_APPLY_WRITES_KIND "procedure"
+
+/** Starts moving the requesting user's hosted repos to their PDS. Each repo
+ * enters the migrating state, in which the AppView still accepts its writes.
+ * Calling it again resumes an interrupted migration. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_BEGIN_MIGRATION_NSID               \
+    "social.colibri.beta.polyfill.beginMigration"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_BEGIN_MIGRATION_KIND "procedure"
+
+/** Asks the AppView to verify one repo the client copied to its PDS. The
+ * AppView syncs the repo from the PDS and compares it with its own copy. On a
+ * match the PDS becomes the source of truth. On a mismatch the repo stays
+ * hosted by the AppView, and the client may try again. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_COMPLETE_MIGRATION_NSID            \
+    "social.colibri.beta.polyfill.completeMigration"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_COMPLETE_MIGRATION_KIND "procedure"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_DEFS_NSID                          \
+    "social.colibri.beta.polyfill.defs"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_DEFS_KIND "definition"
+
+/** Returns the bytes of a blob the requesting user stored with the AppView, so
+ * a migration can upload it to their PDS. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_GET_BLOB_NSID                      \
+    "social.colibri.beta.polyfill.getBlob"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_GET_BLOB_KIND "query"
+
+/** Reads one record from the requesting user's repo in a space the AppView
+ * hosts for them. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_GET_RECORD_NSID                    \
+    "social.colibri.beta.polyfill.getRecord"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_GET_RECORD_KIND "query"
+
+/** Reports where the requesting user's space repos live and whether their PDS
+ * can host spaces now. The client routes space reads and writes by the mode,
+ * and starts a migration when the mode is polyfill and the PDS supports spaces.
+ */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_GET_STATUS_NSID                    \
+    "social.colibri.beta.polyfill.getStatus"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_GET_STATUS_KIND "query"
+
+/** Pages through every record in the requesting user's hosted repo in one
+ * space, in record key order per collection, so the client can replay them on
+ * its PDS. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_LIST_FOR_MIGRATION_NSID            \
+    "social.colibri.beta.polyfill.listForMigration"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_LIST_FOR_MIGRATION_KIND "query"
+
+/** Lists records of one collection in the requesting user's repo in a space the
+ * AppView hosts for them, ordered by record key. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_LIST_RECORDS_NSID                  \
+    "social.colibri.beta.polyfill.listRecords"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_LIST_RECORDS_KIND "query"
+
+/** Stores a blob for the requesting user while the AppView hosts their space
+ * repos. A blob nothing references within a day is deleted. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_UPLOAD_BLOB_NSID                   \
+    "social.colibri.beta.polyfill.uploadBlob"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_POLYFILL_UPLOAD_BLOB_KIND "procedure"
+
+/** A reaction to a message in the same channel space. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_REACTION_NSID "social.colibri.beta.reaction"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_REACTION_KIND "record"
+
+/** An annotation over a range of a message's text. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_RICHTEXT_FACET_NSID                         \
+    "social.colibri.beta.richtext.facet"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_RICHTEXT_FACET_KIND "object"
+
+/** A named bundle of permissions assignable to community members. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ROLE_NSID "social.colibri.beta.role"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ROLE_KIND "record"
+
+/** Creates a role in a community. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ROLE_CREATE_NSID                            \
+    "social.colibri.beta.role.create"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ROLE_CREATE_KIND "procedure"
+
+/** Deletes a role. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ROLE_DELETE_NSID                            \
+    "social.colibri.beta.role.delete"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ROLE_DELETE_KIND "procedure"
+
+/** Sets a role's badge to an uploaded image. The bytes are uploaded to the
+ * community's own repo, which is why this goes through the AppView: a space
+ * record must reference a blob living in the repo that holds the record.
+ * Replaces whatever badge was there before. Use social.colibri.beta.role.update
+ * with removeBadge to clear it. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ROLE_PUT_BADGE_IMAGE_NSID                   \
+    "social.colibri.beta.role.putBadgeImage"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ROLE_PUT_BADGE_IMAGE_KIND "procedure"
+
+/** Updates a role's settings. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ROLE_UPDATE_NSID                            \
+    "social.colibri.beta.role.update"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_ROLE_UPDATE_KIND "procedure"
+
+/** Gets information about this AppView. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_SERVER_DESCRIBE_SERVER_NSID                 \
+    "social.colibri.beta.server.describeServer"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_SERVER_DESCRIBE_SERVER_KIND "query"
+
+/** Lists the nodes of this AppView network that currently accept clients.
+ * Clients measure the round trip to each probe URL and connect their event
+ * socket, voice signaling and media requests to the fastest node. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_SERVER_LIST_NODES_NSID                      \
+    "social.colibri.beta.server.listNodes"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_SERVER_LIST_NODES_KIND "query"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_SYNC_DEFS_NSID                              \
+    "social.colibri.beta.sync.defs"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_SYNC_DEFS_KIND "definition"
+
+/** Live updates for one account over a WebSocket. Frames are JSON text, each an
+ * object tagged with $type. The client sends the social.colibri.beta.sync.defs
+ * frames subscribe, unsubscribe, heartbeat, typing, viewChannel, activity,
+ * wroteTo and setPresence. The connection is sent nothing for a community or
+ * channel it did not subscribe to. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_SYNC_SUBSCRIBE_EVENTS_NSID                  \
+    "social.colibri.beta.sync.subscribeEvents"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_SYNC_SUBSCRIBE_EVENTS_KIND "subscription"
+
+/** A thread's configuration, including the link to the channel it belongs to.
+ * Lives at key 'self' in the thread's own space and is written only by the
+ * community. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_NSID "social.colibri.beta.thread"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_KIND "record"
+
+/** Opens a thread beside a text channel. This creates a space for the thread,
+ * then writes the thread's configuration record at key 'self' inside it. The
+ * anchor message is referenced rather than copied, so it stays in its author's
+ * repo in the channel where it was written. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_CREATE_NSID                          \
+    "social.colibri.beta.thread.create"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_CREATE_KIND "procedure"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_DEFS_NSID                            \
+    "social.colibri.beta.thread.defs"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_DEFS_KIND "definition"
+
+/** Deletes a thread's space. Messages members wrote in it stay in their own
+ * repos and become unreadable to everyone but their authors, the same way
+ * deleting a channel works. Messages that were moved into the thread go with
+ * it. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_DELETE_NSID                          \
+    "social.colibri.beta.thread.delete"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_DELETE_KIND "procedure"
+
+/** Marks its author as following the thread it lives in. Presence means
+ * following and deleting it means leaving. The follower writes it into the
+ * thread's own space, so following is visible to everyone who can read the
+ * thread. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_FOLLOW_NSID                          \
+    "social.colibri.beta.thread.follow"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_FOLLOW_KIND "record"
+
+/** Gets one thread, with its anchor message resolved so a client can open it
+ * without having read the channel it belongs to. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_GET_THREAD_NSID                      \
+    "social.colibri.beta.thread.getThread"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_GET_THREAD_KIND "query"
+
+/** Lists who belongs to a thread: the author of the message it was opened from,
+ * everyone who has posted in it, everyone mentioned in it directly or through a
+ * role, and everyone who follows it. Only current members who may read the
+ * thread are listed. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_LIST_MEMBERS_NSID                    \
+    "social.colibri.beta.thread.listMembers"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_LIST_MEMBERS_KIND "query"
+
+/** Lists a community's threads, most recently active first. Threads the
+ * requesting user may not read are absent rather than refused. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_LIST_THREADS_NSID                    \
+    "social.colibri.beta.thread.listThreads"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_LIST_THREADS_KIND "query"
+
+/** Moves messages into another thread or channel. A message lives in its
+ * author's own repo and cannot be rewritten by a moderator, so the move is a
+ * `moved` label written into the source space for each message. The destination
+ * serves each moved message at its own record key, so a selection keeps the
+ * order it was written in and reads among the destination's own messages by
+ * send time. The AppView withholds a moved message from the space it came from.
+ */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_MOVE_MESSAGES_NSID                   \
+    "social.colibri.beta.thread.moveMessages"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_MOVE_MESSAGES_KIND "procedure"
+
+/** Moves a thread to another channel by rewriting the channel its record links
+ * to, and optionally repoints it at another message. Who may read the thread
+ * follows the new channel. Left without an anchor the thread keeps the one it
+ * has, so its marker sits wherever that message now lives. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_REPOINT_NSID                         \
+    "social.colibri.beta.thread.repoint"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_REPOINT_KIND "procedure"
+
+/** Renames, closes, reopens or locks a thread, or changes who may read it. An
+ * absent field leaves the current value unchanged. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_UPDATE_NSID                          \
+    "social.colibri.beta.thread.update"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_THREAD_UPDATE_KIND "procedure"
+
+#define WF_LEX_SOCIAL_COLIBRI_BETA_VOICE_DEFS_NSID                             \
+    "social.colibri.beta.voice.defs"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_VOICE_DEFS_KIND "definition"
+
+/** Acts on someone in a voice channel. An absent field leaves the current value
+ * unchanged. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_VOICE_MODERATE_NSID                         \
+    "social.colibri.beta.voice.moderate"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_VOICE_MODERATE_KIND "procedure"
+
+/** Signaling for voice channels over a WebSocket. Frames are JSON text, each an
+ * object tagged with $type. The client sends the social.colibri.beta.voice.defs
+ * frames join, leave, getRtpCapabilities, createTransport, connectTransport,
+ * produce, closeProducer, consume, resumeConsumer, setConsumerPreference,
+ * setSelfState, setSpeaking, heartbeat, rttReport and moveNow. Media flows over
+ * WebRTC transports negotiated here. */
+#define WF_LEX_SOCIAL_COLIBRI_BETA_VOICE_SUBSCRIBE_SIGNALS_NSID                \
+    "social.colibri.beta.voice.subscribeSignals"
+#define WF_LEX_SOCIAL_COLIBRI_BETA_VOICE_SUBSCRIBE_SIGNALS_KIND "subscription"
+
 #define WF_LEX_SOCIAL_GRAIN_DEFS_NSID "social.grain.defs"
 #define WF_LEX_SOCIAL_GRAIN_DEFS_KIND "definition"
 
@@ -4901,6 +6162,1062 @@ typedef struct wf_lex_site_standard_theme_color_rgb
     wf_lex_site_standard_theme_color_rgb;
 typedef struct wf_lex_site_standard_theme_color_rgba
     wf_lex_site_standard_theme_color_rgba;
+typedef struct wf_lex_social_colibri_beta_actor_appview_main
+    wf_lex_social_colibri_beta_actor_appview_main;
+typedef struct wf_lex_social_colibri_beta_actor_block_main
+    wf_lex_social_colibri_beta_actor_block_main;
+typedef struct wf_lex_social_colibri_beta_actor_client_preferences_main
+    wf_lex_social_colibri_beta_actor_client_preferences_main;
+typedef struct wf_lex_social_colibri_beta_actor_composer_state_main
+    wf_lex_social_colibri_beta_actor_composer_state_main;
+typedef struct wf_lex_social_colibri_beta_actor_defs_activity
+    wf_lex_social_colibri_beta_actor_defs_activity;
+typedef struct wf_lex_social_colibri_beta_actor_defs_block
+    wf_lex_social_colibri_beta_actor_defs_block;
+typedef struct wf_lex_social_colibri_beta_actor_defs_client_preferences
+    wf_lex_social_colibri_beta_actor_defs_client_preferences;
+typedef struct wf_lex_social_colibri_beta_actor_defs_composer_state
+    wf_lex_social_colibri_beta_actor_defs_composer_state;
+typedef struct wf_lex_social_colibri_beta_actor_defs_controls
+    wf_lex_social_colibri_beta_actor_defs_controls;
+typedef struct wf_lex_social_colibri_beta_actor_defs_emoji_use
+    wf_lex_social_colibri_beta_actor_defs_emoji_use;
+typedef struct wf_lex_social_colibri_beta_actor_defs_left_thread
+    wf_lex_social_colibri_beta_actor_defs_left_thread;
+typedef struct wf_lex_social_colibri_beta_actor_defs_mute
+    wf_lex_social_colibri_beta_actor_defs_mute;
+typedef struct wf_lex_social_colibri_beta_actor_defs_mute_subject_union
+    wf_lex_social_colibri_beta_actor_defs_mute_subject_union;
+typedef struct wf_lex_social_colibri_beta_actor_defs_muted_actor
+    wf_lex_social_colibri_beta_actor_defs_muted_actor;
+typedef struct wf_lex_social_colibri_beta_actor_defs_muted_channel
+    wf_lex_social_colibri_beta_actor_defs_muted_channel;
+typedef struct wf_lex_social_colibri_beta_actor_defs_muted_thread
+    wf_lex_social_colibri_beta_actor_defs_muted_thread;
+typedef struct wf_lex_social_colibri_beta_actor_defs_preferences
+    wf_lex_social_colibri_beta_actor_defs_preferences;
+typedef struct wf_lex_social_colibri_beta_actor_defs_presence
+    wf_lex_social_colibri_beta_actor_defs_presence;
+typedef struct wf_lex_social_colibri_beta_actor_defs_profile_view
+    wf_lex_social_colibri_beta_actor_defs_profile_view;
+typedef struct wf_lex_social_colibri_beta_actor_defs_sound_volumes
+    wf_lex_social_colibri_beta_actor_defs_sound_volumes;
+typedef struct wf_lex_social_colibri_beta_actor_defs_space_moderation
+    wf_lex_social_colibri_beta_actor_defs_space_moderation;
+typedef struct wf_lex_social_colibri_beta_actor_defs_space_notification
+    wf_lex_social_colibri_beta_actor_defs_space_notification;
+typedef struct wf_lex_social_colibri_beta_actor_defs_status
+    wf_lex_social_colibri_beta_actor_defs_status;
+typedef struct wf_lex_social_colibri_beta_actor_defs_voice_state
+    wf_lex_social_colibri_beta_actor_defs_voice_state;
+typedef struct wf_lex_social_colibri_beta_actor_defs_voice_view
+    wf_lex_social_colibri_beta_actor_defs_voice_view;
+typedef struct wf_lex_social_colibri_beta_actor_delete_account_main_input
+    wf_lex_social_colibri_beta_actor_delete_account_main_input;
+typedef struct wf_lex_social_colibri_beta_actor_delete_account_main_output
+    wf_lex_social_colibri_beta_actor_delete_account_main_output;
+typedef struct wf_lex_social_colibri_beta_actor_get_deletion_status_main_output
+    wf_lex_social_colibri_beta_actor_get_deletion_status_main_output;
+typedef struct wf_lex_social_colibri_beta_actor_get_preferences_main_output
+    wf_lex_social_colibri_beta_actor_get_preferences_main_output;
+typedef struct wf_lex_social_colibri_beta_actor_get_profile_main_output
+    wf_lex_social_colibri_beta_actor_get_profile_main_output;
+typedef struct wf_lex_social_colibri_beta_actor_get_profile_main_params
+    wf_lex_social_colibri_beta_actor_get_profile_main_params;
+typedef struct wf_lex_social_colibri_beta_actor_grant_space_access_main_input
+    wf_lex_social_colibri_beta_actor_grant_space_access_main_input;
+typedef struct wf_lex_social_colibri_beta_actor_grant_space_access_main_output
+    wf_lex_social_colibri_beta_actor_grant_space_access_main_output;
+typedef struct wf_lex_social_colibri_beta_actor_list_communities_main_output
+    wf_lex_social_colibri_beta_actor_list_communities_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_actor_list_communities_unavailable_community
+        wf_lex_social_colibri_beta_actor_list_communities_unavailable_community;
+typedef struct wf_lex_social_colibri_beta_actor_mute_main
+    wf_lex_social_colibri_beta_actor_mute_main;
+typedef struct wf_lex_social_colibri_beta_actor_mute_main_subject_union
+    wf_lex_social_colibri_beta_actor_mute_main_subject_union;
+typedef struct wf_lex_social_colibri_beta_actor_profile_main
+    wf_lex_social_colibri_beta_actor_profile_main;
+typedef struct wf_lex_social_colibri_beta_actor_profile_theme
+    wf_lex_social_colibri_beta_actor_profile_theme;
+typedef struct wf_lex_social_colibri_beta_actor_profile_theme_gradient
+    wf_lex_social_colibri_beta_actor_profile_theme_gradient;
+typedef struct wf_lex_social_colibri_beta_actor_put_blocks_main_input
+    wf_lex_social_colibri_beta_actor_put_blocks_main_input;
+typedef struct wf_lex_social_colibri_beta_actor_put_blocks_main_output
+    wf_lex_social_colibri_beta_actor_put_blocks_main_output;
+typedef struct wf_lex_social_colibri_beta_actor_put_mutes_main_input
+    wf_lex_social_colibri_beta_actor_put_mutes_main_input;
+typedef struct wf_lex_social_colibri_beta_actor_put_mutes_main_output
+    wf_lex_social_colibri_beta_actor_put_mutes_main_output;
+typedef struct wf_lex_social_colibri_beta_actor_put_settings_main_input
+    wf_lex_social_colibri_beta_actor_put_settings_main_input;
+typedef struct wf_lex_social_colibri_beta_actor_put_settings_main_output
+    wf_lex_social_colibri_beta_actor_put_settings_main_output;
+typedef struct wf_lex_social_colibri_beta_actor_put_space_moderation_main_input
+    wf_lex_social_colibri_beta_actor_put_space_moderation_main_input;
+typedef struct wf_lex_social_colibri_beta_actor_put_space_moderation_main_output
+    wf_lex_social_colibri_beta_actor_put_space_moderation_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_actor_put_space_notification_main_input
+        wf_lex_social_colibri_beta_actor_put_space_notification_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_actor_put_space_notification_main_output
+        wf_lex_social_colibri_beta_actor_put_space_notification_main_output;
+typedef struct wf_lex_social_colibri_beta_actor_remote_space_main
+    wf_lex_social_colibri_beta_actor_remote_space_main;
+typedef struct wf_lex_social_colibri_beta_actor_set_status_main_input
+    wf_lex_social_colibri_beta_actor_set_status_main_input;
+typedef struct wf_lex_social_colibri_beta_actor_set_status_main_output
+    wf_lex_social_colibri_beta_actor_set_status_main_output;
+typedef struct wf_lex_social_colibri_beta_actor_settings_main
+    wf_lex_social_colibri_beta_actor_settings_main;
+typedef struct wf_lex_social_colibri_beta_actor_space_moderation_main
+    wf_lex_social_colibri_beta_actor_space_moderation_main;
+typedef struct wf_lex_social_colibri_beta_actor_space_notification_main
+    wf_lex_social_colibri_beta_actor_space_notification_main;
+typedef struct wf_lex_social_colibri_beta_blob_get_main_params
+    wf_lex_social_colibri_beta_blob_get_main_params;
+typedef struct wf_lex_social_colibri_beta_bridge_add_reaction_main_input
+    wf_lex_social_colibri_beta_bridge_add_reaction_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_add_reaction_main_output
+    wf_lex_social_colibri_beta_bridge_add_reaction_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_create_pairing_main_input
+    wf_lex_social_colibri_beta_bridge_create_pairing_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_create_pairing_main_output
+    wf_lex_social_colibri_beta_bridge_create_pairing_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_create_thread_main_input
+    wf_lex_social_colibri_beta_bridge_create_thread_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_create_thread_main_output
+    wf_lex_social_colibri_beta_bridge_create_thread_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_defs_attribution
+    wf_lex_social_colibri_beta_bridge_defs_attribution;
+typedef struct wf_lex_social_colibri_beta_bridge_defs_backfill
+    wf_lex_social_colibri_beta_bridge_defs_backfill;
+typedef struct wf_lex_social_colibri_beta_bridge_defs_backfill_status
+    wf_lex_social_colibri_beta_bridge_defs_backfill_status;
+typedef struct wf_lex_social_colibri_beta_bridge_defs_bridged_actor
+    wf_lex_social_colibri_beta_bridge_defs_bridged_actor;
+typedef struct wf_lex_social_colibri_beta_bridge_defs_bridged_reactor
+    wf_lex_social_colibri_beta_bridge_defs_bridged_reactor;
+typedef struct wf_lex_social_colibri_beta_bridge_defs_link
+    wf_lex_social_colibri_beta_bridge_defs_link;
+typedef struct wf_lex_social_colibri_beta_bridge_defs_pairing_view
+    wf_lex_social_colibri_beta_bridge_defs_pairing_view;
+typedef struct wf_lex_social_colibri_beta_bridge_defs_registration_view
+    wf_lex_social_colibri_beta_bridge_defs_registration_view;
+typedef struct wf_lex_social_colibri_beta_bridge_defs_remote_author
+    wf_lex_social_colibri_beta_bridge_defs_remote_author;
+typedef struct wf_lex_social_colibri_beta_bridge_defs_remote_room
+    wf_lex_social_colibri_beta_bridge_defs_remote_room;
+typedef struct wf_lex_social_colibri_beta_bridge_delete_message_main_input
+    wf_lex_social_colibri_beta_bridge_delete_message_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_delete_message_main_output
+    wf_lex_social_colibri_beta_bridge_delete_message_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_delete_thread_main_input
+    wf_lex_social_colibri_beta_bridge_delete_thread_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_delete_thread_main_output
+    wf_lex_social_colibri_beta_bridge_delete_thread_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_edit_message_main_input
+    wf_lex_social_colibri_beta_bridge_edit_message_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_edit_message_main_output
+    wf_lex_social_colibri_beta_bridge_edit_message_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_get_configuration_main_output
+    wf_lex_social_colibri_beta_bridge_get_configuration_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_get_configuration_main_params
+    wf_lex_social_colibri_beta_bridge_get_configuration_main_params;
+typedef struct wf_lex_social_colibri_beta_bridge_get_member_main_output
+    wf_lex_social_colibri_beta_bridge_get_member_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_get_member_main_params
+    wf_lex_social_colibri_beta_bridge_get_member_main_params;
+typedef struct wf_lex_social_colibri_beta_bridge_get_member_member_role
+    wf_lex_social_colibri_beta_bridge_get_member_member_role;
+typedef struct wf_lex_social_colibri_beta_bridge_get_pairing_main_output
+    wf_lex_social_colibri_beta_bridge_get_pairing_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_get_pairing_main_params
+    wf_lex_social_colibri_beta_bridge_get_pairing_main_params;
+typedef struct wf_lex_social_colibri_beta_bridge_hide_message_main_input
+    wf_lex_social_colibri_beta_bridge_hide_message_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_hide_message_main_output
+    wf_lex_social_colibri_beta_bridge_hide_message_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_import_messages_import_result
+    wf_lex_social_colibri_beta_bridge_import_messages_import_result;
+typedef struct
+    wf_lex_social_colibri_beta_bridge_import_messages_imported_message
+        wf_lex_social_colibri_beta_bridge_import_messages_imported_message;
+typedef struct wf_lex_social_colibri_beta_bridge_import_messages_main_input
+    wf_lex_social_colibri_beta_bridge_import_messages_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_import_messages_main_output
+    wf_lex_social_colibri_beta_bridge_import_messages_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_install_main_input
+    wf_lex_social_colibri_beta_bridge_install_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_install_main_output
+    wf_lex_social_colibri_beta_bridge_install_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_leave_main_input
+    wf_lex_social_colibri_beta_bridge_leave_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_leave_main_output
+    wf_lex_social_colibri_beta_bridge_leave_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_list_channels_main_output
+    wf_lex_social_colibri_beta_bridge_list_channels_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_list_channels_main_params
+    wf_lex_social_colibri_beta_bridge_list_channels_main_params;
+typedef struct wf_lex_social_colibri_beta_bridge_list_registrations_main_output
+    wf_lex_social_colibri_beta_bridge_list_registrations_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_list_registrations_main_params
+    wf_lex_social_colibri_beta_bridge_list_registrations_main_params;
+typedef struct wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_output
+    wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_params
+    wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_params;
+typedef struct wf_lex_social_colibri_beta_bridge_post_message_main_input
+    wf_lex_social_colibri_beta_bridge_post_message_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_post_message_main_output
+    wf_lex_social_colibri_beta_bridge_post_message_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_input
+    wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_output
+    wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_redeem_pairing_main_input
+    wf_lex_social_colibri_beta_bridge_redeem_pairing_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_redeem_pairing_main_output
+    wf_lex_social_colibri_beta_bridge_redeem_pairing_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_registration_main
+    wf_lex_social_colibri_beta_bridge_registration_main;
+typedef struct wf_lex_social_colibri_beta_bridge_remove_reaction_main_input
+    wf_lex_social_colibri_beta_bridge_remove_reaction_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_remove_reaction_main_output
+    wf_lex_social_colibri_beta_bridge_remove_reaction_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_replace_avatar_main_input
+    wf_lex_social_colibri_beta_bridge_replace_avatar_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_replace_avatar_main_output
+    wf_lex_social_colibri_beta_bridge_replace_avatar_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_report_backfill_main_input
+    wf_lex_social_colibri_beta_bridge_report_backfill_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_report_backfill_main_output
+    wf_lex_social_colibri_beta_bridge_report_backfill_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_revoke_main_input
+    wf_lex_social_colibri_beta_bridge_revoke_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_revoke_main_output
+    wf_lex_social_colibri_beta_bridge_revoke_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_update_main_input
+    wf_lex_social_colibri_beta_bridge_update_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_update_main_output
+    wf_lex_social_colibri_beta_bridge_update_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_update_thread_main_input
+    wf_lex_social_colibri_beta_bridge_update_thread_main_input;
+typedef struct wf_lex_social_colibri_beta_bridge_update_thread_main_output
+    wf_lex_social_colibri_beta_bridge_update_thread_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_upload_blob_main_output
+    wf_lex_social_colibri_beta_bridge_upload_blob_main_output;
+typedef struct wf_lex_social_colibri_beta_bridge_upload_blob_main_params
+    wf_lex_social_colibri_beta_bridge_upload_blob_main_params;
+typedef struct wf_lex_social_colibri_beta_category_create_main_input
+    wf_lex_social_colibri_beta_category_create_main_input;
+typedef struct wf_lex_social_colibri_beta_category_create_main_output
+    wf_lex_social_colibri_beta_category_create_main_output;
+typedef struct wf_lex_social_colibri_beta_category_delete_main_input
+    wf_lex_social_colibri_beta_category_delete_main_input;
+typedef struct wf_lex_social_colibri_beta_category_delete_main_output
+    wf_lex_social_colibri_beta_category_delete_main_output;
+typedef struct wf_lex_social_colibri_beta_category_main
+    wf_lex_social_colibri_beta_category_main;
+typedef struct wf_lex_social_colibri_beta_category_update_main_input
+    wf_lex_social_colibri_beta_category_update_main_input;
+typedef struct wf_lex_social_colibri_beta_category_update_main_output
+    wf_lex_social_colibri_beta_category_update_main_output;
+typedef struct wf_lex_social_colibri_beta_channel_create_main_input
+    wf_lex_social_colibri_beta_channel_create_main_input;
+typedef struct wf_lex_social_colibri_beta_channel_create_main_output
+    wf_lex_social_colibri_beta_channel_create_main_output;
+typedef struct wf_lex_social_colibri_beta_channel_defs_attachment_view
+    wf_lex_social_colibri_beta_channel_defs_attachment_view;
+typedef struct wf_lex_social_colibri_beta_channel_defs_channel_summary
+    wf_lex_social_colibri_beta_channel_defs_channel_summary;
+typedef struct wf_lex_social_colibri_beta_channel_defs_deleted_message_view
+    wf_lex_social_colibri_beta_channel_defs_deleted_message_view;
+typedef struct wf_lex_social_colibri_beta_channel_defs_forward_view
+    wf_lex_social_colibri_beta_channel_defs_forward_view;
+typedef struct wf_lex_social_colibri_beta_channel_defs_message_view
+    wf_lex_social_colibri_beta_channel_defs_message_view;
+typedef struct wf_lex_social_colibri_beta_channel_defs_message_view_parent_union
+    wf_lex_social_colibri_beta_channel_defs_message_view_parent_union;
+typedef struct wf_lex_social_colibri_beta_channel_defs_reaction_view
+    wf_lex_social_colibri_beta_channel_defs_reaction_view;
+typedef struct wf_lex_social_colibri_beta_channel_defs_unread_status
+    wf_lex_social_colibri_beta_channel_defs_unread_status;
+typedef struct wf_lex_social_colibri_beta_channel_delete_main_input
+    wf_lex_social_colibri_beta_channel_delete_main_input;
+typedef struct wf_lex_social_colibri_beta_channel_delete_main_output
+    wf_lex_social_colibri_beta_channel_delete_main_output;
+typedef struct wf_lex_social_colibri_beta_channel_get_channel_main_output
+    wf_lex_social_colibri_beta_channel_get_channel_main_output;
+typedef struct wf_lex_social_colibri_beta_channel_get_channel_main_params
+    wf_lex_social_colibri_beta_channel_get_channel_main_params;
+typedef struct wf_lex_social_colibri_beta_channel_list_messages_main_output
+    wf_lex_social_colibri_beta_channel_list_messages_main_output;
+typedef struct wf_lex_social_colibri_beta_channel_list_messages_main_params
+    wf_lex_social_colibri_beta_channel_list_messages_main_params;
+typedef struct wf_lex_social_colibri_beta_channel_list_reactions_main_output
+    wf_lex_social_colibri_beta_channel_list_reactions_main_output;
+typedef struct wf_lex_social_colibri_beta_channel_list_reactions_main_params
+    wf_lex_social_colibri_beta_channel_list_reactions_main_params;
+typedef struct wf_lex_social_colibri_beta_channel_list_summaries_main_output
+    wf_lex_social_colibri_beta_channel_list_summaries_main_output;
+typedef struct wf_lex_social_colibri_beta_channel_list_summaries_main_params
+    wf_lex_social_colibri_beta_channel_list_summaries_main_params;
+typedef struct wf_lex_social_colibri_beta_channel_list_unread_status_main_output
+    wf_lex_social_colibri_beta_channel_list_unread_status_main_output;
+typedef struct wf_lex_social_colibri_beta_channel_list_unread_status_main_params
+    wf_lex_social_colibri_beta_channel_list_unread_status_main_params;
+typedef struct wf_lex_social_colibri_beta_channel_main
+    wf_lex_social_colibri_beta_channel_main;
+typedef struct wf_lex_social_colibri_beta_channel_put_read_cursors_main_input
+    wf_lex_social_colibri_beta_channel_put_read_cursors_main_input;
+typedef struct wf_lex_social_colibri_beta_channel_put_read_cursors_main_output
+    wf_lex_social_colibri_beta_channel_put_read_cursors_main_output;
+typedef struct wf_lex_social_colibri_beta_channel_read_cursor
+    wf_lex_social_colibri_beta_channel_read_cursor;
+typedef struct wf_lex_social_colibri_beta_channel_read_main
+    wf_lex_social_colibri_beta_channel_read_main;
+typedef struct wf_lex_social_colibri_beta_channel_reorder_main_input
+    wf_lex_social_colibri_beta_channel_reorder_main_input;
+typedef struct wf_lex_social_colibri_beta_channel_reorder_main_output
+    wf_lex_social_colibri_beta_channel_reorder_main_output;
+typedef struct wf_lex_social_colibri_beta_channel_update_main_input
+    wf_lex_social_colibri_beta_channel_update_main_input;
+typedef struct wf_lex_social_colibri_beta_channel_update_main_output
+    wf_lex_social_colibri_beta_channel_update_main_output;
+typedef struct wf_lex_social_colibri_beta_community_adopt_main_input
+    wf_lex_social_colibri_beta_community_adopt_main_input;
+typedef struct wf_lex_social_colibri_beta_community_adopt_main_output
+    wf_lex_social_colibri_beta_community_adopt_main_output;
+typedef struct wf_lex_social_colibri_beta_community_apply_label_main_input
+    wf_lex_social_colibri_beta_community_apply_label_main_input;
+typedef struct wf_lex_social_colibri_beta_community_apply_label_main_output
+    wf_lex_social_colibri_beta_community_apply_label_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_community_approve_application_main_input
+        wf_lex_social_colibri_beta_community_approve_application_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_community_approve_application_main_output
+        wf_lex_social_colibri_beta_community_approve_application_main_output;
+typedef struct wf_lex_social_colibri_beta_community_authorize_host_main_input
+    wf_lex_social_colibri_beta_community_authorize_host_main_input;
+typedef struct wf_lex_social_colibri_beta_community_authorize_host_main_output
+    wf_lex_social_colibri_beta_community_authorize_host_main_output;
+typedef struct wf_lex_social_colibri_beta_community_ban_main_input
+    wf_lex_social_colibri_beta_community_ban_main_input;
+typedef struct wf_lex_social_colibri_beta_community_ban_main_output
+    wf_lex_social_colibri_beta_community_ban_main_output;
+typedef struct wf_lex_social_colibri_beta_community_create_invitation_main_input
+    wf_lex_social_colibri_beta_community_create_invitation_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_community_create_invitation_main_output
+        wf_lex_social_colibri_beta_community_create_invitation_main_output;
+typedef struct wf_lex_social_colibri_beta_community_create_main_input
+    wf_lex_social_colibri_beta_community_create_main_input;
+typedef struct wf_lex_social_colibri_beta_community_create_main_output
+    wf_lex_social_colibri_beta_community_create_main_output;
+typedef struct wf_lex_social_colibri_beta_community_defs_application_view
+    wf_lex_social_colibri_beta_community_defs_application_view;
+typedef struct wf_lex_social_colibri_beta_community_defs_banned_actor_view
+    wf_lex_social_colibri_beta_community_defs_banned_actor_view;
+typedef struct wf_lex_social_colibri_beta_community_defs_category_view
+    wf_lex_social_colibri_beta_community_defs_category_view;
+typedef struct wf_lex_social_colibri_beta_community_defs_channel_view
+    wf_lex_social_colibri_beta_community_defs_channel_view;
+typedef struct wf_lex_social_colibri_beta_community_defs_channel_viewer_state
+    wf_lex_social_colibri_beta_community_defs_channel_viewer_state;
+typedef struct wf_lex_social_colibri_beta_community_defs_community_view
+    wf_lex_social_colibri_beta_community_defs_community_view;
+typedef struct wf_lex_social_colibri_beta_community_defs_invitation_view
+    wf_lex_social_colibri_beta_community_defs_invitation_view;
+typedef struct wf_lex_social_colibri_beta_community_defs_label_view
+    wf_lex_social_colibri_beta_community_defs_label_view;
+typedef struct wf_lex_social_colibri_beta_community_defs_legacy_community_view
+    wf_lex_social_colibri_beta_community_defs_legacy_community_view;
+typedef struct wf_lex_social_colibri_beta_community_defs_legacy_owner
+    wf_lex_social_colibri_beta_community_defs_legacy_owner;
+typedef struct wf_lex_social_colibri_beta_community_defs_member_view
+    wf_lex_social_colibri_beta_community_defs_member_view;
+typedef struct wf_lex_social_colibri_beta_community_defs_migration_info
+    wf_lex_social_colibri_beta_community_defs_migration_info;
+typedef struct wf_lex_social_colibri_beta_community_defs_migration_progress
+    wf_lex_social_colibri_beta_community_defs_migration_progress;
+typedef struct wf_lex_social_colibri_beta_community_defs_moderation_view
+    wf_lex_social_colibri_beta_community_defs_moderation_view;
+typedef struct wf_lex_social_colibri_beta_community_defs_role_emoji_badge
+    wf_lex_social_colibri_beta_community_defs_role_emoji_badge;
+typedef struct wf_lex_social_colibri_beta_community_defs_role_emoji_badge_view
+    wf_lex_social_colibri_beta_community_defs_role_emoji_badge_view;
+typedef struct wf_lex_social_colibri_beta_community_defs_role_icon_badge
+    wf_lex_social_colibri_beta_community_defs_role_icon_badge;
+typedef struct wf_lex_social_colibri_beta_community_defs_role_image_badge_view
+    wf_lex_social_colibri_beta_community_defs_role_image_badge_view;
+typedef struct wf_lex_social_colibri_beta_community_defs_role_view
+    wf_lex_social_colibri_beta_community_defs_role_view;
+typedef struct wf_lex_social_colibri_beta_community_defs_role_view_badge_union
+    wf_lex_social_colibri_beta_community_defs_role_view_badge_union;
+typedef struct wf_lex_social_colibri_beta_community_defs_viewer_state
+    wf_lex_social_colibri_beta_community_defs_viewer_state;
+typedef struct wf_lex_social_colibri_beta_community_delete_image_main_output
+    wf_lex_social_colibri_beta_community_delete_image_main_output;
+typedef struct wf_lex_social_colibri_beta_community_delete_image_main_params
+    wf_lex_social_colibri_beta_community_delete_image_main_params;
+typedef struct wf_lex_social_colibri_beta_community_delete_invitation_main_input
+    wf_lex_social_colibri_beta_community_delete_invitation_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_community_delete_invitation_main_output
+        wf_lex_social_colibri_beta_community_delete_invitation_main_output;
+typedef struct wf_lex_social_colibri_beta_community_delete_main_input
+    wf_lex_social_colibri_beta_community_delete_main_input;
+typedef struct wf_lex_social_colibri_beta_community_delete_main_output
+    wf_lex_social_colibri_beta_community_delete_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_community_dismiss_application_main_input
+        wf_lex_social_colibri_beta_community_dismiss_application_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_community_dismiss_application_main_output
+        wf_lex_social_colibri_beta_community_dismiss_application_main_output;
+typedef struct wf_lex_social_colibri_beta_community_get_community_main_output
+    wf_lex_social_colibri_beta_community_get_community_main_output;
+typedef struct wf_lex_social_colibri_beta_community_get_community_main_params
+    wf_lex_social_colibri_beta_community_get_community_main_params;
+typedef struct
+    wf_lex_social_colibri_beta_community_get_host_authorization_main_output
+        wf_lex_social_colibri_beta_community_get_host_authorization_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_community_get_host_authorization_main_params
+        wf_lex_social_colibri_beta_community_get_host_authorization_main_params;
+typedef struct wf_lex_social_colibri_beta_community_get_hosting_hosting_view
+    wf_lex_social_colibri_beta_community_get_hosting_hosting_view;
+typedef struct wf_lex_social_colibri_beta_community_get_hosting_main_output
+    wf_lex_social_colibri_beta_community_get_hosting_main_output;
+typedef struct wf_lex_social_colibri_beta_community_get_hosting_main_params
+    wf_lex_social_colibri_beta_community_get_hosting_main_params;
+typedef struct wf_lex_social_colibri_beta_community_get_invitation_main_output
+    wf_lex_social_colibri_beta_community_get_invitation_main_output;
+typedef struct wf_lex_social_colibri_beta_community_get_invitation_main_params
+    wf_lex_social_colibri_beta_community_get_invitation_main_params;
+typedef struct wf_lex_social_colibri_beta_community_hand_over_host_main_input
+    wf_lex_social_colibri_beta_community_hand_over_host_main_input;
+typedef struct wf_lex_social_colibri_beta_community_hand_over_host_main_output
+    wf_lex_social_colibri_beta_community_hand_over_host_main_output;
+typedef struct wf_lex_social_colibri_beta_community_host_main
+    wf_lex_social_colibri_beta_community_host_main;
+typedef struct wf_lex_social_colibri_beta_community_join_main_input
+    wf_lex_social_colibri_beta_community_join_main_input;
+typedef struct wf_lex_social_colibri_beta_community_join_main_output
+    wf_lex_social_colibri_beta_community_join_main_output;
+typedef struct wf_lex_social_colibri_beta_community_kick_main_input
+    wf_lex_social_colibri_beta_community_kick_main_input;
+typedef struct wf_lex_social_colibri_beta_community_kick_main_output
+    wf_lex_social_colibri_beta_community_kick_main_output;
+typedef struct wf_lex_social_colibri_beta_community_leave_main_input
+    wf_lex_social_colibri_beta_community_leave_main_input;
+typedef struct wf_lex_social_colibri_beta_community_leave_main_output
+    wf_lex_social_colibri_beta_community_leave_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_community_list_applications_main_output
+        wf_lex_social_colibri_beta_community_list_applications_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_community_list_applications_main_params
+        wf_lex_social_colibri_beta_community_list_applications_main_params;
+typedef struct wf_lex_social_colibri_beta_community_list_bans_main_output
+    wf_lex_social_colibri_beta_community_list_bans_main_output;
+typedef struct wf_lex_social_colibri_beta_community_list_bans_main_params
+    wf_lex_social_colibri_beta_community_list_bans_main_params;
+typedef struct wf_lex_social_colibri_beta_community_list_categories_main_output
+    wf_lex_social_colibri_beta_community_list_categories_main_output;
+typedef struct wf_lex_social_colibri_beta_community_list_categories_main_params
+    wf_lex_social_colibri_beta_community_list_categories_main_params;
+typedef struct wf_lex_social_colibri_beta_community_list_channels_main_output
+    wf_lex_social_colibri_beta_community_list_channels_main_output;
+typedef struct wf_lex_social_colibri_beta_community_list_channels_main_params
+    wf_lex_social_colibri_beta_community_list_channels_main_params;
+typedef struct wf_lex_social_colibri_beta_community_list_invitations_main_output
+    wf_lex_social_colibri_beta_community_list_invitations_main_output;
+typedef struct wf_lex_social_colibri_beta_community_list_invitations_main_params
+    wf_lex_social_colibri_beta_community_list_invitations_main_params;
+typedef struct wf_lex_social_colibri_beta_community_list_members_main_output
+    wf_lex_social_colibri_beta_community_list_members_main_output;
+typedef struct wf_lex_social_colibri_beta_community_list_members_main_params
+    wf_lex_social_colibri_beta_community_list_members_main_params;
+typedef struct wf_lex_social_colibri_beta_community_list_migratable_main_output
+    wf_lex_social_colibri_beta_community_list_migratable_main_output;
+typedef struct wf_lex_social_colibri_beta_community_list_migratable_main_params
+    wf_lex_social_colibri_beta_community_list_migratable_main_params;
+typedef struct
+    wf_lex_social_colibri_beta_community_list_moderation_log_main_output
+        wf_lex_social_colibri_beta_community_list_moderation_log_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_community_list_moderation_log_main_params
+        wf_lex_social_colibri_beta_community_list_moderation_log_main_params;
+typedef struct wf_lex_social_colibri_beta_community_list_roles_main_output
+    wf_lex_social_colibri_beta_community_list_roles_main_output;
+typedef struct wf_lex_social_colibri_beta_community_list_roles_main_params
+    wf_lex_social_colibri_beta_community_list_roles_main_params;
+typedef struct wf_lex_social_colibri_beta_community_main
+    wf_lex_social_colibri_beta_community_main;
+typedef struct wf_lex_social_colibri_beta_community_migrate_main_input
+    wf_lex_social_colibri_beta_community_migrate_main_input;
+typedef struct wf_lex_social_colibri_beta_community_migrate_main_output
+    wf_lex_social_colibri_beta_community_migrate_main_output;
+typedef struct wf_lex_social_colibri_beta_community_negate_label_main_input
+    wf_lex_social_colibri_beta_community_negate_label_main_input;
+typedef struct wf_lex_social_colibri_beta_community_negate_label_main_output
+    wf_lex_social_colibri_beta_community_negate_label_main_output;
+typedef struct wf_lex_social_colibri_beta_community_put_image_main_output
+    wf_lex_social_colibri_beta_community_put_image_main_output;
+typedef struct wf_lex_social_colibri_beta_community_put_image_main_params
+    wf_lex_social_colibri_beta_community_put_image_main_params;
+typedef struct
+    wf_lex_social_colibri_beta_community_register_credentials_main_input
+        wf_lex_social_colibri_beta_community_register_credentials_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_community_register_credentials_main_output
+        wf_lex_social_colibri_beta_community_register_credentials_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_community_reorder_categories_main_input
+        wf_lex_social_colibri_beta_community_reorder_categories_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_community_reorder_categories_main_output
+        wf_lex_social_colibri_beta_community_reorder_categories_main_output;
+typedef struct wf_lex_social_colibri_beta_community_set_member_roles_main_input
+    wf_lex_social_colibri_beta_community_set_member_roles_main_input;
+typedef struct wf_lex_social_colibri_beta_community_set_member_roles_main_output
+    wf_lex_social_colibri_beta_community_set_member_roles_main_output;
+typedef struct wf_lex_social_colibri_beta_community_settings_main
+    wf_lex_social_colibri_beta_community_settings_main;
+typedef struct
+    wf_lex_social_colibri_beta_community_transfer_ownership_main_input
+        wf_lex_social_colibri_beta_community_transfer_ownership_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_community_transfer_ownership_main_output
+        wf_lex_social_colibri_beta_community_transfer_ownership_main_output;
+typedef struct wf_lex_social_colibri_beta_community_unban_main_input
+    wf_lex_social_colibri_beta_community_unban_main_input;
+typedef struct wf_lex_social_colibri_beta_community_unban_main_output
+    wf_lex_social_colibri_beta_community_unban_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_community_undismiss_application_main_input
+        wf_lex_social_colibri_beta_community_undismiss_application_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_community_undismiss_application_main_output
+        wf_lex_social_colibri_beta_community_undismiss_application_main_output;
+typedef struct wf_lex_social_colibri_beta_community_update_main_input
+    wf_lex_social_colibri_beta_community_update_main_input;
+typedef struct wf_lex_social_colibri_beta_community_update_main_output
+    wf_lex_social_colibri_beta_community_update_main_output;
+typedef struct wf_lex_social_colibri_beta_defs_permission_override
+    wf_lex_social_colibri_beta_defs_permission_override;
+typedef struct wf_lex_social_colibri_beta_defs_record_ref
+    wf_lex_social_colibri_beta_defs_record_ref;
+typedef struct wf_lex_social_colibri_beta_defs_space_record_ref
+    wf_lex_social_colibri_beta_defs_space_record_ref;
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_author
+    wf_lex_social_colibri_beta_embed_defs_embed_author;
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_image
+    wf_lex_social_colibri_beta_embed_defs_embed_image;
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_media
+    wf_lex_social_colibri_beta_embed_defs_embed_media;
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_post
+    wf_lex_social_colibri_beta_embed_defs_embed_post;
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_provider
+    wf_lex_social_colibri_beta_embed_defs_embed_provider;
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_quote
+    wf_lex_social_colibri_beta_embed_defs_embed_quote;
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_stats
+    wf_lex_social_colibri_beta_embed_defs_embed_stats;
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_video
+    wf_lex_social_colibri_beta_embed_defs_embed_video;
+typedef struct wf_lex_social_colibri_beta_embed_defs_gif_category
+    wf_lex_social_colibri_beta_embed_defs_gif_category;
+typedef struct wf_lex_social_colibri_beta_embed_defs_gif_view
+    wf_lex_social_colibri_beta_embed_defs_gif_view;
+typedef struct wf_lex_social_colibri_beta_embed_defs_link_embed
+    wf_lex_social_colibri_beta_embed_defs_link_embed;
+typedef struct wf_lex_social_colibri_beta_embed_defs_rich_block
+    wf_lex_social_colibri_beta_embed_defs_rich_block;
+typedef struct wf_lex_social_colibri_beta_embed_defs_rich_span
+    wf_lex_social_colibri_beta_embed_defs_rich_span;
+typedef struct wf_lex_social_colibri_beta_embed_get_image_main_params
+    wf_lex_social_colibri_beta_embed_get_image_main_params;
+typedef struct wf_lex_social_colibri_beta_embed_get_metadata_main_output
+    wf_lex_social_colibri_beta_embed_get_metadata_main_output;
+typedef struct wf_lex_social_colibri_beta_embed_get_metadata_main_params
+    wf_lex_social_colibri_beta_embed_get_metadata_main_params;
+typedef struct wf_lex_social_colibri_beta_embed_get_video_main_params
+    wf_lex_social_colibri_beta_embed_get_video_main_params;
+typedef struct wf_lex_social_colibri_beta_embed_gif_categories_main_output
+    wf_lex_social_colibri_beta_embed_gif_categories_main_output;
+typedef struct wf_lex_social_colibri_beta_embed_search_gifs_main_output
+    wf_lex_social_colibri_beta_embed_search_gifs_main_output;
+typedef struct wf_lex_social_colibri_beta_embed_search_gifs_main_params
+    wf_lex_social_colibri_beta_embed_search_gifs_main_params;
+typedef struct wf_lex_social_colibri_beta_embed_trending_gifs_main_output
+    wf_lex_social_colibri_beta_embed_trending_gifs_main_output;
+typedef struct wf_lex_social_colibri_beta_embed_trending_gifs_main_params
+    wf_lex_social_colibri_beta_embed_trending_gifs_main_params;
+typedef struct wf_lex_social_colibri_beta_emoji_create_pack_main_input
+    wf_lex_social_colibri_beta_emoji_create_pack_main_input;
+typedef struct wf_lex_social_colibri_beta_emoji_create_pack_main_output
+    wf_lex_social_colibri_beta_emoji_create_pack_main_output;
+typedef struct wf_lex_social_colibri_beta_emoji_defs_catalog_view
+    wf_lex_social_colibri_beta_emoji_defs_catalog_view;
+typedef struct wf_lex_social_colibri_beta_emoji_defs_emoji_image
+    wf_lex_social_colibri_beta_emoji_defs_emoji_image;
+typedef struct wf_lex_social_colibri_beta_emoji_defs_emoji_owner
+    wf_lex_social_colibri_beta_emoji_defs_emoji_owner;
+typedef struct wf_lex_social_colibri_beta_emoji_defs_emoji_view
+    wf_lex_social_colibri_beta_emoji_defs_emoji_view;
+typedef struct wf_lex_social_colibri_beta_emoji_defs_follow_view
+    wf_lex_social_colibri_beta_emoji_defs_follow_view;
+typedef struct wf_lex_social_colibri_beta_emoji_defs_library_view
+    wf_lex_social_colibri_beta_emoji_defs_library_view;
+typedef struct wf_lex_social_colibri_beta_emoji_defs_pack_view
+    wf_lex_social_colibri_beta_emoji_defs_pack_view;
+typedef struct wf_lex_social_colibri_beta_emoji_delete_main_input
+    wf_lex_social_colibri_beta_emoji_delete_main_input;
+typedef struct wf_lex_social_colibri_beta_emoji_delete_main_output
+    wf_lex_social_colibri_beta_emoji_delete_main_output;
+typedef struct wf_lex_social_colibri_beta_emoji_delete_pack_main_input
+    wf_lex_social_colibri_beta_emoji_delete_pack_main_input;
+typedef struct wf_lex_social_colibri_beta_emoji_delete_pack_main_output
+    wf_lex_social_colibri_beta_emoji_delete_pack_main_output;
+typedef struct wf_lex_social_colibri_beta_emoji_follow_main
+    wf_lex_social_colibri_beta_emoji_follow_main;
+typedef struct wf_lex_social_colibri_beta_emoji_get_catalog_main_output
+    wf_lex_social_colibri_beta_emoji_get_catalog_main_output;
+typedef struct wf_lex_social_colibri_beta_emoji_get_catalog_main_params
+    wf_lex_social_colibri_beta_emoji_get_catalog_main_params;
+typedef struct wf_lex_social_colibri_beta_emoji_get_emojis_main_output
+    wf_lex_social_colibri_beta_emoji_get_emojis_main_output;
+typedef struct wf_lex_social_colibri_beta_emoji_get_emojis_main_params
+    wf_lex_social_colibri_beta_emoji_get_emojis_main_params;
+typedef struct wf_lex_social_colibri_beta_emoji_get_library_main_output
+    wf_lex_social_colibri_beta_emoji_get_library_main_output;
+typedef struct wf_lex_social_colibri_beta_emoji_put_follow_main_input
+    wf_lex_social_colibri_beta_emoji_put_follow_main_input;
+typedef struct wf_lex_social_colibri_beta_emoji_put_follow_main_output
+    wf_lex_social_colibri_beta_emoji_put_follow_main_output;
+typedef struct wf_lex_social_colibri_beta_emoji_rename_main_input
+    wf_lex_social_colibri_beta_emoji_rename_main_input;
+typedef struct wf_lex_social_colibri_beta_emoji_rename_main_output
+    wf_lex_social_colibri_beta_emoji_rename_main_output;
+typedef struct wf_lex_social_colibri_beta_emoji_update_pack_main_input
+    wf_lex_social_colibri_beta_emoji_update_pack_main_input;
+typedef struct wf_lex_social_colibri_beta_emoji_update_pack_main_output
+    wf_lex_social_colibri_beta_emoji_update_pack_main_output;
+typedef struct wf_lex_social_colibri_beta_emoji_upload_main_output
+    wf_lex_social_colibri_beta_emoji_upload_main_output;
+typedef struct wf_lex_social_colibri_beta_emoji_upload_main_params
+    wf_lex_social_colibri_beta_emoji_upload_main_params;
+typedef struct
+    wf_lex_social_colibri_beta_federation_deliver_notification_main_input
+        wf_lex_social_colibri_beta_federation_deliver_notification_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_federation_deliver_notification_main_output
+        wf_lex_social_colibri_beta_federation_deliver_notification_main_output;
+typedef struct wf_lex_social_colibri_beta_federation_deliver_read_main_input
+    wf_lex_social_colibri_beta_federation_deliver_read_main_input;
+typedef struct wf_lex_social_colibri_beta_federation_deliver_read_main_output
+    wf_lex_social_colibri_beta_federation_deliver_read_main_output;
+typedef struct wf_lex_social_colibri_beta_federation_retract_main_input
+    wf_lex_social_colibri_beta_federation_retract_main_input;
+typedef struct wf_lex_social_colibri_beta_federation_retract_main_output
+    wf_lex_social_colibri_beta_federation_retract_main_output;
+typedef struct wf_lex_social_colibri_beta_label_main
+    wf_lex_social_colibri_beta_label_main;
+typedef struct wf_lex_social_colibri_beta_label_subject
+    wf_lex_social_colibri_beta_label_subject;
+typedef struct wf_lex_social_colibri_beta_member_main
+    wf_lex_social_colibri_beta_member_main;
+typedef struct wf_lex_social_colibri_beta_message_attachment
+    wf_lex_social_colibri_beta_message_attachment;
+typedef struct wf_lex_social_colibri_beta_message_forward
+    wf_lex_social_colibri_beta_message_forward;
+typedef struct wf_lex_social_colibri_beta_message_main
+    wf_lex_social_colibri_beta_message_main;
+typedef struct wf_lex_social_colibri_beta_moderation_main
+    wf_lex_social_colibri_beta_moderation_main;
+typedef struct wf_lex_social_colibri_beta_notification_clear_main_input
+    wf_lex_social_colibri_beta_notification_clear_main_input;
+typedef struct wf_lex_social_colibri_beta_notification_clear_main_output
+    wf_lex_social_colibri_beta_notification_clear_main_output;
+typedef struct wf_lex_social_colibri_beta_notification_defs_notification_view
+    wf_lex_social_colibri_beta_notification_defs_notification_view;
+typedef struct
+    wf_lex_social_colibri_beta_notification_get_unread_count_main_output
+        wf_lex_social_colibri_beta_notification_get_unread_count_main_output;
+typedef struct wf_lex_social_colibri_beta_notification_get_unseen_main_output
+    wf_lex_social_colibri_beta_notification_get_unseen_main_output;
+typedef struct wf_lex_social_colibri_beta_notification_get_unseen_main_params
+    wf_lex_social_colibri_beta_notification_get_unseen_main_params;
+typedef struct
+    wf_lex_social_colibri_beta_notification_list_notifications_main_output
+        wf_lex_social_colibri_beta_notification_list_notifications_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_notification_list_notifications_main_params
+        wf_lex_social_colibri_beta_notification_list_notifications_main_params;
+typedef struct
+    wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_input
+        wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_output
+        wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_output;
+typedef struct wf_lex_social_colibri_beta_notification_register_push_main_input
+    wf_lex_social_colibri_beta_notification_register_push_main_input;
+typedef struct wf_lex_social_colibri_beta_notification_register_push_main_output
+    wf_lex_social_colibri_beta_notification_register_push_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_notification_unregister_push_main_input
+        wf_lex_social_colibri_beta_notification_unregister_push_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_notification_unregister_push_main_output
+        wf_lex_social_colibri_beta_notification_unregister_push_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_notification_update_seen_for_message_main_input
+        wf_lex_social_colibri_beta_notification_update_seen_for_message_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_notification_update_seen_for_message_main_output
+        wf_lex_social_colibri_beta_notification_update_seen_for_message_main_output;
+typedef struct wf_lex_social_colibri_beta_notification_update_seen_main_input
+    wf_lex_social_colibri_beta_notification_update_seen_main_input;
+typedef struct wf_lex_social_colibri_beta_notification_update_seen_main_output
+    wf_lex_social_colibri_beta_notification_update_seen_main_output;
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_create
+    wf_lex_social_colibri_beta_polyfill_apply_writes_create;
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_create_result
+    wf_lex_social_colibri_beta_polyfill_apply_writes_create_result;
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_delete
+    wf_lex_social_colibri_beta_polyfill_apply_writes_delete;
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_delete_result
+    wf_lex_social_colibri_beta_polyfill_apply_writes_delete_result;
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_main_input
+    wf_lex_social_colibri_beta_polyfill_apply_writes_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_polyfill_apply_writes_main_input_writes_item_union
+        wf_lex_social_colibri_beta_polyfill_apply_writes_main_input_writes_item_union;
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_main_output
+    wf_lex_social_colibri_beta_polyfill_apply_writes_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_polyfill_apply_writes_main_output_results_item_union
+        wf_lex_social_colibri_beta_polyfill_apply_writes_main_output_results_item_union;
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_update
+    wf_lex_social_colibri_beta_polyfill_apply_writes_update;
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_update_result
+    wf_lex_social_colibri_beta_polyfill_apply_writes_update_result;
+typedef struct wf_lex_social_colibri_beta_polyfill_begin_migration_main_input
+    wf_lex_social_colibri_beta_polyfill_begin_migration_main_input;
+typedef struct wf_lex_social_colibri_beta_polyfill_begin_migration_main_output
+    wf_lex_social_colibri_beta_polyfill_begin_migration_main_output;
+typedef struct wf_lex_social_colibri_beta_polyfill_complete_migration_main_input
+    wf_lex_social_colibri_beta_polyfill_complete_migration_main_input;
+typedef struct
+    wf_lex_social_colibri_beta_polyfill_complete_migration_main_output
+        wf_lex_social_colibri_beta_polyfill_complete_migration_main_output;
+typedef struct wf_lex_social_colibri_beta_polyfill_defs_migration_progress
+    wf_lex_social_colibri_beta_polyfill_defs_migration_progress;
+typedef struct wf_lex_social_colibri_beta_polyfill_defs_migration_record
+    wf_lex_social_colibri_beta_polyfill_defs_migration_record;
+typedef struct wf_lex_social_colibri_beta_polyfill_defs_record_view
+    wf_lex_social_colibri_beta_polyfill_defs_record_view;
+typedef struct wf_lex_social_colibri_beta_polyfill_get_blob_main_params
+    wf_lex_social_colibri_beta_polyfill_get_blob_main_params;
+typedef struct wf_lex_social_colibri_beta_polyfill_get_record_main_params
+    wf_lex_social_colibri_beta_polyfill_get_record_main_params;
+typedef struct wf_lex_social_colibri_beta_polyfill_get_status_main_output
+    wf_lex_social_colibri_beta_polyfill_get_status_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_polyfill_list_for_migration_main_output
+        wf_lex_social_colibri_beta_polyfill_list_for_migration_main_output;
+typedef struct
+    wf_lex_social_colibri_beta_polyfill_list_for_migration_main_params
+        wf_lex_social_colibri_beta_polyfill_list_for_migration_main_params;
+typedef struct wf_lex_social_colibri_beta_polyfill_list_records_main_output
+    wf_lex_social_colibri_beta_polyfill_list_records_main_output;
+typedef struct wf_lex_social_colibri_beta_polyfill_list_records_main_params
+    wf_lex_social_colibri_beta_polyfill_list_records_main_params;
+typedef struct wf_lex_social_colibri_beta_polyfill_upload_blob_main_output
+    wf_lex_social_colibri_beta_polyfill_upload_blob_main_output;
+typedef struct wf_lex_social_colibri_beta_polyfill_upload_blob_main_params
+    wf_lex_social_colibri_beta_polyfill_upload_blob_main_params;
+typedef struct wf_lex_social_colibri_beta_reaction_main
+    wf_lex_social_colibri_beta_reaction_main;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_bold
+    wf_lex_social_colibri_beta_richtext_facet_bold;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_bridged_mention
+    wf_lex_social_colibri_beta_richtext_facet_bridged_mention;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_byte_slice
+    wf_lex_social_colibri_beta_richtext_facet_byte_slice;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_channel
+    wf_lex_social_colibri_beta_richtext_facet_channel;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_code
+    wf_lex_social_colibri_beta_richtext_facet_code;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_codeblock
+    wf_lex_social_colibri_beta_richtext_facet_codeblock;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_custom_emoji
+    wf_lex_social_colibri_beta_richtext_facet_custom_emoji;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_heading
+    wf_lex_social_colibri_beta_richtext_facet_heading;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_italic
+    wf_lex_social_colibri_beta_richtext_facet_italic;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_link
+    wf_lex_social_colibri_beta_richtext_facet_link;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_list
+    wf_lex_social_colibri_beta_richtext_facet_list;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_main
+    wf_lex_social_colibri_beta_richtext_facet_main;
+typedef struct
+    wf_lex_social_colibri_beta_richtext_facet_main_features_item_union
+        wf_lex_social_colibri_beta_richtext_facet_main_features_item_union;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_mention
+    wf_lex_social_colibri_beta_richtext_facet_mention;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_quote
+    wf_lex_social_colibri_beta_richtext_facet_quote;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_role
+    wf_lex_social_colibri_beta_richtext_facet_role;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_spoiler
+    wf_lex_social_colibri_beta_richtext_facet_spoiler;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_strikethrough
+    wf_lex_social_colibri_beta_richtext_facet_strikethrough;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_subtext
+    wf_lex_social_colibri_beta_richtext_facet_subtext;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_time
+    wf_lex_social_colibri_beta_richtext_facet_time;
+typedef struct wf_lex_social_colibri_beta_richtext_facet_underline
+    wf_lex_social_colibri_beta_richtext_facet_underline;
+typedef struct wf_lex_social_colibri_beta_role_channel_override
+    wf_lex_social_colibri_beta_role_channel_override;
+typedef struct wf_lex_social_colibri_beta_role_create_main_input
+    wf_lex_social_colibri_beta_role_create_main_input;
+typedef struct wf_lex_social_colibri_beta_role_create_main_output
+    wf_lex_social_colibri_beta_role_create_main_output;
+typedef struct wf_lex_social_colibri_beta_role_delete_main_input
+    wf_lex_social_colibri_beta_role_delete_main_input;
+typedef struct wf_lex_social_colibri_beta_role_delete_main_output
+    wf_lex_social_colibri_beta_role_delete_main_output;
+typedef struct wf_lex_social_colibri_beta_role_emoji_badge
+    wf_lex_social_colibri_beta_role_emoji_badge;
+typedef struct wf_lex_social_colibri_beta_role_icon_badge
+    wf_lex_social_colibri_beta_role_icon_badge;
+typedef struct wf_lex_social_colibri_beta_role_image_badge
+    wf_lex_social_colibri_beta_role_image_badge;
+typedef struct wf_lex_social_colibri_beta_role_main
+    wf_lex_social_colibri_beta_role_main;
+typedef struct wf_lex_social_colibri_beta_role_main_badge_union
+    wf_lex_social_colibri_beta_role_main_badge_union;
+typedef struct wf_lex_social_colibri_beta_role_put_badge_image_main_output
+    wf_lex_social_colibri_beta_role_put_badge_image_main_output;
+typedef struct wf_lex_social_colibri_beta_role_put_badge_image_main_params
+    wf_lex_social_colibri_beta_role_put_badge_image_main_params;
+typedef struct wf_lex_social_colibri_beta_role_update_main_input
+    wf_lex_social_colibri_beta_role_update_main_input;
+typedef struct wf_lex_social_colibri_beta_role_update_main_output
+    wf_lex_social_colibri_beta_role_update_main_output;
+typedef struct wf_lex_social_colibri_beta_server_describe_server_main_output
+    wf_lex_social_colibri_beta_server_describe_server_main_output;
+typedef struct wf_lex_social_colibri_beta_server_list_nodes_main_output
+    wf_lex_social_colibri_beta_server_list_nodes_main_output;
+typedef struct wf_lex_social_colibri_beta_server_list_nodes_node_view
+    wf_lex_social_colibri_beta_server_list_nodes_node_view;
+typedef struct wf_lex_social_colibri_beta_sync_defs_ack
+    wf_lex_social_colibri_beta_sync_defs_ack;
+typedef struct wf_lex_social_colibri_beta_sync_defs_activity
+    wf_lex_social_colibri_beta_sync_defs_activity;
+typedef struct wf_lex_social_colibri_beta_sync_defs_application_event
+    wf_lex_social_colibri_beta_sync_defs_application_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_bridge_event
+    wf_lex_social_colibri_beta_sync_defs_bridge_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_bridge_update_event
+    wf_lex_social_colibri_beta_sync_defs_bridge_update_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_category_event
+    wf_lex_social_colibri_beta_sync_defs_category_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_channel_event
+    wf_lex_social_colibri_beta_sync_defs_channel_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_community_event
+    wf_lex_social_colibri_beta_sync_defs_community_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_community_progress_event
+    wf_lex_social_colibri_beta_sync_defs_community_progress_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_drain_notice
+    wf_lex_social_colibri_beta_sync_defs_drain_notice;
+typedef struct wf_lex_social_colibri_beta_sync_defs_emoji_event
+    wf_lex_social_colibri_beta_sync_defs_emoji_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_emoji_library_event
+    wf_lex_social_colibri_beta_sync_defs_emoji_library_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_error
+    wf_lex_social_colibri_beta_sync_defs_error;
+typedef struct wf_lex_social_colibri_beta_sync_defs_heartbeat
+    wf_lex_social_colibri_beta_sync_defs_heartbeat;
+typedef struct wf_lex_social_colibri_beta_sync_defs_invitation_event
+    wf_lex_social_colibri_beta_sync_defs_invitation_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_label_event
+    wf_lex_social_colibri_beta_sync_defs_label_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_member_event
+    wf_lex_social_colibri_beta_sync_defs_member_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_message_event
+    wf_lex_social_colibri_beta_sync_defs_message_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_moderation_event
+    wf_lex_social_colibri_beta_sync_defs_moderation_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_notification_event
+    wf_lex_social_colibri_beta_sync_defs_notification_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_preferences_event
+    wf_lex_social_colibri_beta_sync_defs_preferences_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_presence_event
+    wf_lex_social_colibri_beta_sync_defs_presence_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_reaction_event
+    wf_lex_social_colibri_beta_sync_defs_reaction_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_read_cursor_event
+    wf_lex_social_colibri_beta_sync_defs_read_cursor_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_role_event
+    wf_lex_social_colibri_beta_sync_defs_role_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_seen_event
+    wf_lex_social_colibri_beta_sync_defs_seen_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_set_presence
+    wf_lex_social_colibri_beta_sync_defs_set_presence;
+typedef struct wf_lex_social_colibri_beta_sync_defs_subscribe
+    wf_lex_social_colibri_beta_sync_defs_subscribe;
+typedef struct wf_lex_social_colibri_beta_sync_defs_subscribed
+    wf_lex_social_colibri_beta_sync_defs_subscribed;
+typedef struct wf_lex_social_colibri_beta_sync_defs_thread_event
+    wf_lex_social_colibri_beta_sync_defs_thread_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_typing
+    wf_lex_social_colibri_beta_sync_defs_typing;
+typedef struct wf_lex_social_colibri_beta_sync_defs_typing_event
+    wf_lex_social_colibri_beta_sync_defs_typing_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_unsubscribe
+    wf_lex_social_colibri_beta_sync_defs_unsubscribe;
+typedef struct wf_lex_social_colibri_beta_sync_defs_view_channel
+    wf_lex_social_colibri_beta_sync_defs_view_channel;
+typedef struct wf_lex_social_colibri_beta_sync_defs_voice_event
+    wf_lex_social_colibri_beta_sync_defs_voice_event;
+typedef struct wf_lex_social_colibri_beta_sync_defs_voice_self_state
+    wf_lex_social_colibri_beta_sync_defs_voice_self_state;
+typedef struct wf_lex_social_colibri_beta_sync_defs_write_state
+    wf_lex_social_colibri_beta_sync_defs_write_state;
+typedef struct wf_lex_social_colibri_beta_sync_defs_wrote_to
+    wf_lex_social_colibri_beta_sync_defs_wrote_to;
+typedef struct wf_lex_social_colibri_beta_thread_create_main_input
+    wf_lex_social_colibri_beta_thread_create_main_input;
+typedef struct wf_lex_social_colibri_beta_thread_create_main_output
+    wf_lex_social_colibri_beta_thread_create_main_output;
+typedef struct wf_lex_social_colibri_beta_thread_defs_thread_view
+    wf_lex_social_colibri_beta_thread_defs_thread_view;
+typedef struct
+    wf_lex_social_colibri_beta_thread_defs_thread_view_anchor_message_union
+        wf_lex_social_colibri_beta_thread_defs_thread_view_anchor_message_union;
+typedef struct wf_lex_social_colibri_beta_thread_defs_thread_viewer_state
+    wf_lex_social_colibri_beta_thread_defs_thread_viewer_state;
+typedef struct wf_lex_social_colibri_beta_thread_delete_main_input
+    wf_lex_social_colibri_beta_thread_delete_main_input;
+typedef struct wf_lex_social_colibri_beta_thread_delete_main_output
+    wf_lex_social_colibri_beta_thread_delete_main_output;
+typedef struct wf_lex_social_colibri_beta_thread_follow_main
+    wf_lex_social_colibri_beta_thread_follow_main;
+typedef struct wf_lex_social_colibri_beta_thread_get_thread_main_output
+    wf_lex_social_colibri_beta_thread_get_thread_main_output;
+typedef struct wf_lex_social_colibri_beta_thread_get_thread_main_params
+    wf_lex_social_colibri_beta_thread_get_thread_main_params;
+typedef struct wf_lex_social_colibri_beta_thread_list_members_main_output
+    wf_lex_social_colibri_beta_thread_list_members_main_output;
+typedef struct wf_lex_social_colibri_beta_thread_list_members_main_params
+    wf_lex_social_colibri_beta_thread_list_members_main_params;
+typedef struct wf_lex_social_colibri_beta_thread_list_threads_main_output
+    wf_lex_social_colibri_beta_thread_list_threads_main_output;
+typedef struct wf_lex_social_colibri_beta_thread_list_threads_main_params
+    wf_lex_social_colibri_beta_thread_list_threads_main_params;
+typedef struct wf_lex_social_colibri_beta_thread_main
+    wf_lex_social_colibri_beta_thread_main;
+typedef struct wf_lex_social_colibri_beta_thread_move_messages_main_input
+    wf_lex_social_colibri_beta_thread_move_messages_main_input;
+typedef struct wf_lex_social_colibri_beta_thread_move_messages_main_output
+    wf_lex_social_colibri_beta_thread_move_messages_main_output;
+typedef struct wf_lex_social_colibri_beta_thread_repoint_main_input
+    wf_lex_social_colibri_beta_thread_repoint_main_input;
+typedef struct wf_lex_social_colibri_beta_thread_repoint_main_output
+    wf_lex_social_colibri_beta_thread_repoint_main_output;
+typedef struct wf_lex_social_colibri_beta_thread_update_main_input
+    wf_lex_social_colibri_beta_thread_update_main_input;
+typedef struct wf_lex_social_colibri_beta_thread_update_main_output
+    wf_lex_social_colibri_beta_thread_update_main_output;
+typedef struct wf_lex_social_colibri_beta_voice_defs_ack
+    wf_lex_social_colibri_beta_voice_defs_ack;
+typedef struct wf_lex_social_colibri_beta_voice_defs_call_elsewhere
+    wf_lex_social_colibri_beta_voice_defs_call_elsewhere;
+typedef struct wf_lex_social_colibri_beta_voice_defs_close_producer
+    wf_lex_social_colibri_beta_voice_defs_close_producer;
+typedef struct wf_lex_social_colibri_beta_voice_defs_codec_unsupported
+    wf_lex_social_colibri_beta_voice_defs_codec_unsupported;
+typedef struct wf_lex_social_colibri_beta_voice_defs_connect_transport
+    wf_lex_social_colibri_beta_voice_defs_connect_transport;
+typedef struct wf_lex_social_colibri_beta_voice_defs_consume
+    wf_lex_social_colibri_beta_voice_defs_consume;
+typedef struct wf_lex_social_colibri_beta_voice_defs_consumer_options
+    wf_lex_social_colibri_beta_voice_defs_consumer_options;
+typedef struct wf_lex_social_colibri_beta_voice_defs_create_transport
+    wf_lex_social_colibri_beta_voice_defs_create_transport;
+typedef struct wf_lex_social_colibri_beta_voice_defs_disconnected
+    wf_lex_social_colibri_beta_voice_defs_disconnected;
+typedef struct wf_lex_social_colibri_beta_voice_defs_error
+    wf_lex_social_colibri_beta_voice_defs_error;
+typedef struct wf_lex_social_colibri_beta_voice_defs_get_rtp_capabilities
+    wf_lex_social_colibri_beta_voice_defs_get_rtp_capabilities;
+typedef struct wf_lex_social_colibri_beta_voice_defs_heartbeat
+    wf_lex_social_colibri_beta_voice_defs_heartbeat;
+typedef struct wf_lex_social_colibri_beta_voice_defs_join
+    wf_lex_social_colibri_beta_voice_defs_join;
+typedef struct wf_lex_social_colibri_beta_voice_defs_joined
+    wf_lex_social_colibri_beta_voice_defs_joined;
+typedef struct wf_lex_social_colibri_beta_voice_defs_leave
+    wf_lex_social_colibri_beta_voice_defs_leave;
+typedef struct wf_lex_social_colibri_beta_voice_defs_migrate_to
+    wf_lex_social_colibri_beta_voice_defs_migrate_to;
+typedef struct wf_lex_social_colibri_beta_voice_defs_migration_candidate
+    wf_lex_social_colibri_beta_voice_defs_migration_candidate;
+typedef struct wf_lex_social_colibri_beta_voice_defs_migration_proposal
+    wf_lex_social_colibri_beta_voice_defs_migration_proposal;
+typedef struct wf_lex_social_colibri_beta_voice_defs_moderation_changed
+    wf_lex_social_colibri_beta_voice_defs_moderation_changed;
+typedef struct wf_lex_social_colibri_beta_voice_defs_move_now
+    wf_lex_social_colibri_beta_voice_defs_move_now;
+typedef struct wf_lex_social_colibri_beta_voice_defs_moved
+    wf_lex_social_colibri_beta_voice_defs_moved;
+typedef struct wf_lex_social_colibri_beta_voice_defs_peer_joined
+    wf_lex_social_colibri_beta_voice_defs_peer_joined;
+typedef struct wf_lex_social_colibri_beta_voice_defs_peer_left
+    wf_lex_social_colibri_beta_voice_defs_peer_left;
+typedef struct wf_lex_social_colibri_beta_voice_defs_permissions_changed
+    wf_lex_social_colibri_beta_voice_defs_permissions_changed;
+typedef struct wf_lex_social_colibri_beta_voice_defs_produce
+    wf_lex_social_colibri_beta_voice_defs_produce;
+typedef struct wf_lex_social_colibri_beta_voice_defs_producer_info
+    wf_lex_social_colibri_beta_voice_defs_producer_info;
+typedef struct wf_lex_social_colibri_beta_voice_defs_producer_removed
+    wf_lex_social_colibri_beta_voice_defs_producer_removed;
+typedef struct wf_lex_social_colibri_beta_voice_defs_resume_consumer
+    wf_lex_social_colibri_beta_voice_defs_resume_consumer;
+typedef struct wf_lex_social_colibri_beta_voice_defs_rtp_capabilities
+    wf_lex_social_colibri_beta_voice_defs_rtp_capabilities;
+typedef struct wf_lex_social_colibri_beta_voice_defs_rtt_report
+    wf_lex_social_colibri_beta_voice_defs_rtt_report;
+typedef struct wf_lex_social_colibri_beta_voice_defs_rtt_result
+    wf_lex_social_colibri_beta_voice_defs_rtt_result;
+typedef struct wf_lex_social_colibri_beta_voice_defs_set_consumer_preference
+    wf_lex_social_colibri_beta_voice_defs_set_consumer_preference;
+typedef struct wf_lex_social_colibri_beta_voice_defs_set_self_state
+    wf_lex_social_colibri_beta_voice_defs_set_self_state;
+typedef struct wf_lex_social_colibri_beta_voice_defs_set_speaking
+    wf_lex_social_colibri_beta_voice_defs_set_speaking;
+typedef struct wf_lex_social_colibri_beta_voice_defs_speaking_update
+    wf_lex_social_colibri_beta_voice_defs_speaking_update;
+typedef struct wf_lex_social_colibri_beta_voice_defs_transport_options
+    wf_lex_social_colibri_beta_voice_defs_transport_options;
+typedef struct wf_lex_social_colibri_beta_voice_moderate_main_input
+    wf_lex_social_colibri_beta_voice_moderate_main_input;
+typedef struct wf_lex_social_colibri_beta_voice_moderate_main_output
+    wf_lex_social_colibri_beta_voice_moderate_main_output;
 typedef struct wf_lex_social_grain_defs_aspect_ratio
     wf_lex_social_grain_defs_aspect_ratio;
 typedef struct wf_lex_social_grain_favorite_main
@@ -7084,6 +9401,156 @@ typedef struct wf_lex_site_standard_theme_basic_main_foreground_union {
         const wf_lex_site_standard_theme_color_rgb *rgb;
     } value;
 } wf_lex_site_standard_theme_basic_main_foreground_union;
+
+typedef struct wf_lex_social_colibri_beta_actor_defs_mute_subject_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_social_colibri_beta_actor_defs_muted_actor *muted_actor;
+        const wf_lex_social_colibri_beta_actor_defs_muted_channel
+            *muted_channel;
+        const wf_lex_social_colibri_beta_actor_defs_muted_thread *muted_thread;
+    } value;
+} wf_lex_social_colibri_beta_actor_defs_mute_subject_union;
+
+typedef struct wf_lex_social_colibri_beta_actor_mute_main_subject_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_social_colibri_beta_actor_defs_muted_actor *muted_actor;
+        const wf_lex_social_colibri_beta_actor_defs_muted_channel
+            *muted_channel;
+        const wf_lex_social_colibri_beta_actor_defs_muted_thread *muted_thread;
+    } value;
+} wf_lex_social_colibri_beta_actor_mute_main_subject_union;
+
+typedef struct
+    wf_lex_social_colibri_beta_channel_defs_message_view_parent_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_social_colibri_beta_channel_defs_message_view
+            *message_view;
+        const wf_lex_social_colibri_beta_channel_defs_deleted_message_view
+            *deleted_message_view;
+    } value;
+} wf_lex_social_colibri_beta_channel_defs_message_view_parent_union;
+
+typedef struct wf_lex_social_colibri_beta_community_defs_role_view_badge_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_social_colibri_beta_community_defs_role_icon_badge
+            *role_icon_badge;
+        const wf_lex_social_colibri_beta_community_defs_role_image_badge_view
+            *role_image_badge_view;
+        const wf_lex_social_colibri_beta_community_defs_role_emoji_badge_view
+            *role_emoji_badge_view;
+    } value;
+} wf_lex_social_colibri_beta_community_defs_role_view_badge_union;
+
+typedef struct
+    wf_lex_social_colibri_beta_polyfill_apply_writes_main_input_writes_item_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_social_colibri_beta_polyfill_apply_writes_create *create;
+        const wf_lex_social_colibri_beta_polyfill_apply_writes_update *update;
+        const wf_lex_social_colibri_beta_polyfill_apply_writes_delete *delete_;
+    } value;
+} wf_lex_social_colibri_beta_polyfill_apply_writes_main_input_writes_item_union;
+
+typedef struct
+    wf_lex_social_colibri_beta_polyfill_apply_writes_main_output_results_item_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_social_colibri_beta_polyfill_apply_writes_create_result
+            *create_result;
+        const wf_lex_social_colibri_beta_polyfill_apply_writes_update_result
+            *update_result;
+        const wf_lex_social_colibri_beta_polyfill_apply_writes_delete_result
+            *delete_result;
+    } value;
+} wf_lex_social_colibri_beta_polyfill_apply_writes_main_output_results_item_union;
+
+typedef struct
+    wf_lex_social_colibri_beta_richtext_facet_main_features_item_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_social_colibri_beta_richtext_facet_bold *bold;
+        const wf_lex_social_colibri_beta_richtext_facet_italic *italic;
+        const wf_lex_social_colibri_beta_richtext_facet_underline *underline;
+        const wf_lex_social_colibri_beta_richtext_facet_strikethrough
+            *strikethrough;
+        const wf_lex_social_colibri_beta_richtext_facet_code *code;
+        const wf_lex_social_colibri_beta_richtext_facet_codeblock *codeblock;
+        const wf_lex_social_colibri_beta_richtext_facet_quote *quote;
+        const wf_lex_social_colibri_beta_richtext_facet_heading *heading;
+        const wf_lex_social_colibri_beta_richtext_facet_list *list;
+        const wf_lex_social_colibri_beta_richtext_facet_subtext *subtext;
+        const wf_lex_social_colibri_beta_richtext_facet_spoiler *spoiler;
+        const wf_lex_social_colibri_beta_richtext_facet_mention *mention;
+        const wf_lex_social_colibri_beta_richtext_facet_bridged_mention
+            *bridged_mention;
+        const wf_lex_social_colibri_beta_richtext_facet_role *role;
+        const wf_lex_social_colibri_beta_richtext_facet_channel *channel;
+        const wf_lex_social_colibri_beta_richtext_facet_link *link;
+        const wf_lex_social_colibri_beta_richtext_facet_time *time;
+        const wf_lex_social_colibri_beta_richtext_facet_custom_emoji
+            *custom_emoji;
+    } value;
+} wf_lex_social_colibri_beta_richtext_facet_main_features_item_union;
+
+typedef struct wf_lex_social_colibri_beta_role_main_badge_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_social_colibri_beta_role_icon_badge *icon_badge;
+        const wf_lex_social_colibri_beta_role_image_badge *image_badge;
+        const wf_lex_social_colibri_beta_role_emoji_badge *emoji_badge;
+    } value;
+} wf_lex_social_colibri_beta_role_main_badge_union;
+
+typedef struct
+    wf_lex_social_colibri_beta_thread_defs_thread_view_anchor_message_union {
+    int kind;
+    /* Retained raw JSON (mirrors wf_lex_json) for re-encoding
+     * and open-union/unknown $type fallback. */
+    const char *data;
+    size_t length;
+    union {
+        const wf_lex_social_colibri_beta_channel_defs_message_view
+            *message_view;
+        const wf_lex_social_colibri_beta_channel_defs_deleted_message_view
+            *deleted_message_view;
+    } value;
+} wf_lex_social_colibri_beta_thread_defs_thread_view_anchor_message_union;
 
 typedef struct wf_lex_social_grain_gallery_main_labels_union {
     int kind;
@@ -16970,6 +19437,6044 @@ typedef struct wf_lex_site_standard_theme_color_rgba {
     int64_t r;
 } wf_lex_site_standard_theme_color_rgba;
 
+typedef struct wf_lex_social_colibri_beta_actor_appview_main {
+    /** The AppViews, named without a service fragment, in the order the user
+     * added them. */
+    WF_LEX_ARRAY(const char *) appviews;
+    /** When the list last changed. */
+    const char *updated_at;
+} wf_lex_social_colibri_beta_actor_appview_main;
+
+typedef struct wf_lex_social_colibri_beta_actor_block_main {
+    /** The blocked user. */
+    const char *subject;
+    /** When the block was created. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_actor_block_main;
+
+typedef struct wf_lex_social_colibri_beta_actor_client_preferences_main {
+    /** Touch gestures in a channel. */
+    bool has_controls;
+    const wf_lex_social_colibri_beta_actor_defs_controls *controls;
+    /** The color theme. system follows the operating system. */
+    bool has_theme;
+    const char *theme;
+    /** Whether the channel list shows the latest message under each channel
+     * name. */
+    bool has_message_previews;
+    bool message_previews;
+    /** Whether a link in a new message gets a preview by default. */
+    bool has_link_embeds_by_default;
+    bool link_embeds_by_default;
+    /** Whether GIFs in chat play on their own. Absent means they do. */
+    bool has_autoplay_gifs;
+    bool autoplay_gifs;
+    /** How many times a GIF in chat plays before it pauses. Absent means no
+     * limit. */
+    bool has_gif_loop_limit;
+    int64_t gif_loop_limit;
+    /** The volume of in-app sound effects such as message pings and call
+     * sounds, in percent. Absent means 100. A client that reads soundVolumes
+     * uses this only for the presence, mic and video groups that soundVolumes
+     * leaves out. */
+    bool has_sound_volume;
+    int64_t sound_volume;
+    /** The volume of each group of in-app sound effects. */
+    bool has_sound_volumes;
+    const wf_lex_social_colibri_beta_actor_defs_sound_volumes *sound_volumes;
+    /** Whether opening a link to another site asks for confirmation first. */
+    bool has_warn_on_external_links;
+    bool warn_on_external_links;
+    /** The client that Bluesky posts and profiles open in. */
+    bool has_bluesky_client;
+    const char *bluesky_client;
+    /** The domain of the client used when blueskyClient is custom. */
+    bool has_custom_bluesky_client_base;
+    const char *custom_bluesky_client_base;
+    /** How the inbox opens on desktop. popover anchors it to the inbox button,
+     * modal opens it in a large dialog. */
+    bool has_inbox_presentation;
+    const char *inbox_presentation;
+    /** Whether the client shows identifiers and links to inspect records. */
+    bool has_developer_mode;
+    bool developer_mode;
+    /** The site that developer mode links open records and identifiers in.
+     * Absent means pdsls. */
+    bool has_record_explorer;
+    const char *record_explorer;
+    /** Whether messages a moderator hid stay out of view for a user who could
+     * otherwise see them. A community can override this with
+     * social.colibri.beta.actor.spaceModeration. */
+    bool has_hide_moderated_messages;
+    bool hide_moderated_messages;
+    /** Options for voice channels. */
+    bool has_voice_view;
+    const wf_lex_social_colibri_beta_actor_defs_voice_view *voice_view;
+    /** The experiments the user turned on. */
+    bool has_experiments;
+    WF_LEX_ARRAY(const char *) experiments;
+    /** Legacy communities the user removed from their sidebar. */
+    bool has_dismissed_legacy_communities;
+    WF_LEX_ARRAY(const char *) dismissed_legacy_communities;
+} wf_lex_social_colibri_beta_actor_client_preferences_main;
+
+typedef struct wf_lex_social_colibri_beta_actor_composer_state_main {
+    /** The emoji the user picks most, with counts. */
+    bool has_emoji_usage;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_actor_defs_emoji_use *)
+    emoji_usage;
+    /** The skin tone for emoji that support one. 0 is the default yellow. */
+    bool has_skin_tone;
+    int64_t skin_tone;
+    /** The GIFs the user sent last, newest first, stored whole. */
+    bool has_recent_gifs;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_gif_view *)
+    recent_gifs;
+} wf_lex_social_colibri_beta_actor_composer_state_main;
+
+/** A Colibri user as the AppView serves them: identity, resolved profile, and
+ * presence. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_profile_view {
+    /** The user's DID. */
+    const char *did;
+    /** The user's handle, or 'handle.invalid' when it does not resolve. */
+    const char *handle;
+    /** Resolved display name, falling back to the handle. */
+    const char *display_name;
+    /** Resolved bio. */
+    bool has_description;
+    const char *description;
+    /** Resolved pronouns, taken from the profile record, or from Bluesky when
+     * the user syncs with Bluesky and set none here. */
+    bool has_pronouns;
+    const char *pronouns;
+    /** URL of the user's avatar, served by this AppView's blob proxy. */
+    bool has_avatar;
+    const char *avatar;
+    /** URL of the user's profile banner, served by this AppView's blob proxy.
+     */
+    bool has_banner;
+    const char *banner;
+    /** Whether the account is labelled as an automated account. */
+    bool is_bot;
+    /** Whether the mirrored profile fields come from app.bsky.actor.profile. */
+    bool sync_bluesky;
+    /** Colibri-only profile theming, read from the profile record even when the
+     * mirrored fields come from Bluesky. */
+    bool has_theme;
+    const wf_lex_social_colibri_beta_actor_profile_theme *theme;
+    /** Label value of the badge the user chose to display. */
+    bool has_preferred_badge;
+    const char *preferred_badge;
+    /** Live presence, when the AppView is tracking any. */
+    bool has_presence;
+    const wf_lex_social_colibri_beta_actor_defs_presence *presence;
+    /** Present when this is someone on another service whose messages a bridge
+     * relays. They have no Colibri account of their own. */
+    bool has_bridge;
+    const wf_lex_social_colibri_beta_bridge_defs_bridged_actor *bridge;
+} wf_lex_social_colibri_beta_actor_defs_profile_view;
+
+/** A user's live, off-protocol state. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_presence {
+    /** Derived online state. */
+    const char *online_state;
+    /** The user's status line. */
+    bool has_status;
+    const wf_lex_social_colibri_beta_actor_defs_status *status;
+    /** Where the user is connected for voice, if anywhere. */
+    bool has_voice;
+    const wf_lex_social_colibri_beta_actor_defs_voice_state *voice;
+    /** What the user is doing right now, one entry per service they share from.
+     * Empty when the AppView has nothing current for them. */
+    bool has_activities;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_actor_defs_activity *)
+    activities;
+} wf_lex_social_colibri_beta_actor_defs_presence;
+
+/** A user's status line. It carries text, an emoji, or both. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_status {
+    /** The status text. Absent for an emoji-only status. */
+    bool has_text;
+    const char *text;
+    /** A Unicode emoji shown beside the status. */
+    bool has_emoji;
+    const char *emoji;
+    /** A custom emoji shown beside the status. Takes the place of emoji when
+     * both are present. */
+    bool has_custom_emoji;
+    const wf_lex_social_colibri_beta_richtext_facet_custom_emoji *custom_emoji;
+    /** When the status clears. The AppView stops returning the status once this
+     * time passes. Absent means it never expires. */
+    bool has_expires_at;
+    const char *expires_at;
+    /** Whether a client shows the status while the user is offline. */
+    bool has_show_while_offline;
+    bool show_while_offline;
+} wf_lex_social_colibri_beta_actor_defs_status;
+
+/** Something the user is doing right now, read from another service they
+ * publish to. A client renders it beside their presence. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_activity {
+    /** What sort of activity this is. A client that does not know a kind falls
+     * back to naming the source. */
+    const char *kind;
+    /** The main line: a track, a game, or a stream title. */
+    const char *title;
+    /** The second line, such as the artist. */
+    bool has_subtitle;
+    const char *subtitle;
+    /** A third line naming where the title sits, such as the album. */
+    bool has_detail;
+    const char *detail;
+    /** Artwork for the activity, served by this AppView. Absent when none could
+     * be resolved. */
+    bool has_image_uri;
+    const char *image_uri;
+    /** Where the activity points, such as the track's page on the service it
+     * was played from. */
+    bool has_link_uri;
+    const char *link_uri;
+    /** When the activity began. */
+    bool has_started_at;
+    const char *started_at;
+    /** After this the activity is no longer current. The AppView clears it and
+     * says so, and a client treats a lapsed activity as absent. */
+    bool has_ends_at;
+    const char *ends_at;
+    /** The service the activity was read from, such as 'teal.fm'. */
+    const char *source;
+} wf_lex_social_colibri_beta_actor_defs_activity;
+
+/** A user's voice connection. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_voice_state {
+    /** The voice channel the user is connected to. */
+    const char *channel;
+    /** Whether the user's microphone is muted, for any reason. */
+    bool has_muted;
+    bool muted;
+    /** Whether the user has incoming audio silenced, for any reason. */
+    bool has_deafened;
+    bool deafened;
+    /** Whether a moderator muted them. When this is true they cannot unmute
+     * themselves, and a client must not offer them the control. */
+    bool has_server_muted;
+    bool server_muted;
+    /** Whether a moderator deafened them. When this is true they cannot
+     * undeafen themselves. */
+    bool has_server_deafened;
+    bool server_deafened;
+    /** Whether the user is sharing their camera. */
+    bool has_camera;
+    bool camera;
+    /** Whether the user is sharing their screen. */
+    bool has_screen;
+    bool screen;
+} wf_lex_social_colibri_beta_actor_defs_voice_state;
+
+/** The authenticated user's own settings, as the AppView currently holds them.
+ */
+typedef struct wf_lex_social_colibri_beta_actor_defs_preferences {
+    /** Which messages produce a notification. */
+    const char *notification_level;
+    /** Communities in preferred sidebar order. */
+    WF_LEX_ARRAY(const char *) community_order;
+    /** Subjects the user has muted. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_actor_defs_mute *) mutes;
+    /** GIFs saved from the picker, stored whole. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_gif_view *)
+    gif_favorites;
+    /** Whether the AppView may read what the user is listening to and show it
+     * to others. */
+    bool has_share_activity;
+    bool share_activity;
+    /** Which listening activities others see. all shows every live one. A
+     * source shows only one, preferring that source. */
+    bool has_listening_source;
+    const char *listening_source;
+    /** Notification levels the user set for single communities. A community
+     * without an entry follows notificationLevel. */
+    bool has_space_notifications;
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_actor_defs_space_notification *)
+    space_notifications;
+    /** Moderation view options the user set for single communities. A community
+     * without an entry follows clientPreferences. */
+    bool has_space_moderations;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_actor_defs_space_moderation *)
+    space_moderations;
+    /** Users the user blocked. */
+    bool has_blocks;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_actor_defs_block *) blocks;
+    /** Threads the user left. A ping in a thread after leftAt brings the user
+     * back and removes its entry. */
+    bool has_left_threads;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_actor_defs_left_thread *)
+    left_threads;
+    /** Client settings that follow the user across devices. */
+    bool has_client_preferences;
+    const wf_lex_social_colibri_beta_actor_defs_client_preferences
+        *client_preferences;
+    /** Emoji usage, skin tone and recent GIFs. */
+    bool has_composer_state;
+    const wf_lex_social_colibri_beta_actor_defs_composer_state *composer_state;
+} wf_lex_social_colibri_beta_actor_defs_preferences;
+
+/** A muted subject. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_mute {
+    /** What is muted. A user or a community is named by DID, a channel or a
+     * thread by its space. */
+    wf_lex_social_colibri_beta_actor_defs_mute_subject_union subject;
+    /** When the mute was created. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_actor_defs_mute;
+
+/** A blocked user. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_block {
+    /** The blocked user. */
+    const char *subject;
+    /** When the block was created. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_actor_defs_block;
+
+/** A muted user or community. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_muted_actor {
+    /** The muted user or community. */
+    const char *did;
+} wf_lex_social_colibri_beta_actor_defs_muted_actor;
+
+/** A muted channel. Muting a channel silences it without leaving the community
+ * it belongs to. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_muted_channel {
+    /** The muted channel's space. */
+    const char *channel;
+} wf_lex_social_colibri_beta_actor_defs_muted_channel;
+
+/** A muted thread. Muting a thread silences it without leaving the channel it
+ * sits beside. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_muted_thread {
+    /** The muted thread's space. */
+    const char *thread;
+} wf_lex_social_colibri_beta_actor_defs_muted_thread;
+
+/** A thread the user left. The user stays out of the thread's audience until
+ * someone pings them in it, they follow it again or they post in it. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_left_thread {
+    /** The left thread's space. */
+    const char *thread;
+    /** When the user left the thread. */
+    const char *left_at;
+} wf_lex_social_colibri_beta_actor_defs_left_thread;
+
+/** A notification level for one community. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_space_notification {
+    /** The community. */
+    const char *community;
+    /** Which messages in this community produce a notification. */
+    const char *level;
+} wf_lex_social_colibri_beta_actor_defs_space_notification;
+
+/** Moderation view options for one community. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_space_moderation {
+    /** The community. */
+    const char *community;
+    /** Whether messages a moderator hid stay out of view in this community. */
+    bool hide_moderated_messages;
+} wf_lex_social_colibri_beta_actor_defs_space_moderation;
+
+/** Client settings that follow the user across devices. Every field is optional
+ * and a client applies its own default for an absent one. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_client_preferences {
+    /** Touch gestures in a channel. */
+    bool has_controls;
+    const wf_lex_social_colibri_beta_actor_defs_controls *controls;
+    /** The color theme. system follows the operating system. */
+    bool has_theme;
+    const char *theme;
+    /** Whether the channel list shows the latest message under each channel
+     * name. */
+    bool has_message_previews;
+    bool message_previews;
+    /** Whether a link in a new message gets a preview by default. */
+    bool has_link_embeds_by_default;
+    bool link_embeds_by_default;
+    /** Whether GIFs in chat play on their own. Absent means they do. */
+    bool has_autoplay_gifs;
+    bool autoplay_gifs;
+    /** How many times a GIF in chat plays before it pauses. Absent means no
+     * limit. */
+    bool has_gif_loop_limit;
+    int64_t gif_loop_limit;
+    /** The volume of in-app sound effects such as message pings and call
+     * sounds, in percent. Absent means 100. A client that reads soundVolumes
+     * uses this only for the presence, mic and video groups that soundVolumes
+     * leaves out. */
+    bool has_sound_volume;
+    int64_t sound_volume;
+    /** The volume of each group of in-app sound effects. */
+    bool has_sound_volumes;
+    const wf_lex_social_colibri_beta_actor_defs_sound_volumes *sound_volumes;
+    /** Whether opening a link to another site asks for confirmation first. */
+    bool has_warn_on_external_links;
+    bool warn_on_external_links;
+    /** The client that Bluesky posts and profiles open in. */
+    bool has_bluesky_client;
+    const char *bluesky_client;
+    /** The domain of the client used when blueskyClient is custom. */
+    bool has_custom_bluesky_client_base;
+    const char *custom_bluesky_client_base;
+    /** How the inbox opens on desktop. popover anchors it to the inbox button,
+     * modal opens it in a large dialog. */
+    bool has_inbox_presentation;
+    const char *inbox_presentation;
+    /** Whether the client shows identifiers and links to inspect records. */
+    bool has_developer_mode;
+    bool developer_mode;
+    /** The site that developer mode links open records and identifiers in.
+     * Absent means pdsls. */
+    bool has_record_explorer;
+    const char *record_explorer;
+    /** Whether messages a moderator hid stay out of view for a user who could
+     * otherwise see them. A community can override this with an entry in
+     * spaceModerations. */
+    bool has_hide_moderated_messages;
+    bool hide_moderated_messages;
+    /** Options for voice channels. */
+    bool has_voice_view;
+    const wf_lex_social_colibri_beta_actor_defs_voice_view *voice_view;
+    /** The experiments the user turned on. */
+    bool has_experiments;
+    WF_LEX_ARRAY(const char *) experiments;
+    /** Legacy communities that cannot move onto spaces and that the user
+     * removed from their sidebar. */
+    bool has_dismissed_legacy_communities;
+    WF_LEX_ARRAY(const char *) dismissed_legacy_communities;
+} wf_lex_social_colibri_beta_actor_defs_client_preferences;
+
+/** Touch gestures in a channel. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_controls {
+    /** What swiping left on a message does. */
+    bool has_swipe_left_action;
+    const char *swipe_left_action;
+    /** Whether double tapping a message does anything. */
+    bool has_double_tap_enabled;
+    bool double_tap_enabled;
+    /** What double tapping a message does. */
+    bool has_double_tap_action;
+    const char *double_tap_action;
+    /** The emoji a double tap reacts with. */
+    bool has_double_tap_reaction_emoji;
+    const char *double_tap_reaction_emoji;
+} wf_lex_social_colibri_beta_actor_defs_controls;
+
+/** Options for voice channels. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_voice_view {
+    /** Whether opening a voice channel waits for the user to press join. */
+    bool has_confirm_join;
+    bool confirm_join;
+    /** Whether the call grid shows participants without video. */
+    bool has_show_non_video_participants;
+    bool show_non_video_participants;
+    /** Whether the call grid shows the user's own camera. */
+    bool has_show_own_camera;
+    bool show_own_camera;
+} wf_lex_social_colibri_beta_actor_defs_voice_view;
+
+/** In-app sound effect volumes in percent, one per group. A client applies its
+ * own default for an absent group. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_sound_volumes {
+    /** The notification ping. Absent means 50. */
+    bool has_ping;
+    int64_t ping;
+    /** Someone joining or leaving a call. Absent means soundVolume, or 100
+     * without it. */
+    bool has_presence;
+    int64_t presence;
+    /** Muting, unmuting, deafening and undeafening. Absent means soundVolume,
+     * or 100 without it. */
+    bool has_mic;
+    int64_t mic;
+    /** Cameras and screen shares turning on or off. Absent means soundVolume,
+     * or 100 without it. */
+    bool has_video;
+    int64_t video;
+} wf_lex_social_colibri_beta_actor_defs_sound_volumes;
+
+/** Emoji usage, skin tone and recent GIFs. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_composer_state {
+    /** The emoji the user picks most, with counts. */
+    bool has_emoji_usage;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_actor_defs_emoji_use *)
+    emoji_usage;
+    /** The skin tone for emoji that support one. 0 is the default yellow. */
+    bool has_skin_tone;
+    int64_t skin_tone;
+    /** The GIFs the user sent last, newest first, stored whole. */
+    bool has_recent_gifs;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_gif_view *)
+    recent_gifs;
+} wf_lex_social_colibri_beta_actor_defs_composer_state;
+
+/** How often and how recently the user picked one emoji. */
+typedef struct wf_lex_social_colibri_beta_actor_defs_emoji_use {
+    /** A Unicode emoji, or a custom emoji's AT URI. */
+    const char *emoji;
+    /** How many times the user picked it. */
+    int64_t count;
+    /** When the user last picked it. */
+    const char *last_used;
+} wf_lex_social_colibri_beta_actor_defs_emoji_use;
+
+typedef struct wf_lex_social_colibri_beta_actor_delete_account_main_input {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_actor_delete_account_main_input;
+
+typedef struct wf_lex_social_colibri_beta_actor_delete_account_main_output {
+    /** How many indexed records were removed. */
+    int64_t deleted;
+} wf_lex_social_colibri_beta_actor_delete_account_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_actor_get_deletion_status_main_output {
+    /** How many indexed records would be removed. */
+    int64_t records;
+    /** How many notifications would be removed. */
+    int64_t notifications;
+    /** Communities the user solely owns, which block deletion until transferred
+     * or deleted. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_community_defs_community_view *)
+    sole_owned_communities;
+} wf_lex_social_colibri_beta_actor_get_deletion_status_main_output;
+
+typedef struct wf_lex_social_colibri_beta_actor_get_preferences_main_output {
+    /** The requesting user's settings. */
+    const wf_lex_social_colibri_beta_actor_defs_preferences *preferences;
+} wf_lex_social_colibri_beta_actor_get_preferences_main_output;
+
+typedef struct wf_lex_social_colibri_beta_actor_get_profile_main_params {
+    /** The user's DID or handle. */
+    const char *actor;
+} wf_lex_social_colibri_beta_actor_get_profile_main_params;
+
+typedef struct wf_lex_social_colibri_beta_actor_get_profile_main_output {
+    /** The user's profile. */
+    const wf_lex_social_colibri_beta_actor_defs_profile_view *profile;
+} wf_lex_social_colibri_beta_actor_get_profile_main_output;
+
+typedef struct wf_lex_social_colibri_beta_actor_grant_space_access_main_input {
+    /** The space to grant access to. */
+    const char *space;
+    /** A delegation token minted by the user's PDS for the space. */
+    const char *delegation_token;
+    /** A community the user joined. The grant goes to the AppView that manages
+     * it, so it can read the user's preferences. Without it, the grant goes to
+     * the AppView that receives the call. */
+    bool has_community;
+    const char *community;
+} wf_lex_social_colibri_beta_actor_grant_space_access_main_input;
+
+typedef struct wf_lex_social_colibri_beta_actor_grant_space_access_main_output {
+    /** When the resulting space credential expires. The client should call this
+     * again before then to keep access current. */
+    const char *expires_at;
+} wf_lex_social_colibri_beta_actor_grant_space_access_main_output;
+
+typedef struct wf_lex_social_colibri_beta_actor_list_communities_main_output {
+    /** The requesting user's communities, in preferred sidebar order. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_community_defs_community_view *)
+    communities;
+    /** Communities the user joined whose managing AppView didn't answer in
+     * time. A client keeps them in the list and shows that they can't be
+     * reached. */
+    bool has_unavailable;
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_actor_list_communities_unavailable_community
+            *)
+    unavailable;
+} wf_lex_social_colibri_beta_actor_list_communities_main_output;
+
+/** A community whose managing AppView didn't answer. */
+typedef struct
+    wf_lex_social_colibri_beta_actor_list_communities_unavailable_community {
+    /** The community's DID. */
+    const char *did;
+    /** The AppView that manages the community. */
+    const char *managing_app;
+} wf_lex_social_colibri_beta_actor_list_communities_unavailable_community;
+
+typedef struct wf_lex_social_colibri_beta_actor_mute_main {
+    /** What is muted. A user or a community is named by DID, a channel or a
+     * thread by its space. */
+    wf_lex_social_colibri_beta_actor_mute_main_subject_union subject;
+    /** When the mute was created. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_actor_mute_main;
+
+typedef struct wf_lex_social_colibri_beta_actor_profile_main {
+    /** Display name. */
+    bool has_display_name;
+    const char *display_name;
+    /** Bio. */
+    bool has_description;
+    const char *description;
+    /** Free-form pronouns text. Always read from this record. When syncBluesky
+     * is set and this field is absent, the pronouns of app.bsky.actor.profile
+     * apply. */
+    bool has_pronouns;
+    const char *pronouns;
+    /** Avatar image. */
+    bool has_avatar;
+    wf_lex_blob avatar;
+    /** Profile banner image. */
+    bool has_banner;
+    wf_lex_blob banner;
+    /** When true, displayName, description, avatar and banner are served from
+     * app.bsky.actor.profile instead of from this record. */
+    bool has_sync_bluesky;
+    bool sync_bluesky;
+    /** Colibri-only profile theming. */
+    bool has_theme;
+    const wf_lex_social_colibri_beta_actor_profile_theme *theme;
+    /** Label value of the badge to display. Absent means the highest-priority
+     * badge. */
+    bool has_preferred_badge;
+    const char *preferred_badge;
+} wf_lex_social_colibri_beta_actor_profile_main;
+
+/** Colibri-only profile theming. Always read from this record, even when
+ * syncBluesky is set. */
+typedef struct wf_lex_social_colibri_beta_actor_profile_theme {
+    /** Accent colour as #rrggbb. */
+    bool has_accent_color;
+    const char *accent_color;
+    /** Fallback banner colour as #rrggbb, used when no banner image is set. */
+    bool has_banner_color;
+    const char *banner_color;
+    /** Two-colour gradient. */
+    bool has_gradient;
+    const wf_lex_social_colibri_beta_actor_profile_theme_gradient *gradient;
+} wf_lex_social_colibri_beta_actor_profile_theme;
+
+/** A two-colour gradient. */
+typedef struct wf_lex_social_colibri_beta_actor_profile_theme_gradient {
+    /** Primary colour as #rrggbb. */
+    bool has_primary;
+    const char *primary;
+    /** Secondary colour as #rrggbb. */
+    bool has_secondary;
+    const char *secondary;
+} wf_lex_social_colibri_beta_actor_profile_theme_gradient;
+
+typedef struct wf_lex_social_colibri_beta_actor_put_blocks_main_input {
+    /** The complete, replacement block list. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_actor_defs_block *) blocks;
+} wf_lex_social_colibri_beta_actor_put_blocks_main_input;
+
+typedef struct wf_lex_social_colibri_beta_actor_put_blocks_main_output {
+    /** The requesting user's settings, after the update. */
+    const wf_lex_social_colibri_beta_actor_defs_preferences *preferences;
+} wf_lex_social_colibri_beta_actor_put_blocks_main_output;
+
+typedef struct wf_lex_social_colibri_beta_actor_put_mutes_main_input {
+    /** The complete, replacement mute list. Leave it out to keep the mute list
+     * as it is. */
+    bool has_mutes;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_actor_defs_mute *) mutes;
+    /** The complete, replacement list of left threads. Leave it out to keep the
+     * list as it is. An entry for a thread where someone pinged the user after
+     * its leftAt is dropped, since that ping brought the user back. */
+    bool has_left_threads;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_actor_defs_left_thread *)
+    left_threads;
+} wf_lex_social_colibri_beta_actor_put_mutes_main_input;
+
+typedef struct wf_lex_social_colibri_beta_actor_put_mutes_main_output {
+    /** The requesting user's settings, after the update. */
+    const wf_lex_social_colibri_beta_actor_defs_preferences *preferences;
+} wf_lex_social_colibri_beta_actor_put_mutes_main_output;
+
+typedef struct wf_lex_social_colibri_beta_actor_put_settings_main_input {
+    /** Which messages produce a notification. Absent leaves the current value
+     * unchanged. */
+    bool has_notification_level;
+    const char *notification_level;
+    /** Communities in preferred sidebar order. Absent leaves the current value
+     * unchanged. */
+    bool has_community_order;
+    WF_LEX_ARRAY(const char *) community_order;
+    /** GIFs saved from the picker, stored whole. Absent leaves the current
+     * value unchanged. */
+    bool has_gif_favorites;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_gif_view *)
+    gif_favorites;
+    /** Whether the AppView may show what the user is listening to. Absent
+     * leaves the current value unchanged. */
+    bool has_share_activity;
+    bool share_activity;
+    /** Which listening activities others see. all shows every live one. A
+     * source shows only one, preferring that source. Absent leaves the current
+     * value unchanged. */
+    bool has_listening_source;
+    const char *listening_source;
+    /** The contents of the user's social.colibri.beta.actor.clientPreferences
+     * record. Replaces the stored copy whole. Absent leaves the current value
+     * unchanged. */
+    bool has_client_preferences;
+    const wf_lex_social_colibri_beta_actor_defs_client_preferences
+        *client_preferences;
+    /** The contents of the user's social.colibri.beta.actor.composerState
+     * record. Replaces the stored copy whole. Absent leaves the current value
+     * unchanged. */
+    bool has_composer_state;
+    const wf_lex_social_colibri_beta_actor_defs_composer_state *composer_state;
+} wf_lex_social_colibri_beta_actor_put_settings_main_input;
+
+typedef struct wf_lex_social_colibri_beta_actor_put_settings_main_output {
+    /** The requesting user's settings, after the update. */
+    const wf_lex_social_colibri_beta_actor_defs_preferences *preferences;
+} wf_lex_social_colibri_beta_actor_put_settings_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_actor_put_space_moderation_main_input {
+    /** The community. */
+    const char *community;
+    /** The new option for this community. Absent together with remove returns
+     * the community to the global option. */
+    bool has_hide_moderated_messages;
+    bool hide_moderated_messages;
+    /** Removes the community's options so it follows the global ones. Ignored
+     * when hideModeratedMessages is present. */
+    bool has_remove;
+    bool remove;
+} wf_lex_social_colibri_beta_actor_put_space_moderation_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_actor_put_space_moderation_main_output {
+    /** The requesting user's settings, after the update. */
+    const wf_lex_social_colibri_beta_actor_defs_preferences *preferences;
+} wf_lex_social_colibri_beta_actor_put_space_moderation_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_actor_put_space_notification_main_input {
+    /** The community. */
+    const char *community;
+    /** The new level. Absent together with removeLevel returns the community to
+     * the global level. */
+    bool has_level;
+    const char *level;
+    /** Removes the community's level so it follows the global one. Ignored when
+     * level is present. */
+    bool has_remove_level;
+    bool remove_level;
+} wf_lex_social_colibri_beta_actor_put_space_notification_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_actor_put_space_notification_main_output {
+    /** The requesting user's settings, after the update. */
+    const wf_lex_social_colibri_beta_actor_defs_preferences *preferences;
+} wf_lex_social_colibri_beta_actor_put_space_notification_main_output;
+
+typedef struct wf_lex_social_colibri_beta_actor_remote_space_main {
+    /** The AppView that managed the community when the user joined. The
+     * community's social.colibri.beta.community.host record wins when the two
+     * differ. */
+    const char *managing_app;
+    /** When the user joined. */
+    const char *joined_at;
+} wf_lex_social_colibri_beta_actor_remote_space_main;
+
+typedef struct wf_lex_social_colibri_beta_actor_set_status_main_input {
+    /** The status text. An empty string clears it. Absent leaves the current
+     * value unchanged. */
+    bool has_text;
+    const char *text;
+    /** A Unicode emoji shown beside the status. An empty string clears it.
+     * Absent leaves the current value unchanged. */
+    bool has_emoji;
+    const char *emoji;
+    /** A custom emoji shown beside the status. The uri must name an emoji item
+     * record. Absent leaves the current value unchanged. Takes precedence over
+     * removeCustomEmoji. */
+    bool has_custom_emoji;
+    const wf_lex_social_colibri_beta_richtext_facet_custom_emoji *custom_emoji;
+    /** Removes the custom emoji. Ignored when customEmoji is also given. */
+    bool has_remove_custom_emoji;
+    bool remove_custom_emoji;
+    /** When the status clears. Absent leaves the current value unchanged. Takes
+     * precedence over removeExpiresAt. */
+    bool has_expires_at;
+    const char *expires_at;
+    /** Removes the status expiry, so the status stays until it is changed.
+     * Ignored when expiresAt is also given. */
+    bool has_remove_expires_at;
+    bool remove_expires_at;
+    /** Whether a client shows the status while the user is offline. Absent
+     * leaves the current value unchanged. */
+    bool has_show_while_offline;
+    bool show_while_offline;
+    /** Derived online state. Absent leaves the current value unchanged. */
+    bool has_online_state;
+    const char *online_state;
+} wf_lex_social_colibri_beta_actor_set_status_main_input;
+
+typedef struct wf_lex_social_colibri_beta_actor_set_status_main_output {
+    /** The requesting user's presence, after the update. */
+    const wf_lex_social_colibri_beta_actor_defs_presence *presence;
+} wf_lex_social_colibri_beta_actor_set_status_main_output;
+
+typedef struct wf_lex_social_colibri_beta_actor_settings_main {
+    /** Which messages produce a notification. */
+    bool has_notification_level;
+    const char *notification_level;
+    /** The user's communities in their preferred sidebar order. */
+    bool has_community_order;
+    WF_LEX_ARRAY(const char *) community_order;
+    /** GIFs the user saved from the picker, stored whole. A saved GIF has to
+     * render without another lookup, and an identifier cannot be turned back
+     * into one: a GIF favourited from a chat message carries its own URL as the
+     * id rather than a provider key, so no provider can resolve it. */
+    bool has_gif_favorites;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_gif_view *)
+    gif_favorites;
+    /** Whether the AppView may read the user's listening records from the
+     * services they publish to and show what they are playing to others. */
+    bool has_share_activity;
+    bool share_activity;
+    /** Which listening activities others see. all shows every live one. A
+     * source shows only one: that source's activity when it is live, otherwise
+     * the newest live one. */
+    bool has_listening_source;
+    const char *listening_source;
+} wf_lex_social_colibri_beta_actor_settings_main;
+
+typedef struct wf_lex_social_colibri_beta_actor_space_moderation_main {
+    /** Whether messages a moderator hid stay out of view in this community, for
+     * a user who could otherwise see them. */
+    bool hide_moderated_messages;
+    /** When the option was set. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_actor_space_moderation_main;
+
+typedef struct wf_lex_social_colibri_beta_actor_space_notification_main {
+    /** Which messages in this community produce a notification. */
+    const char *level;
+    /** When the level was set. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_actor_space_notification_main;
+
+typedef struct wf_lex_social_colibri_beta_blob_get_main_params {
+    /** DID of the repo holding the blob. */
+    const char *did;
+    /** The blob's CID. */
+    const char *cid;
+    /** The space holding the blob. Required for a blob in a permissioned space,
+     * and omitted for one on a public repo. */
+    bool has_space;
+    const char *space;
+    /** A rendition of a resizable image. */
+    bool has_variant;
+    const char *variant;
+    /** Sets the download filename. */
+    bool has_filename;
+    const char *filename;
+    /** Who the media link was signed for. Set by the AppView on a signed link,
+     * alongside exp and sig. */
+    bool has_viewer;
+    const char *viewer;
+    /** Unix time in seconds after which the media link stops working. */
+    bool has_exp;
+    int64_t exp;
+    /** Signature over did, cid, space, viewer and exp, which lets an img or
+     * video element load the blob without a bearer header. */
+    bool has_sig;
+    const char *sig;
+} wf_lex_social_colibri_beta_blob_get_main_params;
+
+typedef struct wf_lex_social_colibri_beta_bridge_add_reaction_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The linked or open channel or thread the record lives in. */
+    const char *channel;
+    /** Who reacted. */
+    const wf_lex_social_colibri_beta_bridge_defs_remote_author *author;
+    /** The message being reacted to. */
+    const wf_lex_social_colibri_beta_defs_record_ref *target;
+    /** The message being reacted to, as a record URI in the channel. Preferred
+     * over `target` when it is valid. */
+    bool has_uri;
+    const char *uri;
+    /** The reaction, as an emoji or a custom shortcode. */
+    const char *emoji;
+} wf_lex_social_colibri_beta_bridge_add_reaction_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_add_reaction_main_output {
+    /** Record key of the record the community wrote. */
+    const char *rkey;
+} wf_lex_social_colibri_beta_bridge_add_reaction_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_create_pairing_main_input {
+    /** The service the bridge connects to. */
+    const char *platform;
+    /** The id of the server, workspace or network on the other service. */
+    const char *remote_space;
+    /** Its name on the other service. */
+    const char *remote_space_name;
+} wf_lex_social_colibri_beta_bridge_create_pairing_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_create_pairing_main_output {
+    /** The single-use pairing code. */
+    const char *code;
+    /** When the code stops working. */
+    const char *expires_at;
+} wf_lex_social_colibri_beta_bridge_create_pairing_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_create_thread_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The linked or open channel to open the thread beside. */
+    const char *channel;
+    /** The thread's title. */
+    const char *name;
+    /** Who opened the thread. */
+    const wf_lex_social_colibri_beta_bridge_defs_remote_author *author;
+    /** The message in the channel the thread was opened from. Absent opens a
+     * thread from scratch. */
+    bool has_anchor;
+    const wf_lex_social_colibri_beta_defs_record_ref *anchor;
+    /** The thread's id on the other service. */
+    bool has_remote_thread;
+    const char *remote_thread;
+    /** When the thread was opened on the other service. Defaults to now. */
+    bool has_created_at;
+    const char *created_at;
+} wf_lex_social_colibri_beta_bridge_create_thread_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_create_thread_main_output {
+    /** The thread's space. */
+    const char *thread;
+} wf_lex_social_colibri_beta_bridge_create_thread_main_output;
+
+/** Who wrote a record on another service. The community writes every bridged
+ * record, and the AppView honours this attribution only on records the
+ * community itself wrote. */
+typedef struct wf_lex_social_colibri_beta_bridge_defs_attribution {
+    /** Record key of the registration the record was written for. */
+    const char *registration;
+    /** The service the author is on, as its bridge names it. */
+    const char *platform;
+    /** The author's id on the other service. Opaque to Colibri. */
+    const char *remote_id;
+    /** The author's display name on the other service when the record was
+     * written. */
+    const char *name;
+    /** The author's avatar, uploaded to the community's repo. */
+    bool has_avatar;
+    wf_lex_blob avatar;
+    /** The id of the message on the other service, which lets a bridge find its
+     * own records again. */
+    bool has_remote_message;
+    const char *remote_message;
+    /** Set on messages a bridge imported from the room's earlier history. The
+     * AppView sends no notifications for them, and marks their live events as
+     * imported. */
+    bool has_imported;
+    bool imported;
+} wf_lex_social_colibri_beta_bridge_defs_attribution;
+
+/** The person on the other service a bridge is writing for. */
+typedef struct wf_lex_social_colibri_beta_bridge_defs_remote_author {
+    /** The author's id on the other service. */
+    const char *id;
+    /** The author's display name on the other service. */
+    const char *name;
+    /** An avatar uploaded earlier with uploadBlob. */
+    bool has_avatar;
+    wf_lex_blob avatar;
+} wf_lex_social_colibri_beta_bridge_defs_remote_author;
+
+/** A Colibri channel kept in sync with a room on another service. */
+typedef struct wf_lex_social_colibri_beta_bridge_defs_link {
+    /** The Colibri channel. */
+    const char *channel;
+    /** The id of the room on the other service. */
+    const char *remote_room;
+    /** The room's name on the other service when the link was made. */
+    const char *remote_name;
+    /** The latest history import an admin asked for. */
+    bool has_backfill;
+    const wf_lex_social_colibri_beta_bridge_defs_backfill *backfill;
+} wf_lex_social_colibri_beta_bridge_defs_link;
+
+/** A request to import a linked room's earlier messages. */
+typedef struct wf_lex_social_colibri_beta_bridge_defs_backfill {
+    /** The oldest message to import. Absent imports the room's whole history.
+     */
+    bool has_since;
+    const char *since;
+    /** When an admin asked for the import. Messages after this were relayed
+     * live. */
+    const char *requested_at;
+} wf_lex_social_colibri_beta_bridge_defs_backfill;
+
+/** Progress of a history import, as the bridge last reported it. */
+typedef struct wf_lex_social_colibri_beta_bridge_defs_backfill_status {
+    /** The linked channel being filled. */
+    const char *channel;
+    /** The request this status belongs to. */
+    const char *requested_at;
+    /** How far the import is. */
+    const char *state;
+    /** How many messages the bridge has imported so far. */
+    int64_t imported;
+    /** The start of the time range being imported. */
+    const char *from_;
+    /** The end of the time range being imported. */
+    const char *until;
+    /** When the newest imported message in the channel was sent. */
+    bool has_reached;
+    const char *reached;
+    /** When the bridge last reported. */
+    const char *updated_at;
+} wf_lex_social_colibri_beta_bridge_defs_backfill_status;
+
+/** A room a bridge can see on the other service, offered to admins when linking
+ * channels. */
+typedef struct wf_lex_social_colibri_beta_bridge_defs_remote_room {
+    /** The room's id on the other service. */
+    const char *id;
+    /** The room's name. */
+    const char *name;
+    /** What sort of room it is. */
+    bool has_kind;
+    const char *kind;
+    /** Name of the group or category the room sits in, if any. */
+    bool has_parent;
+    const char *parent;
+} wf_lex_social_colibri_beta_bridge_defs_remote_room;
+
+/** A bridge registered with a community. */
+typedef struct wf_lex_social_colibri_beta_bridge_defs_registration_view {
+    /** Record key of the registration. */
+    const char *id;
+    /** The community the registration belongs to. */
+    const char *community;
+    /** The community's name, when the AppView knows it. */
+    bool has_community_name;
+    const char *community_name;
+    /** The bridge's DID. */
+    const char *bridge;
+    /** The bridge's handle, when it resolves. */
+    bool has_bridge_handle;
+    const char *bridge_handle;
+    /** The service the bridge connects to. */
+    const char *platform;
+    /** The id of the server, workspace or network on the other service. */
+    const char *remote_space;
+    /** Its name on the other service. */
+    const char *remote_space_name;
+    /** Channels kept in sync. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_bridge_defs_link *) links;
+    /** Channels the bridge may read and post in without a room on the other
+     * service. */
+    bool has_channels;
+    WF_LEX_ARRAY(const char *) channels;
+    /** Progress of each linked channel's latest history import. */
+    bool has_backfills;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_bridge_defs_backfill_status *)
+    backfills;
+    /** Whether the bridge may currently write. */
+    bool enabled;
+    /** Whether moderation crosses the bridge. When on, hiding a bridged message
+     * removes its original on the other service, and a moderator removing a
+     * relayed message there hides it here. */
+    bool has_mirror_moderation;
+    bool mirror_moderation;
+    /** The admin who paired the bridge. */
+    const char *created_by;
+    /** When the bridge was paired. */
+    const char *created_at;
+    /** When the registration last changed. */
+    bool has_updated_at;
+    const char *updated_at;
+} wf_lex_social_colibri_beta_bridge_defs_registration_view;
+
+/** A pending pairing, shown to an admin before they confirm it. */
+typedef struct wf_lex_social_colibri_beta_bridge_defs_pairing_view {
+    /** The bridge that asked to pair. */
+    const char *bridge;
+    /** The bridge's handle, when it resolves. */
+    bool has_bridge_handle;
+    const char *bridge_handle;
+    /** The service the bridge connects to. */
+    const char *platform;
+    /** The id of the server, workspace or network on the other service. */
+    const char *remote_space;
+    /** Its name on the other service. */
+    const char *remote_space_name;
+    /** When the code stops working. */
+    const char *expires_at;
+} wf_lex_social_colibri_beta_bridge_defs_pairing_view;
+
+/** Marks a profile view as someone on another service whose messages a bridge
+ * relays. */
+typedef struct wf_lex_social_colibri_beta_bridge_defs_bridged_actor {
+    /** Record key of the registration the record was written for. */
+    const char *registration;
+    /** The service the person is on. */
+    const char *platform;
+    /** Their id on that service. */
+    const char *remote_id;
+} wf_lex_social_colibri_beta_bridge_defs_bridged_actor;
+
+/** Someone on another service who reacted to a message through a bridge. */
+typedef struct wf_lex_social_colibri_beta_bridge_defs_bridged_reactor {
+    /** Record key of the registration the reaction was written for. */
+    const char *registration;
+    /** The service the person is on. */
+    const char *platform;
+    /** Their id on that service. */
+    const char *remote_id;
+    /** Their display name on that service when they reacted. */
+    const char *name;
+} wf_lex_social_colibri_beta_bridge_defs_bridged_reactor;
+
+typedef struct wf_lex_social_colibri_beta_bridge_delete_message_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The linked or open channel or thread the record lives in. */
+    const char *channel;
+    /** Record key of the message. */
+    const char *rkey;
+} wf_lex_social_colibri_beta_bridge_delete_message_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_delete_message_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_bridge_delete_message_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_delete_thread_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The thread's space. */
+    const char *thread;
+} wf_lex_social_colibri_beta_bridge_delete_thread_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_delete_thread_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_bridge_delete_thread_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_edit_message_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The linked or open channel or thread the record lives in. */
+    const char *channel;
+    /** Record key of the message. */
+    const char *rkey;
+    /** The new message body. */
+    const char *text;
+    /** Annotations over ranges of the new text. */
+    bool has_facets;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_richtext_facet_main *) facets;
+} wf_lex_social_colibri_beta_bridge_edit_message_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_edit_message_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_bridge_edit_message_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_get_configuration_main_params {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_bridge_get_configuration_main_params;
+
+typedef struct wf_lex_social_colibri_beta_bridge_get_configuration_main_output {
+    /** The caller's registrations across all communities. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_bridge_defs_registration_view *)
+    registrations;
+} wf_lex_social_colibri_beta_bridge_get_configuration_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_get_member_main_params {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The account to look up. */
+    const char *did;
+    /** A linked or open channel of the registration. When given, permissions
+     * include that channel's overrides. */
+    bool has_channel;
+    const char *channel;
+} wf_lex_social_colibri_beta_bridge_get_member_main_params;
+
+typedef struct wf_lex_social_colibri_beta_bridge_get_member_main_output {
+    /** The account. */
+    const char *did;
+    /** Whether the account is an admitted member that is not banned. */
+    bool member;
+    /** Whether the account owns the community. */
+    bool owner;
+    /** Roles held, highest first. Empty when the account is not a member. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_bridge_get_member_member_role *)
+    roles;
+    /** Effective permissions, in the community or in the given channel. Empty
+     * when the account is not a member. */
+    WF_LEX_ARRAY(const char *) permissions;
+} wf_lex_social_colibri_beta_bridge_get_member_main_output;
+
+/** A role an account holds. */
+typedef struct wf_lex_social_colibri_beta_bridge_get_member_member_role {
+    /** The role's record key. */
+    const char *rkey;
+    /** Display name. */
+    const char *name;
+    /** Hierarchy position. Higher outranks lower. */
+    int64_t position;
+} wf_lex_social_colibri_beta_bridge_get_member_member_role;
+
+typedef struct wf_lex_social_colibri_beta_bridge_get_pairing_main_params {
+    /** The pairing code. */
+    const char *code;
+} wf_lex_social_colibri_beta_bridge_get_pairing_main_params;
+
+typedef struct wf_lex_social_colibri_beta_bridge_get_pairing_main_output {
+    /** The pending pairing. */
+    const wf_lex_social_colibri_beta_bridge_defs_pairing_view *pairing;
+} wf_lex_social_colibri_beta_bridge_get_pairing_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_hide_message_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The linked or open channel or thread the message lives in. */
+    const char *channel;
+    /** The message to hide. */
+    const wf_lex_social_colibri_beta_defs_record_ref *subject;
+    /** Human-readable reason. */
+    bool has_reason;
+    const char *reason;
+} wf_lex_social_colibri_beta_bridge_hide_message_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_hide_message_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_bridge_hide_message_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_import_messages_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The linked channel, or a thread beside it, the messages go into. */
+    const char *channel;
+    /** The messages, oldest first. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_bridge_import_messages_imported_message
+            *)
+    messages;
+} wf_lex_social_colibri_beta_bridge_import_messages_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_import_messages_main_output {
+    /** One result per message, in input order. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_bridge_import_messages_import_result *)
+    results;
+} wf_lex_social_colibri_beta_bridge_import_messages_main_output;
+
+/** A message from the room's earlier history. */
+typedef struct
+    wf_lex_social_colibri_beta_bridge_import_messages_imported_message {
+    /** Who sent the message. */
+    const wf_lex_social_colibri_beta_bridge_defs_remote_author *author;
+    /** The message body. */
+    const char *text;
+    /** Annotations over ranges of the text. */
+    bool has_facets;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_richtext_facet_main *) facets;
+    /** The message this one replies to. */
+    bool has_parent;
+    const wf_lex_social_colibri_beta_defs_record_ref *parent;
+    /** The message this one replies to, as a record URI in the channel.
+     * Preferred over `parent` when it is valid. */
+    bool has_parent_uri;
+    const char *parent_uri;
+    /** Files attached to the message. */
+    bool has_attachments;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_message_attachment *)
+    attachments;
+    /** Content forwarded from another Colibri message. */
+    bool has_forward;
+    const wf_lex_social_colibri_beta_message_forward *forward;
+    /** The message's id on the other service. */
+    const char *remote_message;
+    /** When the message was sent on the other service. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_bridge_import_messages_imported_message;
+
+/** Where an imported message was written. */
+typedef struct wf_lex_social_colibri_beta_bridge_import_messages_import_result {
+    /** The message's id on the other service. */
+    const char *remote_message;
+    /** Record key of the record the community wrote. */
+    const char *rkey;
+} wf_lex_social_colibri_beta_bridge_import_messages_import_result;
+
+typedef struct wf_lex_social_colibri_beta_bridge_install_main_input {
+    /** The community to connect the bridge to. */
+    const char *community;
+    /** The bridge's handle or DID. */
+    const char *bridge;
+} wf_lex_social_colibri_beta_bridge_install_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_install_main_output {
+    /** The registration. */
+    const wf_lex_social_colibri_beta_bridge_defs_registration_view
+        *registration;
+} wf_lex_social_colibri_beta_bridge_install_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_leave_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+} wf_lex_social_colibri_beta_bridge_leave_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_leave_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_bridge_leave_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_list_channels_main_params {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+} wf_lex_social_colibri_beta_bridge_list_channels_main_params;
+
+typedef struct wf_lex_social_colibri_beta_bridge_list_channels_main_output {
+    /** The channels, in the community's order. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_community_defs_channel_view *)
+    channels;
+} wf_lex_social_colibri_beta_bridge_list_channels_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_bridge_list_registrations_main_params {
+    /** The community to list bridges for. */
+    const char *community;
+} wf_lex_social_colibri_beta_bridge_list_registrations_main_params;
+
+typedef struct
+    wf_lex_social_colibri_beta_bridge_list_registrations_main_output {
+    /** The community's bridges, newest first. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_bridge_defs_registration_view *)
+    registrations;
+} wf_lex_social_colibri_beta_bridge_list_registrations_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_params {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+} wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_params;
+
+typedef struct wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_output {
+    /** The rooms, in the order the bridge reported them. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_bridge_defs_remote_room *)
+    rooms;
+    /** When the bridge last reported its rooms. */
+    bool has_updated_at;
+    const char *updated_at;
+} wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_post_message_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The linked or open channel or thread the record lives in. */
+    const char *channel;
+    /** Who sent the message. */
+    const wf_lex_social_colibri_beta_bridge_defs_remote_author *author;
+    /** The message body. */
+    const char *text;
+    /** Annotations over ranges of the text. */
+    bool has_facets;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_richtext_facet_main *) facets;
+    /** The message this one replies to. */
+    bool has_parent;
+    const wf_lex_social_colibri_beta_defs_record_ref *parent;
+    /** The message this one replies to, as a record URI in the channel.
+     * Preferred over `parent` when it is valid. */
+    bool has_parent_uri;
+    const char *parent_uri;
+    /** Files attached to the message. */
+    bool has_attachments;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_message_attachment *)
+    attachments;
+    /** Content forwarded from another Colibri message. */
+    bool has_forward;
+    const wf_lex_social_colibri_beta_message_forward *forward;
+    /** The message's id on the other service. */
+    bool has_remote_message;
+    const char *remote_message;
+    /** When the message was sent on the other service. Defaults to now. */
+    bool has_created_at;
+    const char *created_at;
+} wf_lex_social_colibri_beta_bridge_post_message_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_post_message_main_output {
+    /** Record key of the record the community wrote. */
+    const char *rkey;
+} wf_lex_social_colibri_beta_bridge_post_message_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** Every room the bridge can relay. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_bridge_defs_remote_room *)
+    rooms;
+} wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_redeem_pairing_main_input {
+    /** The community to connect the bridge to. */
+    const char *community;
+    /** The pairing code. */
+    const char *code;
+} wf_lex_social_colibri_beta_bridge_redeem_pairing_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_redeem_pairing_main_output {
+    /** The registration. */
+    const wf_lex_social_colibri_beta_bridge_defs_registration_view
+        *registration;
+} wf_lex_social_colibri_beta_bridge_redeem_pairing_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_registration_main {
+    /** The bridge's DID, which signs its service auth. */
+    const char *bridge;
+    /** The service the bridge connects to. */
+    const char *platform;
+    /** The id of the server, workspace or network on the other service. */
+    const char *remote_space;
+    /** Its name on the other service when the bridge was paired. */
+    const char *remote_space_name;
+    /** Channels the bridge may read and write. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_bridge_defs_link *) links;
+    /** Channels the bridge may read and post in without a room on the other
+     * service. Threads under them follow the same rules as threads under linked
+     * channels. */
+    bool has_channels;
+    WF_LEX_ARRAY(const char *) channels;
+    /** Whether the bridge may currently write. An admin can pause a bridge
+     * without unlinking its channels. */
+    bool enabled;
+    /** Whether moderation crosses the bridge. When on, hiding a bridged message
+     * removes its original on the other service, and a moderator removing a
+     * relayed message there hides it here. */
+    bool has_mirror_moderation;
+    bool mirror_moderation;
+    /** The admin who paired the bridge. */
+    const char *created_by;
+    /** When the bridge was paired. */
+    const char *created_at;
+    /** When the registration last changed. */
+    bool has_updated_at;
+    const char *updated_at;
+} wf_lex_social_colibri_beta_bridge_registration_main;
+
+typedef struct wf_lex_social_colibri_beta_bridge_remove_reaction_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The linked or open channel or thread the record lives in. */
+    const char *channel;
+    /** Record key of the reaction. */
+    const char *rkey;
+} wf_lex_social_colibri_beta_bridge_remove_reaction_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_remove_reaction_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_bridge_remove_reaction_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_replace_avatar_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The author's id on the other service, as attributed on their records. */
+    const char *remote_id;
+    /** The new avatar, uploaded with uploadBlob. Leave it out to remove the
+     * avatar. */
+    bool has_avatar;
+    wf_lex_blob avatar;
+} wf_lex_social_colibri_beta_bridge_replace_avatar_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_replace_avatar_main_output {
+    /** How many records now carry the new avatar. */
+    int64_t updated;
+} wf_lex_social_colibri_beta_bridge_replace_avatar_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_report_backfill_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The linked channel being filled. */
+    const char *channel;
+    /** The request the report belongs to, as it appears on the link. */
+    const char *requested_at;
+    /** How far the import is. */
+    const char *state;
+    /** How many messages the bridge has imported so far. */
+    int64_t imported;
+    /** The start of the time range being imported. */
+    const char *from_;
+    /** The end of the time range being imported. */
+    const char *until;
+    /** When the newest imported message in the channel was sent. */
+    bool has_reached;
+    const char *reached;
+} wf_lex_social_colibri_beta_bridge_report_backfill_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_report_backfill_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_bridge_report_backfill_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_revoke_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+} wf_lex_social_colibri_beta_bridge_revoke_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_revoke_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_bridge_revoke_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_update_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The complete set of linked channels, replacing the current one. */
+    bool has_links;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_bridge_defs_link *) links;
+    /** The complete set of open channels, replacing the current one. The bridge
+     * may read and post in them without a room on the other service. */
+    bool has_channels;
+    WF_LEX_ARRAY(const char *) channels;
+    /** Whether the bridge may write. */
+    bool has_enabled;
+    bool enabled;
+    /** Whether moderation crosses the bridge. */
+    bool has_mirror_moderation;
+    bool mirror_moderation;
+} wf_lex_social_colibri_beta_bridge_update_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_update_main_output {
+    /** The registration. */
+    const wf_lex_social_colibri_beta_bridge_defs_registration_view
+        *registration;
+} wf_lex_social_colibri_beta_bridge_update_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_update_thread_main_input {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The thread's space. */
+    const char *thread;
+    /** The thread's new title. */
+    const char *name;
+} wf_lex_social_colibri_beta_bridge_update_thread_main_input;
+
+typedef struct wf_lex_social_colibri_beta_bridge_update_thread_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_bridge_update_thread_main_output;
+
+typedef struct wf_lex_social_colibri_beta_bridge_upload_blob_main_params {
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+} wf_lex_social_colibri_beta_bridge_upload_blob_main_params;
+
+typedef struct wf_lex_social_colibri_beta_bridge_upload_blob_main_output {
+    /** The uploaded blob, to reference from a message or author. */
+    wf_lex_blob blob;
+} wf_lex_social_colibri_beta_bridge_upload_blob_main_output;
+
+typedef struct wf_lex_social_colibri_beta_category_main {
+    /** The category's name. */
+    const char *name;
+    /** The channels in this category, in display order, by space key. */
+    WF_LEX_ARRAY(const char *) channel_order;
+    /** Deprecated, superseded by permissionOverrides. Honoured only while
+     * permissionOverrides is absent. */
+    bool has_owner_only;
+    bool owner_only;
+    /** Deprecated, superseded by permissionOverrides. Honoured only while
+     * permissionOverrides is absent. */
+    bool has_allowed_roles;
+    WF_LEX_ARRAY(const char *) allowed_roles;
+    /** Deprecated, superseded by permissionOverrides. Honoured only while
+     * permissionOverrides is absent. */
+    bool has_allowed_members;
+    WF_LEX_ARRAY(const char *) allowed_members;
+    /** Deprecated, superseded by permissionOverrides. Honoured only while
+     * permissionOverrides is absent. */
+    bool has_visible_to_roles;
+    WF_LEX_ARRAY(const char *) visible_to_roles;
+    /** Deprecated, superseded by permissionOverrides. Honoured only while
+     * permissionOverrides is absent. */
+    bool has_visible_to_members;
+    WF_LEX_ARRAY(const char *) visible_to_members;
+    /** Per-role and per-member permission overrides for every channel in this
+     * category. A channel's own override for the same permission and target
+     * takes precedence. */
+    bool has_permission_overrides;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_defs_permission_override *)
+    permission_overrides;
+} wf_lex_social_colibri_beta_category_main;
+
+typedef struct wf_lex_social_colibri_beta_category_create_main_input {
+    /** The community to create the category in. */
+    const char *community;
+    /** The category's name. */
+    const char *name;
+    /** Per-role and per-member permission overrides. */
+    bool has_permission_overrides;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_defs_permission_override *)
+    permission_overrides;
+} wf_lex_social_colibri_beta_category_create_main_input;
+
+typedef struct wf_lex_social_colibri_beta_category_create_main_output {
+    /** The newly created category. */
+    const wf_lex_social_colibri_beta_community_defs_category_view *category;
+} wf_lex_social_colibri_beta_category_create_main_output;
+
+typedef struct wf_lex_social_colibri_beta_category_delete_main_input {
+    /** The community the category belongs to. */
+    const char *community;
+    /** The category's record key. */
+    const char *category;
+} wf_lex_social_colibri_beta_category_delete_main_input;
+
+typedef struct wf_lex_social_colibri_beta_category_delete_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_category_delete_main_output;
+
+typedef struct wf_lex_social_colibri_beta_category_update_main_input {
+    /** The community the category belongs to. */
+    const char *community;
+    /** The category's record key. */
+    const char *category;
+    /** The category's new name. */
+    bool has_name;
+    const char *name;
+    /** Per-role and per-member permission overrides. Replaces the whole list.
+     * Absent leaves the current value unchanged. */
+    bool has_permission_overrides;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_defs_permission_override *)
+    permission_overrides;
+} wf_lex_social_colibri_beta_category_update_main_input;
+
+typedef struct wf_lex_social_colibri_beta_category_update_main_output {
+    /** The updated category. */
+    const wf_lex_social_colibri_beta_community_defs_category_view *category;
+} wf_lex_social_colibri_beta_category_update_main_output;
+
+typedef struct wf_lex_social_colibri_beta_channel_main {
+    /** The channel's name. */
+    const char *name;
+    /** The channel's topic. */
+    bool has_description;
+    const char *description;
+    /** Deprecated, superseded by permissionOverrides. Honoured only while
+     * permissionOverrides is absent. */
+    bool has_owner_only;
+    bool owner_only;
+    /** Deprecated, superseded by permissionOverrides. Honoured only while
+     * permissionOverrides is absent. */
+    bool has_allowed_roles;
+    WF_LEX_ARRAY(const char *) allowed_roles;
+    /** Deprecated, superseded by permissionOverrides. Honoured only while
+     * permissionOverrides is absent. */
+    bool has_allowed_members;
+    WF_LEX_ARRAY(const char *) allowed_members;
+    /** Whether link previews are shown here. Absent means the community
+     * default. */
+    bool has_link_embeds;
+    bool link_embeds;
+    /** Set on a channel created by migrating a repo-backed community. Points at
+     * the legacy channel record whose history is served alongside this channel.
+     */
+    bool has_migrated_from;
+    const char *migrated_from;
+    /** Deprecated, superseded by permissionOverrides. Honoured only while
+     * permissionOverrides is absent. */
+    bool has_visible_to_roles;
+    WF_LEX_ARRAY(const char *) visible_to_roles;
+    /** Deprecated, superseded by permissionOverrides. Honoured only while
+     * permissionOverrides is absent. */
+    bool has_visible_to_members;
+    WF_LEX_ARRAY(const char *) visible_to_members;
+    /** Per-role and per-member permission overrides in this channel. */
+    bool has_permission_overrides;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_defs_permission_override *)
+    permission_overrides;
+} wf_lex_social_colibri_beta_channel_main;
+
+typedef struct wf_lex_social_colibri_beta_channel_create_main_input {
+    /** The community the channel belongs to. */
+    const char *community;
+    /** The channel's space type. */
+    const char *type;
+    /** The channel's name. */
+    const char *name;
+    /** The category to list the channel under. Without one, the channel is
+     * uncategorized. */
+    bool has_category;
+    const char *category;
+    /** The channel's topic. */
+    bool has_description;
+    const char *description;
+    /** Per-role and per-member permission overrides. */
+    bool has_permission_overrides;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_defs_permission_override *)
+    permission_overrides;
+} wf_lex_social_colibri_beta_channel_create_main_input;
+
+typedef struct wf_lex_social_colibri_beta_channel_create_main_output {
+    /** The newly created channel. */
+    const wf_lex_social_colibri_beta_community_defs_channel_view *channel;
+} wf_lex_social_colibri_beta_channel_create_main_output;
+
+/** A message as the AppView serves it, with its author, reactions and labels
+ * resolved. */
+typedef struct wf_lex_social_colibri_beta_channel_defs_message_view {
+    /** The message's full space AT-URI. */
+    const char *uri;
+    /** The message's record key, for addressing it as a reply target. */
+    const char *rkey;
+    /** The channel space the message lives in. */
+    const char *channel;
+    /** Who wrote it. */
+    const wf_lex_social_colibri_beta_actor_defs_profile_view *author;
+    /** The message body. */
+    const char *text;
+    /** Rich text annotations. */
+    bool has_facets;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_richtext_facet_main *) facets;
+    /** When it was sent. */
+    const char *created_at;
+    /** When it was last edited. Absent means never edited. */
+    bool has_updated_at;
+    const char *updated_at;
+    /** The message being replied to, or a stand-in when it can no longer be
+     * served. Never itself nested. */
+    bool has_parent;
+    wf_lex_social_colibri_beta_channel_defs_message_view_parent_union parent;
+    /** Attached files. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_channel_defs_attachment_view *)
+    attachments;
+    /** Reactions, aggregated by emoji. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_channel_defs_reaction_view *)
+    reactions;
+    /** Labels from labelers this community honours. `src` says who applied each
+     * one. A `hidden` label is enforced by the AppView, which withholds the
+     * message rather than serving it, so a message that reaches you carries
+     * only labels you are meant to act on for display, such as `spoiler`. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_community_defs_label_view *)
+    labels;
+    /** Content this message was forwarded from, when it is a forward. Never
+     * itself nested. */
+    bool has_forward;
+    const wf_lex_social_colibri_beta_channel_defs_forward_view *forward;
+    /** URLs whose preview the author chose not to show. */
+    bool has_suppressed_embeds;
+    WF_LEX_ARRAY(const char *) suppressed_embeds;
+    /** Resolved link previews. */
+    bool has_embeds;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_link_embed *)
+    embeds;
+    /** Whether this message comes from the repo-backed community this channel
+     * was migrated from, and is therefore immutable. */
+    bool has_legacy;
+    bool legacy;
+} wf_lex_social_colibri_beta_channel_defs_message_view;
+
+/** The frozen copy a forwarded message carries, with its source resolved as far
+ * as this AppView can. Never itself nested, so a forward of a forward reports
+ * the message it was forwarded from rather than a chain. */
+typedef struct wf_lex_social_colibri_beta_channel_defs_forward_view {
+    /** The message this content was copied from. */
+    const wf_lex_social_colibri_beta_defs_space_record_ref *source;
+    /** Name of the channel or thread the content came from. Absent when this
+     * AppView does not know that space. */
+    bool has_source_name;
+    const char *source_name;
+    /** The community owning the source space, which is that space's authority.
+     * Absent when the source reference cannot be parsed. */
+    bool has_source_community;
+    const char *source_community;
+    /** When the message this content came from was sent. */
+    const char *created_at;
+    /** The copied message body. */
+    const char *text;
+    /** The copied annotations. */
+    bool has_facets;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_richtext_facet_main *) facets;
+    /** The copied files, served from the forwarding author's own repo. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_channel_defs_attachment_view *)
+    attachments;
+    /** Resolved link previews for the links in the copied body. */
+    bool has_embeds;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_link_embed *)
+    embeds;
+} wf_lex_social_colibri_beta_channel_defs_forward_view;
+
+/** Stands in for a message the AppView will not serve: deleted by its author,
+ * or hidden by a moderator. The two cases are deliberately indistinguishable,
+ * so hiding does not leak what was hidden. Render it as an unavailable message.
+ */
+typedef struct wf_lex_social_colibri_beta_channel_defs_deleted_message_view {
+    /** The message's full space AT-URI. */
+    const char *uri;
+    /** The message's record key. */
+    const char *rkey;
+    /** The channel space it lived in. */
+    const char *channel;
+} wf_lex_social_colibri_beta_channel_defs_deleted_message_view;
+
+/** A file attached to a message. */
+typedef struct wf_lex_social_colibri_beta_channel_defs_attachment_view {
+    /** URL served by this AppView's blob proxy. */
+    const char *url;
+    /** A smaller rendition of an image for inline display, served by this
+     * AppView's blob proxy. Clients fall back to url when it's absent.
+     * Lightboxes and downloads use url. */
+    bool has_preview_url;
+    const char *preview_url;
+    /** The original filename. */
+    bool has_name;
+    const char *name;
+    /** The sniffed content type. */
+    const char *mime_type;
+    /** Size in bytes. */
+    bool has_size;
+    int64_t size;
+    /** Intrinsic pixel width, when the file is a decodable image or video. */
+    bool has_width;
+    int64_t width;
+    /** Intrinsic pixel height, when the file is a decodable image or video. */
+    bool has_height;
+    int64_t height;
+    /** Whether the author marked the file as a spoiler. Clients hide it behind
+     * a reveal step. */
+    bool has_spoiler;
+    bool spoiler;
+    /** The author's text description of the file. */
+    bool has_alt;
+    const char *alt;
+} wf_lex_social_colibri_beta_channel_defs_attachment_view;
+
+/** Reactions to a message with one emoji. */
+typedef struct wf_lex_social_colibri_beta_channel_defs_reaction_view {
+    /** The emoji or custom shortcode. */
+    const char *emoji;
+    /** The emoji record behind a custom shortcode, from the earliest reaction
+     * that named one. */
+    bool has_custom_emoji;
+    const wf_lex_social_colibri_beta_richtext_facet_custom_emoji *custom_emoji;
+    /** How many people reacted, including people reacting through a bridge. */
+    int64_t count;
+    /** Colibri users who reacted. People reacting through a bridge are listed
+     * in bridgedReactors instead. */
+    WF_LEX_ARRAY(const char *) reactors;
+    /** Whether the requesting user is among them. */
+    bool has_viewer_reacted;
+    bool viewer_reacted;
+    /** People on other services who reacted through a bridge. */
+    bool has_bridged_reactors;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_bridge_defs_bridged_reactor *)
+    bridged_reactors;
+} wf_lex_social_colibri_beta_channel_defs_reaction_view;
+
+/** Per-channel unread state for the requesting user. */
+typedef struct wf_lex_social_colibri_beta_channel_defs_unread_status {
+    /** The channel. */
+    const char *channel;
+    /** Whether anything is unread. */
+    bool has_unread;
+    /** How many unread messages mention the user. */
+    int64_t unread_mentions;
+    /** The user's current read cursor. */
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_social_colibri_beta_channel_defs_unread_status;
+
+/** The latest message in a channel, reduced to what a channel list preview
+ * shows. */
+typedef struct wf_lex_social_colibri_beta_channel_defs_channel_summary {
+    /** The channel. */
+    const char *channel;
+    /** The latest message's record key. */
+    const char *rkey;
+    /** Who wrote the latest message. */
+    const char *author;
+    /** The latest message's author as a message view would show it. Present
+     * when the message came through a bridge, where it carries the remote
+     * person's name and avatar and author is the community. */
+    bool has_author_profile;
+    const wf_lex_social_colibri_beta_actor_defs_profile_view *author_profile;
+    /** The latest message's text, which is empty when it only carries
+     * attachments or a forward. */
+    const char *text;
+    /** The latest message's annotations, with custom emoji the community's
+     * policy disallows left out. */
+    bool has_facets;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_richtext_facet_main *) facets;
+    /** What the first attachment is, when the message has any. GIF images are
+     * gif, other images are image, videos are video, everything else is file.
+     */
+    bool has_attachment_kind;
+    const char *attachment_kind;
+    /** How many attachments the message has. */
+    int64_t attachment_count;
+    /** Whether the message forwards another message. */
+    bool forward;
+    /** When the latest message was written. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_channel_defs_channel_summary;
+
+typedef struct wf_lex_social_colibri_beta_channel_delete_main_input {
+    /** The channel to delete. */
+    const char *channel;
+} wf_lex_social_colibri_beta_channel_delete_main_input;
+
+typedef struct wf_lex_social_colibri_beta_channel_delete_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_channel_delete_main_output;
+
+typedef struct wf_lex_social_colibri_beta_channel_get_channel_main_params {
+    /** The channel to get. */
+    const char *channel;
+} wf_lex_social_colibri_beta_channel_get_channel_main_params;
+
+typedef struct wf_lex_social_colibri_beta_channel_get_channel_main_output {
+    /** The requested channel. */
+    const wf_lex_social_colibri_beta_community_defs_channel_view *channel;
+} wf_lex_social_colibri_beta_channel_get_channel_main_output;
+
+typedef struct wf_lex_social_colibri_beta_channel_list_messages_main_params {
+    /** The channel or thread to list messages from. */
+    const char *channel;
+    /** Maximum number of messages to return. */
+    bool has_limit;
+    int64_t limit;
+    /** Pagination cursor from a previous call. */
+    bool has_cursor;
+    const char *cursor;
+    /** Whether to return the oldest messages first instead of the newest. */
+    bool has_reverse;
+    bool reverse;
+    /** Centres the page on this message record key. The page holds up to limit
+     * messages, newest first: the newer half, then the message itself and the
+     * older half. cursor and reverse are ignored when this is set. */
+    bool has_around;
+    const char *around;
+} wf_lex_social_colibri_beta_channel_list_messages_main_params;
+
+typedef struct wf_lex_social_colibri_beta_channel_list_messages_main_output {
+    /** Pagination cursor for the next page. With around, it continues towards
+     * older messages. */
+    bool has_cursor;
+    const char *cursor;
+    /** Only set with around, when newer messages remain. Pass it as cursor with
+     * reverse set to continue towards newer messages. */
+    bool has_forward_cursor;
+    const char *forward_cursor;
+    /** The channel's messages. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_channel_defs_message_view *)
+    messages;
+    /** Threads whose anchor message is in this page, so a client can draw a
+     * thread's marker under the message it was opened from without a second
+     * call. Threads the requesting user may not read are absent. */
+    bool has_threads;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_thread_defs_thread_view *)
+    threads;
+    /** Authors whose older messages could not be loaded for this page because
+     * their PDS did not answer. The page may be missing some of their messages.
+     * Absent when the page is complete. */
+    bool has_unavailable_authors;
+    WF_LEX_ARRAY(const char *) unavailable_authors;
+} wf_lex_social_colibri_beta_channel_list_messages_main_output;
+
+typedef struct wf_lex_social_colibri_beta_channel_list_reactions_main_params {
+    /** The channel the message was posted in. */
+    const char *channel;
+    /** DID of the repo holding the message. */
+    const char *message_author;
+    /** The message's record key. */
+    const char *message_rkey;
+    /** Restricts the results to reactions with this emoji. */
+    bool has_emoji;
+    const char *emoji;
+    /** Maximum number of reactions to return. */
+    bool has_limit;
+    int64_t limit;
+    /** Pagination cursor from a previous call. */
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_social_colibri_beta_channel_list_reactions_main_params;
+
+typedef struct wf_lex_social_colibri_beta_channel_list_reactions_main_output {
+    /** Pagination cursor for the next page. */
+    bool has_cursor;
+    const char *cursor;
+    /** Reactions to the message, aggregated by emoji. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_channel_defs_reaction_view *)
+    reactions;
+} wf_lex_social_colibri_beta_channel_list_reactions_main_output;
+
+typedef struct wf_lex_social_colibri_beta_channel_list_summaries_main_params {
+    /** The community to summarize channels of. */
+    const char *community;
+} wf_lex_social_colibri_beta_channel_list_summaries_main_params;
+
+typedef struct wf_lex_social_colibri_beta_channel_list_summaries_main_output {
+    /** One summary per readable text channel that has a visible message. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_channel_defs_channel_summary *)
+    summaries;
+} wf_lex_social_colibri_beta_channel_list_summaries_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_channel_list_unread_status_main_params {
+    /** Restricts the results to one community. Absent returns unread state
+     * across all of the requesting user's communities. */
+    bool has_community;
+    const char *community;
+    /** Maximum number of statuses to return. */
+    bool has_limit;
+    int64_t limit;
+} wf_lex_social_colibri_beta_channel_list_unread_status_main_params;
+
+typedef struct
+    wf_lex_social_colibri_beta_channel_list_unread_status_main_output {
+    /** Unread state per channel. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_channel_defs_unread_status *)
+    statuses;
+} wf_lex_social_colibri_beta_channel_list_unread_status_main_output;
+
+typedef struct wf_lex_social_colibri_beta_channel_put_read_cursors_main_input {
+    /** The community the cursors belong to. */
+    const char *community;
+    /** Read cursors for the community's channels and threads. Each one replaces
+     * the stored cursor only when it is newer, and channels left out keep their
+     * stored cursor. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_channel_read_cursor *)
+    cursors;
+} wf_lex_social_colibri_beta_channel_put_read_cursors_main_input;
+
+typedef struct wf_lex_social_colibri_beta_channel_put_read_cursors_main_output {
+    /** Unread state per channel, after the update. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_channel_defs_unread_status *)
+    statuses;
+} wf_lex_social_colibri_beta_channel_put_read_cursors_main_output;
+
+typedef struct wf_lex_social_colibri_beta_channel_read_main {
+    /** The community these cursors belong to. Matches the record key. */
+    const char *community;
+    /** One cursor per read channel. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_channel_read_cursor *)
+    cursors;
+} wf_lex_social_colibri_beta_channel_read_main;
+
+/** The last message read in one channel. */
+typedef struct wf_lex_social_colibri_beta_channel_read_cursor {
+    /** The channel's space key. */
+    const char *channel;
+    /** Record key of the last message read. Message keys are TIDs, so they
+     * order by time. */
+    const char *cursor;
+} wf_lex_social_colibri_beta_channel_read_cursor;
+
+typedef struct wf_lex_social_colibri_beta_channel_reorder_main_input {
+    /** The community the category belongs to. */
+    const char *community;
+    /** The category to reorder. Absent reorders the channels outside any
+     * category. */
+    bool has_category;
+    const char *category;
+    /** The complete new order for the category's channels, or for the channels
+     * outside any category, by channel space key. */
+    WF_LEX_ARRAY(const char *) channels;
+} wf_lex_social_colibri_beta_channel_reorder_main_input;
+
+typedef struct wf_lex_social_colibri_beta_channel_reorder_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_channel_reorder_main_output;
+
+typedef struct wf_lex_social_colibri_beta_channel_update_main_input {
+    /** The channel to update. */
+    const char *channel;
+    /** The channel's name. Absent leaves the current value unchanged. */
+    bool has_name;
+    const char *name;
+    /** The channel's topic. Absent leaves the current value unchanged. */
+    bool has_description;
+    const char *description;
+    /** The category to move the channel to. Absent leaves the current value
+     * unchanged. */
+    bool has_category;
+    const char *category;
+    /** Moves the channel out of its category, to the end of the channels
+     * outside any category. Can't be combined with category. */
+    bool has_remove_category;
+    bool remove_category;
+    /** Whether link previews are shown here. Absent leaves the current value
+     * unchanged. */
+    bool has_link_embeds;
+    bool link_embeds;
+    /** Clears the channel's link preview setting so the community default
+     * applies. Ignored when linkEmbeds is also given. */
+    bool has_remove_link_embeds;
+    bool remove_link_embeds;
+    /** Per-role and per-member permission overrides. Replaces the whole list.
+     * Absent leaves the current value unchanged. */
+    bool has_permission_overrides;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_defs_permission_override *)
+    permission_overrides;
+} wf_lex_social_colibri_beta_channel_update_main_input;
+
+typedef struct wf_lex_social_colibri_beta_channel_update_main_output {
+    /** The channel, after the update. */
+    const wf_lex_social_colibri_beta_community_defs_channel_view *channel;
+} wf_lex_social_colibri_beta_channel_update_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_main {
+    /** The community's name. */
+    const char *name;
+    /** The AppView that manages this community's spaces, named without a
+     * service fragment. Clients read it here rather than from the space policy,
+     * because com.atproto.space.getSpace only serves a policy to the space
+     * owner. */
+    const char *managing_app;
+    /** A short description. */
+    bool has_description;
+    const char *description;
+    /** Square image shown as the community's icon. */
+    bool has_picture;
+    wf_lex_blob picture;
+    /** Wide image shown at the top of the community. */
+    bool has_banner;
+    wf_lex_blob banner;
+    /** Set on a community created by migrating a repo-backed community. Points
+     * at the legacy community record it replaces, so its history can be served
+     * alongside. */
+    bool has_migrated_from;
+    const char *migrated_from;
+} wf_lex_social_colibri_beta_community_main;
+
+typedef struct wf_lex_social_colibri_beta_community_adopt_main_input {
+    /** The account to adopt. The credentials must authenticate as this exact
+     * DID, which is what proves the caller controls it. */
+    const char *did;
+    /** The identifier used to authenticate with the account's PDS, such as its
+     * handle or DID. */
+    const char *identifier;
+    /** The account's password. An app password is not enough: minting a
+     * delegation token requires full access. */
+    const char *password;
+    /** The community's name. */
+    const char *name;
+    /** The community's description. */
+    bool has_description;
+    const char *description;
+    /** Whether joining produces an application a moderator must approve.
+     * Defaults to false. */
+    bool has_requires_approval_to_join;
+    bool requires_approval_to_join;
+} wf_lex_social_colibri_beta_community_adopt_main_input;
+
+typedef struct wf_lex_social_colibri_beta_community_adopt_main_output {
+    /** The adopted community. */
+    const wf_lex_social_colibri_beta_community_defs_community_view *community;
+} wf_lex_social_colibri_beta_community_adopt_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_apply_label_main_input {
+    /** The space the labelled record lives in. */
+    const char *space;
+    /** The record to label. */
+    const wf_lex_social_colibri_beta_label_subject *subject;
+    /** The label value. `hidden` withholds the record from reads. `spoiler` and
+     * `embeds-suppressed` are display hints. */
+    const char *val;
+    /** Narrows the label to specific URIs inside the subject record. Absent
+     * means the whole record. */
+    bool has_scope;
+    WF_LEX_ARRAY(const char *) scope;
+    /** Human-readable reason for the label. */
+    bool has_reason;
+    const char *reason;
+} wf_lex_social_colibri_beta_community_apply_label_main_input;
+
+typedef struct wf_lex_social_colibri_beta_community_apply_label_main_output {
+    /** The applied label. */
+    const wf_lex_social_colibri_beta_community_defs_label_view *label;
+} wf_lex_social_colibri_beta_community_apply_label_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_approve_application_main_input {
+    /** The community to admit the subject to. */
+    const char *community;
+    /** The applicant to admit. */
+    const char *subject;
+} wf_lex_social_colibri_beta_community_approve_application_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_approve_application_main_output {
+    /** The newly admitted member. */
+    const wf_lex_social_colibri_beta_community_defs_member_view *member;
+} wf_lex_social_colibri_beta_community_approve_application_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_authorize_host_main_input {
+    /** The handle or DID of the account to sign in as. */
+    const char *identifier;
+    /** adopt turns the account into a new community. reconnect restores the
+     * AppView's access to an existing community. */
+    const char *intent;
+    /** The community to reconnect. Required when intent is reconnect. */
+    bool has_community;
+    const char *community;
+    /** The new community's name. Required when intent is adopt. */
+    bool has_name;
+    const char *name;
+    /** The new community's description. */
+    bool has_description;
+    const char *description;
+    /** Whether joining the new community produces an application a moderator
+     * must approve. Defaults to false. */
+    bool has_requires_approval_to_join;
+    bool requires_approval_to_join;
+    /** The app link the browser opens when the sign-in ends, with the
+     * hostRequest, hostStatus and hostFailure parameters added. Only the
+     * social.colibri: and social.colibri.spaces: schemes with the /host path
+     * are accepted. Without it, the browser opens the AppView's configured
+     * return page. */
+    bool has_return_to;
+    const char *return_to;
+} wf_lex_social_colibri_beta_community_authorize_host_main_input;
+
+typedef struct wf_lex_social_colibri_beta_community_authorize_host_main_output {
+    /** The sign-in page to open in a browser. */
+    const char *authorize_url;
+    /** An opaque identifier for this sign-in, used with getHostAuthorization.
+     */
+    const char *request;
+} wf_lex_social_colibri_beta_community_authorize_host_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_ban_main_input {
+    /** The community to ban the member from. */
+    const char *community;
+    /** The member to ban. */
+    const char *subject;
+    /** Human-readable reason for the ban. */
+    bool has_reason;
+    const char *reason;
+} wf_lex_social_colibri_beta_community_ban_main_input;
+
+typedef struct wf_lex_social_colibri_beta_community_ban_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_community_ban_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_create_main_input {
+    /** The community's name. */
+    const char *name;
+    /** The community's description. */
+    bool has_description;
+    const char *description;
+    /** A slug used for the community handle instead of a generated one. */
+    bool has_handle_prefix;
+    const char *handle_prefix;
+    /** Whether joining produces an application a moderator must approve.
+     * Defaults to false. */
+    bool has_requires_approval_to_join;
+    bool requires_approval_to_join;
+    /** Whether only role colours are shown in chat. Members' own name colours
+     * are hidden, and a member without a coloured role shows the default name
+     * colour. Defaults to false. */
+    bool has_override_user_name_colors;
+    bool override_user_name_colors;
+} wf_lex_social_colibri_beta_community_create_main_input;
+
+typedef struct wf_lex_social_colibri_beta_community_create_main_output {
+    /** The newly created community. */
+    const wf_lex_social_colibri_beta_community_defs_community_view *community;
+} wf_lex_social_colibri_beta_community_create_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_create_invitation_main_input {
+    /** The community to create an invitation for. */
+    const char *community;
+    /** How many times the invitation may be redeemed, if limited. */
+    bool has_max_uses;
+    int64_t max_uses;
+    /** When the invitation stops being redeemable, if ever. */
+    bool has_expires_at;
+    const char *expires_at;
+    /** Whether redeeming the invitation admits the user directly in a community
+     * that requires approval to join. Requires the approval.manage permission.
+     */
+    bool has_skip_approval;
+    bool skip_approval;
+} wf_lex_social_colibri_beta_community_create_invitation_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_create_invitation_main_output {
+    /** The newly created invitation. */
+    const wf_lex_social_colibri_beta_community_defs_invitation_view *invitation;
+} wf_lex_social_colibri_beta_community_create_invitation_main_output;
+
+/** A community as the AppView serves it. */
+typedef struct wf_lex_social_colibri_beta_community_defs_community_view {
+    /** The community's DID, which is the authority for all of its spaces. */
+    const char *did;
+    /** The community's handle. */
+    const char *handle;
+    /** The AppView that manages this community's spaces. When it is not the
+     * AppView that served this view, the client must talk to that AppView for
+     * this community's reads, writes, events and voice. */
+    const char *managing_app;
+    /** The community's name. */
+    const char *name;
+    /** The community's description. */
+    bool has_description;
+    const char *description;
+    /** URL of the community's icon, served by this AppView's blob proxy. */
+    bool has_picture;
+    const char *picture;
+    /** URL of the community's banner, served by this AppView's blob proxy. */
+    bool has_banner;
+    const char *banner;
+    /** Whether joining produces an application to approve. */
+    bool requires_approval_to_join;
+    /** Whether link previews are shown by default. */
+    bool link_embeds;
+    /** Whether only role colours are shown in chat. Members' own name colours
+     * are hidden, and a member without a coloured role shows the default name
+     * colour. Absent means false. */
+    bool has_override_user_name_colors;
+    bool override_user_name_colors;
+    /** Whether the owner badge next to the community owner's name is hidden.
+     * Absent means false. */
+    bool has_hide_owner_badge;
+    bool hide_owner_badge;
+    /** Which custom emoji render in this community. all allows custom emoji
+     * from any source, local only the community's own emoji, none disables
+     * custom emoji. Disallowed emoji show their fallback text. Absent means
+     * all. */
+    bool has_custom_emoji;
+    const char *custom_emoji;
+    /** DIDs whose labels this community honours. */
+    bool has_labelers;
+    WF_LEX_ARRAY(const char *) labelers;
+    /** The repo-backed community this one replaces, if any. */
+    bool has_migrated_from;
+    const char *migrated_from;
+    /** When and by whom this community moved from its repo-backed predecessor.
+     * Set on migrated communities. */
+    bool has_migration;
+    const wf_lex_social_colibri_beta_community_defs_migration_info *migration;
+    /** Number of admitted members. */
+    bool has_member_count;
+    int64_t member_count;
+    /** The requesting user's relationship to this community. */
+    const wf_lex_social_colibri_beta_community_defs_viewer_state *viewer;
+} wf_lex_social_colibri_beta_community_defs_community_view;
+
+/** The requesting user's relationship to a community. */
+typedef struct wf_lex_social_colibri_beta_community_defs_viewer_state {
+    /** Whether the user holds a member record. */
+    bool is_member;
+    /** Whether the user holds a protected role. */
+    bool has_is_owner;
+    bool is_owner;
+    /** Whether the user is banned. */
+    bool has_is_banned;
+    bool is_banned;
+    /** Whether the user has an unapproved application. */
+    bool has_application_pending;
+    bool application_pending;
+    /** Roles the user holds. */
+    bool has_roles;
+    WF_LEX_ARRAY(const char *) roles;
+    /** Effective community-wide permissions. */
+    bool has_permissions;
+    WF_LEX_ARRAY(const char *) permissions;
+    /** When this AppView's access to the user's preferences space ends. Missing
+     * when this AppView holds no access. */
+    bool has_preferences_access_until;
+    const char *preferences_access_until;
+} wf_lex_social_colibri_beta_community_defs_viewer_state;
+
+/** A category and the channels in it. */
+typedef struct wf_lex_social_colibri_beta_community_defs_category_view {
+    /** The category's record key. */
+    const char *rkey;
+    /** The category's name. */
+    const char *name;
+    /** Channels in display order. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_community_defs_channel_view *)
+    channels;
+    /** Whether the default role is denied channel.view in the category. */
+    bool has_private_;
+    bool private_;
+    /** Per-role and per-member permission overrides set here. */
+    bool has_permission_overrides;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_defs_permission_override *)
+    permission_overrides;
+} wf_lex_social_colibri_beta_community_defs_category_view;
+
+/** A channel as the AppView serves it. The channel's identity is its space. */
+typedef struct wf_lex_social_colibri_beta_community_defs_channel_view {
+    /** The channel's space, which is its identity. */
+    const char *space;
+    /** The channel's space type. */
+    const char *type;
+    /** The channel's name. */
+    const char *name;
+    /** The channel's topic. */
+    bool has_description;
+    const char *description;
+    /** The category this channel is listed under. */
+    bool has_category;
+    const char *category;
+    /** Whether link previews are shown here. */
+    bool has_link_embeds;
+    bool link_embeds;
+    /** The legacy channel whose history is served alongside this one. */
+    bool has_migrated_from;
+    const char *migrated_from;
+    /** The requesting user's access to this channel. */
+    const wf_lex_social_colibri_beta_community_defs_channel_viewer_state
+        *viewer;
+    /** Whether the default role is denied channel.view in the channel, directly
+     * or through its category. */
+    bool has_private_;
+    bool private_;
+    /** Per-role and per-member permission overrides set here. */
+    bool has_permission_overrides;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_defs_permission_override *)
+    permission_overrides;
+} wf_lex_social_colibri_beta_community_defs_channel_view;
+
+/** The requesting user's access to a channel. */
+typedef struct wf_lex_social_colibri_beta_community_defs_channel_viewer_state {
+    /** Whether the user may read this channel. */
+    bool can_read;
+    /** Whether the user may post in this channel. */
+    bool can_post;
+    /** The requesting user's effective permissions in this channel, after
+     * category and channel overrides. */
+    bool has_permissions;
+    WF_LEX_ARRAY(const char *) permissions;
+} wf_lex_social_colibri_beta_community_defs_channel_viewer_state;
+
+/** A role. */
+typedef struct wf_lex_social_colibri_beta_community_defs_role_view {
+    /** The role's record key. */
+    const char *rkey;
+    /** Display name. */
+    const char *name;
+    /** Hex colour as #rrggbb. */
+    bool has_color;
+    const char *color;
+    /** The role's badge, if it has one. */
+    bool has_badge;
+    wf_lex_social_colibri_beta_community_defs_role_view_badge_union badge;
+    /** Permissions granted. */
+    WF_LEX_ARRAY(const char *) permissions;
+    /** Hierarchy position. Higher outranks lower. */
+    int64_t position;
+    /** Whether holders are listed separately. */
+    bool has_hoisted;
+    bool hoisted;
+    /** Whether @role mentions resolve to this role. */
+    bool has_mentionable;
+    bool mentionable;
+    /** Whether the role is exempt from modification and deletion. */
+    bool has_protected_;
+    bool protected_;
+    /** Whether every member holds this role from the moment they join. */
+    bool has_default_;
+    bool default_;
+    /** Number of members holding this role. */
+    bool has_member_count;
+    int64_t member_count;
+} wf_lex_social_colibri_beta_community_defs_role_view;
+
+/** A role badge drawn from the client's curated icon set. */
+typedef struct wf_lex_social_colibri_beta_community_defs_role_icon_badge {
+    /** The icon's identifier in the client's curated set, for example
+     * shield-check. */
+    const char *icon;
+    /** Hex colour as #rrggbb. Absent means the role colour, or the client's
+     * default badge colour. */
+    bool has_color;
+    const char *color;
+} wf_lex_social_colibri_beta_community_defs_role_icon_badge;
+
+/** A badge drawn from an uploaded image. */
+typedef struct wf_lex_social_colibri_beta_community_defs_role_image_badge_view {
+    /** URL of the badge image, served by this AppView's blob proxy. */
+    const char *image;
+} wf_lex_social_colibri_beta_community_defs_role_image_badge_view;
+
+/** A role badge drawn from an emoji. Exactly one of emoji and customEmoji is
+ * set. */
+typedef struct wf_lex_social_colibri_beta_community_defs_role_emoji_badge {
+    /** A Unicode emoji. */
+    bool has_emoji;
+    const char *emoji;
+    /** The record of a custom emoji. */
+    bool has_custom_emoji;
+    const wf_lex_social_colibri_beta_richtext_facet_custom_emoji *custom_emoji;
+} wf_lex_social_colibri_beta_community_defs_role_emoji_badge;
+
+/** A badge drawn from an emoji. Exactly one of emoji and customEmoji is set. */
+typedef struct wf_lex_social_colibri_beta_community_defs_role_emoji_badge_view {
+    /** A Unicode emoji. */
+    bool has_emoji;
+    const char *emoji;
+    /** The record of a custom emoji. */
+    bool has_custom_emoji;
+    const wf_lex_social_colibri_beta_richtext_facet_custom_emoji *custom_emoji;
+    /** The custom emoji's name without colons. Absent when this AppView has not
+     * indexed the emoji. */
+    bool has_name;
+    const char *name;
+    /** URL of the custom emoji's image, served by this AppView's blob proxy.
+     * Absent when this AppView has not indexed the emoji. */
+    bool has_image;
+    const char *image;
+} wf_lex_social_colibri_beta_community_defs_role_emoji_badge_view;
+
+/** An admitted community member. */
+typedef struct wf_lex_social_colibri_beta_community_defs_member_view {
+    /** The member. */
+    const wf_lex_social_colibri_beta_actor_defs_profile_view *actor;
+    /** Roles held, highest first. */
+    WF_LEX_ARRAY(const char *) roles;
+    /** When the member was admitted. */
+    const char *joined_at;
+    /** Per-community display name override. */
+    bool has_nickname;
+    const char *nickname;
+} wf_lex_social_colibri_beta_community_defs_member_view;
+
+/** A pending request to join a community that requires approval. */
+typedef struct wf_lex_social_colibri_beta_community_defs_application_view {
+    /** The applicant. */
+    const wf_lex_social_colibri_beta_actor_defs_profile_view *actor;
+    /** When the application was made. */
+    const char *created_at;
+    /** Whether a moderator has hidden this from the active queue. */
+    bool dismissed;
+} wf_lex_social_colibri_beta_community_defs_application_view;
+
+/** An invitation code. */
+typedef struct wf_lex_social_colibri_beta_community_defs_invitation_view {
+    /** The invitation code. */
+    const char *code;
+    /** Who created it. */
+    const char *created_by;
+    /** Whether it can still be redeemed. */
+    bool active;
+    /** When it was created. */
+    const char *created_at;
+    /** When it stops being redeemable, if ever. */
+    bool has_expires_at;
+    const char *expires_at;
+    /** How many times it has been redeemed. */
+    bool has_uses;
+    int64_t uses;
+    /** How many times it may be redeemed, if limited. */
+    bool has_max_uses;
+    int64_t max_uses;
+    /** Whether redeeming it admits the user directly in a community that
+     * requires approval to join. */
+    bool has_skip_approval;
+    bool skip_approval;
+} wf_lex_social_colibri_beta_community_defs_invitation_view;
+
+/** An entry in a community's moderation log. */
+typedef struct wf_lex_social_colibri_beta_community_defs_moderation_view {
+    /** The log entry's record key. */
+    const char *rkey;
+    /** The action taken. */
+    const char *action;
+    /** Who it was taken against. */
+    const wf_lex_social_colibri_beta_actor_defs_profile_view *subject;
+    /** Human-readable reason. */
+    bool has_reason;
+    const char *reason;
+    /** Which moderator took it. */
+    const char *created_by;
+    /** When it was taken. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_community_defs_moderation_view;
+
+/** A label applied to a record. */
+typedef struct wf_lex_social_colibri_beta_community_defs_label_view {
+    /** The labeler that applied it. */
+    const char *src;
+    /** The label value. */
+    const char *val;
+    /** What the label narrows to. */
+    bool has_scope;
+    WF_LEX_ARRAY(const char *) scope;
+    /** Human-readable reason. */
+    bool has_reason;
+    const char *reason;
+    /** When it was applied. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_community_defs_label_view;
+
+/** A member who is currently banned from a community. Derived from the
+ * moderation log, which records bans and unbans as separate entries. */
+typedef struct wf_lex_social_colibri_beta_community_defs_banned_actor_view {
+    /** The banned member. */
+    const wf_lex_social_colibri_beta_actor_defs_profile_view *actor;
+    /** Why they were banned. */
+    bool has_reason;
+    const char *reason;
+    /** Which moderator banned them. */
+    const char *banned_by;
+    /** When the ban took effect. */
+    const char *banned_at;
+} wf_lex_social_colibri_beta_community_defs_banned_actor_view;
+
+/** A repo-backed community that has not been migrated onto spaces yet, as read
+ * live from its own public repo. This is not an indexed view: the AppView holds
+ * nothing about a community until it is migrated. */
+typedef struct wf_lex_social_colibri_beta_community_defs_legacy_community_view {
+    /** The legacy community's DID, which becomes the authority for its spaces
+     * once migrated. */
+    const char *did;
+    /** The community's handle, when its DID document still resolves one. */
+    bool has_handle;
+    const char *handle;
+    /** The community's name. */
+    const char *name;
+    /** The community's description. */
+    bool has_description;
+    const char *description;
+    /** How many member records the legacy repo holds. */
+    bool has_member_count;
+    int64_t member_count;
+    /** How many channel records the legacy repo holds. Migration recreates one
+     * space per channel. */
+    bool has_channel_count;
+    int64_t channel_count;
+    /** Whether the requesting user may migrate this community. Only an
+     * administrator of the legacy community can. */
+    bool has_viewer_is_admin;
+    bool viewer_is_admin;
+    /** URL of the legacy community's icon, served by this AppView's blob proxy.
+     */
+    bool has_picture;
+    const char *picture;
+    /** The member who owns the legacy community, for members to ask about the
+     * move. */
+    bool has_owner;
+    const wf_lex_social_colibri_beta_community_defs_legacy_owner *owner;
+    /** Where the community stands. migratable waits for an administrator,
+     * migrating is moving now, blocked cannot move. Absent means migratable. */
+    bool has_state;
+    const char *state;
+    /** Why a blocked community cannot move. ownerRepo lives inside its owner's
+     * repo, unreadable has a repo that did not respond, noAdmin has nobody left
+     * who may migrate it. */
+    bool has_blocked_reason;
+    const char *blocked_reason;
+    /** How far a running migration has come. Set while state is migrating. */
+    bool has_progress;
+    const wf_lex_social_colibri_beta_community_defs_migration_progress
+        *progress;
+} wf_lex_social_colibri_beta_community_defs_legacy_community_view;
+
+/** The owner of a legacy community. */
+typedef struct wf_lex_social_colibri_beta_community_defs_legacy_owner {
+    /** The owner's DID. */
+    const char *did;
+    /** The owner's handle, when it resolves. */
+    bool has_handle;
+    const char *handle;
+} wf_lex_social_colibri_beta_community_defs_legacy_owner;
+
+/** How far a migration has come. */
+typedef struct wf_lex_social_colibri_beta_community_defs_migration_progress {
+    /** The step running now. Same values as
+     * social.colibri.beta.sync.defs#communityProgressEvent. */
+    const char *step;
+    /** Steps finished. */
+    int64_t completed;
+    /** Steps in total. */
+    int64_t total;
+    /** Whether the last attempt failed. Starting the migration again resumes it
+     * from the last finished step. */
+    bool has_failed;
+    bool failed;
+} wf_lex_social_colibri_beta_community_defs_migration_progress;
+
+/** When and by whom a community moved onto spaces. */
+typedef struct wf_lex_social_colibri_beta_community_defs_migration_info {
+    /** When the migration finished. */
+    const char *at;
+    /** The administrator who started it. */
+    const char *by;
+} wf_lex_social_colibri_beta_community_defs_migration_info;
+
+typedef struct wf_lex_social_colibri_beta_community_delete_main_input {
+    /** The community to delete. */
+    const char *community;
+} wf_lex_social_colibri_beta_community_delete_main_input;
+
+typedef struct wf_lex_social_colibri_beta_community_delete_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_community_delete_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_delete_image_main_params {
+    /** The community to clear the image on. */
+    const char *community;
+    /** Which image to clear. */
+    const char *kind;
+} wf_lex_social_colibri_beta_community_delete_image_main_params;
+
+typedef struct wf_lex_social_colibri_beta_community_delete_image_main_output {
+    /** The community with the image cleared. */
+    const wf_lex_social_colibri_beta_community_defs_community_view *community;
+} wf_lex_social_colibri_beta_community_delete_image_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_delete_invitation_main_input {
+    /** The community the invitation belongs to. */
+    const char *community;
+    /** The invitation code to delete. */
+    const char *code;
+} wf_lex_social_colibri_beta_community_delete_invitation_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_delete_invitation_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_community_delete_invitation_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_dismiss_application_main_input {
+    /** The community the application belongs to. */
+    const char *community;
+    /** The applicant whose application to dismiss. */
+    const char *subject;
+} wf_lex_social_colibri_beta_community_dismiss_application_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_dismiss_application_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_community_dismiss_application_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_get_community_main_params {
+    /** A DID or handle identifying the community. */
+    const char *community;
+} wf_lex_social_colibri_beta_community_get_community_main_params;
+
+typedef struct wf_lex_social_colibri_beta_community_get_community_main_output {
+    /** The requested community. */
+    const wf_lex_social_colibri_beta_community_defs_community_view *community;
+} wf_lex_social_colibri_beta_community_get_community_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_get_host_authorization_main_params {
+    /** The request returned by authorizeHost. */
+    const char *request;
+} wf_lex_social_colibri_beta_community_get_host_authorization_main_params;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_get_host_authorization_main_output {
+    /** pending until the user finishes signing in, then done or failed. */
+    const char *status;
+    /** The adopted or reconnected community, once done. */
+    bool has_community;
+    const char *community;
+    /** Why the sign-in failed. */
+    bool has_failure;
+    const char *failure;
+    /** The account the user signed in as, when it was not the expected one. */
+    bool has_signed_in_as;
+    const char *signed_in_as;
+} wf_lex_social_colibri_beta_community_get_host_authorization_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_get_hosting_main_params {
+    /** The community. */
+    const char *community;
+} wf_lex_social_colibri_beta_community_get_hosting_main_params;
+
+typedef struct wf_lex_social_colibri_beta_community_get_hosting_main_output {
+    /** Where the community's account lives. */
+    const wf_lex_social_colibri_beta_community_get_hosting_hosting_view
+        *hosting;
+} wf_lex_social_colibri_beta_community_get_hosting_main_output;
+
+/** Where a community's account lives and whether the AppView can act for it. */
+typedef struct wf_lex_social_colibri_beta_community_get_hosting_hosting_view {
+    /** colibri when the account lives on this AppView's server and the AppView
+     * holds its password. own when the account belongs to the community's owner
+     * and the AppView acts through a sign-in. */
+    const char *kind;
+    /** The account's handle, or its DID when it has none. */
+    const char *account;
+    /** The server the account lives on, as the AppView last reached it. */
+    const char *server;
+    /** The user who signed in as the account, for kind own. */
+    bool has_connected_by;
+    const char *connected_by;
+    /** When the AppView was last connected to the account. */
+    bool has_connected_at;
+    const char *connected_at;
+    /** Whether the AppView lost access and needs the owner to sign in again.
+     * New writes fail until then. */
+    bool needs_sign_in;
+    /** When the AppView lost access. */
+    bool has_needs_sign_in_since;
+    const char *needs_sign_in_since;
+    /** When the password from handOverHost stops working, while a hand-over is
+     * active. */
+    bool has_hand_over_expires_at;
+    const char *hand_over_expires_at;
+} wf_lex_social_colibri_beta_community_get_hosting_hosting_view;
+
+typedef struct wf_lex_social_colibri_beta_community_get_invitation_main_params {
+    /** The invitation code to resolve. */
+    const char *code;
+    /** The community the invitation belongs to, as carried in the invitation
+     * link. Invitation codes are only unique within the AppView that issued
+     * them. */
+    bool has_community;
+    const char *community;
+} wf_lex_social_colibri_beta_community_get_invitation_main_params;
+
+typedef struct wf_lex_social_colibri_beta_community_get_invitation_main_output {
+    /** The resolved invitation. */
+    const wf_lex_social_colibri_beta_community_defs_invitation_view *invitation;
+    /** The community the invitation leads to. */
+    const wf_lex_social_colibri_beta_community_defs_community_view *community;
+} wf_lex_social_colibri_beta_community_get_invitation_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_hand_over_host_main_input {
+    /** The community. */
+    const char *community;
+    /** The address that receives the server's codes for the move. */
+    const char *email;
+} wf_lex_social_colibri_beta_community_hand_over_host_main_input;
+
+typedef struct wf_lex_social_colibri_beta_community_hand_over_host_main_output {
+    /** The account's handle, to sign in with. */
+    const char *identifier;
+    /** The account's new password. It is not shown again. */
+    const char *password;
+    /** When the password stops working. */
+    const char *expires_at;
+} wf_lex_social_colibri_beta_community_hand_over_host_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_host_main {
+    /** The managing AppView, named without a service fragment. Its DID
+     * document's #colibri_appview service is where requests about the community
+     * go. */
+    const char *managing_app;
+    /** When the managing AppView last changed. */
+    const char *updated_at;
+} wf_lex_social_colibri_beta_community_host_main;
+
+typedef struct wf_lex_social_colibri_beta_community_join_main_input {
+    /** The community to join. */
+    const char *community;
+    /** An invitation code. */
+    bool has_invitation;
+    const char *invitation;
+} wf_lex_social_colibri_beta_community_join_main_input;
+
+typedef struct wf_lex_social_colibri_beta_community_join_main_output {
+    /** The result of the join attempt. */
+    const char *status;
+    /** The new member view. Present only when status is joined. */
+    bool has_member;
+    const wf_lex_social_colibri_beta_community_defs_member_view *member;
+} wf_lex_social_colibri_beta_community_join_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_kick_main_input {
+    /** The community to remove the member from. */
+    const char *community;
+    /** The member to remove. */
+    const char *subject;
+    /** Human-readable reason for the kick. */
+    bool has_reason;
+    const char *reason;
+} wf_lex_social_colibri_beta_community_kick_main_input;
+
+typedef struct wf_lex_social_colibri_beta_community_kick_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_community_kick_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_leave_main_input {
+    /** The community to leave. */
+    const char *community;
+} wf_lex_social_colibri_beta_community_leave_main_input;
+
+typedef struct wf_lex_social_colibri_beta_community_leave_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_community_leave_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_list_applications_main_params {
+    /** The community to list applications for. */
+    const char *community;
+    /** Whether to include applications a moderator has hidden from the active
+     * queue. */
+    bool has_include_dismissed;
+    bool include_dismissed;
+    /** Maximum number of applications to return. */
+    bool has_limit;
+    int64_t limit;
+    /** Pagination cursor from a previous response. */
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_social_colibri_beta_community_list_applications_main_params;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_list_applications_main_output {
+    /** Pagination cursor for the next page, if more applications exist. */
+    bool has_cursor;
+    const char *cursor;
+    /** Applications matching the request. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_community_defs_application_view *)
+    applications;
+} wf_lex_social_colibri_beta_community_list_applications_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_list_bans_main_params {
+    /** The community to list bans for. */
+    const char *community;
+    /** Maximum number of bans to return. */
+    bool has_limit;
+    int64_t limit;
+    /** Pagination cursor from a previous response. */
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_social_colibri_beta_community_list_bans_main_params;
+
+typedef struct wf_lex_social_colibri_beta_community_list_bans_main_output {
+    /** Pagination cursor for the next page, if more bans exist. */
+    bool has_cursor;
+    const char *cursor;
+    /** Members currently banned, most recently banned first. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_community_defs_banned_actor_view *)
+    bans;
+} wf_lex_social_colibri_beta_community_list_bans_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_list_categories_main_params {
+    /** The community to list categories of. */
+    const char *community;
+} wf_lex_social_colibri_beta_community_list_categories_main_params;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_list_categories_main_output {
+    /** The community's categories, in display order. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_community_defs_category_view *)
+    categories;
+} wf_lex_social_colibri_beta_community_list_categories_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_list_channels_main_params {
+    /** The community to list channels of. */
+    const char *community;
+} wf_lex_social_colibri_beta_community_list_channels_main_params;
+
+typedef struct wf_lex_social_colibri_beta_community_list_channels_main_output {
+    /** The community's channels. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_community_defs_channel_view *)
+    channels;
+} wf_lex_social_colibri_beta_community_list_channels_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_list_invitations_main_params {
+    /** The community to list invitations for. */
+    const char *community;
+    /** The maximum number of results to return. */
+    bool has_limit;
+    int64_t limit;
+    /** The cursor from a previous call, for fetching the next page. */
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_social_colibri_beta_community_list_invitations_main_params;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_list_invitations_main_output {
+    /** A cursor for fetching the next page. */
+    bool has_cursor;
+    const char *cursor;
+    /** The community's invitations. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_community_defs_invitation_view *)
+    invitations;
+} wf_lex_social_colibri_beta_community_list_invitations_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_list_members_main_params {
+    /** The community to list members of. */
+    const char *community;
+    /** Filters to members holding this role. */
+    bool has_role;
+    const char *role;
+    /** The maximum number of results to return. */
+    bool has_limit;
+    int64_t limit;
+    /** The cursor from a previous call, for fetching the next page. */
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_social_colibri_beta_community_list_members_main_params;
+
+typedef struct wf_lex_social_colibri_beta_community_list_members_main_output {
+    /** A cursor for fetching the next page. */
+    bool has_cursor;
+    const char *cursor;
+    /** The community's members. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_community_defs_member_view *)
+    members;
+} wf_lex_social_colibri_beta_community_list_members_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_list_migratable_main_params {
+    /** Whether to include communities the user belongs to but does not
+     * administer. They come back with viewerIsAdmin false. */
+    bool has_include_unadministered;
+    bool include_unadministered;
+} wf_lex_social_colibri_beta_community_list_migratable_main_params;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_list_migratable_main_output {
+    /** Unmigrated legacy communities, in the user's preferred sidebar order
+     * where the legacy repo recorded one. This is not paginated: a user's
+     * community list is small and every entry costs a live read. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_community_defs_legacy_community_view *)
+    communities;
+} wf_lex_social_colibri_beta_community_list_migratable_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_list_moderation_log_main_params {
+    /** The community to list the moderation log for. */
+    const char *community;
+    /** Maximum number of log entries to return. */
+    bool has_limit;
+    int64_t limit;
+    /** Pagination cursor from a previous response. */
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_social_colibri_beta_community_list_moderation_log_main_params;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_list_moderation_log_main_output {
+    /** Pagination cursor for the next page, if more entries exist. */
+    bool has_cursor;
+    const char *cursor;
+    /** Log entries, most recent first. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_community_defs_moderation_view *)
+    entries;
+} wf_lex_social_colibri_beta_community_list_moderation_log_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_list_roles_main_params {
+    /** The community to list roles of. */
+    const char *community;
+} wf_lex_social_colibri_beta_community_list_roles_main_params;
+
+typedef struct wf_lex_social_colibri_beta_community_list_roles_main_output {
+    /** The community's roles. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_community_defs_role_view *)
+    roles;
+} wf_lex_social_colibri_beta_community_list_roles_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_migrate_main_input {
+    /** The legacy community to migrate, by handle or DID. Only a community that
+     * holds its own DID can be migrated, so the DID is the whole address: the
+     * record to read is always social.colibri.community at self in that repo.
+     */
+    const char *community;
+} wf_lex_social_colibri_beta_community_migrate_main_input;
+
+typedef struct wf_lex_social_colibri_beta_community_migrate_main_output {
+    /** The legacy community, in state migrating with its progress. */
+    const wf_lex_social_colibri_beta_community_defs_legacy_community_view
+        *community;
+} wf_lex_social_colibri_beta_community_migrate_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_negate_label_main_input {
+    /** The space the labelled record lives in. */
+    const char *space;
+    /** The labelled record. */
+    const wf_lex_social_colibri_beta_label_subject *subject;
+    /** The label value to retract. */
+    const char *val;
+    /** Human-readable reason for the retraction. */
+    bool has_reason;
+    const char *reason;
+} wf_lex_social_colibri_beta_community_negate_label_main_input;
+
+typedef struct wf_lex_social_colibri_beta_community_negate_label_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_community_negate_label_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_put_image_main_params {
+    /** The community to set the image on. */
+    const char *community;
+    /** Which image to set. */
+    const char *kind;
+} wf_lex_social_colibri_beta_community_put_image_main_params;
+
+typedef struct wf_lex_social_colibri_beta_community_put_image_main_output {
+    /** The community with the new image resolved, so one call is enough to
+     * re-render. */
+    const wf_lex_social_colibri_beta_community_defs_community_view *community;
+} wf_lex_social_colibri_beta_community_put_image_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_register_credentials_main_input {
+    /** The community the credentials belong to. */
+    const char *community;
+    /** The identifier used to authenticate with the community's PDS, such as
+     * its handle or DID. */
+    const char *identifier;
+    /** The password or app password used to authenticate with the community's
+     * PDS. */
+    const char *password;
+} wf_lex_social_colibri_beta_community_register_credentials_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_register_credentials_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_community_register_credentials_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_reorder_categories_main_input {
+    /** The community whose categories are being reordered. */
+    const char *community;
+    /** The complete new display order of the community's categories. */
+    WF_LEX_ARRAY(const char *) categories;
+} wf_lex_social_colibri_beta_community_reorder_categories_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_reorder_categories_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_community_reorder_categories_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_set_member_roles_main_input {
+    /** The community the member belongs to. */
+    const char *community;
+    /** The member whose roles are being set. */
+    const char *subject;
+    /** The complete new set of roles the member should hold. */
+    WF_LEX_ARRAY(const char *) roles;
+} wf_lex_social_colibri_beta_community_set_member_roles_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_set_member_roles_main_output {
+    /** The updated member. */
+    const wf_lex_social_colibri_beta_community_defs_member_view *member;
+} wf_lex_social_colibri_beta_community_set_member_roles_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_settings_main {
+    /** The order categories are displayed in. */
+    WF_LEX_ARRAY(const char *) category_order;
+    /** The order of the channels outside any category. They are displayed above
+     * the first category. */
+    bool has_channel_order;
+    WF_LEX_ARRAY(const char *) channel_order;
+    /** Whether joining produces an application a moderator must approve. */
+    bool requires_approval_to_join;
+    /** Whether link previews are shown by default. Channels may override this.
+     */
+    bool has_link_embeds;
+    bool link_embeds;
+    /** Whether only role colours are shown in chat. Members' own name colours
+     * are hidden, and a member without a coloured role shows the default name
+     * colour. Defaults to false. */
+    bool has_override_user_name_colors;
+    bool override_user_name_colors;
+    /** Whether the owner badge next to the community owner's name is hidden.
+     * Defaults to false. */
+    bool has_hide_owner_badge;
+    bool hide_owner_badge;
+    /** Which custom emoji render in this community. all allows custom emoji
+     * from any source, local only the community's own emoji, none disables
+     * custom emoji. Disallowed emoji show their fallback text. Defaults to all.
+     */
+    bool has_custom_emoji;
+    const char *custom_emoji;
+    /** DIDs whose labels this community honours, in addition to the community's
+     * own. Empty means the community labels its content itself. */
+    bool has_labelers;
+    WF_LEX_ARRAY(const char *) labelers;
+} wf_lex_social_colibri_beta_community_settings_main;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_transfer_ownership_main_input {
+    /** The community whose ownership is transferred. */
+    const char *community;
+    /** The member who becomes the owner. */
+    const char *subject;
+} wf_lex_social_colibri_beta_community_transfer_ownership_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_transfer_ownership_main_output {
+    /** The new owner, with their updated roles. */
+    const wf_lex_social_colibri_beta_community_defs_member_view *owner;
+    /** The caller, with their updated roles. */
+    const wf_lex_social_colibri_beta_community_defs_member_view *previous_owner;
+} wf_lex_social_colibri_beta_community_transfer_ownership_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_unban_main_input {
+    /** The community to lift the ban in. */
+    const char *community;
+    /** The member to unban. */
+    const char *subject;
+    /** Human-readable reason for lifting the ban. */
+    bool has_reason;
+    const char *reason;
+} wf_lex_social_colibri_beta_community_unban_main_input;
+
+typedef struct wf_lex_social_colibri_beta_community_unban_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_community_unban_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_undismiss_application_main_input {
+    /** The community the application belongs to. */
+    const char *community;
+    /** The applicant whose application to restore. */
+    const char *subject;
+} wf_lex_social_colibri_beta_community_undismiss_application_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_community_undismiss_application_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_community_undismiss_application_main_output;
+
+typedef struct wf_lex_social_colibri_beta_community_update_main_input {
+    /** The community to update. */
+    const char *community;
+    /** The community's name. */
+    bool has_name;
+    const char *name;
+    /** The community's description. */
+    bool has_description;
+    const char *description;
+    /** Whether joining produces an application to approve. */
+    bool has_requires_approval_to_join;
+    bool requires_approval_to_join;
+    /** Whether link previews are shown by default. */
+    bool has_link_embeds;
+    bool link_embeds;
+    /** DIDs whose labels this community honours. */
+    bool has_labelers;
+    WF_LEX_ARRAY(const char *) labelers;
+    /** Whether only role colours are shown in chat. Members' own name colours
+     * are hidden, and a member without a coloured role shows the default name
+     * colour. */
+    bool has_override_user_name_colors;
+    bool override_user_name_colors;
+    /** Whether the owner badge next to the community owner's name is hidden. */
+    bool has_hide_owner_badge;
+    bool hide_owner_badge;
+    /** Which custom emoji render in this community. all allows custom emoji
+     * from any source, local only the community's own emoji, none disables
+     * custom emoji. Disallowed emoji show their fallback text. */
+    bool has_custom_emoji;
+    const char *custom_emoji;
+} wf_lex_social_colibri_beta_community_update_main_input;
+
+typedef struct wf_lex_social_colibri_beta_community_update_main_output {
+    /** The updated community. */
+    const wf_lex_social_colibri_beta_community_defs_community_view *community;
+} wf_lex_social_colibri_beta_community_update_main_output;
+
+/** A reference to a record in the same space. Record keys are unique per repo
+ * rather than per space, so a bare key cannot address a record in a space that
+ * aggregates many authors. */
+typedef struct wf_lex_social_colibri_beta_defs_record_ref {
+    /** DID of the repo holding the referenced record. */
+    const char *did;
+    /** Record key of the referenced record. */
+    const char *rkey;
+} wf_lex_social_colibri_beta_defs_record_ref;
+
+/** A reference to a record in a named space, for pointing at something outside
+ * the space the pointer lives in. */
+typedef struct wf_lex_social_colibri_beta_defs_space_record_ref {
+    /** The space holding the referenced record. */
+    const char *space;
+    /** DID of the repo holding the referenced record. */
+    const char *did;
+    /** Record key of the referenced record. */
+    const char *rkey;
+    /** The referenced record's CID as it stood when the reference was made. */
+    bool has_cid;
+    const char *cid;
+} wf_lex_social_colibri_beta_defs_space_record_ref;
+
+/** Allow and deny lists for one role or one member, scoped to the channel or
+ * category that holds them. Exactly one of role and member is set. A permission
+ * in neither list inherits from the category, then from the target's role
+ * permissions. */
+typedef struct wf_lex_social_colibri_beta_defs_permission_override {
+    /** The record key of the role this override applies to. */
+    bool has_role;
+    const char *role;
+    /** The member this override applies to. */
+    bool has_member;
+    const char *member;
+    /** Permissions granted here. */
+    bool has_allow;
+    WF_LEX_ARRAY(const char *) allow;
+    /** Permissions denied here. A permission listed in both allow and deny is
+     * denied. */
+    bool has_deny;
+    WF_LEX_ARRAY(const char *) deny;
+} wf_lex_social_colibri_beta_defs_permission_override;
+
+/** A link preview. */
+typedef struct wf_lex_social_colibri_beta_embed_defs_link_embed {
+    /** The URL previewed. */
+    const char *uri;
+    /** Page title. */
+    bool has_title;
+    const char *title;
+    /** Page description. */
+    bool has_description;
+    const char *description;
+    /** Publisher name. */
+    bool has_site_name;
+    const char *site_name;
+    /** Preview image. */
+    bool has_image;
+    const wf_lex_social_colibri_beta_embed_defs_embed_image *image;
+    /** Playable video. */
+    bool has_video;
+    const wf_lex_social_colibri_beta_embed_defs_embed_video *video;
+    /** Accent color the page declares, as #rrggbb. */
+    bool has_theme_color;
+    const char *theme_color;
+    /** Card layout the page asks for. */
+    bool has_layout;
+    const char *layout;
+    /** Service that published the page. */
+    bool has_provider;
+    const wf_lex_social_colibri_beta_embed_defs_embed_provider *provider;
+    /** Author of the page or post. */
+    bool has_author;
+    const wf_lex_social_colibri_beta_embed_defs_embed_author *author;
+    /** When the page or post was published. */
+    bool has_published_at;
+    const char *published_at;
+    /** Gallery of images and videos, in page order. */
+    bool has_media;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_embed_media *)
+    media;
+    /** Social post content, present when the link resolves to one. */
+    bool has_post;
+    const wf_lex_social_colibri_beta_embed_defs_embed_post *post;
+} wf_lex_social_colibri_beta_embed_defs_link_embed;
+
+/** A preview image. */
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_image {
+    /** URL served by this AppView's image proxy. */
+    const char *url;
+    /** Intrinsic pixel width. */
+    bool has_width;
+    int64_t width;
+    /** Intrinsic pixel height. */
+    bool has_height;
+    int64_t height;
+    /** Alternative text. */
+    bool has_alt;
+    const char *alt;
+} wf_lex_social_colibri_beta_embed_defs_embed_image;
+
+/** A playable video. */
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_video {
+    /** URL served by this AppView's video proxy. */
+    const char *url;
+    /** Content type. */
+    const char *mime_type;
+    /** Intrinsic pixel width. */
+    bool has_width;
+    int64_t width;
+    /** Intrinsic pixel height. */
+    bool has_height;
+    int64_t height;
+    /** Duration in seconds. */
+    bool has_duration;
+    int64_t duration;
+} wf_lex_social_colibri_beta_embed_defs_embed_video;
+
+/** The service behind a link preview. */
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_provider {
+    /** Display name. */
+    const char *name;
+    /** Home page. */
+    bool has_url;
+    const char *url;
+    /** Icon URL served by this AppView's image proxy. */
+    bool has_icon;
+    const char *icon;
+} wf_lex_social_colibri_beta_embed_defs_embed_provider;
+
+/** The author of a link preview. */
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_author {
+    /** Display name. */
+    const char *name;
+    /** Account handle, without a leading @. */
+    bool has_handle;
+    const char *handle;
+    /** Profile or post URL. */
+    bool has_url;
+    const char *url;
+    /** Avatar URL served by this AppView's image proxy. */
+    bool has_avatar;
+    const char *avatar;
+} wf_lex_social_colibri_beta_embed_defs_embed_author;
+
+/** One gallery item. */
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_media {
+    /** Media kind. gifv is a silent looping video. */
+    const char *kind;
+    /** URL served by this AppView's image or video proxy. */
+    const char *url;
+    /** Poster image for a video, served by this AppView's image proxy. */
+    bool has_preview_url;
+    const char *preview_url;
+    /** Content type of a video. */
+    bool has_mime_type;
+    const char *mime_type;
+    /** Intrinsic pixel width. */
+    bool has_width;
+    int64_t width;
+    /** Intrinsic pixel height. */
+    bool has_height;
+    int64_t height;
+    /** Alternative text. */
+    bool has_alt;
+    const char *alt;
+} wf_lex_social_colibri_beta_embed_defs_embed_media;
+
+/** Content of a social post. */
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_post {
+    /** Formatted post text. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_rich_block *) body;
+    /** Whether the author marked the post as sensitive. */
+    bool has_sensitive;
+    bool sensitive;
+    /** Content warning text. */
+    bool has_content_warning;
+    const char *content_warning;
+    /** Engagement counts. */
+    bool has_stats;
+    const wf_lex_social_colibri_beta_embed_defs_embed_stats *stats;
+    /** The post this post quotes. */
+    bool has_quote;
+    const wf_lex_social_colibri_beta_embed_defs_embed_quote *quote;
+    /** Source language code when body holds a translation. */
+    bool has_translated_from;
+    const char *translated_from;
+} wf_lex_social_colibri_beta_embed_defs_embed_post;
+
+/** Engagement counts on a post. */
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_stats {
+    /** Reply count. */
+    bool has_replies;
+    int64_t replies;
+    /** Repost count. */
+    bool has_reposts;
+    int64_t reposts;
+    /** Like count. */
+    bool has_likes;
+    int64_t likes;
+    /** View count. */
+    bool has_views;
+    int64_t views;
+} wf_lex_social_colibri_beta_embed_defs_embed_stats;
+
+/** A quoted post. */
+typedef struct wf_lex_social_colibri_beta_embed_defs_embed_quote {
+    /** URL of the quoted post. */
+    const char *uri;
+    /** Author of the quoted post. */
+    const wf_lex_social_colibri_beta_embed_defs_embed_author *author;
+    /** Formatted text of the quoted post. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_rich_block *) body;
+    /** Media on the quoted post. */
+    bool has_media;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_embed_media *)
+    media;
+    /** When the quoted post was published. */
+    bool has_published_at;
+    const char *published_at;
+    /** Source language code when body holds a translation. */
+    bool has_translated_from;
+    const char *translated_from;
+} wf_lex_social_colibri_beta_embed_defs_embed_quote;
+
+/** A block of formatted text. */
+typedef struct wf_lex_social_colibri_beta_embed_defs_rich_block {
+    /** Block kind. */
+    const char *kind;
+    /** Inline runs. A newline in text is a line break. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_rich_span *) spans;
+} wf_lex_social_colibri_beta_embed_defs_rich_block;
+
+/** An inline run of formatted text. */
+typedef struct wf_lex_social_colibri_beta_embed_defs_rich_span {
+    /** Plain text. */
+    const char *text;
+    /** Bold. */
+    bool has_bold;
+    bool bold;
+    /** Italic. */
+    bool has_italic;
+    bool italic;
+    /** Link target. */
+    bool has_href;
+    const char *href;
+} wf_lex_social_colibri_beta_embed_defs_rich_span;
+
+/** A GIF from the picker. */
+typedef struct wf_lex_social_colibri_beta_embed_defs_gif_view {
+    /** Provider identifier, stable enough to save as a favourite. */
+    const char *id;
+    /** Full-size GIF URL. */
+    const char *url;
+    /** Smaller preview URL for the picker grid. */
+    const char *preview_url;
+    /** Intrinsic pixel width. */
+    int64_t width;
+    /** Intrinsic pixel height. */
+    int64_t height;
+    /** Human-readable title. */
+    bool has_title;
+    const char *title;
+    /** Silent looping video for a GIF that is served as a video. previewUrl is
+     * its poster. */
+    bool has_video_url;
+    const char *video_url;
+    /** Content type of videoUrl. */
+    bool has_mime_type;
+    const char *mime_type;
+} wf_lex_social_colibri_beta_embed_defs_gif_view;
+
+/** A category in the GIF picker. */
+typedef struct wf_lex_social_colibri_beta_embed_defs_gif_category {
+    /** Category name. */
+    const char *name;
+    /** Representative image for the category. */
+    bool has_preview_url;
+    const char *preview_url;
+} wf_lex_social_colibri_beta_embed_defs_gif_category;
+
+typedef struct wf_lex_social_colibri_beta_embed_get_image_main_params {
+    /** The image on the origin. */
+    const char *url;
+    /** Unix time in seconds after which the link stops working. */
+    int64_t exp;
+    /** Signature over the kind, url and exp, issued by this AppView. */
+    const char *sig;
+} wf_lex_social_colibri_beta_embed_get_image_main_params;
+
+typedef struct wf_lex_social_colibri_beta_embed_get_metadata_main_params {
+    /** The URL to preview. */
+    const char *uri;
+} wf_lex_social_colibri_beta_embed_get_metadata_main_params;
+
+typedef struct wf_lex_social_colibri_beta_embed_get_metadata_main_output {
+    /** The parsed preview. */
+    const wf_lex_social_colibri_beta_embed_defs_link_embed *embed;
+} wf_lex_social_colibri_beta_embed_get_metadata_main_output;
+
+typedef struct wf_lex_social_colibri_beta_embed_get_video_main_params {
+    /** The video on the origin. */
+    const char *url;
+    /** Unix time in seconds after which the link stops working. */
+    int64_t exp;
+    /** Signature over the kind, url and exp, issued by this AppView. */
+    const char *sig;
+} wf_lex_social_colibri_beta_embed_get_video_main_params;
+
+typedef struct wf_lex_social_colibri_beta_embed_gif_categories_main_output {
+    /** The GIF picker's categories. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_gif_category *)
+    categories;
+} wf_lex_social_colibri_beta_embed_gif_categories_main_output;
+
+typedef struct wf_lex_social_colibri_beta_embed_search_gifs_main_params {
+    /** The search query. */
+    const char *q;
+    /** Maximum number of GIFs to return. */
+    bool has_limit;
+    int64_t limit;
+    /** Pagination cursor from a previous call. */
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_social_colibri_beta_embed_search_gifs_main_params;
+
+typedef struct wf_lex_social_colibri_beta_embed_search_gifs_main_output {
+    /** Pagination cursor for the next page. */
+    bool has_cursor;
+    const char *cursor;
+    /** GIFs matching the query. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_gif_view *) gifs;
+} wf_lex_social_colibri_beta_embed_search_gifs_main_output;
+
+typedef struct wf_lex_social_colibri_beta_embed_trending_gifs_main_params {
+    /** Maximum number of GIFs to return. */
+    bool has_limit;
+    int64_t limit;
+    /** Pagination cursor from a previous call. */
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_social_colibri_beta_embed_trending_gifs_main_params;
+
+typedef struct wf_lex_social_colibri_beta_embed_trending_gifs_main_output {
+    /** Pagination cursor for the next page. */
+    bool has_cursor;
+    const char *cursor;
+    /** Currently trending GIFs. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_embed_defs_gif_view *) gifs;
+} wf_lex_social_colibri_beta_embed_trending_gifs_main_output;
+
+typedef struct wf_lex_social_colibri_beta_emoji_create_pack_main_input {
+    /** The community that owns the emoji. */
+    const char *community;
+    /** The pack's name. */
+    const char *name;
+    /** The pack's description. */
+    bool has_description;
+    const char *description;
+    /** URIs of the community's emoji to put in the pack. */
+    WF_LEX_ARRAY(const char *) emojis;
+    /** The emoji provider that writes the records. Defaults to the AppView's
+     * default provider. */
+    bool has_provider;
+    const char *provider;
+} wf_lex_social_colibri_beta_emoji_create_pack_main_input;
+
+typedef struct wf_lex_social_colibri_beta_emoji_create_pack_main_output {
+    /** The pack as stored. */
+    const wf_lex_social_colibri_beta_emoji_defs_pack_view *pack;
+} wf_lex_social_colibri_beta_emoji_create_pack_main_output;
+
+/** One stored rendition of an emoji. */
+typedef struct wf_lex_social_colibri_beta_emoji_defs_emoji_image {
+    /** The blob's CID in the owner's repo. */
+    const char *cid;
+    /** The image format. */
+    const char *format;
+    /** The blob's MIME type. */
+    bool has_mime_type;
+    const char *mime_type;
+    /** The blob's size in bytes. */
+    bool has_size;
+    int64_t size;
+    /** Whether the format is animated. */
+    bool animated;
+    /** The rendition's longest edge in pixels, when the provider fixes one. */
+    bool has_pixels;
+    int64_t pixels;
+} wf_lex_social_colibri_beta_emoji_defs_emoji_image;
+
+/** A custom emoji, normalised from its provider's record. */
+typedef struct wf_lex_social_colibri_beta_emoji_defs_emoji_view {
+    /** The emoji's record URI. */
+    const char *uri;
+    /** The record's CID. */
+    bool has_cid;
+    const char *cid;
+    /** The emoji provider whose lexicon the record uses. */
+    const char *provider;
+    /** The repo that holds the record and its blobs. */
+    const char *owner;
+    /** The name without colons. */
+    const char *name;
+    /** Alt text for the image. */
+    bool has_alt;
+    const char *alt;
+    /** The text shown where the image cannot render. */
+    bool has_fallback;
+    const char *fallback;
+    /** Every rendition the record carries. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_emoji_defs_emoji_image *)
+    images;
+    /** Whether the owner marked the emoji as adult content. */
+    bool has_adult_only;
+    bool adult_only;
+    /** When the record was created. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_emoji_defs_emoji_view;
+
+/** A named group of custom emoji, normalised from its provider's records. */
+typedef struct wf_lex_social_colibri_beta_emoji_defs_pack_view {
+    /** The pack's record URI. */
+    const char *uri;
+    /** The emoji provider whose lexicon the record uses. */
+    const char *provider;
+    /** The repo that holds the pack. */
+    const char *owner;
+    /** The pack's name. */
+    const char *name;
+    /** The pack's description. */
+    bool has_description;
+    const char *description;
+    /** The URIs of the emoji in the pack, in the order they were added. Only
+     * emoji present in the catalog are listed. */
+    WF_LEX_ARRAY(const char *) emojis;
+    /** When the record was created. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_emoji_defs_pack_view;
+
+/** Every custom emoji and pack in one repo. */
+typedef struct wf_lex_social_colibri_beta_emoji_defs_catalog_view {
+    /** The repo the catalog belongs to. */
+    const char *owner;
+    /** Every emoji in the repo. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_emoji_defs_emoji_view *)
+    emojis;
+    /** Every pack in the repo. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_emoji_defs_pack_view *) packs;
+} wf_lex_social_colibri_beta_emoji_defs_catalog_view;
+
+/** A pack or single emoji the user follows, resolved against the owner's
+ * current catalog. */
+typedef struct wf_lex_social_colibri_beta_emoji_defs_follow_view {
+    /** The follow record. */
+    const char *uri;
+    /** The followed pack or emoji. */
+    const char *subject;
+    /** Whether the subject is a pack or a single emoji. */
+    const char *kind;
+    /** available when the subject resolves. missing when the owner deleted it.
+     * unreachable when the owner's repo cannot be read, for example a
+     * deactivated or taken down account. */
+    const char *state;
+    /** Who holds the subject. */
+    const wf_lex_social_colibri_beta_emoji_defs_emoji_owner *owner;
+    /** The pack, when kind is pack and state is available. */
+    bool has_pack;
+    const wf_lex_social_colibri_beta_emoji_defs_pack_view *pack;
+    /** The pack's current emoji in pack order, or the single followed emoji.
+     * Empty unless state is available. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_emoji_defs_emoji_view *)
+    emojis;
+    /** When the user started following. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_emoji_defs_follow_view;
+
+/** The user or community that holds an emoji or pack. */
+typedef struct wf_lex_social_colibri_beta_emoji_defs_emoji_owner {
+    /** The owner. */
+    const char *did;
+    /** Whether the owner is a user or a community. */
+    const char *kind;
+    /** The owner's handle. */
+    bool has_handle;
+    const char *handle;
+    /** The user's display name or the community's name. */
+    bool has_display_name;
+    const char *display_name;
+    /** The user's avatar or the community's icon. */
+    bool has_avatar;
+    const char *avatar;
+} wf_lex_social_colibri_beta_emoji_defs_emoji_owner;
+
+/** A user's emoji library. */
+typedef struct wf_lex_social_colibri_beta_emoji_defs_library_view {
+    /** The emoji and packs in the user's own repo. */
+    const wf_lex_social_colibri_beta_emoji_defs_catalog_view *own;
+    /** Everything the user follows, oldest follow first. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_emoji_defs_follow_view *)
+    follows;
+} wf_lex_social_colibri_beta_emoji_defs_library_view;
+
+typedef struct wf_lex_social_colibri_beta_emoji_delete_main_input {
+    /** The community that owns the emoji. */
+    const char *community;
+    /** The emoji's record URI in the community's repo. */
+    const char *emoji;
+} wf_lex_social_colibri_beta_emoji_delete_main_input;
+
+typedef struct wf_lex_social_colibri_beta_emoji_delete_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_emoji_delete_main_output;
+
+typedef struct wf_lex_social_colibri_beta_emoji_delete_pack_main_input {
+    /** The community that owns the emoji. */
+    const char *community;
+    /** The pack's record URI in the community's repo. */
+    const char *pack;
+} wf_lex_social_colibri_beta_emoji_delete_pack_main_input;
+
+typedef struct wf_lex_social_colibri_beta_emoji_delete_pack_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_emoji_delete_pack_main_output;
+
+typedef struct wf_lex_social_colibri_beta_emoji_follow_main {
+    /** The followed pack or emoji record. Any collection a supported emoji
+     * provider uses for a pack or an item. */
+    const char *subject;
+    /** When the user started following. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_emoji_follow_main;
+
+typedef struct wf_lex_social_colibri_beta_emoji_get_catalog_main_params {
+    /** The community or user whose emoji to list. */
+    const char *owner;
+} wf_lex_social_colibri_beta_emoji_get_catalog_main_params;
+
+typedef struct wf_lex_social_colibri_beta_emoji_get_catalog_main_output {
+    /** The repo's emoji and packs. */
+    const wf_lex_social_colibri_beta_emoji_defs_catalog_view *catalog;
+} wf_lex_social_colibri_beta_emoji_get_catalog_main_output;
+
+typedef struct wf_lex_social_colibri_beta_emoji_get_emojis_main_params {
+    /** The emoji record URIs to get. */
+    WF_LEX_ARRAY(const char *) uris;
+} wf_lex_social_colibri_beta_emoji_get_emojis_main_params;
+
+typedef struct wf_lex_social_colibri_beta_emoji_get_emojis_main_output {
+    /** The emoji found, in the order their URIs were requested. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_emoji_defs_emoji_view *)
+    emojis;
+    /** Owners whose repo could not be read. Their emoji are left out of emojis,
+     * and asking again later can return them. */
+    bool has_unreachable;
+    WF_LEX_ARRAY(const char *) unreachable;
+} wf_lex_social_colibri_beta_emoji_get_emojis_main_output;
+
+typedef struct wf_lex_social_colibri_beta_emoji_get_library_main_output {
+    /** The user's library. */
+    const wf_lex_social_colibri_beta_emoji_defs_library_view *library;
+} wf_lex_social_colibri_beta_emoji_get_library_main_output;
+
+typedef struct wf_lex_social_colibri_beta_emoji_put_follow_main_input {
+    /** The follow record's key. */
+    const char *rkey;
+    /** The followed pack or emoji. Absent means the record was deleted. */
+    bool has_subject;
+    const char *subject;
+    /** The record's createdAt. Defaults to the time of the call when subject is
+     * present. */
+    bool has_created_at;
+    const char *created_at;
+} wf_lex_social_colibri_beta_emoji_put_follow_main_input;
+
+typedef struct wf_lex_social_colibri_beta_emoji_put_follow_main_output {
+    /** The followed item. Absent after an unfollow. */
+    bool has_follow;
+    const wf_lex_social_colibri_beta_emoji_defs_follow_view *follow;
+} wf_lex_social_colibri_beta_emoji_put_follow_main_output;
+
+typedef struct wf_lex_social_colibri_beta_emoji_rename_main_input {
+    /** The community that owns the emoji. */
+    const char *community;
+    /** The emoji's record URI in the community's repo. */
+    const char *emoji;
+    /** The emoji's name without colons. Lowercase letters, digits and
+     * underscores. */
+    const char *name;
+} wf_lex_social_colibri_beta_emoji_rename_main_input;
+
+typedef struct wf_lex_social_colibri_beta_emoji_rename_main_output {
+    /** The emoji as stored. */
+    const wf_lex_social_colibri_beta_emoji_defs_emoji_view *emoji;
+} wf_lex_social_colibri_beta_emoji_rename_main_output;
+
+typedef struct wf_lex_social_colibri_beta_emoji_update_pack_main_input {
+    /** The community that owns the emoji. */
+    const char *community;
+    /** The pack's record URI in the community's repo. */
+    const char *pack;
+    /** The new name. */
+    bool has_name;
+    const char *name;
+    /** The new description. An empty string clears it. */
+    bool has_description;
+    const char *description;
+    /** The full new list of emoji URIs, in order. */
+    bool has_emojis;
+    WF_LEX_ARRAY(const char *) emojis;
+} wf_lex_social_colibri_beta_emoji_update_pack_main_input;
+
+typedef struct wf_lex_social_colibri_beta_emoji_update_pack_main_output {
+    /** The pack as stored. */
+    const wf_lex_social_colibri_beta_emoji_defs_pack_view *pack;
+} wf_lex_social_colibri_beta_emoji_update_pack_main_output;
+
+typedef struct wf_lex_social_colibri_beta_emoji_upload_main_params {
+    /** The community that owns the emoji. */
+    const char *community;
+    /** The emoji's name without colons. Lowercase letters, digits and
+     * underscores. */
+    const char *name;
+    /** A pack of the community to add the emoji to. */
+    bool has_pack;
+    const char *pack;
+    /** The emoji provider that writes the records. Defaults to the AppView's
+     * default provider. */
+    bool has_provider;
+    const char *provider;
+} wf_lex_social_colibri_beta_emoji_upload_main_params;
+
+typedef struct wf_lex_social_colibri_beta_emoji_upload_main_output {
+    /** The emoji as stored. */
+    const wf_lex_social_colibri_beta_emoji_defs_emoji_view *emoji;
+} wf_lex_social_colibri_beta_emoji_upload_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_federation_deliver_notification_main_input {
+    /** The user the call is about. Their social.colibri.beta.actor.appview
+     * record must list the receiving AppView. */
+    const char *recipient;
+    /** The notification, rendered for the recipient by the managing AppView. */
+    const wf_lex_social_colibri_beta_notification_defs_notification_view
+        *notification;
+    /** The display name of the notification's community, for the push banner.
+     */
+    bool has_space_name;
+    const char *space_name;
+    /** The display name of the notification's channel, for the push banner. */
+    bool has_channel_name;
+    const char *channel_name;
+} wf_lex_social_colibri_beta_federation_deliver_notification_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_federation_deliver_notification_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_federation_deliver_notification_main_output;
+
+typedef struct wf_lex_social_colibri_beta_federation_deliver_read_main_input {
+    /** The user the call is about. Their social.colibri.beta.actor.appview
+     * record must list the receiving AppView. */
+    const char *recipient;
+    /** The channel that was read. */
+    const char *channel;
+    /** The thread that was read, when the read happened in a thread. */
+    bool has_thread;
+    const char *thread;
+    /** The record key of the last message read. */
+    const char *through;
+} wf_lex_social_colibri_beta_federation_deliver_read_main_input;
+
+typedef struct wf_lex_social_colibri_beta_federation_deliver_read_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_federation_deliver_read_main_output;
+
+typedef struct wf_lex_social_colibri_beta_federation_retract_main_input {
+    /** The user the call is about. Their social.colibri.beta.actor.appview
+     * record must list the receiving AppView. */
+    const char *recipient;
+    /** The message whose notifications go away. */
+    const char *message;
+} wf_lex_social_colibri_beta_federation_retract_main_input;
+
+typedef struct wf_lex_social_colibri_beta_federation_retract_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_federation_retract_main_output;
+
+typedef struct wf_lex_social_colibri_beta_label_main {
+    /** The record this label applies to. */
+    const wf_lex_social_colibri_beta_label_subject *subject;
+    /** The label value. `hidden` is enforced: the AppView withholds a hidden
+     * record instead of serving it. `moved` is enforced too: the AppView
+     * withholds the record from this space and serves it in the space named by
+     * `destination` instead, at its own record key, so it reads in the order it
+     * was written. `spoiler` and `embeds-suppressed` are display hints the
+     * AppView passes through for the client to honour. */
+    const char *val;
+    /** URIs within the subject record the label narrows to, for values that can
+     * apply to part of a record. Absent means the whole record. */
+    bool has_scope;
+    WF_LEX_ARRAY(const char *) scope;
+    /** Where a `moved` record is served instead of here. Honoured only on a
+     * `moved` label. */
+    bool has_destination;
+    const char *destination;
+    /** Shared by every `moved` label written in one move, which is what groups
+     * a move for auditing. It does not affect the order the records read in. */
+    bool has_batch;
+    const char *batch;
+    /** Whether this record retracts an earlier label of the same value. */
+    bool has_neg;
+    bool neg;
+    /** Human-readable reason. */
+    bool has_reason;
+    const char *reason;
+    /** When the label was applied. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_label_main;
+
+/** The labelled record, addressed within the space the label lives in. */
+typedef struct wf_lex_social_colibri_beta_label_subject {
+    /** DID of the repo holding the labelled record. */
+    const char *did;
+    /** The labelled record's collection. */
+    const char *collection;
+    /** The labelled record's key. */
+    const char *rkey;
+} wf_lex_social_colibri_beta_label_subject;
+
+typedef struct wf_lex_social_colibri_beta_member_main {
+    /** The member's DID. Matches the record key. */
+    const char *subject;
+    /** Roles assigned to this member. */
+    bool has_roles;
+    WF_LEX_ARRAY(const char *) roles;
+    /** When the member was admitted. */
+    const char *joined_at;
+    /** Per-community display name override. */
+    bool has_nickname;
+    const char *nickname;
+} wf_lex_social_colibri_beta_member_main;
+
+typedef struct wf_lex_social_colibri_beta_message_main {
+    /** The message body. */
+    const char *text;
+    /** Annotations over ranges of the text. */
+    bool has_facets;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_richtext_facet_main *) facets;
+    /** When the message was sent. */
+    const char *created_at;
+    /** When the message was last edited. Absent means never edited. */
+    bool has_updated_at;
+    const char *updated_at;
+    /** The message this one replies to. */
+    bool has_parent;
+    const wf_lex_social_colibri_beta_defs_record_ref *parent;
+    /** The message this one replies to, as a record URI in the same space.
+     * Readers prefer it over `parent` when it is valid. */
+    bool has_parent_uri;
+    const char *parent_uri;
+    /** Files attached to this message. */
+    bool has_attachments;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_message_attachment *)
+    attachments;
+    /** Content copied here from another message. Present only on a forwarded
+     * message. */
+    bool has_forward;
+    const wf_lex_social_colibri_beta_message_forward *forward;
+    /** URLs from this message's link facets whose preview the author chose not
+     * to show. Moderator suppression is a label instead. */
+    bool has_suppressed_embeds;
+    WF_LEX_ARRAY(const char *) suppressed_embeds;
+    /** Who sent this message on another service. Honoured only when the
+     * community itself wrote the record. */
+    bool has_bridged;
+    const wf_lex_social_colibri_beta_bridge_defs_attribution *bridged;
+} wf_lex_social_colibri_beta_message_main;
+
+/** Another message's content, copied and frozen when the forward was made. The
+ * copy does not follow later edits, deletions or labels on the message it came
+ * from. Never itself nested: forwarding a forwarded message carries this
+ * content over and repoints `source` at the message it was forwarded from. */
+typedef struct wf_lex_social_colibri_beta_message_forward {
+    /** The message this content was copied from. */
+    const wf_lex_social_colibri_beta_defs_space_record_ref *source;
+    /** When the message this content came from was sent. */
+    const char *created_at;
+    /** The copied message body. Empty when the message that was forwarded
+     * carried only attachments. */
+    const char *text;
+    /** The copied annotations. A mention here does not notify anyone, because
+     * the AppView reads only a message's own facets. */
+    bool has_facets;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_richtext_facet_main *) facets;
+    /** The copied files, re-uploaded into the forwarding author's own repo so
+     * the forward stands on its own. */
+    bool has_attachments;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_message_attachment *)
+    attachments;
+} wf_lex_social_colibri_beta_message_forward;
+
+/** A file attached to a message. */
+typedef struct wf_lex_social_colibri_beta_message_attachment {
+    /** The attached file. */
+    wf_lex_blob blob;
+    /** The original filename. */
+    bool has_name;
+    const char *name;
+    /** Intrinsic pixel width, when the file is an image or video. */
+    bool has_width;
+    int64_t width;
+    /** Intrinsic pixel height, when the file is an image or video. */
+    bool has_height;
+    int64_t height;
+    /** Whether clients hide the file behind a reveal step until the reader
+     * chooses to see it. */
+    bool has_spoiler;
+    bool spoiler;
+    /** A text description of the file for readers who can't see it. */
+    bool has_alt;
+    const char *alt;
+} wf_lex_social_colibri_beta_message_attachment;
+
+typedef struct wf_lex_social_colibri_beta_moderation_main {
+    /** The action taken. */
+    const char *action;
+    /** The member the action was taken against. */
+    const char *subject;
+    /** Human-readable reason. */
+    bool has_reason;
+    const char *reason;
+    /** DID of the moderator who took the action. */
+    const char *created_by;
+    /** When the action was taken. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_moderation_main;
+
+typedef struct wf_lex_social_colibri_beta_notification_clear_main_input {
+    /** Notifications raised at or before this time are cleared. A time in the
+     * future is treated as now, and a time before an earlier clear leaves that
+     * clear in place. */
+    const char *cleared_at;
+} wf_lex_social_colibri_beta_notification_clear_main_input;
+
+typedef struct wf_lex_social_colibri_beta_notification_clear_main_output {
+    /** The point the inbox is now cleared up to. */
+    const char *cleared_at;
+    /** Number of unread notifications remaining. */
+    int64_t unread;
+} wf_lex_social_colibri_beta_notification_clear_main_output;
+
+/** A notification for the requesting user. */
+typedef struct wf_lex_social_colibri_beta_notification_defs_notification_view {
+    /** Opaque identifier, used to mark this notification seen. */
+    const char *id;
+    /** Why it was raised. */
+    const char *kind;
+    /** Who caused it. */
+    const wf_lex_social_colibri_beta_actor_defs_profile_view *author;
+    /** The channel it happened in. */
+    const char *channel;
+    /** The thread it happened in, when it happened in a thread rather than in
+     * the channel itself. `channel` stays the thread's parent channel, so a
+     * client can route to the thread inside it. */
+    bool has_thread;
+    const char *thread;
+    /** The name of the thread in thread, when it is set and the thread is still
+     * indexed. */
+    bool has_thread_name;
+    const char *thread_name;
+    /** The community it happened in. */
+    const char *community;
+    /** The message, when still readable. */
+    bool has_message;
+    const wf_lex_social_colibri_beta_channel_defs_message_view *message;
+    /** Name of the role whose mention raised this, for role mentions. */
+    bool has_mention_role;
+    const char *mention_role;
+    /** When the AppView raised it. */
+    const char *indexed_at;
+    /** When the user marked it seen. */
+    bool has_seen_at;
+    const char *seen_at;
+} wf_lex_social_colibri_beta_notification_defs_notification_view;
+
+typedef struct
+    wf_lex_social_colibri_beta_notification_get_unread_count_main_output {
+    /** Number of unread notifications. */
+    int64_t count;
+} wf_lex_social_colibri_beta_notification_get_unread_count_main_output;
+
+typedef struct wf_lex_social_colibri_beta_notification_get_unseen_main_params {
+    /** The channel to get unseen notifications for. */
+    const char *channel;
+    /** Maximum number of notifications to return. */
+    bool has_limit;
+    int64_t limit;
+} wf_lex_social_colibri_beta_notification_get_unseen_main_params;
+
+typedef struct wf_lex_social_colibri_beta_notification_get_unseen_main_output {
+    /** Unseen notifications raised in the given channel. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_notification_defs_notification_view *)
+    notifications;
+} wf_lex_social_colibri_beta_notification_get_unseen_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_notification_list_notifications_main_params {
+    /** Maximum number of notifications to return. */
+    bool has_limit;
+    int64_t limit;
+    /** Pagination cursor from a previous call. */
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_social_colibri_beta_notification_list_notifications_main_params;
+
+typedef struct
+    wf_lex_social_colibri_beta_notification_list_notifications_main_output {
+    /** Pagination cursor for the next page, when more notifications remain. */
+    bool has_cursor;
+    const char *cursor;
+    /** The requesting user's notifications, newest first. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_notification_defs_notification_view *)
+    notifications;
+} wf_lex_social_colibri_beta_notification_list_notifications_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_input {
+    /** The readToken from the push payload. */
+    const char *token;
+} wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_notification_register_push_main_input {
+    /** The push provider to register with. */
+    const char *provider;
+    /** The platform the device runs. */
+    const char *platform;
+    /** The Web Push subscription endpoint. Required when provider is webpush.
+     */
+    bool has_endpoint;
+    const char *endpoint;
+    /** The Web Push subscription's p256dh key. Required when provider is
+     * webpush. */
+    bool has_p256dh;
+    const char *p256dh;
+    /** The Web Push subscription's auth secret. Required when provider is
+     * webpush. */
+    bool has_auth;
+    const char *auth;
+    /** The FCM registration token or the hex-encoded APNs device token.
+     * Required when provider is fcm or apns. */
+    bool has_token;
+    const char *token;
+    /** The APNs environment the device token belongs to. Required when provider
+     * is apns. */
+    bool has_environment;
+    const char *environment;
+} wf_lex_social_colibri_beta_notification_register_push_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_notification_register_push_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_notification_register_push_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_notification_unregister_push_main_input {
+    /** The push provider to unregister from. */
+    const char *provider;
+    /** The Web Push subscription endpoint to remove. */
+    bool has_endpoint;
+    const char *endpoint;
+    /** The FCM registration token or APNs device token to remove. */
+    bool has_token;
+    const char *token;
+} wf_lex_social_colibri_beta_notification_unregister_push_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_notification_unregister_push_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_notification_unregister_push_main_output;
+
+typedef struct wf_lex_social_colibri_beta_notification_update_seen_main_input {
+    /** Notifications raised at or before this time are marked seen. */
+    const char *seen_at;
+} wf_lex_social_colibri_beta_notification_update_seen_main_input;
+
+typedef struct wf_lex_social_colibri_beta_notification_update_seen_main_output {
+    /** Number of unread notifications remaining. */
+    int64_t unread;
+} wf_lex_social_colibri_beta_notification_update_seen_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_notification_update_seen_for_message_main_input {
+    /** The channel the message was posted in. */
+    const char *channel;
+    /** The message whose notifications are marked seen. */
+    const wf_lex_social_colibri_beta_defs_record_ref *message;
+} wf_lex_social_colibri_beta_notification_update_seen_for_message_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_notification_update_seen_for_message_main_output {
+    /** Number of unread notifications remaining. */
+    int64_t unread;
+} wf_lex_social_colibri_beta_notification_update_seen_for_message_main_output;
+
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_main_input {
+    /** The space holding the repo. */
+    const char *space;
+    /** The writes, applied in order as one revision. */
+    WF_LEX_ARRAY(
+        wf_lex_social_colibri_beta_polyfill_apply_writes_main_input_writes_item_union)
+    writes;
+} wf_lex_social_colibri_beta_polyfill_apply_writes_main_input;
+
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_main_output {
+    /** The repo revision after the writes. */
+    const char *rev;
+    /** One result per write, in the same order. */
+    WF_LEX_ARRAY(
+        wf_lex_social_colibri_beta_polyfill_apply_writes_main_output_results_item_union)
+    results;
+} wf_lex_social_colibri_beta_polyfill_apply_writes_main_output;
+
+/** Creates a record. */
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_create {
+    /** The record's collection. */
+    const char *collection;
+    /** Defaults to a new TID. */
+    bool has_rkey;
+    const char *rkey;
+    /** The record itself. */
+    wf_lex_json value;
+} wf_lex_social_colibri_beta_polyfill_apply_writes_create;
+
+/** Replaces a record. */
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_update {
+    /** The record's collection. */
+    const char *collection;
+    /** The record key. */
+    const char *rkey;
+    /** The record itself. */
+    wf_lex_json value;
+} wf_lex_social_colibri_beta_polyfill_apply_writes_update;
+
+/** Deletes a record. */
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_delete {
+    /** The record's collection. */
+    const char *collection;
+    /** The record key. */
+    const char *rkey;
+} wf_lex_social_colibri_beta_polyfill_apply_writes_delete;
+
+/** The outcome of a create. */
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_create_result {
+    /** The record's URI, the same one it keeps after a migration. */
+    const char *uri;
+    /** The CID of the record or blob. */
+    const char *cid;
+} wf_lex_social_colibri_beta_polyfill_apply_writes_create_result;
+
+/** The outcome of an update. */
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_update_result {
+    /** The record's URI, the same one it keeps after a migration. */
+    const char *uri;
+    /** The CID of the record or blob. */
+    const char *cid;
+} wf_lex_social_colibri_beta_polyfill_apply_writes_update_result;
+
+/** The outcome of a delete. */
+typedef struct wf_lex_social_colibri_beta_polyfill_apply_writes_delete_result {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_polyfill_apply_writes_delete_result;
+
+typedef struct wf_lex_social_colibri_beta_polyfill_begin_migration_main_input {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_polyfill_begin_migration_main_input;
+
+typedef struct wf_lex_social_colibri_beta_polyfill_begin_migration_main_output {
+    /** The spaces whose repos still need to move. */
+    WF_LEX_ARRAY(const char *) spaces;
+} wf_lex_social_colibri_beta_polyfill_begin_migration_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_polyfill_complete_migration_main_input {
+    /** The space holding the repo. */
+    const char *space;
+} wf_lex_social_colibri_beta_polyfill_complete_migration_main_input;
+
+typedef struct
+    wf_lex_social_colibri_beta_polyfill_complete_migration_main_output {
+    /** Where the user's repos live after this call. */
+    const char *mode;
+    /** Records the AppView holds that the PDS copy lacks or differs on, when
+     * verification fails. */
+    bool has_missing;
+    WF_LEX_ARRAY(const char *) missing;
+} wf_lex_social_colibri_beta_polyfill_complete_migration_main_output;
+
+/** A record in a repo the AppView hosts. */
+typedef struct wf_lex_social_colibri_beta_polyfill_defs_record_view {
+    /** The record's URI, the same one it keeps after a migration. */
+    const char *uri;
+    /** The CID of the record or blob. */
+    const char *cid;
+    /** The record itself. */
+    wf_lex_json value;
+} wf_lex_social_colibri_beta_polyfill_defs_record_view;
+
+/** A record to replay on the user's PDS during a migration. */
+typedef struct wf_lex_social_colibri_beta_polyfill_defs_migration_record {
+    /** The record's collection. */
+    const char *collection;
+    /** The record key. */
+    const char *rkey;
+    /** The CID of the record or blob. */
+    const char *cid;
+    /** The record itself. */
+    wf_lex_json value;
+} wf_lex_social_colibri_beta_polyfill_defs_migration_record;
+
+/** How far a migration has come. */
+typedef struct wf_lex_social_colibri_beta_polyfill_defs_migration_progress {
+    /** How many spaces hold a repo that has to move. */
+    int64_t spaces_total;
+    /** How many of those repos have verified on the PDS. */
+    int64_t spaces_done;
+} wf_lex_social_colibri_beta_polyfill_defs_migration_progress;
+
+typedef struct wf_lex_social_colibri_beta_polyfill_get_blob_main_params {
+    /** The CID of the record or blob. */
+    const char *cid;
+    /** The space whose repo references the blob. When another AppView manages
+     * that space, this AppView forwards the request there. */
+    bool has_space;
+    const char *space;
+} wf_lex_social_colibri_beta_polyfill_get_blob_main_params;
+
+typedef struct wf_lex_social_colibri_beta_polyfill_get_record_main_params {
+    /** The space holding the repo. */
+    const char *space;
+    /** The record's collection. */
+    const char *collection;
+    /** The record key. */
+    const char *rkey;
+} wf_lex_social_colibri_beta_polyfill_get_record_main_params;
+
+typedef struct wf_lex_social_colibri_beta_polyfill_get_status_main_output {
+    /** Where the user's repos live after this call. */
+    const char *mode;
+    /** Whether the user's PDS serves the space methods a migration needs, as of
+     * the last check. */
+    bool pds_supports_spaces;
+    /** Progress of a running migration. Absent when none runs. */
+    bool has_migration;
+    const wf_lex_social_colibri_beta_polyfill_defs_migration_progress
+        *migration;
+} wf_lex_social_colibri_beta_polyfill_get_status_main_output;
+
+typedef struct
+    wf_lex_social_colibri_beta_polyfill_list_for_migration_main_params {
+    /** The space holding the repo. */
+    const char *space;
+    /** The page size. */
+    bool has_limit;
+    int64_t limit;
+    /** Where the next page starts. */
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_social_colibri_beta_polyfill_list_for_migration_main_params;
+
+typedef struct
+    wf_lex_social_colibri_beta_polyfill_list_for_migration_main_output {
+    /** Where the next page starts. */
+    bool has_cursor;
+    const char *cursor;
+    /** The records on this page. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_polyfill_defs_migration_record *)
+    records;
+} wf_lex_social_colibri_beta_polyfill_list_for_migration_main_output;
+
+typedef struct wf_lex_social_colibri_beta_polyfill_list_records_main_params {
+    /** The space holding the repo. */
+    const char *space;
+    /** The record's collection. */
+    const char *collection;
+    /** The page size. */
+    bool has_limit;
+    int64_t limit;
+    /** Where the next page starts. */
+    bool has_cursor;
+    const char *cursor;
+    /** Newest record key first. */
+    bool has_reverse;
+    bool reverse;
+} wf_lex_social_colibri_beta_polyfill_list_records_main_params;
+
+typedef struct wf_lex_social_colibri_beta_polyfill_list_records_main_output {
+    /** Where the next page starts. */
+    bool has_cursor;
+    const char *cursor;
+    /** The records on this page. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_polyfill_defs_record_view *)
+    records;
+} wf_lex_social_colibri_beta_polyfill_list_records_main_output;
+
+typedef struct wf_lex_social_colibri_beta_polyfill_upload_blob_main_params {
+    /** The space the blob is for. When another AppView manages that space, this
+     * AppView forwards the upload there, so the blob sits next to the repo that
+     * references it. */
+    bool has_space;
+    const char *space;
+} wf_lex_social_colibri_beta_polyfill_upload_blob_main_params;
+
+typedef struct wf_lex_social_colibri_beta_polyfill_upload_blob_main_output {
+    /** A reference to the stored blob, for use in a record. */
+    wf_lex_blob blob;
+} wf_lex_social_colibri_beta_polyfill_upload_blob_main_output;
+
+typedef struct wf_lex_social_colibri_beta_reaction_main {
+    /** The reaction, as an emoji or a custom shortcode. */
+    const char *emoji;
+    /** The message being reacted to. */
+    const wf_lex_social_colibri_beta_defs_record_ref *target;
+    /** The message being reacted to, as a record URI in the same space. Readers
+     * prefer it over `target` when it is valid. */
+    bool has_uri;
+    const char *uri;
+    /** The emoji record behind a custom shortcode, so viewers who don't have
+     * the emoji can still show it. */
+    bool has_custom_emoji;
+    const wf_lex_social_colibri_beta_richtext_facet_custom_emoji *custom_emoji;
+    /** Who reacted on another service. Honoured only when the community itself
+     * wrote the record. */
+    bool has_bridged;
+    const wf_lex_social_colibri_beta_bridge_defs_attribution *bridged;
+} wf_lex_social_colibri_beta_reaction_main;
+
+/** An annotation over a range of a message's text. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_main {
+    /** The range of the text this facet covers. */
+    const wf_lex_social_colibri_beta_richtext_facet_byte_slice *index;
+    /** What the range means. A range may carry more than one feature. */
+    WF_LEX_ARRAY(
+        wf_lex_social_colibri_beta_richtext_facet_main_features_item_union)
+    features;
+} wf_lex_social_colibri_beta_richtext_facet_main;
+
+/** The range a feature applies to, as zero-based byte offsets into the UTF-8
+ * encoded text. Start is inclusive, end is exclusive. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_byte_slice {
+    /** First byte of the range, inclusive. */
+    int64_t byte_start;
+    /** Byte after the range, exclusive. */
+    int64_t byte_end;
+} wf_lex_social_colibri_beta_richtext_facet_byte_slice;
+
+/** Bold text. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_bold {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_richtext_facet_bold;
+
+/** Italic text. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_italic {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_richtext_facet_italic;
+
+/** Underlined text. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_underline {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_richtext_facet_underline;
+
+/** Struck-through text. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_strikethrough {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_richtext_facet_strikethrough;
+
+/** Inline code. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_code {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_richtext_facet_code;
+
+/** A multi-line code block. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_codeblock {
+    /** Language hint. */
+    bool has_lang;
+    const char *lang;
+} wf_lex_social_colibri_beta_richtext_facet_codeblock;
+
+/** A block quote. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_quote {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_richtext_facet_quote;
+
+/** A heading line. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_heading {
+    /** Heading level, from 1 to 3. */
+    int64_t level;
+} wf_lex_social_colibri_beta_richtext_facet_heading;
+
+/** A list item line. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_list {
+    /** Whether the list is numbered. */
+    bool ordered;
+    /** The nesting depth of the item. 0 is the outermost level. */
+    bool has_indent;
+    int64_t indent;
+} wf_lex_social_colibri_beta_richtext_facet_list;
+
+/** Small, muted text. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_subtext {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_richtext_facet_subtext;
+
+/** Text hidden until revealed. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_spoiler {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_richtext_facet_spoiler;
+
+/** A user mention. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_mention {
+    /** The mentioned user. */
+    const char *did;
+} wf_lex_social_colibri_beta_richtext_facet_mention;
+
+/** A mention of someone on another service, whose messages a bridge relays. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_bridged_mention {
+    /** Record key of the bridge registration the person is reached through. */
+    const char *registration;
+    /** The service the person is on. */
+    const char *platform;
+    /** Their id on that service. */
+    const char *remote_id;
+} wf_lex_social_colibri_beta_richtext_facet_bridged_mention;
+
+/** A role mention. Roles are only ever written by the community, and a channel
+ * space's authority is its community, so the role key alone is unambiguous. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_role {
+    /** The mentioned role. */
+    const char *role;
+} wf_lex_social_colibri_beta_richtext_facet_role;
+
+/** A channel reference, by the channel's space key within the same community.
+ */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_channel {
+    /** The referenced channel. */
+    const char *channel;
+} wf_lex_social_colibri_beta_richtext_facet_channel;
+
+/** A hyperlink. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_link {
+    /** Where the link points. */
+    const char *uri;
+} wf_lex_social_colibri_beta_richtext_facet_link;
+
+/** A timestamp rendered in the reader's locale. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_time {
+    /** The instant being referred to. */
+    const char *datetime;
+    /** How to render it. */
+    bool has_style;
+    const char *style;
+} wf_lex_social_colibri_beta_richtext_facet_time;
+
+/** A custom emoji. The text under the facet is the emoji's fallback: a Unicode
+ * alternative when the emoji has one, otherwise its :name: shortcode. */
+typedef struct wf_lex_social_colibri_beta_richtext_facet_custom_emoji {
+    /** The emoji record. Its collection identifies the emoji lexicon, for
+     * example blue.moji.collection.item. */
+    const char *uri;
+    /** The version of the emoji record the message was written against. */
+    bool has_cid;
+    const char *cid;
+} wf_lex_social_colibri_beta_richtext_facet_custom_emoji;
+
+typedef struct wf_lex_social_colibri_beta_role_main {
+    /** Display name. */
+    const char *name;
+    /** Hex colour as #rrggbb. */
+    bool has_color;
+    const char *color;
+    /** A small badge shown next to the names of members holding this role. */
+    bool has_badge;
+    wf_lex_social_colibri_beta_role_main_badge_union badge;
+    /** Permissions granted by this role. */
+    WF_LEX_ARRAY(const char *) permissions;
+    /** Hierarchy position. Higher outranks lower. */
+    int64_t position;
+    /** Whether holders are listed separately in the member list. */
+    bool has_hoisted;
+    bool hoisted;
+    /** Whether @role mentions resolve to this role. */
+    bool has_mentionable;
+    bool mentionable;
+    /** Whether this role is exempt from modification and deletion. Set on the
+     * owner role created with the community. */
+    bool has_protected_;
+    bool protected_;
+    /** Whether every member holds this role from the moment they join. Set on
+     * the members role created with the community. A default role cannot be
+     * deleted. */
+    bool has_default_;
+    bool default_;
+    /** Deprecated, superseded by permissionOverrides on channel records.
+     * Honoured only for channels without permissionOverrides. */
+    bool has_channel_overrides;
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_role_channel_override *)
+    channel_overrides;
+} wf_lex_social_colibri_beta_role_main;
+
+/** Allow and deny lists scoped to a single channel. */
+typedef struct wf_lex_social_colibri_beta_role_channel_override {
+    /** The space key of the channel this override applies to. */
+    const char *channel;
+    /** Permissions granted within this channel. */
+    bool has_allow;
+    WF_LEX_ARRAY(const char *) allow;
+    /** Permissions denied within this channel. Deny beats both the base
+     * permissions and allow. */
+    bool has_deny;
+    WF_LEX_ARRAY(const char *) deny;
+} wf_lex_social_colibri_beta_role_channel_override;
+
+/** A badge drawn from the client's curated icon set. */
+typedef struct wf_lex_social_colibri_beta_role_icon_badge {
+    /** The icon's identifier in the curated set, for example shield-check. */
+    const char *icon;
+    /** Hex colour as #rrggbb. Absent means the role colour, or the client's
+     * default badge colour when the role has none. */
+    bool has_color;
+    const char *color;
+} wf_lex_social_colibri_beta_role_icon_badge;
+
+/** A badge drawn from an uploaded image. */
+typedef struct wf_lex_social_colibri_beta_role_image_badge {
+    /** A square image, shown at about 16 pixels. */
+    wf_lex_blob image;
+} wf_lex_social_colibri_beta_role_image_badge;
+
+/** A badge drawn from an emoji. Exactly one of emoji and customEmoji is set. */
+typedef struct wf_lex_social_colibri_beta_role_emoji_badge {
+    /** A Unicode emoji. */
+    bool has_emoji;
+    const char *emoji;
+    /** The record of a custom emoji. */
+    bool has_custom_emoji;
+    const wf_lex_social_colibri_beta_richtext_facet_custom_emoji *custom_emoji;
+} wf_lex_social_colibri_beta_role_emoji_badge;
+
+typedef struct wf_lex_social_colibri_beta_role_create_main_input {
+    /** The community to create the role in. */
+    const char *community;
+    /** Display name. */
+    const char *name;
+    /** Permissions granted by this role. */
+    WF_LEX_ARRAY(const char *) permissions;
+    /** Hex colour as #rrggbb. */
+    bool has_color;
+    const char *color;
+    /** An icon badge. Image badges are set with
+     * social.colibri.beta.role.putBadgeImage. */
+    bool has_badge;
+    const wf_lex_social_colibri_beta_community_defs_role_icon_badge *badge;
+    /** An emoji badge. Cannot be combined with badge. */
+    bool has_emoji_badge;
+    const wf_lex_social_colibri_beta_community_defs_role_emoji_badge
+        *emoji_badge;
+    /** Hierarchy position. Higher outranks lower. */
+    bool has_position;
+    int64_t position;
+    /** Whether holders are listed separately in the member list. */
+    bool has_hoisted;
+    bool hoisted;
+    /** Whether @role mentions resolve to this role. */
+    bool has_mentionable;
+    bool mentionable;
+} wf_lex_social_colibri_beta_role_create_main_input;
+
+typedef struct wf_lex_social_colibri_beta_role_create_main_output {
+    /** The newly created role. */
+    const wf_lex_social_colibri_beta_community_defs_role_view *role;
+} wf_lex_social_colibri_beta_role_create_main_output;
+
+typedef struct wf_lex_social_colibri_beta_role_delete_main_input {
+    /** The community the role belongs to. */
+    const char *community;
+    /** The role's record key. */
+    const char *role;
+} wf_lex_social_colibri_beta_role_delete_main_input;
+
+typedef struct wf_lex_social_colibri_beta_role_delete_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_role_delete_main_output;
+
+typedef struct wf_lex_social_colibri_beta_role_put_badge_image_main_params {
+    /** The community the role belongs to. */
+    const char *community;
+    /** The role's record key. */
+    const char *role;
+} wf_lex_social_colibri_beta_role_put_badge_image_main_params;
+
+typedef struct wf_lex_social_colibri_beta_role_put_badge_image_main_output {
+    /** The role with the new badge resolved. */
+    const wf_lex_social_colibri_beta_community_defs_role_view *role;
+} wf_lex_social_colibri_beta_role_put_badge_image_main_output;
+
+typedef struct wf_lex_social_colibri_beta_role_update_main_input {
+    /** The community the role belongs to. */
+    const char *community;
+    /** The role's record key. */
+    const char *role;
+    /** Display name. */
+    bool has_name;
+    const char *name;
+    /** Hex colour as #rrggbb. */
+    bool has_color;
+    const char *color;
+    /** An icon badge. Image badges are set with
+     * social.colibri.beta.role.putBadgeImage. Takes precedence over
+     * removeBadge. */
+    bool has_badge;
+    const wf_lex_social_colibri_beta_community_defs_role_icon_badge *badge;
+    /** An emoji badge. Cannot be combined with badge. Takes precedence over
+     * removeBadge. */
+    bool has_emoji_badge;
+    const wf_lex_social_colibri_beta_community_defs_role_emoji_badge
+        *emoji_badge;
+    /** Removes the role's badge, whichever kind it is. Ignored when badge or
+     * emojiBadge is also given. */
+    bool has_remove_badge;
+    bool remove_badge;
+    /** Permissions granted by this role. */
+    bool has_permissions;
+    WF_LEX_ARRAY(const char *) permissions;
+    /** Hierarchy position. Higher outranks lower. */
+    bool has_position;
+    int64_t position;
+    /** Whether holders are listed separately in the member list. */
+    bool has_hoisted;
+    bool hoisted;
+    /** Whether @role mentions resolve to this role. */
+    bool has_mentionable;
+    bool mentionable;
+} wf_lex_social_colibri_beta_role_update_main_input;
+
+typedef struct wf_lex_social_colibri_beta_role_update_main_output {
+    /** The updated role. */
+    const wf_lex_social_colibri_beta_community_defs_role_view *role;
+} wf_lex_social_colibri_beta_role_update_main_output;
+
+typedef struct wf_lex_social_colibri_beta_server_describe_server_main_output {
+    /** The AppView's own identity. */
+    const char *did;
+    /** Stable software identifier, always 'colibri-appview'. Clients key on
+     * this to confirm a host is a Colibri AppView before pointing themselves at
+     * it. */
+    const char *software;
+    /** Which build of the software this is. 'vanilla' for the stock AppView,
+     * and any string a fork or a customised deployment chooses for itself. */
+    const char *flavor;
+    /** The running software version. */
+    const char *version;
+    /** The domain community handles are minted under. */
+    const char *handle_domain;
+    /** The PDS communities are created on. */
+    const char *pds;
+    /** How to reach the operator. */
+    bool has_contact;
+    const char *contact;
+    /** Optional features this AppView supports. */
+    bool has_features;
+    WF_LEX_ARRAY(const char *) features;
+    /** A community every user joins after creating their profile for the first
+     * time. */
+    bool has_default_community;
+    const char *default_community;
+    /** The space types this AppView understands. */
+    bool has_space_types;
+    WF_LEX_ARRAY(const char *) space_types;
+} wf_lex_social_colibri_beta_server_describe_server_main_output;
+
+typedef struct wf_lex_social_colibri_beta_server_list_nodes_main_output {
+    /** Nodes that accept clients, in no particular order. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_server_list_nodes_node_view *)
+    nodes;
+} wf_lex_social_colibri_beta_server_list_nodes_main_output;
+
+/** A node that accepts clients. */
+typedef struct wf_lex_social_colibri_beta_server_list_nodes_node_view {
+    /** Stable node identifier. */
+    const char *id;
+    /** Region name, such as 'eu-north' or 'us-east'. */
+    const char *region;
+    /** What the node serves. */
+    WF_LEX_ARRAY(const char *) roles;
+    /** Base URL of the node. Event sockets, voice signaling, blobs and embeds
+     * use it. */
+    const char *endpoint;
+    /** A cheap URL to measure the round trip to this node. */
+    const char *probe_url;
+} wf_lex_social_colibri_beta_server_list_nodes_node_view;
+
+/** Adds communities, channels and threads to what this connection receives.
+ * Subscription is explicit: a connection is sent nothing it did not ask for. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_subscribe {
+    /** Communities to start receiving events for. */
+    bool has_communities;
+    WF_LEX_ARRAY(const char *) communities;
+    /** Channels and threads to start receiving messages for. */
+    bool has_channels;
+    WF_LEX_ARRAY(const char *) channels;
+} wf_lex_social_colibri_beta_sync_defs_subscribe;
+
+/** Removes communities, channels and threads from what this connection
+ * receives. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_unsubscribe {
+    /** Communities to stop receiving events for. */
+    bool has_communities;
+    WF_LEX_ARRAY(const char *) communities;
+    /** Channels and threads to stop receiving messages for. */
+    bool has_channels;
+    WF_LEX_ARRAY(const char *) channels;
+} wf_lex_social_colibri_beta_sync_defs_unsubscribe;
+
+/** Keeps the connection alive and tells the AppView the user is still present.
+ * The server answers with an ack. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_heartbeat {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_sync_defs_heartbeat;
+
+/** Reports that the user is typing in a channel. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_typing {
+    /** The channel being typed in. */
+    const char *channel;
+} wf_lex_social_colibri_beta_sync_defs_typing;
+
+/** Reports which channel the user is looking at, which drives read state and
+ * away detection. An absent channel means they are looking at none. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_view_channel {
+    /** The channel now in view. */
+    bool has_channel;
+    const char *channel;
+} wf_lex_social_colibri_beta_sync_defs_view_channel;
+
+/** Reports that the user is actively using this client, which holds back push
+ * notifications to their other devices for a few minutes. Clients send it while
+ * visible and focused. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_activity {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_sync_defs_activity;
+
+/** Reports that the user just wrote a record to a space, so the AppView can
+ * pull it without waiting for the space host to forward a notification.
+ * Honoured only for a space this connection already receives. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_wrote_to {
+    /** The space that was written to. */
+    const char *space;
+    /** The revision the write produced, when the client knows it. */
+    bool has_rev;
+    const char *rev;
+} wf_lex_social_colibri_beta_sync_defs_wrote_to;
+
+/** Updates the user's own presence over the socket. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_set_presence {
+    /** Requested online state. */
+    bool has_online_state;
+    const char *online_state;
+    /** The user's own voice state, when connected to a voice channel. */
+    bool has_voice;
+    const wf_lex_social_colibri_beta_sync_defs_voice_self_state *voice;
+} wf_lex_social_colibri_beta_sync_defs_set_presence;
+
+/** A user's own voice state. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_voice_self_state {
+    /** The voice channel. */
+    const char *channel;
+    /** Whether the microphone is muted. */
+    bool has_muted;
+    bool muted;
+    /** Whether the user has deafened themselves. */
+    bool has_deafened;
+    bool deafened;
+} wf_lex_social_colibri_beta_sync_defs_voice_self_state;
+
+/** Answers a heartbeat. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_ack {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_sync_defs_ack;
+
+/** Something the client sent could not be acted on. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_error {
+    /** Error name. */
+    const char *error;
+    /** Human-readable detail. */
+    bool has_message;
+    const char *message;
+} wf_lex_social_colibri_beta_sync_defs_error;
+
+/** Confirms what this connection is now receiving, after a subscribe or
+ * unsubscribe. Anything the user is not entitled to read is silently absent. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_subscribed {
+    /** Communities being received. */
+    WF_LEX_ARRAY(const char *) communities;
+    /** Channels and threads being received. */
+    WF_LEX_ARRAY(const char *) channels;
+} wf_lex_social_colibri_beta_sync_defs_subscribed;
+
+/** A message was written, edited, or deleted in a subscribed channel. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_message_event {
+    /** What happened. */
+    const char *event;
+    /** The channel it happened in. */
+    const char *channel;
+    /** The message. Absent on delete, where the reference alone identifies it.
+     */
+    bool has_message;
+    const wf_lex_social_colibri_beta_channel_defs_message_view *message;
+    /** Which message, for deletes. */
+    bool has_subject;
+    const wf_lex_social_colibri_beta_defs_record_ref *subject;
+    /** The record URI of the message, for deletes. */
+    bool has_subject_uri;
+    const char *subject_uri;
+    /** Set when a bridge imported the message from earlier history. Clients
+     * show it without marking the channel unread. */
+    bool has_imported;
+    bool imported;
+} wf_lex_social_colibri_beta_sync_defs_message_event;
+
+/** A reaction was added or removed in a subscribed channel. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_reaction_event {
+    /** What happened. */
+    const char *event;
+    /** The channel it happened in. */
+    const char *channel;
+    /** The message reacted to. */
+    const wf_lex_social_colibri_beta_defs_record_ref *target;
+    /** The record URI of the message reacted to. */
+    bool has_uri;
+    const char *uri;
+    /** The reaction record itself. */
+    bool has_reaction;
+    const wf_lex_social_colibri_beta_defs_record_ref *reaction;
+    /** The emoji or custom shortcode. */
+    const char *emoji;
+    /** The emoji record behind a custom shortcode. */
+    bool has_custom_emoji;
+    const wf_lex_social_colibri_beta_richtext_facet_custom_emoji *custom_emoji;
+    /** Who reacted. */
+    const char *actor;
+    /** Present when someone on another service reacted through a bridge. The
+     * actor is then the community that wrote the reaction. */
+    bool has_bridged;
+    const wf_lex_social_colibri_beta_bridge_defs_bridged_reactor *bridged;
+} wf_lex_social_colibri_beta_sync_defs_reaction_event;
+
+/** A channel was created, changed, or deleted. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_channel_event {
+    /** What happened. */
+    const char *event;
+    /** The community it belongs to. */
+    const char *community;
+    /** The channel. Absent on delete. */
+    bool has_channel;
+    const wf_lex_social_colibri_beta_community_defs_channel_view *channel;
+    /** Which channel, for deletes. */
+    bool has_space;
+    const char *space;
+} wf_lex_social_colibri_beta_sync_defs_channel_event;
+
+/** A thread was opened, changed, deleted, or written to. This rides the
+ * community's topic rather than a topic per thread, so a client keeps every
+ * thread's activity age and unread dot live without subscribing to each one. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_thread_event {
+    /** What happened. `activity` means someone posted, which moves the thread's
+     * last activity and nothing else. */
+    const char *event;
+    /** The community it belongs to. */
+    const char *community;
+    /** The channel the thread belongs to. */
+    bool has_channel;
+    const char *channel;
+    /** The thread. Absent on delete and on activity. */
+    bool has_thread;
+    const wf_lex_social_colibri_beta_thread_defs_thread_view *thread;
+    /** Which thread, for deletes and for activity. */
+    bool has_space;
+    const char *space;
+    /** The thread's new last activity, on activity events. */
+    bool has_last_activity_at;
+    const char *last_activity_at;
+} wf_lex_social_colibri_beta_sync_defs_thread_event;
+
+/** A category was created, changed, or deleted. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_category_event {
+    /** What happened. */
+    const char *event;
+    /** The community it belongs to. */
+    const char *community;
+    /** The category. Absent on delete. */
+    bool has_category;
+    const wf_lex_social_colibri_beta_community_defs_category_view *category;
+    /** Which category, for deletes. */
+    bool has_rkey;
+    const char *rkey;
+} wf_lex_social_colibri_beta_sync_defs_category_event;
+
+/** A role was created, changed, or deleted. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_role_event {
+    /** What happened. */
+    const char *event;
+    /** The community it belongs to. */
+    const char *community;
+    /** The role. Absent on delete. */
+    bool has_role;
+    const wf_lex_social_colibri_beta_community_defs_role_view *role;
+    /** Which role, for deletes. */
+    bool has_rkey;
+    const char *rkey;
+} wf_lex_social_colibri_beta_sync_defs_role_event;
+
+/** Someone joined, left, or had their roles changed. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_member_event {
+    /** What happened. A kick or a ban arrives as a leave. */
+    const char *event;
+    /** The community. */
+    const char *community;
+    /** The member. Absent on leave. */
+    bool has_member;
+    const wf_lex_social_colibri_beta_community_defs_member_view *member;
+    /** Who, for leaves. */
+    bool has_subject;
+    const char *subject;
+} wf_lex_social_colibri_beta_sync_defs_member_event;
+
+/** A community's profile or settings changed. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_community_event {
+    /** What happened. */
+    const char *event;
+    /** The community. */
+    const char *community;
+    /** The community. Absent on delete. */
+    bool has_view;
+    const wf_lex_social_colibri_beta_community_defs_community_view *view;
+} wf_lex_social_colibri_beta_sync_defs_community_event;
+
+/** The pending-application queue changed. Only sent to members who can manage
+ * approvals. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_application_event {
+    /** What happened. */
+    const char *event;
+    /** The community. */
+    const char *community;
+    /** The applicant. */
+    const char *subject;
+    /** The application. Absent on approve. */
+    bool has_application;
+    const wf_lex_social_colibri_beta_community_defs_application_view
+        *application;
+} wf_lex_social_colibri_beta_sync_defs_application_event;
+
+/** A community's invitation list changed. Only sent to members who can create
+ * invitations. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_invitation_event {
+    /** What happened. */
+    const char *event;
+    /** The community. */
+    const char *community;
+    /** The invitation code that was created or deleted. */
+    const char *code;
+} wf_lex_social_colibri_beta_sync_defs_invitation_event;
+
+/** A community's custom emoji or packs changed. Sent to the community's
+ * subscribers. Carries the whole catalog so clients replace it in one step. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_emoji_event {
+    /** The community whose catalog changed. */
+    const char *owner;
+    /** The catalog after the change. */
+    const wf_lex_social_colibri_beta_emoji_defs_catalog_view *catalog;
+} wf_lex_social_colibri_beta_sync_defs_emoji_event;
+
+/** The user's emoji library changed. Sent to a user's own connections when
+ * their own emoji change, a follow is added or removed, or the owner of
+ * something they follow changes their emoji. Carries the whole library so
+ * clients replace it in one step. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_emoji_library_event {
+    /** The user's whole library after the change. */
+    const wf_lex_social_colibri_beta_emoji_defs_library_view *library;
+} wf_lex_social_colibri_beta_sync_defs_emoji_library_event;
+
+/** A label was applied or retracted on a record in a subscribed space. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_label_event {
+    /** What happened. */
+    const char *event;
+    /** The space the labelled record lives in. */
+    const char *space;
+    /** The labelled record. */
+    const wf_lex_social_colibri_beta_label_subject *subject;
+    /** The label value. */
+    const char *val;
+    /** The labeler. */
+    const char *src;
+} wf_lex_social_colibri_beta_sync_defs_label_event;
+
+/** A moderation action was logged. Only sent to members who can read the log.
+ */
+typedef struct wf_lex_social_colibri_beta_sync_defs_moderation_event {
+    /** The community. */
+    const char *community;
+    /** The log entry. */
+    const wf_lex_social_colibri_beta_community_defs_moderation_view *entry;
+} wf_lex_social_colibri_beta_sync_defs_moderation_event;
+
+/** A notification was raised for the connected user. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_notification_event {
+    /** The notification. */
+    const wf_lex_social_colibri_beta_notification_defs_notification_view
+        *notification;
+} wf_lex_social_colibri_beta_sync_defs_notification_event;
+
+/** The connected user marked notifications seen somewhere else, so this client
+ * should clear the same badges. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_seen_event {
+    /** The user's remaining unread count. */
+    int64_t unread;
+    /** The channel that was marked seen, when it was a single channel. */
+    bool has_channel;
+    const char *channel;
+    /** The message whose notifications were marked seen, when it was a single
+     * message. */
+    bool has_message;
+    const wf_lex_social_colibri_beta_defs_record_ref *message;
+    /** The point everything was marked seen up to. */
+    bool has_seen_at;
+    const char *seen_at;
+    /** Set when the user cleared their inbox. Notifications raised at or before
+     * this time are gone from it. */
+    bool has_cleared_at;
+    const char *cleared_at;
+} wf_lex_social_colibri_beta_sync_defs_seen_event;
+
+/** The connected user's read cursors for one community moved, possibly from
+ * another of their sessions. Each cursor is the newest the AppView holds for
+ * that channel or thread, so applying the event never moves a cursor backwards.
+ */
+typedef struct wf_lex_social_colibri_beta_sync_defs_read_cursor_event {
+    /** The community the cursors belong to. */
+    const char *community;
+    /** The cursors that changed. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_channel_read_cursor *)
+    cursors;
+} wf_lex_social_colibri_beta_sync_defs_read_cursor_event;
+
+/** Someone's presence changed. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_presence_event {
+    /** Whose presence changed. */
+    const char *did;
+    /** Their new presence. */
+    const wf_lex_social_colibri_beta_actor_defs_presence *presence;
+} wf_lex_social_colibri_beta_sync_defs_presence_event;
+
+/** The connected user changed their own preferences somewhere else. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_preferences_event {
+    /** Their preferences as they now stand. */
+    const wf_lex_social_colibri_beta_actor_defs_preferences *preferences;
+} wf_lex_social_colibri_beta_sync_defs_preferences_event;
+
+/** Someone is typing in a subscribed channel. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_typing_event {
+    /** Who is typing. */
+    const char *did;
+    /** Where. */
+    const char *channel;
+} wf_lex_social_colibri_beta_sync_defs_typing_event;
+
+/** A voice channel's participants changed. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_voice_event {
+    /** What happened. */
+    const char *event;
+    /** The voice channel. */
+    const char *channel;
+    /** Who. */
+    const char *did;
+    /** Their voice state. Absent on leave. */
+    bool has_voice;
+    const wf_lex_social_colibri_beta_actor_defs_voice_state *voice;
+    /** Whether they are currently speaking, on speaking events. */
+    bool has_speaking;
+    bool speaking;
+} wf_lex_social_colibri_beta_sync_defs_voice_event;
+
+/** Progress while a community is being created or migrated, which takes several
+ * PDS round-trips. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_community_progress_event {
+    /** What the AppView is doing now. */
+    const char *step;
+    /** Steps finished. */
+    int64_t completed;
+    /** Steps in total. */
+    int64_t total;
+    /** The community, once its account exists. */
+    bool has_community;
+    const char *community;
+    /** Human-readable detail, set on failure. */
+    bool has_message;
+    const char *message;
+} wf_lex_social_colibri_beta_sync_defs_community_progress_event;
+
+/** A registration held by the connected bridge was changed or removed. Sent
+ * only to the bridge, which should fetch its configuration again. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_bridge_event {
+    /** What happened. */
+    const char *event;
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+} wf_lex_social_colibri_beta_sync_defs_bridge_event;
+
+/** A bridge reported new remote rooms or history import progress for a
+ * registration. Only sent to members who can manage the community, who should
+ * fetch the registration again. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_bridge_update_event {
+    /** What the bridge reported. */
+    const char *event;
+    /** The community the registration belongs to. */
+    const char *community;
+    /** Record key of the registration. */
+    const char *registration;
+    /** The linked channel being filled, on backfill events. */
+    bool has_channel;
+    const char *channel;
+} wf_lex_social_colibri_beta_sync_defs_bridge_update_event;
+
+/** This node is going offline. Clients move their event socket to another node
+ * from listNodes. When no other node exists, clients warn the user that the
+ * connection may drop at the deadline. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_drain_notice {
+    /** When the node closes its remaining connections. */
+    const char *deadline;
+    /** Why the node goes offline. */
+    bool has_reason;
+    const char *reason;
+} wf_lex_social_colibri_beta_sync_defs_drain_notice;
+
+/** Whether this node can take writes right now. Sent on connect and whenever it
+ * changes. */
+typedef struct wf_lex_social_colibri_beta_sync_defs_write_state {
+    /** 'normal' accepts writes. 'queued' accepts writes and applies them once
+     * the network can take them again. 'readOnly' rejects writes with a
+     * ReadOnly error. */
+    const char *mode;
+} wf_lex_social_colibri_beta_sync_defs_write_state;
+
+typedef struct wf_lex_social_colibri_beta_thread_main {
+    /** The thread's title. */
+    const char *name;
+    /** The text channel this thread belongs to. Moving the thread to another
+     * channel rewrites this field. */
+    const char *channel;
+    /** The message the thread was opened from. Absent on a thread opened from
+     * scratch. Its space stays where the thread was opened even after the
+     * thread moves to another channel, which is what drops the thread's marker
+     * out of the old channel without losing the quoted message. */
+    bool has_anchor;
+    const wf_lex_social_colibri_beta_defs_space_record_ref *anchor;
+    /** Who opened the thread. */
+    const char *created_by;
+    /** When the thread was opened. */
+    const char *created_at;
+    /** Roles that may read this thread. Empty or absent means everyone who can
+     * read the parent channel can read the thread. A non-empty list makes the
+     * thread private: the community declines space credentials for it to anyone
+     * outside the list, so it is enforced by the protocol rather than only by a
+     * read handler. */
+    bool has_visible_to_roles;
+    WF_LEX_ARRAY(const char *) visible_to_roles;
+    /** Members that may read this thread in addition to visibleToRoles. */
+    bool has_visible_to_members;
+    WF_LEX_ARRAY(const char *) visible_to_members;
+    /** When the thread was closed. Absent on an open thread. A closed thread
+     * still accepts messages, and the next one reopens it. */
+    bool has_closed_at;
+    const char *closed_at;
+    /** Whether only members who may manage threads can write in this thread.
+     * Absent means unlocked. */
+    bool has_locked;
+    bool locked;
+    /** Who opened this thread on another service. Honoured only when the
+     * community itself wrote the record. */
+    bool has_bridged;
+    const wf_lex_social_colibri_beta_bridge_defs_attribution *bridged;
+} wf_lex_social_colibri_beta_thread_main;
+
+typedef struct wf_lex_social_colibri_beta_thread_create_main_input {
+    /** The community the thread's channel belongs to. */
+    const char *community;
+    /** The text channel to open the thread beside. */
+    const char *channel;
+    /** The thread's title. */
+    const char *name;
+    /** The message to open the thread from. Absent opens a thread from scratch,
+     * which has no marker in the channel river and is reachable from the
+     * channel's thread list and the sidebar. */
+    bool has_anchor;
+    const wf_lex_social_colibri_beta_defs_space_record_ref *anchor;
+    /** Roles that may read this thread. Empty means everyone who may read the
+     * channel may read the thread. */
+    bool has_visible_to_roles;
+    WF_LEX_ARRAY(const char *) visible_to_roles;
+    /** Members that may read this thread beyond visibleToRoles. */
+    bool has_visible_to_members;
+    WF_LEX_ARRAY(const char *) visible_to_members;
+} wf_lex_social_colibri_beta_thread_create_main_input;
+
+typedef struct wf_lex_social_colibri_beta_thread_create_main_output {
+    /** The thread. */
+    const wf_lex_social_colibri_beta_thread_defs_thread_view *thread;
+} wf_lex_social_colibri_beta_thread_create_main_output;
+
+/** A thread as the AppView serves it. The thread's identity is its space. */
+typedef struct wf_lex_social_colibri_beta_thread_defs_thread_view {
+    /** The thread's space, which is its identity. */
+    const char *space;
+    /** The channel the thread belongs to. */
+    const char *channel;
+    /** The community the thread's channel belongs to. */
+    const char *community;
+    /** The thread's title. */
+    const char *name;
+    /** The message the thread was opened from. Absent on a thread opened from
+     * scratch. Its space stays where the thread was opened even after the
+     * thread moves to another channel, which is what drops the thread's marker
+     * out of the old channel without losing the quoted message. A client draws
+     * the thread's marker in the channel river only where the anchor's space is
+     * the channel being read. */
+    bool has_anchor;
+    const wf_lex_social_colibri_beta_defs_space_record_ref *anchor;
+    /** The anchor message itself, for opening a thread without having read its
+     * channel. Served by getThread rather than by listThreads. */
+    bool has_anchor_message;
+    wf_lex_social_colibri_beta_thread_defs_thread_view_anchor_message_union
+        anchor_message;
+    /** Who opened the thread. */
+    const char *created_by;
+    /** When the thread was opened. */
+    const char *created_at;
+    /** When the thread was last written to. This is what drives the activity
+     * age a client shows, since threads carry no presence roster of their own.
+     */
+    const char *last_activity_at;
+    /** How many messages the thread holds. */
+    int64_t message_count;
+    /** How many of those messages were moved in from somewhere else. */
+    bool has_moved_in_count;
+    int64_t moved_in_count;
+    /** The latest message in the thread the requesting user may see, reduced to
+     * what a thread list preview shows. Its channel is the thread's space.
+     * Absent when the thread holds no message the user may see. */
+    bool has_last_message;
+    const wf_lex_social_colibri_beta_channel_defs_channel_summary *last_message;
+    /** Who has posted, most recently active first, capped at a handful. */
+    WF_LEX_ARRAY(const char *) participants;
+    /** Whether the thread restricts who may read it beyond who may read its
+     * channel. */
+    bool has_private_;
+    bool private_;
+    /** Roles that may read this thread. Empty means everyone who can read the
+     * channel may. */
+    bool has_visible_to_roles;
+    WF_LEX_ARRAY(const char *) visible_to_roles;
+    /** Members that may read this thread beyond visibleToRoles. */
+    bool has_visible_to_members;
+    WF_LEX_ARRAY(const char *) visible_to_members;
+    /** When the thread was closed. Absent on an open thread. */
+    bool has_closed_at;
+    const char *closed_at;
+    /** Whether only members who may manage threads can write in this thread. */
+    bool has_locked;
+    bool locked;
+    /** The requesting user's relationship to this thread. */
+    const wf_lex_social_colibri_beta_thread_defs_thread_viewer_state *viewer;
+} wf_lex_social_colibri_beta_thread_defs_thread_view;
+
+/** The requesting user's access and unread state for a thread. */
+typedef struct wf_lex_social_colibri_beta_thread_defs_thread_viewer_state {
+    /** Whether the user may read this thread. */
+    bool can_read;
+    /** Whether the user may post in this thread. */
+    bool can_post;
+    /** Whether the user moderates threads in this community, and so may rename,
+     * close, lock, move or delete any thread. */
+    bool can_manage;
+    /** Whether the user may rename this thread. */
+    bool can_edit;
+    /** Whether the user may close or reopen this thread. */
+    bool can_close;
+    /** Whether the user may delete this thread. */
+    bool can_delete;
+    /** Whether the user may lock or unlock this thread. */
+    bool can_lock;
+    /** Whether the user follows this thread. */
+    bool following;
+    /** Whether the user has muted this thread. */
+    bool muted;
+    /** Whether anything in the thread is unread. */
+    bool has_unread;
+    /** How many unread messages in the thread mention the user. */
+    int64_t unread_mentions;
+    /** The user's read cursor in this thread. */
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_social_colibri_beta_thread_defs_thread_viewer_state;
+
+typedef struct wf_lex_social_colibri_beta_thread_delete_main_input {
+    /** The thread to delete. */
+    const char *thread;
+} wf_lex_social_colibri_beta_thread_delete_main_input;
+
+typedef struct wf_lex_social_colibri_beta_thread_delete_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_thread_delete_main_output;
+
+typedef struct wf_lex_social_colibri_beta_thread_follow_main {
+    /** When the user started following. */
+    const char *created_at;
+} wf_lex_social_colibri_beta_thread_follow_main;
+
+typedef struct wf_lex_social_colibri_beta_thread_get_thread_main_params {
+    /** The thread to get. */
+    const char *thread;
+} wf_lex_social_colibri_beta_thread_get_thread_main_params;
+
+typedef struct wf_lex_social_colibri_beta_thread_get_thread_main_output {
+    /** The requested thread. */
+    const wf_lex_social_colibri_beta_thread_defs_thread_view *thread;
+} wf_lex_social_colibri_beta_thread_get_thread_main_output;
+
+typedef struct wf_lex_social_colibri_beta_thread_list_members_main_params {
+    /** The thread to list members of. */
+    const char *thread;
+} wf_lex_social_colibri_beta_thread_list_members_main_params;
+
+typedef struct wf_lex_social_colibri_beta_thread_list_members_main_output {
+    /** The thread's members: the anchor author first, then posters by most
+     * recent activity, then everyone else. */
+    WF_LEX_ARRAY(const char *) members;
+} wf_lex_social_colibri_beta_thread_list_members_main_output;
+
+typedef struct wf_lex_social_colibri_beta_thread_list_threads_main_params {
+    /** The community to list threads in. */
+    const char *community;
+    /** Restrict the list to threads in one channel. Absent lists every
+     * channel's threads, which is what the community sidebar needs. */
+    bool has_channel;
+    const char *channel;
+    /** Which threads to list. */
+    bool has_filter;
+    const char *filter;
+    /** Maximum number of threads to return. */
+    bool has_limit;
+    int64_t limit;
+    /** Pagination cursor from a previous call. */
+    bool has_cursor;
+    const char *cursor;
+} wf_lex_social_colibri_beta_thread_list_threads_main_params;
+
+typedef struct wf_lex_social_colibri_beta_thread_list_threads_main_output {
+    /** Pagination cursor for the next page. */
+    bool has_cursor;
+    const char *cursor;
+    /** The threads. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_thread_defs_thread_view *)
+    threads;
+} wf_lex_social_colibri_beta_thread_list_threads_main_output;
+
+typedef struct wf_lex_social_colibri_beta_thread_move_messages_main_input {
+    /** The space the messages are in now, either a channel or a thread. */
+    const char *source;
+    /** The space to move them to, either a channel or a thread in the same
+     * community. */
+    const char *destination;
+    /** The messages to move, at most fifty in one call. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_label_subject *) subjects;
+    /** Human-readable reason, recorded on every label in the batch. */
+    bool has_reason;
+    const char *reason;
+} wf_lex_social_colibri_beta_thread_move_messages_main_input;
+
+typedef struct wf_lex_social_colibri_beta_thread_move_messages_main_output {
+    /** The batch key shared by every label this call wrote, which groups the
+     * move for auditing. */
+    const char *batch;
+    /** How many messages were moved. */
+    int64_t count;
+} wf_lex_social_colibri_beta_thread_move_messages_main_output;
+
+typedef struct wf_lex_social_colibri_beta_thread_repoint_main_input {
+    /** The thread to move. */
+    const char *thread;
+    /** The text channel to move it to. */
+    const char *channel;
+    /** The message the thread should hang under, for a thread whose anchor was
+     * moved. It has to sit in the destination channel, and may be a message the
+     * AppView has not indexed yet. Absent keeps the anchor as it is. */
+    bool has_anchor;
+    const wf_lex_social_colibri_beta_defs_space_record_ref *anchor;
+} wf_lex_social_colibri_beta_thread_repoint_main_input;
+
+typedef struct wf_lex_social_colibri_beta_thread_repoint_main_output {
+    /** The thread, after the move. */
+    const wf_lex_social_colibri_beta_thread_defs_thread_view *thread;
+} wf_lex_social_colibri_beta_thread_repoint_main_output;
+
+typedef struct wf_lex_social_colibri_beta_thread_update_main_input {
+    /** The thread to update. */
+    const char *thread;
+    /** The thread's title. Absent leaves the current value unchanged. */
+    bool has_name;
+    const char *name;
+    /** Roles that may read this thread. Empty means everyone who may read the
+     * channel may read the thread. */
+    bool has_visible_to_roles;
+    WF_LEX_ARRAY(const char *) visible_to_roles;
+    /** Members that may read this thread beyond visibleToRoles. */
+    bool has_visible_to_members;
+    WF_LEX_ARRAY(const char *) visible_to_members;
+    /** Closes the thread when true and reopens it when false. Absent leaves the
+     * current value unchanged. */
+    bool has_closed;
+    bool closed;
+    /** Locks the thread when true and unlocks it when false. Absent leaves the
+     * current value unchanged. */
+    bool has_locked;
+    bool locked;
+} wf_lex_social_colibri_beta_thread_update_main_input;
+
+typedef struct wf_lex_social_colibri_beta_thread_update_main_output {
+    /** The thread, after the update. */
+    const wf_lex_social_colibri_beta_thread_defs_thread_view *thread;
+} wf_lex_social_colibri_beta_thread_update_main_output;
+
+/** The RTP capabilities a WebRTC endpoint supports. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_rtp_capabilities {
+    /** The opaque mediasoup capability blob. */
+    bool has_payload;
+    wf_lex_json payload;
+} wf_lex_social_colibri_beta_voice_defs_rtp_capabilities;
+
+/** Parameters for creating one side of a WebRTC transport. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_transport_options {
+    /** The transport's identifier. */
+    const char *id;
+    /** The opaque mediasoup ICE parameters blob. */
+    wf_lex_json ice_parameters;
+    /** The mediasoup ICE candidates, one opaque blob per candidate. This is an
+     * array, not a single object, because that is what a WebRTC transport hands
+     * back. */
+    WF_LEX_ARRAY(wf_lex_json) ice_candidates;
+    /** The opaque mediasoup DTLS parameters blob. */
+    wf_lex_json dtls_parameters;
+    /** Which side of the call this transport carries. */
+    bool has_direction;
+    const char *direction;
+    /** STUN and TURN servers the client should use while gathering candidates.
+     * Absent when the server has none configured. */
+    bool has_ice_servers;
+    WF_LEX_ARRAY(wf_lex_json) ice_servers;
+} wf_lex_social_colibri_beta_voice_defs_transport_options;
+
+/** A media producer available to consume. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_producer_info {
+    /** The producer's identifier. */
+    const char *producer_id;
+    /** Who is producing this media. */
+    const char *did;
+    /** The media kind. */
+    const char *kind;
+    /** Whether the producer is currently paused. */
+    bool has_paused;
+    bool paused;
+    /** What the producer captures. */
+    bool has_source;
+    const char *source;
+} wf_lex_social_colibri_beta_voice_defs_producer_info;
+
+/** Parameters for consuming one producer. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_consumer_options {
+    /** The consumer's identifier. */
+    const char *id;
+    /** The producer being consumed. */
+    const char *producer_id;
+    /** The media kind. */
+    const char *kind;
+    /** The opaque mediasoup RTP parameters blob. */
+    wf_lex_json rtp_parameters;
+} wf_lex_social_colibri_beta_voice_defs_consumer_options;
+
+/** A change in whether someone is currently speaking. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_speaking_update {
+    /** Who this update is about. */
+    const char *did;
+    /** Whether they are currently speaking. */
+    bool speaking;
+    /** An audio level in dBFS. */
+    bool has_level;
+    int64_t level;
+} wf_lex_social_colibri_beta_voice_defs_speaking_update;
+
+/** Joins a voice channel. A connection must join before sending any other
+ * frame, and joining a second channel leaves the first. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_join {
+    /** The voice channel to join. */
+    const char *channel;
+} wf_lex_social_colibri_beta_voice_defs_join;
+
+/** Leaves the voice channel this connection is joined to. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_leave {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_voice_defs_leave;
+
+/** Requests the router's RTP capabilities for the joined channel. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_get_rtp_capabilities {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_voice_defs_get_rtp_capabilities;
+
+/** Requests a new WebRTC transport for the joined channel. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_create_transport {
+    /** Whether this transport will send or receive media. */
+    const char *direction;
+} wf_lex_social_colibri_beta_voice_defs_create_transport;
+
+/** Completes DTLS negotiation for a transport this connection created. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_connect_transport {
+    /** The transport to connect. */
+    const char *transport_id;
+    /** The opaque mediasoup DTLS parameters blob. */
+    wf_lex_json dtls_parameters;
+} wf_lex_social_colibri_beta_voice_defs_connect_transport;
+
+/** Starts producing media on a send transport this connection created. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_produce {
+    /** The send transport to produce on. */
+    const char *transport_id;
+    /** The media kind. */
+    const char *kind;
+    /** The opaque mediasoup RTP parameters blob. */
+    wf_lex_json rtp_parameters;
+    /** What this producer captures. */
+    const char *source;
+} wf_lex_social_colibri_beta_voice_defs_produce;
+
+/** Closes a producer this connection owns. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_close_producer {
+    /** The producer to close. */
+    const char *producer_id;
+} wf_lex_social_colibri_beta_voice_defs_close_producer;
+
+/** Starts consuming another peer's producer on a receive transport this
+ * connection created. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_consume {
+    /** The receive transport to consume on. */
+    const char *transport_id;
+    /** The producer to consume. */
+    const char *producer_id;
+    /** This connection's opaque mediasoup RTP capabilities blob. */
+    wf_lex_json rtp_capabilities;
+} wf_lex_social_colibri_beta_voice_defs_consume;
+
+/** Resumes a consumer this connection created, which is created paused by
+ * default. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_resume_consumer {
+    /** The consumer to resume. */
+    const char *consumer_id;
+} wf_lex_social_colibri_beta_voice_defs_resume_consumer;
+
+/** Sets the highest simulcast or SVC layers a consumer this connection created
+ * should receive, and whether it should receive media at all. The server picks
+ * layers within the transport's bandwidth estimate and keeps a consumer paused
+ * while deafen silences it. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_set_consumer_preference {
+    /** The consumer to update. */
+    const char *consumer_id;
+    /** The highest spatial layer to receive, where 0 is the lowest resolution.
+     */
+    int64_t spatial_layer;
+    /** The highest temporal layer to receive. When absent, the server uses the
+     * highest one available. */
+    bool has_temporal_layer;
+    int64_t temporal_layer;
+    /** Whether the viewer wants this consumer paused, for example while its
+     * tile is off screen. */
+    bool paused;
+} wf_lex_social_colibri_beta_voice_defs_set_consumer_preference;
+
+/** Updates this connection's own mute or deafen state. An absent field leaves
+ * the current value unchanged. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_set_self_state {
+    /** Whether the microphone is muted. */
+    bool has_muted;
+    bool muted;
+    /** Whether incoming audio is silenced. */
+    bool has_deafened;
+    bool deafened;
+} wf_lex_social_colibri_beta_voice_defs_set_self_state;
+
+/** Reports whether this connection's user is speaking, as detected on their
+ * device. Once a connection sends this, the server stops detecting speech from
+ * its audio level. The server reports false while the user is muted. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_set_speaking {
+    /** Whether the user is currently speaking. */
+    bool speaking;
+} wf_lex_social_colibri_beta_voice_defs_set_speaking;
+
+/** Keeps the connection alive. The server answers with an ack. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_heartbeat {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_voice_defs_heartbeat;
+
+/** Answers a heartbeat. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_ack {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_voice_defs_ack;
+
+/** Something the client sent could not be acted on. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_error {
+    /** Error name. */
+    const char *error;
+    /** Human-readable detail. */
+    bool has_message;
+    const char *message;
+} wf_lex_social_colibri_beta_voice_defs_error;
+
+/** Confirms this connection has joined a voice channel. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_joined {
+    /** The voice channel now joined. */
+    const char *channel;
+    /** The node hosting the call. */
+    bool has_node_id;
+    const char *node_id;
+    /** The region of the node hosting the call. */
+    bool has_region;
+    const char *region;
+    /** The voice permissions this member holds in the channel: voice.speak,
+     * voice.listen, voice.camera, voice.screenshare and voice.chat. A member a
+     * moderator moved into a channel they can't otherwise join never holds
+     * voice.chat. */
+    bool has_permissions;
+    WF_LEX_ARRAY(const char *) permissions;
+} wf_lex_social_colibri_beta_voice_defs_joined;
+
+/** Another peer joined the voice channel this connection is in. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_peer_joined {
+    /** Who joined. */
+    const char *did;
+} wf_lex_social_colibri_beta_voice_defs_peer_joined;
+
+/** A peer left the voice channel this connection is in. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_peer_left {
+    /** Who left. */
+    const char *did;
+} wf_lex_social_colibri_beta_voice_defs_peer_left;
+
+/** A peer's producer closed. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_producer_removed {
+    /** The producer that closed. */
+    const char *producer_id;
+    /** Whose producer this was. */
+    const char *did;
+} wf_lex_social_colibri_beta_voice_defs_producer_removed;
+
+/** A viewer in the voice channel can't decode the video codec of this client's
+ * screen share. The client can produce the screen share again with a more
+ * widely supported codec. Sent at most once per producer, only to the client
+ * that owns it. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_codec_unsupported {
+    /** The screen share producer a viewer couldn't consume. */
+    const char *producer_id;
+} wf_lex_social_colibri_beta_voice_defs_codec_unsupported;
+
+/** The server removed this client from the voice channel. Sent only to the
+ * client it applies to. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_disconnected {
+    /** Why it happened. 'nodeClosed' means the node hosting the call shut down
+     * before the call could move. 'migrated' means the call moved to another
+     * node and this connection is no longer needed. */
+    bool has_reason;
+    const char *reason;
+} wf_lex_social_colibri_beta_voice_defs_disconnected;
+
+/** A moderator moved this client to another voice channel. The server has
+ * already removed it from the previous one. Sent only to the client it applies
+ * to. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_moved {
+    /** The voice channel to join. */
+    const char *channel;
+    /** The destination channel as this client sees it, so a client that can't
+     * read the channel can still show it in its channel list for the length of
+     * the call. */
+    bool has_view;
+    const wf_lex_social_colibri_beta_community_defs_channel_view *view;
+    /** The nearest channel before the destination in its category's channel
+     * order that this client can read. Absent when there is none, which places
+     * the destination first in its category. */
+    bool has_after;
+    const char *after;
+} wf_lex_social_colibri_beta_voice_defs_moved;
+
+/** The voice permissions this client holds in its current call changed. Sent
+ * only to the client it applies to. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_permissions_changed {
+    /** The voice channel the permissions apply to. */
+    const char *channel;
+    /** The voice permissions this member now holds in the channel, with the
+     * same meaning as in joined. */
+    WF_LEX_ARRAY(const char *) permissions;
+} wf_lex_social_colibri_beta_voice_defs_permissions_changed;
+
+/** A peer's mute or deafen state changed, whether they did it themselves or a
+ * moderator did it to them. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_moderation_changed {
+    /** Whose state changed. */
+    const char *did;
+    /** Whether the microphone is muted, for any reason. */
+    bool muted;
+    /** Whether incoming audio is silenced, for any reason. */
+    bool deafened;
+    /** Whether a moderator muted them or they lack the voice.speak permission
+     * in this channel. When this is true the peer cannot unmute themselves. */
+    bool has_server_muted;
+    bool server_muted;
+    /** Whether a moderator deafened them or they lack the voice.listen
+     * permission in this channel. When this is true the peer cannot undeafen
+     * themselves. */
+    bool has_server_deafened;
+    bool server_deafened;
+} wf_lex_social_colibri_beta_voice_defs_moderation_changed;
+
+/** A voice node a call can move to. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_migration_candidate {
+    /** Stable node identifier. */
+    const char *node_id;
+    /** Region name. */
+    const char *region;
+    /** Base URL for voice signaling on that node. */
+    const char *signaling_url;
+    /** A cheap URL to measure the round trip to that node. */
+    const char *probe_url;
+} wf_lex_social_colibri_beta_voice_defs_migration_candidate;
+
+/** This node is going offline and the call has to move. Clients measure the
+ * round trip to every candidate and answer with rttReport. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_migration_proposal {
+    /** Voice nodes the call can move to. */
+    WF_LEX_ARRAY(
+        const wf_lex_social_colibri_beta_voice_defs_migration_candidate *)
+    candidates;
+    /** When the call moves without further notice. */
+    const char *deadline;
+} wf_lex_social_colibri_beta_voice_defs_migration_proposal;
+
+/** Round trips this client measured to the candidates of a migrationProposal.
+ */
+typedef struct wf_lex_social_colibri_beta_voice_defs_rtt_report {
+    /** One result per candidate. */
+    WF_LEX_ARRAY(const wf_lex_social_colibri_beta_voice_defs_rtt_result *)
+    results;
+} wf_lex_social_colibri_beta_voice_defs_rtt_report;
+
+/** One measured round trip. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_rtt_result {
+    /** The candidate measured. */
+    const char *node_id;
+    /** Round trip in milliseconds. Absent when the node could not be reached.
+     */
+    bool has_rtt_ms;
+    int64_t rtt_ms;
+} wf_lex_social_colibri_beta_voice_defs_rtt_result;
+
+/** The call moves to another node. Clients join the same channel there, switch
+ * their media over, and then leave this node. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_migrate_to {
+    /** The node the call moves to. */
+    const char *node_id;
+    /** Base URL for voice signaling on that node. */
+    const char *signaling_url;
+    /** The voice channel. */
+    const char *channel;
+    /** True when a participant asked to move right away. */
+    bool has_now;
+    bool now;
+} wf_lex_social_colibri_beta_voice_defs_migrate_to;
+
+/** Asks the node to move the call to the chosen node right away, without
+ * waiting for the deadline. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_move_now {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_voice_defs_move_now;
+
+/** The call in the requested channel runs on another node. Clients join it
+ * there. */
+typedef struct wf_lex_social_colibri_beta_voice_defs_call_elsewhere {
+    /** The node hosting the call. */
+    const char *node_id;
+    /** Base URL for voice signaling on that node. */
+    const char *signaling_url;
+    /** The voice channel. */
+    const char *channel;
+} wf_lex_social_colibri_beta_voice_defs_call_elsewhere;
+
+typedef struct wf_lex_social_colibri_beta_voice_moderate_main_input {
+    /** The voice channel the subject is in. */
+    const char *channel;
+    /** Who to act on. */
+    const char *subject;
+    /** Whether the subject's microphone is muted. Absent leaves the current
+     * value unchanged. */
+    bool has_muted;
+    bool muted;
+    /** Whether the subject cannot hear others. Absent leaves the current value
+     * unchanged. */
+    bool has_deafened;
+    bool deafened;
+    /** Whether to disconnect the subject from the channel. */
+    bool has_disconnect;
+    bool disconnect;
+    /** The voice channel to move the subject to. It must be in the same space
+     * as the channel. The subject may join it for this call even when they
+     * can't see it, without access to its text chat. */
+    bool has_move_to;
+    const char *move_to;
+} wf_lex_social_colibri_beta_voice_moderate_main_input;
+
+typedef struct wf_lex_social_colibri_beta_voice_moderate_main_output {
+    unsigned char _unused;
+} wf_lex_social_colibri_beta_voice_moderate_main_output;
+
 /** width:height represents an aspect ratio. It may be approximate, and may not
  * correspond to absolute dimensions in any given unit. */
 typedef struct wf_lex_social_grain_defs_aspect_ratio {
@@ -20609,6 +29114,9 @@ typedef wf_lex_com_atproto_identity_defs_identity_info
 
 typedef wf_lex_com_atproto_server_create_app_password_app_password
     wf_lex_com_atproto_server_create_app_password_main_output;
+
+typedef wf_lex_social_colibri_beta_polyfill_defs_record_view
+    wf_lex_social_colibri_beta_polyfill_get_record_main_output;
 
 typedef wf_lex_tools_ozone_communication_defs_template_view
     wf_lex_tools_ozone_communication_create_template_main_output;
@@ -25487,6 +33995,2769 @@ wf_status wf_lex_internal_pds_recount_spaces_migration_main_call(
 wf_status wf_lex_internal_pds_recount_spaces_migration_main_call_auth(
     wf_auth_client *client,
     const wf_lex_internal_pds_recount_spaces_migration_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_actor_delete_account_main_input_encode_json(
+    const wf_lex_social_colibri_beta_actor_delete_account_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_actor_delete_account_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_actor_delete_account_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_actor_delete_account_main_output **out_value);
+void wf_lex_social_colibri_beta_actor_delete_account_main_output_free(
+    wf_lex_social_colibri_beta_actor_delete_account_main_output *value);
+wf_status wf_lex_social_colibri_beta_actor_delete_account_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_actor_delete_account_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_delete_account_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_actor_delete_account_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_actor_get_deletion_status_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_actor_get_deletion_status_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_actor_get_deletion_status_main_output_free(
+    wf_lex_social_colibri_beta_actor_get_deletion_status_main_output *value);
+wf_status wf_lex_social_colibri_beta_actor_get_deletion_status_main_call(
+    wf_xrpc_client *client, wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_get_deletion_status_main_call_auth(
+    wf_auth_client *client, wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_actor_get_preferences_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_actor_get_preferences_main_output **out_value);
+void wf_lex_social_colibri_beta_actor_get_preferences_main_output_free(
+    wf_lex_social_colibri_beta_actor_get_preferences_main_output *value);
+wf_status wf_lex_social_colibri_beta_actor_get_preferences_main_call(
+    wf_xrpc_client *client, wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_get_preferences_main_call_auth(
+    wf_auth_client *client, wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_actor_get_profile_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_actor_get_profile_main_output **out_value);
+void wf_lex_social_colibri_beta_actor_get_profile_main_output_free(
+    wf_lex_social_colibri_beta_actor_get_profile_main_output *value);
+wf_status wf_lex_social_colibri_beta_actor_get_profile_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_actor_get_profile_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_get_profile_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_actor_get_profile_main_params *params,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_actor_grant_space_access_main_input_encode_json(
+    const wf_lex_social_colibri_beta_actor_grant_space_access_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_actor_grant_space_access_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_actor_grant_space_access_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_actor_grant_space_access_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_actor_grant_space_access_main_output_free(
+    wf_lex_social_colibri_beta_actor_grant_space_access_main_output *value);
+wf_status wf_lex_social_colibri_beta_actor_grant_space_access_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_actor_grant_space_access_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_grant_space_access_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_actor_grant_space_access_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_actor_list_communities_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_actor_list_communities_main_output **out_value);
+void wf_lex_social_colibri_beta_actor_list_communities_main_output_free(
+    wf_lex_social_colibri_beta_actor_list_communities_main_output *value);
+wf_status wf_lex_social_colibri_beta_actor_list_communities_main_call(
+    wf_xrpc_client *client, wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_list_communities_main_call_auth(
+    wf_auth_client *client, wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_actor_put_blocks_main_input_encode_json(
+    const wf_lex_social_colibri_beta_actor_put_blocks_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_actor_put_blocks_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_actor_put_blocks_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_actor_put_blocks_main_output **out_value);
+void wf_lex_social_colibri_beta_actor_put_blocks_main_output_free(
+    wf_lex_social_colibri_beta_actor_put_blocks_main_output *value);
+wf_status wf_lex_social_colibri_beta_actor_put_blocks_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_actor_put_blocks_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_put_blocks_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_actor_put_blocks_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_actor_put_mutes_main_input_encode_json(
+    const wf_lex_social_colibri_beta_actor_put_mutes_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_actor_put_mutes_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_actor_put_mutes_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_actor_put_mutes_main_output **out_value);
+void wf_lex_social_colibri_beta_actor_put_mutes_main_output_free(
+    wf_lex_social_colibri_beta_actor_put_mutes_main_output *value);
+wf_status wf_lex_social_colibri_beta_actor_put_mutes_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_actor_put_mutes_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_put_mutes_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_actor_put_mutes_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_actor_put_settings_main_input_encode_json(
+    const wf_lex_social_colibri_beta_actor_put_settings_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_actor_put_settings_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_actor_put_settings_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_actor_put_settings_main_output **out_value);
+void wf_lex_social_colibri_beta_actor_put_settings_main_output_free(
+    wf_lex_social_colibri_beta_actor_put_settings_main_output *value);
+wf_status wf_lex_social_colibri_beta_actor_put_settings_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_actor_put_settings_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_put_settings_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_actor_put_settings_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_actor_put_space_moderation_main_input_encode_json(
+    const wf_lex_social_colibri_beta_actor_put_space_moderation_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_actor_put_space_moderation_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_actor_put_space_moderation_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_actor_put_space_moderation_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_actor_put_space_moderation_main_output_free(
+    wf_lex_social_colibri_beta_actor_put_space_moderation_main_output *value);
+wf_status wf_lex_social_colibri_beta_actor_put_space_moderation_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_actor_put_space_moderation_main_input
+        *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_put_space_moderation_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_actor_put_space_moderation_main_input
+        *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_actor_put_space_notification_main_input_encode_json(
+    const wf_lex_social_colibri_beta_actor_put_space_notification_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_actor_put_space_notification_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_actor_put_space_notification_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_actor_put_space_notification_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_actor_put_space_notification_main_output_free(
+    wf_lex_social_colibri_beta_actor_put_space_notification_main_output *value);
+wf_status wf_lex_social_colibri_beta_actor_put_space_notification_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_actor_put_space_notification_main_input
+        *input,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_actor_put_space_notification_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_actor_put_space_notification_main_input
+        *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_actor_set_status_main_input_encode_json(
+    const wf_lex_social_colibri_beta_actor_set_status_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_actor_set_status_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_actor_set_status_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_actor_set_status_main_output **out_value);
+void wf_lex_social_colibri_beta_actor_set_status_main_output_free(
+    wf_lex_social_colibri_beta_actor_set_status_main_output *value);
+wf_status wf_lex_social_colibri_beta_actor_set_status_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_actor_set_status_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_set_status_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_actor_set_status_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_blob_get_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_blob_get_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_blob_get_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_blob_get_main_params *params,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_bridge_add_reaction_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_add_reaction_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_add_reaction_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_add_reaction_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_add_reaction_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_add_reaction_main_output_free(
+    wf_lex_social_colibri_beta_bridge_add_reaction_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_add_reaction_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_add_reaction_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_add_reaction_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_add_reaction_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_bridge_create_pairing_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_create_pairing_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_create_pairing_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_create_pairing_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_create_pairing_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_create_pairing_main_output_free(
+    wf_lex_social_colibri_beta_bridge_create_pairing_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_create_pairing_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_create_pairing_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_create_pairing_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_create_pairing_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_bridge_create_thread_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_create_thread_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_create_thread_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_create_thread_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_create_thread_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_create_thread_main_output_free(
+    wf_lex_social_colibri_beta_bridge_create_thread_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_create_thread_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_create_thread_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_create_thread_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_create_thread_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_bridge_delete_message_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_delete_message_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_delete_message_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_delete_message_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_delete_message_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_delete_message_main_output_free(
+    wf_lex_social_colibri_beta_bridge_delete_message_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_delete_message_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_delete_message_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_delete_message_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_delete_message_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_bridge_delete_thread_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_delete_thread_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_delete_thread_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_delete_thread_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_delete_thread_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_delete_thread_main_output_free(
+    wf_lex_social_colibri_beta_bridge_delete_thread_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_delete_thread_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_delete_thread_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_delete_thread_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_delete_thread_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_bridge_edit_message_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_edit_message_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_edit_message_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_edit_message_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_edit_message_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_edit_message_main_output_free(
+    wf_lex_social_colibri_beta_bridge_edit_message_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_edit_message_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_edit_message_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_edit_message_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_edit_message_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_get_configuration_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_get_configuration_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_bridge_get_configuration_main_output_free(
+    wf_lex_social_colibri_beta_bridge_get_configuration_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_get_configuration_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_get_configuration_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_get_configuration_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_get_configuration_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_bridge_get_member_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_get_member_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_get_member_main_output_free(
+    wf_lex_social_colibri_beta_bridge_get_member_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_get_member_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_get_member_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_get_member_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_get_member_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_bridge_get_pairing_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_get_pairing_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_get_pairing_main_output_free(
+    wf_lex_social_colibri_beta_bridge_get_pairing_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_get_pairing_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_get_pairing_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_get_pairing_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_get_pairing_main_params *params,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_bridge_hide_message_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_hide_message_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_hide_message_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_hide_message_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_hide_message_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_hide_message_main_output_free(
+    wf_lex_social_colibri_beta_bridge_hide_message_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_hide_message_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_hide_message_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_hide_message_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_hide_message_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_bridge_import_messages_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_import_messages_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_import_messages_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_import_messages_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_import_messages_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_import_messages_main_output_free(
+    wf_lex_social_colibri_beta_bridge_import_messages_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_import_messages_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_import_messages_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_import_messages_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_import_messages_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_bridge_install_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_install_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_install_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_bridge_install_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_install_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_install_main_output_free(
+    wf_lex_social_colibri_beta_bridge_install_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_install_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_install_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_install_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_install_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_bridge_leave_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_leave_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_leave_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_bridge_leave_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_leave_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_leave_main_output_free(
+    wf_lex_social_colibri_beta_bridge_leave_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_leave_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_leave_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_leave_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_leave_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_list_channels_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_list_channels_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_list_channels_main_output_free(
+    wf_lex_social_colibri_beta_bridge_list_channels_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_list_channels_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_list_channels_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_list_channels_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_list_channels_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_list_registrations_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_list_registrations_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_bridge_list_registrations_main_output_free(
+    wf_lex_social_colibri_beta_bridge_list_registrations_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_list_registrations_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_list_registrations_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_list_registrations_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_list_registrations_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_output_free(
+    wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_params
+        *params,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_bridge_post_message_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_post_message_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_post_message_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_post_message_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_post_message_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_post_message_main_output_free(
+    wf_lex_social_colibri_beta_bridge_post_message_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_post_message_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_post_message_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_post_message_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_post_message_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_output_free(
+    wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_bridge_redeem_pairing_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_redeem_pairing_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_redeem_pairing_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_redeem_pairing_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_redeem_pairing_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_redeem_pairing_main_output_free(
+    wf_lex_social_colibri_beta_bridge_redeem_pairing_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_redeem_pairing_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_redeem_pairing_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_redeem_pairing_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_redeem_pairing_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_bridge_remove_reaction_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_remove_reaction_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_remove_reaction_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_remove_reaction_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_remove_reaction_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_remove_reaction_main_output_free(
+    wf_lex_social_colibri_beta_bridge_remove_reaction_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_remove_reaction_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_remove_reaction_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_remove_reaction_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_remove_reaction_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_bridge_replace_avatar_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_replace_avatar_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_replace_avatar_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_replace_avatar_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_replace_avatar_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_replace_avatar_main_output_free(
+    wf_lex_social_colibri_beta_bridge_replace_avatar_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_replace_avatar_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_replace_avatar_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_replace_avatar_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_replace_avatar_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_bridge_report_backfill_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_report_backfill_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_report_backfill_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_report_backfill_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_report_backfill_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_report_backfill_main_output_free(
+    wf_lex_social_colibri_beta_bridge_report_backfill_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_report_backfill_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_report_backfill_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_report_backfill_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_report_backfill_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_bridge_revoke_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_revoke_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_revoke_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_bridge_revoke_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_revoke_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_revoke_main_output_free(
+    wf_lex_social_colibri_beta_bridge_revoke_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_revoke_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_revoke_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_revoke_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_revoke_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_bridge_update_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_update_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_update_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_bridge_update_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_update_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_update_main_output_free(
+    wf_lex_social_colibri_beta_bridge_update_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_update_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_update_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_update_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_update_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_bridge_update_thread_main_input_encode_json(
+    const wf_lex_social_colibri_beta_bridge_update_thread_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_bridge_update_thread_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_bridge_update_thread_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_update_thread_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_update_thread_main_output_free(
+    wf_lex_social_colibri_beta_bridge_update_thread_main_output *value);
+wf_status wf_lex_social_colibri_beta_bridge_update_thread_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_update_thread_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_update_thread_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_bridge_update_thread_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_bridge_upload_blob_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_bridge_upload_blob_main_output **out_value);
+void wf_lex_social_colibri_beta_bridge_upload_blob_main_output_free(
+    wf_lex_social_colibri_beta_bridge_upload_blob_main_output *value);
+
+wf_status wf_lex_social_colibri_beta_category_create_main_input_encode_json(
+    const wf_lex_social_colibri_beta_category_create_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_category_create_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_category_create_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_category_create_main_output **out_value);
+void wf_lex_social_colibri_beta_category_create_main_output_free(
+    wf_lex_social_colibri_beta_category_create_main_output *value);
+wf_status wf_lex_social_colibri_beta_category_create_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_category_create_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_category_create_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_category_create_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_category_delete_main_input_encode_json(
+    const wf_lex_social_colibri_beta_category_delete_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_category_delete_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_category_delete_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_category_delete_main_output **out_value);
+void wf_lex_social_colibri_beta_category_delete_main_output_free(
+    wf_lex_social_colibri_beta_category_delete_main_output *value);
+wf_status wf_lex_social_colibri_beta_category_delete_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_category_delete_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_category_delete_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_category_delete_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_category_update_main_input_encode_json(
+    const wf_lex_social_colibri_beta_category_update_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_category_update_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_category_update_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_category_update_main_output **out_value);
+void wf_lex_social_colibri_beta_category_update_main_output_free(
+    wf_lex_social_colibri_beta_category_update_main_output *value);
+wf_status wf_lex_social_colibri_beta_category_update_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_category_update_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_category_update_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_category_update_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_channel_create_main_input_encode_json(
+    const wf_lex_social_colibri_beta_channel_create_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_channel_create_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_channel_create_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_channel_create_main_output **out_value);
+void wf_lex_social_colibri_beta_channel_create_main_output_free(
+    wf_lex_social_colibri_beta_channel_create_main_output *value);
+wf_status wf_lex_social_colibri_beta_channel_create_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_create_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_create_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_channel_create_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_channel_delete_main_input_encode_json(
+    const wf_lex_social_colibri_beta_channel_delete_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_channel_delete_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_channel_delete_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_channel_delete_main_output **out_value);
+void wf_lex_social_colibri_beta_channel_delete_main_output_free(
+    wf_lex_social_colibri_beta_channel_delete_main_output *value);
+wf_status wf_lex_social_colibri_beta_channel_delete_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_delete_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_delete_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_channel_delete_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_channel_get_channel_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_channel_get_channel_main_output **out_value);
+void wf_lex_social_colibri_beta_channel_get_channel_main_output_free(
+    wf_lex_social_colibri_beta_channel_get_channel_main_output *value);
+wf_status wf_lex_social_colibri_beta_channel_get_channel_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_get_channel_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_get_channel_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_channel_get_channel_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_channel_list_messages_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_channel_list_messages_main_output **out_value);
+void wf_lex_social_colibri_beta_channel_list_messages_main_output_free(
+    wf_lex_social_colibri_beta_channel_list_messages_main_output *value);
+wf_status wf_lex_social_colibri_beta_channel_list_messages_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_list_messages_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_list_messages_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_channel_list_messages_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_channel_list_reactions_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_channel_list_reactions_main_output **out_value);
+void wf_lex_social_colibri_beta_channel_list_reactions_main_output_free(
+    wf_lex_social_colibri_beta_channel_list_reactions_main_output *value);
+wf_status wf_lex_social_colibri_beta_channel_list_reactions_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_list_reactions_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_list_reactions_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_channel_list_reactions_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_channel_list_summaries_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_channel_list_summaries_main_output **out_value);
+void wf_lex_social_colibri_beta_channel_list_summaries_main_output_free(
+    wf_lex_social_colibri_beta_channel_list_summaries_main_output *value);
+wf_status wf_lex_social_colibri_beta_channel_list_summaries_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_list_summaries_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_list_summaries_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_channel_list_summaries_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_channel_list_unread_status_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_channel_list_unread_status_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_channel_list_unread_status_main_output_free(
+    wf_lex_social_colibri_beta_channel_list_unread_status_main_output *value);
+wf_status wf_lex_social_colibri_beta_channel_list_unread_status_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_list_unread_status_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_list_unread_status_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_channel_list_unread_status_main_params
+        *params,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_channel_put_read_cursors_main_input_encode_json(
+    const wf_lex_social_colibri_beta_channel_put_read_cursors_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_channel_put_read_cursors_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_channel_put_read_cursors_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_channel_put_read_cursors_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_channel_put_read_cursors_main_output_free(
+    wf_lex_social_colibri_beta_channel_put_read_cursors_main_output *value);
+wf_status wf_lex_social_colibri_beta_channel_put_read_cursors_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_put_read_cursors_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_put_read_cursors_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_channel_put_read_cursors_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_channel_reorder_main_input_encode_json(
+    const wf_lex_social_colibri_beta_channel_reorder_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_channel_reorder_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_channel_reorder_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_channel_reorder_main_output **out_value);
+void wf_lex_social_colibri_beta_channel_reorder_main_output_free(
+    wf_lex_social_colibri_beta_channel_reorder_main_output *value);
+wf_status wf_lex_social_colibri_beta_channel_reorder_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_reorder_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_reorder_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_channel_reorder_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_channel_update_main_input_encode_json(
+    const wf_lex_social_colibri_beta_channel_update_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_channel_update_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_channel_update_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_channel_update_main_output **out_value);
+void wf_lex_social_colibri_beta_channel_update_main_output_free(
+    wf_lex_social_colibri_beta_channel_update_main_output *value);
+wf_status wf_lex_social_colibri_beta_channel_update_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_update_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_update_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_channel_update_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_community_adopt_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_adopt_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_adopt_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_community_adopt_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_adopt_main_output **out_value);
+void wf_lex_social_colibri_beta_community_adopt_main_output_free(
+    wf_lex_social_colibri_beta_community_adopt_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_adopt_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_adopt_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_adopt_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_adopt_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_community_apply_label_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_apply_label_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_apply_label_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_apply_label_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_apply_label_main_output **out_value);
+void wf_lex_social_colibri_beta_community_apply_label_main_output_free(
+    wf_lex_social_colibri_beta_community_apply_label_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_apply_label_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_apply_label_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_apply_label_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_apply_label_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_community_approve_application_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_approve_application_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_approve_application_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_approve_application_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_approve_application_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_approve_application_main_output_free(
+    wf_lex_social_colibri_beta_community_approve_application_main_output
+        *value);
+wf_status wf_lex_social_colibri_beta_community_approve_application_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_approve_application_main_input
+        *input,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_community_approve_application_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_approve_application_main_input
+        *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_community_authorize_host_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_authorize_host_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_authorize_host_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_authorize_host_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_authorize_host_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_authorize_host_main_output_free(
+    wf_lex_social_colibri_beta_community_authorize_host_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_authorize_host_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_authorize_host_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_authorize_host_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_authorize_host_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_community_ban_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_ban_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_ban_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_community_ban_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_ban_main_output **out_value);
+void wf_lex_social_colibri_beta_community_ban_main_output_free(
+    wf_lex_social_colibri_beta_community_ban_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_ban_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_ban_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_ban_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_ban_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_community_create_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_create_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_create_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_community_create_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_create_main_output **out_value);
+void wf_lex_social_colibri_beta_community_create_main_output_free(
+    wf_lex_social_colibri_beta_community_create_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_create_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_create_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_create_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_create_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_community_create_invitation_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_create_invitation_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_create_invitation_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_create_invitation_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_create_invitation_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_create_invitation_main_output_free(
+    wf_lex_social_colibri_beta_community_create_invitation_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_create_invitation_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_create_invitation_main_input
+        *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_create_invitation_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_create_invitation_main_input
+        *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_community_delete_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_delete_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_delete_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_community_delete_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_delete_main_output **out_value);
+void wf_lex_social_colibri_beta_community_delete_main_output_free(
+    wf_lex_social_colibri_beta_community_delete_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_delete_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_delete_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_delete_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_delete_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_delete_image_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_delete_image_main_output **out_value);
+void wf_lex_social_colibri_beta_community_delete_image_main_output_free(
+    wf_lex_social_colibri_beta_community_delete_image_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_delete_image_main_call(
+    wf_xrpc_client *client, wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_delete_image_main_call_auth(
+    wf_auth_client *client, wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_community_delete_invitation_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_delete_invitation_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_delete_invitation_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_delete_invitation_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_delete_invitation_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_delete_invitation_main_output_free(
+    wf_lex_social_colibri_beta_community_delete_invitation_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_delete_invitation_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_delete_invitation_main_input
+        *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_delete_invitation_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_delete_invitation_main_input
+        *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_community_dismiss_application_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_dismiss_application_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_dismiss_application_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_dismiss_application_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_dismiss_application_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_dismiss_application_main_output_free(
+    wf_lex_social_colibri_beta_community_dismiss_application_main_output
+        *value);
+wf_status wf_lex_social_colibri_beta_community_dismiss_application_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_dismiss_application_main_input
+        *input,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_community_dismiss_application_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_dismiss_application_main_input
+        *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_get_community_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_get_community_main_output **out_value);
+void wf_lex_social_colibri_beta_community_get_community_main_output_free(
+    wf_lex_social_colibri_beta_community_get_community_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_get_community_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_get_community_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_get_community_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_get_community_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_get_host_authorization_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_get_host_authorization_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_get_host_authorization_main_output_free(
+    wf_lex_social_colibri_beta_community_get_host_authorization_main_output
+        *value);
+wf_status wf_lex_social_colibri_beta_community_get_host_authorization_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_get_host_authorization_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_community_get_host_authorization_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_get_host_authorization_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_get_hosting_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_get_hosting_main_output **out_value);
+void wf_lex_social_colibri_beta_community_get_hosting_main_output_free(
+    wf_lex_social_colibri_beta_community_get_hosting_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_get_hosting_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_get_hosting_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_get_hosting_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_get_hosting_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_get_invitation_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_get_invitation_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_get_invitation_main_output_free(
+    wf_lex_social_colibri_beta_community_get_invitation_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_get_invitation_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_get_invitation_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_get_invitation_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_get_invitation_main_params
+        *params,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_community_hand_over_host_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_hand_over_host_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_hand_over_host_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_hand_over_host_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_hand_over_host_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_hand_over_host_main_output_free(
+    wf_lex_social_colibri_beta_community_hand_over_host_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_hand_over_host_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_hand_over_host_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_hand_over_host_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_hand_over_host_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_community_join_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_join_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_join_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_community_join_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_join_main_output **out_value);
+void wf_lex_social_colibri_beta_community_join_main_output_free(
+    wf_lex_social_colibri_beta_community_join_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_join_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_join_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_join_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_join_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_community_kick_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_kick_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_kick_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_community_kick_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_kick_main_output **out_value);
+void wf_lex_social_colibri_beta_community_kick_main_output_free(
+    wf_lex_social_colibri_beta_community_kick_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_kick_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_kick_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_kick_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_kick_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_community_leave_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_leave_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_leave_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_community_leave_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_leave_main_output **out_value);
+void wf_lex_social_colibri_beta_community_leave_main_output_free(
+    wf_lex_social_colibri_beta_community_leave_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_leave_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_leave_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_leave_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_leave_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_list_applications_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_list_applications_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_list_applications_main_output_free(
+    wf_lex_social_colibri_beta_community_list_applications_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_list_applications_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_list_applications_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_applications_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_list_applications_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_list_bans_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_list_bans_main_output **out_value);
+void wf_lex_social_colibri_beta_community_list_bans_main_output_free(
+    wf_lex_social_colibri_beta_community_list_bans_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_list_bans_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_list_bans_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_bans_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_list_bans_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_list_categories_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_list_categories_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_list_categories_main_output_free(
+    wf_lex_social_colibri_beta_community_list_categories_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_list_categories_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_list_categories_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_categories_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_list_categories_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_list_channels_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_list_channels_main_output **out_value);
+void wf_lex_social_colibri_beta_community_list_channels_main_output_free(
+    wf_lex_social_colibri_beta_community_list_channels_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_list_channels_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_list_channels_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_channels_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_list_channels_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_list_invitations_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_list_invitations_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_list_invitations_main_output_free(
+    wf_lex_social_colibri_beta_community_list_invitations_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_list_invitations_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_list_invitations_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_invitations_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_list_invitations_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_list_members_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_list_members_main_output **out_value);
+void wf_lex_social_colibri_beta_community_list_members_main_output_free(
+    wf_lex_social_colibri_beta_community_list_members_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_list_members_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_list_members_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_members_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_list_members_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_list_migratable_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_list_migratable_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_list_migratable_main_output_free(
+    wf_lex_social_colibri_beta_community_list_migratable_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_list_migratable_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_list_migratable_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_migratable_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_list_migratable_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_list_moderation_log_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_list_moderation_log_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_list_moderation_log_main_output_free(
+    wf_lex_social_colibri_beta_community_list_moderation_log_main_output
+        *value);
+wf_status wf_lex_social_colibri_beta_community_list_moderation_log_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_list_moderation_log_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_community_list_moderation_log_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_list_moderation_log_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_list_roles_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_list_roles_main_output **out_value);
+void wf_lex_social_colibri_beta_community_list_roles_main_output_free(
+    wf_lex_social_colibri_beta_community_list_roles_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_list_roles_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_list_roles_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_roles_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_list_roles_main_params *params,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_community_migrate_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_migrate_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_migrate_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_community_migrate_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_migrate_main_output **out_value);
+void wf_lex_social_colibri_beta_community_migrate_main_output_free(
+    wf_lex_social_colibri_beta_community_migrate_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_migrate_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_migrate_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_migrate_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_migrate_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_community_negate_label_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_negate_label_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_negate_label_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_negate_label_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_negate_label_main_output **out_value);
+void wf_lex_social_colibri_beta_community_negate_label_main_output_free(
+    wf_lex_social_colibri_beta_community_negate_label_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_negate_label_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_negate_label_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_negate_label_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_negate_label_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_put_image_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_put_image_main_output **out_value);
+void wf_lex_social_colibri_beta_community_put_image_main_output_free(
+    wf_lex_social_colibri_beta_community_put_image_main_output *value);
+
+wf_status
+wf_lex_social_colibri_beta_community_register_credentials_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_register_credentials_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_register_credentials_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_register_credentials_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_register_credentials_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_register_credentials_main_output_free(
+    wf_lex_social_colibri_beta_community_register_credentials_main_output
+        *value);
+wf_status wf_lex_social_colibri_beta_community_register_credentials_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_register_credentials_main_input
+        *input,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_community_register_credentials_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_register_credentials_main_input
+        *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_community_reorder_categories_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_reorder_categories_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_reorder_categories_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_reorder_categories_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_reorder_categories_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_reorder_categories_main_output_free(
+    wf_lex_social_colibri_beta_community_reorder_categories_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_reorder_categories_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_reorder_categories_main_input
+        *input,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_community_reorder_categories_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_reorder_categories_main_input
+        *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_community_set_member_roles_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_set_member_roles_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_set_member_roles_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_set_member_roles_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_set_member_roles_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_set_member_roles_main_output_free(
+    wf_lex_social_colibri_beta_community_set_member_roles_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_set_member_roles_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_set_member_roles_main_input
+        *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_set_member_roles_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_set_member_roles_main_input
+        *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_community_transfer_ownership_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_transfer_ownership_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_transfer_ownership_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_transfer_ownership_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_transfer_ownership_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_transfer_ownership_main_output_free(
+    wf_lex_social_colibri_beta_community_transfer_ownership_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_transfer_ownership_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_transfer_ownership_main_input
+        *input,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_community_transfer_ownership_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_transfer_ownership_main_input
+        *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_community_unban_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_unban_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_unban_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_community_unban_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_unban_main_output **out_value);
+void wf_lex_social_colibri_beta_community_unban_main_output_free(
+    wf_lex_social_colibri_beta_community_unban_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_unban_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_unban_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_unban_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_unban_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_community_undismiss_application_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_undismiss_application_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_undismiss_application_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_community_undismiss_application_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_undismiss_application_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_community_undismiss_application_main_output_free(
+    wf_lex_social_colibri_beta_community_undismiss_application_main_output
+        *value);
+wf_status wf_lex_social_colibri_beta_community_undismiss_application_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_undismiss_application_main_input
+        *input,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_community_undismiss_application_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_undismiss_application_main_input
+        *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_community_update_main_input_encode_json(
+    const wf_lex_social_colibri_beta_community_update_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_community_update_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_community_update_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_community_update_main_output **out_value);
+void wf_lex_social_colibri_beta_community_update_main_output_free(
+    wf_lex_social_colibri_beta_community_update_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_update_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_update_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_update_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_community_update_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_embed_get_image_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_embed_get_image_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_embed_get_image_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_embed_get_image_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_embed_get_metadata_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_embed_get_metadata_main_output **out_value);
+void wf_lex_social_colibri_beta_embed_get_metadata_main_output_free(
+    wf_lex_social_colibri_beta_embed_get_metadata_main_output *value);
+wf_status wf_lex_social_colibri_beta_embed_get_metadata_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_embed_get_metadata_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_embed_get_metadata_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_embed_get_metadata_main_params *params,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_embed_get_video_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_embed_get_video_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_embed_get_video_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_embed_get_video_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_embed_gif_categories_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_embed_gif_categories_main_output **out_value);
+void wf_lex_social_colibri_beta_embed_gif_categories_main_output_free(
+    wf_lex_social_colibri_beta_embed_gif_categories_main_output *value);
+wf_status wf_lex_social_colibri_beta_embed_gif_categories_main_call(
+    wf_xrpc_client *client, wf_response *out);
+wf_status wf_lex_social_colibri_beta_embed_gif_categories_main_call_auth(
+    wf_auth_client *client, wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_embed_search_gifs_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_embed_search_gifs_main_output **out_value);
+void wf_lex_social_colibri_beta_embed_search_gifs_main_output_free(
+    wf_lex_social_colibri_beta_embed_search_gifs_main_output *value);
+wf_status wf_lex_social_colibri_beta_embed_search_gifs_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_embed_search_gifs_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_embed_search_gifs_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_embed_search_gifs_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_embed_trending_gifs_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_embed_trending_gifs_main_output **out_value);
+void wf_lex_social_colibri_beta_embed_trending_gifs_main_output_free(
+    wf_lex_social_colibri_beta_embed_trending_gifs_main_output *value);
+wf_status wf_lex_social_colibri_beta_embed_trending_gifs_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_embed_trending_gifs_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_embed_trending_gifs_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_embed_trending_gifs_main_params *params,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_emoji_create_pack_main_input_encode_json(
+    const wf_lex_social_colibri_beta_emoji_create_pack_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_emoji_create_pack_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_emoji_create_pack_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_emoji_create_pack_main_output **out_value);
+void wf_lex_social_colibri_beta_emoji_create_pack_main_output_free(
+    wf_lex_social_colibri_beta_emoji_create_pack_main_output *value);
+wf_status wf_lex_social_colibri_beta_emoji_create_pack_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_emoji_create_pack_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_create_pack_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_emoji_create_pack_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_emoji_delete_main_input_encode_json(
+    const wf_lex_social_colibri_beta_emoji_delete_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_emoji_delete_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_emoji_delete_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_emoji_delete_main_output **out_value);
+void wf_lex_social_colibri_beta_emoji_delete_main_output_free(
+    wf_lex_social_colibri_beta_emoji_delete_main_output *value);
+wf_status wf_lex_social_colibri_beta_emoji_delete_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_emoji_delete_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_delete_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_emoji_delete_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_emoji_delete_pack_main_input_encode_json(
+    const wf_lex_social_colibri_beta_emoji_delete_pack_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_emoji_delete_pack_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_emoji_delete_pack_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_emoji_delete_pack_main_output **out_value);
+void wf_lex_social_colibri_beta_emoji_delete_pack_main_output_free(
+    wf_lex_social_colibri_beta_emoji_delete_pack_main_output *value);
+wf_status wf_lex_social_colibri_beta_emoji_delete_pack_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_emoji_delete_pack_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_delete_pack_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_emoji_delete_pack_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_emoji_get_catalog_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_emoji_get_catalog_main_output **out_value);
+void wf_lex_social_colibri_beta_emoji_get_catalog_main_output_free(
+    wf_lex_social_colibri_beta_emoji_get_catalog_main_output *value);
+wf_status wf_lex_social_colibri_beta_emoji_get_catalog_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_emoji_get_catalog_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_get_catalog_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_emoji_get_catalog_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_emoji_get_emojis_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_emoji_get_emojis_main_output **out_value);
+void wf_lex_social_colibri_beta_emoji_get_emojis_main_output_free(
+    wf_lex_social_colibri_beta_emoji_get_emojis_main_output *value);
+wf_status wf_lex_social_colibri_beta_emoji_get_emojis_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_emoji_get_emojis_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_get_emojis_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_emoji_get_emojis_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_emoji_get_library_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_emoji_get_library_main_output **out_value);
+void wf_lex_social_colibri_beta_emoji_get_library_main_output_free(
+    wf_lex_social_colibri_beta_emoji_get_library_main_output *value);
+wf_status
+wf_lex_social_colibri_beta_emoji_get_library_main_call(wf_xrpc_client *client,
+                                                       wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_get_library_main_call_auth(
+    wf_auth_client *client, wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_emoji_put_follow_main_input_encode_json(
+    const wf_lex_social_colibri_beta_emoji_put_follow_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_emoji_put_follow_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_emoji_put_follow_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_emoji_put_follow_main_output **out_value);
+void wf_lex_social_colibri_beta_emoji_put_follow_main_output_free(
+    wf_lex_social_colibri_beta_emoji_put_follow_main_output *value);
+wf_status wf_lex_social_colibri_beta_emoji_put_follow_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_emoji_put_follow_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_put_follow_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_emoji_put_follow_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_emoji_rename_main_input_encode_json(
+    const wf_lex_social_colibri_beta_emoji_rename_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_emoji_rename_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_emoji_rename_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_emoji_rename_main_output **out_value);
+void wf_lex_social_colibri_beta_emoji_rename_main_output_free(
+    wf_lex_social_colibri_beta_emoji_rename_main_output *value);
+wf_status wf_lex_social_colibri_beta_emoji_rename_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_emoji_rename_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_rename_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_emoji_rename_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_emoji_update_pack_main_input_encode_json(
+    const wf_lex_social_colibri_beta_emoji_update_pack_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_emoji_update_pack_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_emoji_update_pack_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_emoji_update_pack_main_output **out_value);
+void wf_lex_social_colibri_beta_emoji_update_pack_main_output_free(
+    wf_lex_social_colibri_beta_emoji_update_pack_main_output *value);
+wf_status wf_lex_social_colibri_beta_emoji_update_pack_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_emoji_update_pack_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_update_pack_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_emoji_update_pack_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_emoji_upload_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_emoji_upload_main_output **out_value);
+void wf_lex_social_colibri_beta_emoji_upload_main_output_free(
+    wf_lex_social_colibri_beta_emoji_upload_main_output *value);
+
+wf_status
+wf_lex_social_colibri_beta_federation_deliver_notification_main_input_encode_json(
+    const wf_lex_social_colibri_beta_federation_deliver_notification_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_federation_deliver_notification_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_federation_deliver_notification_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_federation_deliver_notification_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_federation_deliver_notification_main_output_free(
+    wf_lex_social_colibri_beta_federation_deliver_notification_main_output
+        *value);
+wf_status wf_lex_social_colibri_beta_federation_deliver_notification_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_federation_deliver_notification_main_input
+        *input,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_federation_deliver_notification_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_federation_deliver_notification_main_input
+        *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_federation_deliver_read_main_input_encode_json(
+    const wf_lex_social_colibri_beta_federation_deliver_read_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_federation_deliver_read_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_federation_deliver_read_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_federation_deliver_read_main_output **out_value);
+void wf_lex_social_colibri_beta_federation_deliver_read_main_output_free(
+    wf_lex_social_colibri_beta_federation_deliver_read_main_output *value);
+wf_status wf_lex_social_colibri_beta_federation_deliver_read_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_federation_deliver_read_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_federation_deliver_read_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_federation_deliver_read_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_federation_retract_main_input_encode_json(
+    const wf_lex_social_colibri_beta_federation_retract_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_federation_retract_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_federation_retract_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_federation_retract_main_output **out_value);
+void wf_lex_social_colibri_beta_federation_retract_main_output_free(
+    wf_lex_social_colibri_beta_federation_retract_main_output *value);
+wf_status wf_lex_social_colibri_beta_federation_retract_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_federation_retract_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_federation_retract_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_federation_retract_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_notification_clear_main_input_encode_json(
+    const wf_lex_social_colibri_beta_notification_clear_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_notification_clear_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_notification_clear_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_notification_clear_main_output **out_value);
+void wf_lex_social_colibri_beta_notification_clear_main_output_free(
+    wf_lex_social_colibri_beta_notification_clear_main_output *value);
+wf_status wf_lex_social_colibri_beta_notification_clear_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_notification_clear_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_notification_clear_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_notification_clear_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_notification_get_unread_count_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_notification_get_unread_count_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_notification_get_unread_count_main_output_free(
+    wf_lex_social_colibri_beta_notification_get_unread_count_main_output
+        *value);
+wf_status wf_lex_social_colibri_beta_notification_get_unread_count_main_call(
+    wf_xrpc_client *client, wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_notification_get_unread_count_main_call_auth(
+    wf_auth_client *client, wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_notification_get_unseen_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_notification_get_unseen_main_output **out_value);
+void wf_lex_social_colibri_beta_notification_get_unseen_main_output_free(
+    wf_lex_social_colibri_beta_notification_get_unseen_main_output *value);
+wf_status wf_lex_social_colibri_beta_notification_get_unseen_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_notification_get_unseen_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_notification_get_unseen_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_notification_get_unseen_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_notification_list_notifications_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_notification_list_notifications_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_notification_list_notifications_main_output_free(
+    wf_lex_social_colibri_beta_notification_list_notifications_main_output
+        *value);
+wf_status wf_lex_social_colibri_beta_notification_list_notifications_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_notification_list_notifications_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_notification_list_notifications_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_notification_list_notifications_main_params
+        *params,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_input_encode_json(
+    const wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_output
+        **out_value);
+void wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_output_free(
+    wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_output
+        *value);
+wf_status
+wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_input
+        *input,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_input
+        *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_notification_register_push_main_input_encode_json(
+    const wf_lex_social_colibri_beta_notification_register_push_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_notification_register_push_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_notification_register_push_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_notification_register_push_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_notification_register_push_main_output_free(
+    wf_lex_social_colibri_beta_notification_register_push_main_output *value);
+wf_status wf_lex_social_colibri_beta_notification_register_push_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_notification_register_push_main_input
+        *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_notification_register_push_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_notification_register_push_main_input
+        *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_notification_unregister_push_main_input_encode_json(
+    const wf_lex_social_colibri_beta_notification_unregister_push_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_notification_unregister_push_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_notification_unregister_push_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_notification_unregister_push_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_notification_unregister_push_main_output_free(
+    wf_lex_social_colibri_beta_notification_unregister_push_main_output *value);
+wf_status wf_lex_social_colibri_beta_notification_unregister_push_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_notification_unregister_push_main_input
+        *input,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_notification_unregister_push_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_notification_unregister_push_main_input
+        *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_notification_update_seen_main_input_encode_json(
+    const wf_lex_social_colibri_beta_notification_update_seen_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_notification_update_seen_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_notification_update_seen_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_notification_update_seen_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_notification_update_seen_main_output_free(
+    wf_lex_social_colibri_beta_notification_update_seen_main_output *value);
+wf_status wf_lex_social_colibri_beta_notification_update_seen_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_notification_update_seen_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_notification_update_seen_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_notification_update_seen_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_notification_update_seen_for_message_main_input_encode_json(
+    const wf_lex_social_colibri_beta_notification_update_seen_for_message_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_notification_update_seen_for_message_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_notification_update_seen_for_message_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_notification_update_seen_for_message_main_output
+        **out_value);
+void wf_lex_social_colibri_beta_notification_update_seen_for_message_main_output_free(
+    wf_lex_social_colibri_beta_notification_update_seen_for_message_main_output
+        *value);
+wf_status
+wf_lex_social_colibri_beta_notification_update_seen_for_message_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_notification_update_seen_for_message_main_input
+        *input,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_notification_update_seen_for_message_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_notification_update_seen_for_message_main_input
+        *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_polyfill_apply_writes_main_input_encode_json(
+    const wf_lex_social_colibri_beta_polyfill_apply_writes_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_polyfill_apply_writes_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_polyfill_apply_writes_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_polyfill_apply_writes_main_output **out_value);
+void wf_lex_social_colibri_beta_polyfill_apply_writes_main_output_free(
+    wf_lex_social_colibri_beta_polyfill_apply_writes_main_output *value);
+wf_status wf_lex_social_colibri_beta_polyfill_apply_writes_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_polyfill_apply_writes_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_apply_writes_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_polyfill_apply_writes_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_polyfill_begin_migration_main_input_encode_json(
+    const wf_lex_social_colibri_beta_polyfill_begin_migration_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_polyfill_begin_migration_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_polyfill_begin_migration_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_polyfill_begin_migration_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_polyfill_begin_migration_main_output_free(
+    wf_lex_social_colibri_beta_polyfill_begin_migration_main_output *value);
+wf_status wf_lex_social_colibri_beta_polyfill_begin_migration_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_polyfill_begin_migration_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_begin_migration_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_polyfill_begin_migration_main_input *input,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_polyfill_complete_migration_main_input_encode_json(
+    const wf_lex_social_colibri_beta_polyfill_complete_migration_main_input
+        *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_polyfill_complete_migration_main_json_free(
+    char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_polyfill_complete_migration_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_polyfill_complete_migration_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_polyfill_complete_migration_main_output_free(
+    wf_lex_social_colibri_beta_polyfill_complete_migration_main_output *value);
+wf_status wf_lex_social_colibri_beta_polyfill_complete_migration_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_polyfill_complete_migration_main_input
+        *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_complete_migration_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_polyfill_complete_migration_main_input
+        *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_polyfill_get_blob_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_polyfill_get_blob_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_get_blob_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_polyfill_get_blob_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_polyfill_get_record_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_polyfill_get_record_main_output **out_value);
+void wf_lex_social_colibri_beta_polyfill_get_record_main_output_free(
+    wf_lex_social_colibri_beta_polyfill_get_record_main_output *value);
+wf_status wf_lex_social_colibri_beta_polyfill_get_record_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_polyfill_get_record_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_get_record_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_polyfill_get_record_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_polyfill_get_status_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_polyfill_get_status_main_output **out_value);
+void wf_lex_social_colibri_beta_polyfill_get_status_main_output_free(
+    wf_lex_social_colibri_beta_polyfill_get_status_main_output *value);
+wf_status
+wf_lex_social_colibri_beta_polyfill_get_status_main_call(wf_xrpc_client *client,
+                                                         wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_get_status_main_call_auth(
+    wf_auth_client *client, wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_polyfill_list_for_migration_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_polyfill_list_for_migration_main_output *
+        *out_value);
+void wf_lex_social_colibri_beta_polyfill_list_for_migration_main_output_free(
+    wf_lex_social_colibri_beta_polyfill_list_for_migration_main_output *value);
+wf_status wf_lex_social_colibri_beta_polyfill_list_for_migration_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_polyfill_list_for_migration_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_list_for_migration_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_polyfill_list_for_migration_main_params
+        *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_polyfill_list_records_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_polyfill_list_records_main_output **out_value);
+void wf_lex_social_colibri_beta_polyfill_list_records_main_output_free(
+    wf_lex_social_colibri_beta_polyfill_list_records_main_output *value);
+wf_status wf_lex_social_colibri_beta_polyfill_list_records_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_polyfill_list_records_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_list_records_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_polyfill_list_records_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_polyfill_upload_blob_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_polyfill_upload_blob_main_output **out_value);
+void wf_lex_social_colibri_beta_polyfill_upload_blob_main_output_free(
+    wf_lex_social_colibri_beta_polyfill_upload_blob_main_output *value);
+
+wf_status wf_lex_social_colibri_beta_role_create_main_input_encode_json(
+    const wf_lex_social_colibri_beta_role_create_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_role_create_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_role_create_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_role_create_main_output **out_value);
+void wf_lex_social_colibri_beta_role_create_main_output_free(
+    wf_lex_social_colibri_beta_role_create_main_output *value);
+wf_status wf_lex_social_colibri_beta_role_create_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_role_create_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_role_create_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_role_create_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_role_delete_main_input_encode_json(
+    const wf_lex_social_colibri_beta_role_delete_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_role_delete_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_role_delete_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_role_delete_main_output **out_value);
+void wf_lex_social_colibri_beta_role_delete_main_output_free(
+    wf_lex_social_colibri_beta_role_delete_main_output *value);
+wf_status wf_lex_social_colibri_beta_role_delete_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_role_delete_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_role_delete_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_role_delete_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_role_put_badge_image_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_role_put_badge_image_main_output **out_value);
+void wf_lex_social_colibri_beta_role_put_badge_image_main_output_free(
+    wf_lex_social_colibri_beta_role_put_badge_image_main_output *value);
+
+wf_status wf_lex_social_colibri_beta_role_update_main_input_encode_json(
+    const wf_lex_social_colibri_beta_role_update_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_role_update_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_role_update_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_role_update_main_output **out_value);
+void wf_lex_social_colibri_beta_role_update_main_output_free(
+    wf_lex_social_colibri_beta_role_update_main_output *value);
+wf_status wf_lex_social_colibri_beta_role_update_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_role_update_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_role_update_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_role_update_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_server_describe_server_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_server_describe_server_main_output **out_value);
+void wf_lex_social_colibri_beta_server_describe_server_main_output_free(
+    wf_lex_social_colibri_beta_server_describe_server_main_output *value);
+wf_status wf_lex_social_colibri_beta_server_describe_server_main_call(
+    wf_xrpc_client *client, wf_response *out);
+wf_status wf_lex_social_colibri_beta_server_describe_server_main_call_auth(
+    wf_auth_client *client, wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_server_list_nodes_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_server_list_nodes_main_output **out_value);
+void wf_lex_social_colibri_beta_server_list_nodes_main_output_free(
+    wf_lex_social_colibri_beta_server_list_nodes_main_output *value);
+wf_status
+wf_lex_social_colibri_beta_server_list_nodes_main_call(wf_xrpc_client *client,
+                                                       wf_response *out);
+wf_status wf_lex_social_colibri_beta_server_list_nodes_main_call_auth(
+    wf_auth_client *client, wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_thread_create_main_input_encode_json(
+    const wf_lex_social_colibri_beta_thread_create_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_thread_create_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_thread_create_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_thread_create_main_output **out_value);
+void wf_lex_social_colibri_beta_thread_create_main_output_free(
+    wf_lex_social_colibri_beta_thread_create_main_output *value);
+wf_status wf_lex_social_colibri_beta_thread_create_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_thread_create_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_create_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_thread_create_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_thread_delete_main_input_encode_json(
+    const wf_lex_social_colibri_beta_thread_delete_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_thread_delete_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_thread_delete_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_thread_delete_main_output **out_value);
+void wf_lex_social_colibri_beta_thread_delete_main_output_free(
+    wf_lex_social_colibri_beta_thread_delete_main_output *value);
+wf_status wf_lex_social_colibri_beta_thread_delete_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_thread_delete_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_delete_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_thread_delete_main_input *input,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_thread_get_thread_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_thread_get_thread_main_output **out_value);
+void wf_lex_social_colibri_beta_thread_get_thread_main_output_free(
+    wf_lex_social_colibri_beta_thread_get_thread_main_output *value);
+wf_status wf_lex_social_colibri_beta_thread_get_thread_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_thread_get_thread_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_get_thread_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_thread_get_thread_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_thread_list_members_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_thread_list_members_main_output **out_value);
+void wf_lex_social_colibri_beta_thread_list_members_main_output_free(
+    wf_lex_social_colibri_beta_thread_list_members_main_output *value);
+wf_status wf_lex_social_colibri_beta_thread_list_members_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_thread_list_members_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_list_members_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_thread_list_members_main_params *params,
+    wf_response *out);
+
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_thread_list_threads_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_thread_list_threads_main_output **out_value);
+void wf_lex_social_colibri_beta_thread_list_threads_main_output_free(
+    wf_lex_social_colibri_beta_thread_list_threads_main_output *value);
+wf_status wf_lex_social_colibri_beta_thread_list_threads_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_thread_list_threads_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_list_threads_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_thread_list_threads_main_params *params,
+    wf_response *out);
+
+wf_status
+wf_lex_social_colibri_beta_thread_move_messages_main_input_encode_json(
+    const wf_lex_social_colibri_beta_thread_move_messages_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_thread_move_messages_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status
+wf_lex_social_colibri_beta_thread_move_messages_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_thread_move_messages_main_output **out_value);
+void wf_lex_social_colibri_beta_thread_move_messages_main_output_free(
+    wf_lex_social_colibri_beta_thread_move_messages_main_output *value);
+wf_status wf_lex_social_colibri_beta_thread_move_messages_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_thread_move_messages_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_move_messages_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_thread_move_messages_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_thread_repoint_main_input_encode_json(
+    const wf_lex_social_colibri_beta_thread_repoint_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_thread_repoint_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_thread_repoint_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_thread_repoint_main_output **out_value);
+void wf_lex_social_colibri_beta_thread_repoint_main_output_free(
+    wf_lex_social_colibri_beta_thread_repoint_main_output *value);
+wf_status wf_lex_social_colibri_beta_thread_repoint_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_thread_repoint_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_repoint_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_thread_repoint_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_thread_update_main_input_encode_json(
+    const wf_lex_social_colibri_beta_thread_update_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_thread_update_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_thread_update_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_thread_update_main_output **out_value);
+void wf_lex_social_colibri_beta_thread_update_main_output_free(
+    wf_lex_social_colibri_beta_thread_update_main_output *value);
+wf_status wf_lex_social_colibri_beta_thread_update_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_thread_update_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_update_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_thread_update_main_input *input,
+    wf_response *out);
+
+wf_status wf_lex_social_colibri_beta_voice_moderate_main_input_encode_json(
+    const wf_lex_social_colibri_beta_voice_moderate_main_input *value,
+    char **out_json);
+/** Free JSON returned by the matching encoder. */
+void wf_lex_social_colibri_beta_voice_moderate_main_json_free(char *json);
+/** Decode an owning output value; free it with the matching function. */
+wf_status wf_lex_social_colibri_beta_voice_moderate_main_output_decode_json(
+    const char *json, size_t length,
+    wf_lex_social_colibri_beta_voice_moderate_main_output **out_value);
+void wf_lex_social_colibri_beta_voice_moderate_main_output_free(
+    wf_lex_social_colibri_beta_voice_moderate_main_output *value);
+wf_status wf_lex_social_colibri_beta_voice_moderate_main_call(
+    wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_voice_moderate_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_voice_moderate_main_call_auth(
+    wf_auth_client *client,
+    const wf_lex_social_colibri_beta_voice_moderate_main_input *input,
     wf_response *out);
 
 wf_status

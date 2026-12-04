@@ -465,16 +465,20 @@ static void test_generated_client_covers_bundled_endpoint_lexicons() {
         }
         cJSON_Delete(document);
     }
-    assert_true(endpoint_count == 389, "endpoint count is " +
+    assert_true(endpoint_count == 531, "endpoint count is " +
                                            std::to_string(endpoint_count) +
-                                           ", expected 389");
-    assert_true(binary_procedure_count == 6,
+                                           ", expected 531");
+    assert_true(binary_procedure_count == 11,
                 "binary procedure count is " +
-                    std::to_string(binary_procedure_count) + ", expected 6");
+                    std::to_string(binary_procedure_count) + ", expected 11");
     std::set<std::string> expected = {
         "chat.bsky.moderation.subscribeModEvents",
         "com.atproto.label.subscribeLabels",
         "com.atproto.sync.subscribeRepos",
+        // Colibri's vendored subscriptions. They have no hand-written consumer
+        // here yet; Murmur does not use them.
+        "social.colibri.beta.sync.subscribeEvents",
+        "social.colibri.beta.voice.subscribeSignals",
     };
     assert_true(subscriptions == expected,
                 "subscription NSID set does not match");
@@ -618,9 +622,9 @@ static void test_output_decoders_cover_object_shaped_endpoints() {
             }
         }
         assert_true(
-            expected_decoders == 322,
+            expected_decoders == 460,
             "object-shaped output count is " +
-                std::to_string(expected_decoders) + ", expected 322 (" +
+                std::to_string(expected_decoders) + ", expected 460 (" +
                 std::to_string(inline_object_outputs) + " inline-object + " +
                 std::to_string(ref_object_outputs) + " ref-to-object outputs)");
         std::cout << "    object-shaped outputs covered by a decoder: "
