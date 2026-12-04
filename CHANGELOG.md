@@ -6,7 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
-- Every generated JSON endpoint wrapper also has a `_call_via` variant (`wf_lex_<nsid>_call_via(client, proxy_did, ...)`) that sends the one call through a named service with `wf_xrpc_*_via`, so typed Colibri AppView calls need no hand-built routing. Regenerated `atproto_lex.h` and `atproto_lex.c` with the current generator.
+- Every generated JSON endpoint wrapper also has a `_call_via` variant (`wf_lex_<nsid>_call_via(client, proxy_did, ...)`) that sends the one call through a named service with `wf_xrpc_*_via`, so typed Colibri AppView calls need no hand-built routing. Regenerated `atproto_lex.h` and `atproto_lex.c` with the current generator. ([#321](https://github.com/ewanc26/wolfram/pull/321))
 
 ## [0.52.0] - 2026-12-04
 
