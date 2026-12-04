@@ -6,6 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
+- Colibri's `social.colibri.beta.*` lexicons are vendored under `lexicons/social/colibri/` (MIT, from colibri-social/api at ca427b5), with typed wrappers in `atproto_lex.h`. Murmur reads and writes Colibri through them. ([#316](https://github.com/ewanc26/wolfram/pull/316))
 - `wf_xrpc_query_params_via` and `wf_xrpc_procedure_via` send one XRPC request through a named service and restore the client's own proxy afterwards on every path, so a later call cannot inherit the route. Murmur needs this for Colibri's AppView reads and writes ([#315](https://github.com/ewanc26/wolfram/pull/315)) (Murmur, pending its PR)
 
 ### Fixed
