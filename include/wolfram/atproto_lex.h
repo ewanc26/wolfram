@@ -29188,6 +29188,10 @@ wf_status wf_lex_app_bsky_actor_get_preferences_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_actor_get_preferences_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_actor_get_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_actor_get_preferences_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_actor_get_preferences_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_actor_get_preferences_main_params *params,
@@ -29201,6 +29205,10 @@ void wf_lex_app_bsky_actor_get_profile_main_output_free(
     wf_lex_app_bsky_actor_get_profile_main_output *value);
 wf_status wf_lex_app_bsky_actor_get_profile_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_actor_get_profile_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_actor_get_profile_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_actor_get_profile_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_actor_get_profile_main_call_auth(
@@ -29218,6 +29226,10 @@ wf_status wf_lex_app_bsky_actor_get_profiles_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_actor_get_profiles_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_actor_get_profiles_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_actor_get_profiles_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_actor_get_profiles_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_actor_get_profiles_main_params *params,
@@ -29233,6 +29245,10 @@ wf_status wf_lex_app_bsky_actor_get_suggestions_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_actor_get_suggestions_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_actor_get_suggestions_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_actor_get_suggestions_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_actor_get_suggestions_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_actor_get_suggestions_main_params *params,
@@ -29245,6 +29261,10 @@ wf_status wf_lex_app_bsky_actor_put_preferences_main_input_encode_json(
 void wf_lex_app_bsky_actor_put_preferences_main_json_free(char *json);
 wf_status wf_lex_app_bsky_actor_put_preferences_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_actor_put_preferences_main_input *input,
+    wf_response *out);
+wf_status wf_lex_app_bsky_actor_put_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_actor_put_preferences_main_input *input,
     wf_response *out);
 wf_status wf_lex_app_bsky_actor_put_preferences_main_call_auth(
@@ -29262,6 +29282,10 @@ wf_status wf_lex_app_bsky_actor_search_actors_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_actor_search_actors_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_actor_search_actors_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_actor_search_actors_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_actor_search_actors_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_actor_search_actors_main_params *params,
@@ -29275,6 +29299,10 @@ void wf_lex_app_bsky_actor_search_actors_typeahead_main_output_free(
     wf_lex_app_bsky_actor_search_actors_typeahead_main_output *value);
 wf_status wf_lex_app_bsky_actor_search_actors_typeahead_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_actor_search_actors_typeahead_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_actor_search_actors_typeahead_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_actor_search_actors_typeahead_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_actor_search_actors_typeahead_main_call_auth(
@@ -29297,6 +29325,10 @@ wf_status wf_lex_app_bsky_ageassurance_begin_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_ageassurance_begin_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_ageassurance_begin_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_ageassurance_begin_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_ageassurance_begin_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_ageassurance_begin_main_input *input,
@@ -29311,6 +29343,8 @@ void wf_lex_app_bsky_ageassurance_get_config_main_output_free(
 wf_status
 wf_lex_app_bsky_ageassurance_get_config_main_call(wf_xrpc_client *client,
                                                   wf_response *out);
+wf_status wf_lex_app_bsky_ageassurance_get_config_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status
 wf_lex_app_bsky_ageassurance_get_config_main_call_auth(wf_auth_client *client,
                                                        wf_response *out);
@@ -29323,6 +29357,10 @@ void wf_lex_app_bsky_ageassurance_get_state_main_output_free(
     wf_lex_app_bsky_ageassurance_get_state_main_output *value);
 wf_status wf_lex_app_bsky_ageassurance_get_state_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_ageassurance_get_state_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_ageassurance_get_state_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_ageassurance_get_state_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_ageassurance_get_state_main_call_auth(
@@ -29339,6 +29377,10 @@ wf_status wf_lex_app_bsky_bookmark_create_bookmark_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_bookmark_create_bookmark_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_bookmark_create_bookmark_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_bookmark_create_bookmark_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_bookmark_create_bookmark_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_bookmark_create_bookmark_main_input *input,
@@ -29351,6 +29393,10 @@ wf_status wf_lex_app_bsky_bookmark_delete_bookmark_main_input_encode_json(
 void wf_lex_app_bsky_bookmark_delete_bookmark_main_json_free(char *json);
 wf_status wf_lex_app_bsky_bookmark_delete_bookmark_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_bookmark_delete_bookmark_main_input *input,
+    wf_response *out);
+wf_status wf_lex_app_bsky_bookmark_delete_bookmark_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_bookmark_delete_bookmark_main_input *input,
     wf_response *out);
 wf_status wf_lex_app_bsky_bookmark_delete_bookmark_main_call_auth(
@@ -29366,6 +29412,10 @@ void wf_lex_app_bsky_bookmark_get_bookmarks_main_output_free(
     wf_lex_app_bsky_bookmark_get_bookmarks_main_output *value);
 wf_status wf_lex_app_bsky_bookmark_get_bookmarks_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_bookmark_get_bookmarks_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_bookmark_get_bookmarks_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_bookmark_get_bookmarks_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_bookmark_get_bookmarks_main_call_auth(
@@ -29388,6 +29438,10 @@ wf_status wf_lex_app_bsky_contact_dismiss_match_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_contact_dismiss_match_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_contact_dismiss_match_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_contact_dismiss_match_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_contact_dismiss_match_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_contact_dismiss_match_main_input *input,
@@ -29403,6 +29457,10 @@ wf_status wf_lex_app_bsky_contact_get_matches_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_contact_get_matches_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_contact_get_matches_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_contact_get_matches_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_contact_get_matches_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_contact_get_matches_main_params *params,
@@ -29416,6 +29474,10 @@ void wf_lex_app_bsky_contact_get_sync_status_main_output_free(
     wf_lex_app_bsky_contact_get_sync_status_main_output *value);
 wf_status wf_lex_app_bsky_contact_get_sync_status_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_contact_get_sync_status_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_contact_get_sync_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_contact_get_sync_status_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_contact_get_sync_status_main_call_auth(
@@ -29438,6 +29500,10 @@ wf_status wf_lex_app_bsky_contact_import_contacts_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_contact_import_contacts_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_contact_import_contacts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_contact_import_contacts_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_contact_import_contacts_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_contact_import_contacts_main_input *input,
@@ -29458,6 +29524,10 @@ wf_status wf_lex_app_bsky_contact_remove_data_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_contact_remove_data_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_contact_remove_data_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_contact_remove_data_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_contact_remove_data_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_contact_remove_data_main_input *input,
@@ -29476,6 +29546,10 @@ void wf_lex_app_bsky_contact_send_notification_main_output_free(
     wf_lex_app_bsky_contact_send_notification_main_output *value);
 wf_status wf_lex_app_bsky_contact_send_notification_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_contact_send_notification_main_input *input,
+    wf_response *out);
+wf_status wf_lex_app_bsky_contact_send_notification_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_contact_send_notification_main_input *input,
     wf_response *out);
 wf_status wf_lex_app_bsky_contact_send_notification_main_call_auth(
@@ -29501,6 +29575,10 @@ wf_status wf_lex_app_bsky_contact_start_phone_verification_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_contact_start_phone_verification_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_contact_start_phone_verification_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_contact_start_phone_verification_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_contact_start_phone_verification_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_contact_start_phone_verification_main_input *input,
@@ -29519,6 +29597,10 @@ void wf_lex_app_bsky_contact_verify_phone_main_output_free(
     wf_lex_app_bsky_contact_verify_phone_main_output *value);
 wf_status wf_lex_app_bsky_contact_verify_phone_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_contact_verify_phone_main_input *input,
+    wf_response *out);
+wf_status wf_lex_app_bsky_contact_verify_phone_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_contact_verify_phone_main_input *input,
     wf_response *out);
 wf_status wf_lex_app_bsky_contact_verify_phone_main_call_auth(
@@ -29541,6 +29623,10 @@ wf_status wf_lex_app_bsky_draft_create_draft_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_draft_create_draft_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_draft_create_draft_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_draft_create_draft_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_draft_create_draft_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_draft_create_draft_main_input *input,
@@ -29553,6 +29639,10 @@ wf_status wf_lex_app_bsky_draft_delete_draft_main_input_encode_json(
 void wf_lex_app_bsky_draft_delete_draft_main_json_free(char *json);
 wf_status wf_lex_app_bsky_draft_delete_draft_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_draft_delete_draft_main_input *input,
+    wf_response *out);
+wf_status wf_lex_app_bsky_draft_delete_draft_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_draft_delete_draft_main_input *input,
     wf_response *out);
 wf_status wf_lex_app_bsky_draft_delete_draft_main_call_auth(
@@ -29570,6 +29660,10 @@ wf_status wf_lex_app_bsky_draft_get_drafts_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_draft_get_drafts_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_draft_get_drafts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_draft_get_drafts_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_draft_get_drafts_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_draft_get_drafts_main_params *params,
@@ -29582,6 +29676,10 @@ wf_status wf_lex_app_bsky_draft_update_draft_main_input_encode_json(
 void wf_lex_app_bsky_draft_update_draft_main_json_free(char *json);
 wf_status wf_lex_app_bsky_draft_update_draft_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_draft_update_draft_main_input *input,
+    wf_response *out);
+wf_status wf_lex_app_bsky_draft_update_draft_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_draft_update_draft_main_input *input,
     wf_response *out);
 wf_status wf_lex_app_bsky_draft_update_draft_main_call_auth(
@@ -29599,6 +29697,10 @@ wf_status wf_lex_app_bsky_embed_get_embed_external_view_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_embed_get_embed_external_view_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_embed_get_embed_external_view_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_embed_get_embed_external_view_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_embed_get_embed_external_view_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_embed_get_embed_external_view_main_params *params,
@@ -29613,6 +29715,8 @@ void wf_lex_app_bsky_feed_describe_feed_generator_main_output_free(
 wf_status
 wf_lex_app_bsky_feed_describe_feed_generator_main_call(wf_xrpc_client *client,
                                                        wf_response *out);
+wf_status wf_lex_app_bsky_feed_describe_feed_generator_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_app_bsky_feed_describe_feed_generator_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -29624,6 +29728,10 @@ void wf_lex_app_bsky_feed_get_actor_feeds_main_output_free(
     wf_lex_app_bsky_feed_get_actor_feeds_main_output *value);
 wf_status wf_lex_app_bsky_feed_get_actor_feeds_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_feed_get_actor_feeds_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_actor_feeds_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_feed_get_actor_feeds_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_actor_feeds_main_call_auth(
@@ -29641,6 +29749,10 @@ wf_status wf_lex_app_bsky_feed_get_actor_likes_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_feed_get_actor_likes_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_actor_likes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_actor_likes_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_actor_likes_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_get_actor_likes_main_params *params,
@@ -29654,6 +29766,10 @@ void wf_lex_app_bsky_feed_get_author_feed_main_output_free(
     wf_lex_app_bsky_feed_get_author_feed_main_output *value);
 wf_status wf_lex_app_bsky_feed_get_author_feed_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_feed_get_author_feed_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_author_feed_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_feed_get_author_feed_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_author_feed_main_call_auth(
@@ -29670,6 +29786,9 @@ void wf_lex_app_bsky_feed_get_feed_main_output_free(
 wf_status wf_lex_app_bsky_feed_get_feed_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_feed_get_feed_main_params *params, wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_feed_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_feed_main_params *params, wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_feed_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_get_feed_main_params *params, wf_response *out);
@@ -29682,6 +29801,10 @@ void wf_lex_app_bsky_feed_get_feed_generator_main_output_free(
     wf_lex_app_bsky_feed_get_feed_generator_main_output *value);
 wf_status wf_lex_app_bsky_feed_get_feed_generator_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_feed_get_feed_generator_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_feed_generator_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_feed_get_feed_generator_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_feed_generator_main_call_auth(
@@ -29699,6 +29822,10 @@ wf_status wf_lex_app_bsky_feed_get_feed_generators_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_feed_get_feed_generators_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_feed_generators_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_feed_generators_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_feed_generators_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_get_feed_generators_main_params *params,
@@ -29712,6 +29839,10 @@ void wf_lex_app_bsky_feed_get_feed_skeleton_main_output_free(
     wf_lex_app_bsky_feed_get_feed_skeleton_main_output *value);
 wf_status wf_lex_app_bsky_feed_get_feed_skeleton_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_feed_get_feed_skeleton_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_feed_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_feed_get_feed_skeleton_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_feed_skeleton_main_call_auth(
@@ -29728,6 +29859,9 @@ void wf_lex_app_bsky_feed_get_likes_main_output_free(
 wf_status wf_lex_app_bsky_feed_get_likes_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_feed_get_likes_main_params *params, wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_likes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_likes_main_params *params, wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_likes_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_get_likes_main_params *params, wf_response *out);
@@ -29740,6 +29874,10 @@ void wf_lex_app_bsky_feed_get_list_feed_main_output_free(
     wf_lex_app_bsky_feed_get_list_feed_main_output *value);
 wf_status wf_lex_app_bsky_feed_get_list_feed_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_feed_get_list_feed_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_list_feed_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_feed_get_list_feed_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_list_feed_main_call_auth(
@@ -29757,6 +29895,10 @@ wf_status wf_lex_app_bsky_feed_get_post_thread_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_feed_get_post_thread_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_post_thread_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_post_thread_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_post_thread_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_get_post_thread_main_params *params,
@@ -29771,6 +29913,9 @@ void wf_lex_app_bsky_feed_get_posts_main_output_free(
 wf_status wf_lex_app_bsky_feed_get_posts_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_feed_get_posts_main_params *params, wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_posts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_posts_main_params *params, wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_posts_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_get_posts_main_params *params, wf_response *out);
@@ -29783,6 +29928,10 @@ void wf_lex_app_bsky_feed_get_quotes_main_output_free(
     wf_lex_app_bsky_feed_get_quotes_main_output *value);
 wf_status wf_lex_app_bsky_feed_get_quotes_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_feed_get_quotes_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_quotes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_feed_get_quotes_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_quotes_main_call_auth(
@@ -29800,6 +29949,10 @@ wf_status wf_lex_app_bsky_feed_get_reposted_by_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_feed_get_reposted_by_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_reposted_by_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_reposted_by_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_reposted_by_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_get_reposted_by_main_params *params,
@@ -29813,6 +29966,10 @@ void wf_lex_app_bsky_feed_get_suggested_feeds_main_output_free(
     wf_lex_app_bsky_feed_get_suggested_feeds_main_output *value);
 wf_status wf_lex_app_bsky_feed_get_suggested_feeds_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_feed_get_suggested_feeds_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_suggested_feeds_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_feed_get_suggested_feeds_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_suggested_feeds_main_call_auth(
@@ -29830,6 +29987,10 @@ wf_status wf_lex_app_bsky_feed_get_timeline_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_feed_get_timeline_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_feed_get_timeline_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_get_timeline_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_feed_get_timeline_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_get_timeline_main_params *params,
@@ -29845,6 +30006,10 @@ wf_status wf_lex_app_bsky_feed_search_posts_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_feed_search_posts_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_feed_search_posts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_search_posts_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_feed_search_posts_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_search_posts_main_params *params,
@@ -29858,6 +30023,10 @@ void wf_lex_app_bsky_feed_search_posts_v2_main_output_free(
     wf_lex_app_bsky_feed_search_posts_v2_main_output *value);
 wf_status wf_lex_app_bsky_feed_search_posts_v2_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_feed_search_posts_v2_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_feed_search_posts_v2_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_feed_search_posts_v2_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_feed_search_posts_v2_main_call_auth(
@@ -29880,6 +30049,10 @@ wf_status wf_lex_app_bsky_feed_send_interactions_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_feed_send_interactions_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_feed_send_interactions_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_feed_send_interactions_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_feed_send_interactions_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_feed_send_interactions_main_input *input,
@@ -29893,6 +30066,10 @@ void wf_lex_app_bsky_graph_get_actor_starter_packs_main_output_free(
     wf_lex_app_bsky_graph_get_actor_starter_packs_main_output *value);
 wf_status wf_lex_app_bsky_graph_get_actor_starter_packs_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_graph_get_actor_starter_packs_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_actor_starter_packs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_graph_get_actor_starter_packs_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_actor_starter_packs_main_call_auth(
@@ -29910,6 +30087,10 @@ wf_status wf_lex_app_bsky_graph_get_blocks_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_graph_get_blocks_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_blocks_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_blocks_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_blocks_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_blocks_main_params *params,
@@ -29923,6 +30104,10 @@ void wf_lex_app_bsky_graph_get_followers_main_output_free(
     wf_lex_app_bsky_graph_get_followers_main_output *value);
 wf_status wf_lex_app_bsky_graph_get_followers_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_graph_get_followers_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_followers_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_graph_get_followers_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_followers_main_call_auth(
@@ -29940,6 +30125,10 @@ wf_status wf_lex_app_bsky_graph_get_follows_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_graph_get_follows_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_follows_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_follows_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_follows_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_follows_main_params *params,
@@ -29953,6 +30142,10 @@ void wf_lex_app_bsky_graph_get_known_followers_main_output_free(
     wf_lex_app_bsky_graph_get_known_followers_main_output *value);
 wf_status wf_lex_app_bsky_graph_get_known_followers_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_graph_get_known_followers_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_known_followers_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_graph_get_known_followers_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_known_followers_main_call_auth(
@@ -29969,6 +30162,9 @@ void wf_lex_app_bsky_graph_get_list_main_output_free(
 wf_status wf_lex_app_bsky_graph_get_list_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_graph_get_list_main_params *params, wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_list_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_list_main_params *params, wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_list_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_list_main_params *params, wf_response *out);
@@ -29981,6 +30177,10 @@ void wf_lex_app_bsky_graph_get_list_blocks_main_output_free(
     wf_lex_app_bsky_graph_get_list_blocks_main_output *value);
 wf_status wf_lex_app_bsky_graph_get_list_blocks_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_graph_get_list_blocks_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_list_blocks_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_graph_get_list_blocks_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_list_blocks_main_call_auth(
@@ -29998,6 +30198,10 @@ wf_status wf_lex_app_bsky_graph_get_list_mutes_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_graph_get_list_mutes_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_list_mutes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_list_mutes_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_list_mutes_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_list_mutes_main_params *params,
@@ -30011,6 +30215,10 @@ void wf_lex_app_bsky_graph_get_lists_main_output_free(
     wf_lex_app_bsky_graph_get_lists_main_output *value);
 wf_status wf_lex_app_bsky_graph_get_lists_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_graph_get_lists_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_lists_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_graph_get_lists_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_lists_main_call_auth(
@@ -30029,6 +30237,10 @@ wf_status wf_lex_app_bsky_graph_get_lists_with_membership_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_graph_get_lists_with_membership_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_lists_with_membership_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_lists_with_membership_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_lists_with_membership_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_lists_with_membership_main_params *params,
@@ -30042,6 +30254,10 @@ void wf_lex_app_bsky_graph_get_mutes_main_output_free(
     wf_lex_app_bsky_graph_get_mutes_main_output *value);
 wf_status wf_lex_app_bsky_graph_get_mutes_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_graph_get_mutes_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_mutes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_graph_get_mutes_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_mutes_main_call_auth(
@@ -30059,6 +30275,10 @@ wf_status wf_lex_app_bsky_graph_get_relationships_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_graph_get_relationships_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_relationships_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_relationships_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_relationships_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_relationships_main_params *params,
@@ -30072,6 +30292,10 @@ void wf_lex_app_bsky_graph_get_starter_pack_main_output_free(
     wf_lex_app_bsky_graph_get_starter_pack_main_output *value);
 wf_status wf_lex_app_bsky_graph_get_starter_pack_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_graph_get_starter_pack_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_starter_pack_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_graph_get_starter_pack_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_starter_pack_main_call_auth(
@@ -30089,6 +30313,10 @@ wf_status wf_lex_app_bsky_graph_get_starter_packs_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_graph_get_starter_packs_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_starter_packs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_starter_packs_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_starter_packs_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_starter_packs_main_params *params,
@@ -30104,6 +30332,11 @@ void wf_lex_app_bsky_graph_get_starter_packs_with_membership_main_output_free(
     wf_lex_app_bsky_graph_get_starter_packs_with_membership_main_output *value);
 wf_status wf_lex_app_bsky_graph_get_starter_packs_with_membership_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_graph_get_starter_packs_with_membership_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_starter_packs_with_membership_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_graph_get_starter_packs_with_membership_main_params
         *params,
     wf_response *out);
@@ -30127,6 +30360,11 @@ wf_status wf_lex_app_bsky_graph_get_suggested_follows_by_actor_main_call(
     const wf_lex_app_bsky_graph_get_suggested_follows_by_actor_main_params
         *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_graph_get_suggested_follows_by_actor_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_get_suggested_follows_by_actor_main_params
+        *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_graph_get_suggested_follows_by_actor_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_get_suggested_follows_by_actor_main_params
@@ -30139,6 +30377,9 @@ wf_status wf_lex_app_bsky_graph_mute_actor_main_input_encode_json(
 void wf_lex_app_bsky_graph_mute_actor_main_json_free(char *json);
 wf_status wf_lex_app_bsky_graph_mute_actor_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_graph_mute_actor_main_input *input, wf_response *out);
+wf_status wf_lex_app_bsky_graph_mute_actor_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_graph_mute_actor_main_input *input, wf_response *out);
 wf_status wf_lex_app_bsky_graph_mute_actor_main_call_auth(
     wf_auth_client *client,
@@ -30153,6 +30394,10 @@ wf_status wf_lex_app_bsky_graph_mute_actor_list_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_graph_mute_actor_list_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_graph_mute_actor_list_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_mute_actor_list_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_graph_mute_actor_list_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_mute_actor_list_main_input *input,
@@ -30164,6 +30409,10 @@ wf_status wf_lex_app_bsky_graph_mute_thread_main_input_encode_json(
 void wf_lex_app_bsky_graph_mute_thread_main_json_free(char *json);
 wf_status wf_lex_app_bsky_graph_mute_thread_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_graph_mute_thread_main_input *input,
+    wf_response *out);
+wf_status wf_lex_app_bsky_graph_mute_thread_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_graph_mute_thread_main_input *input,
     wf_response *out);
 wf_status wf_lex_app_bsky_graph_mute_thread_main_call_auth(
@@ -30181,6 +30430,10 @@ wf_status wf_lex_app_bsky_graph_search_starter_packs_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_graph_search_starter_packs_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_graph_search_starter_packs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_search_starter_packs_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_graph_search_starter_packs_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_search_starter_packs_main_params *params,
@@ -30194,6 +30447,10 @@ void wf_lex_app_bsky_graph_search_starter_packs_v2_main_output_free(
     wf_lex_app_bsky_graph_search_starter_packs_v2_main_output *value);
 wf_status wf_lex_app_bsky_graph_search_starter_packs_v2_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_graph_search_starter_packs_v2_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_graph_search_starter_packs_v2_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_graph_search_starter_packs_v2_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_graph_search_starter_packs_v2_main_call_auth(
@@ -30210,6 +30467,10 @@ wf_status wf_lex_app_bsky_graph_unmute_actor_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_graph_unmute_actor_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_graph_unmute_actor_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_unmute_actor_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_graph_unmute_actor_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_unmute_actor_main_input *input,
@@ -30222,6 +30483,10 @@ wf_status wf_lex_app_bsky_graph_unmute_actor_list_main_input_encode_json(
 void wf_lex_app_bsky_graph_unmute_actor_list_main_json_free(char *json);
 wf_status wf_lex_app_bsky_graph_unmute_actor_list_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_graph_unmute_actor_list_main_input *input,
+    wf_response *out);
+wf_status wf_lex_app_bsky_graph_unmute_actor_list_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_graph_unmute_actor_list_main_input *input,
     wf_response *out);
 wf_status wf_lex_app_bsky_graph_unmute_actor_list_main_call_auth(
@@ -30238,6 +30503,10 @@ wf_status wf_lex_app_bsky_graph_unmute_thread_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_graph_unmute_thread_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_graph_unmute_thread_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_graph_unmute_thread_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_graph_unmute_thread_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_graph_unmute_thread_main_input *input,
@@ -30251,6 +30520,10 @@ void wf_lex_app_bsky_labeler_get_services_main_output_free(
     wf_lex_app_bsky_labeler_get_services_main_output *value);
 wf_status wf_lex_app_bsky_labeler_get_services_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_labeler_get_services_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_labeler_get_services_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_labeler_get_services_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_labeler_get_services_main_call_auth(
@@ -30271,6 +30544,11 @@ wf_status wf_lex_app_bsky_notification_get_grouped_notifications_main_call(
     const wf_lex_app_bsky_notification_get_grouped_notifications_main_params
         *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_notification_get_grouped_notifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_get_grouped_notifications_main_params
+        *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_notification_get_grouped_notifications_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_notification_get_grouped_notifications_main_params
@@ -30287,6 +30565,10 @@ wf_status wf_lex_app_bsky_notification_get_preferences_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_notification_get_preferences_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_notification_get_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_get_preferences_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_notification_get_preferences_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_notification_get_preferences_main_params *params,
@@ -30300,6 +30582,10 @@ void wf_lex_app_bsky_notification_get_unread_count_main_output_free(
     wf_lex_app_bsky_notification_get_unread_count_main_output *value);
 wf_status wf_lex_app_bsky_notification_get_unread_count_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_notification_get_unread_count_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_notification_get_unread_count_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_notification_get_unread_count_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_notification_get_unread_count_main_call_auth(
@@ -30322,6 +30608,12 @@ wf_status wf_lex_app_bsky_notification_list_activity_subscriptions_main_call(
         *params,
     wf_response *out);
 wf_status
+wf_lex_app_bsky_notification_list_activity_subscriptions_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_list_activity_subscriptions_main_params
+        *params,
+    wf_response *out);
+wf_status
 wf_lex_app_bsky_notification_list_activity_subscriptions_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_notification_list_activity_subscriptions_main_params
@@ -30337,6 +30629,10 @@ void wf_lex_app_bsky_notification_list_notifications_main_output_free(
     wf_lex_app_bsky_notification_list_notifications_main_output *value);
 wf_status wf_lex_app_bsky_notification_list_notifications_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_notification_list_notifications_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_notification_list_notifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_notification_list_notifications_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_notification_list_notifications_main_call_auth(
@@ -30365,6 +30661,11 @@ wf_status wf_lex_app_bsky_notification_put_activity_subscription_main_call(
     const wf_lex_app_bsky_notification_put_activity_subscription_main_input
         *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_notification_put_activity_subscription_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_put_activity_subscription_main_input
+        *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_notification_put_activity_subscription_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_notification_put_activity_subscription_main_input
@@ -30378,6 +30679,10 @@ wf_status wf_lex_app_bsky_notification_put_preferences_main_input_encode_json(
 void wf_lex_app_bsky_notification_put_preferences_main_json_free(char *json);
 wf_status wf_lex_app_bsky_notification_put_preferences_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_notification_put_preferences_main_input *input,
+    wf_response *out);
+wf_status wf_lex_app_bsky_notification_put_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_notification_put_preferences_main_input *input,
     wf_response *out);
 wf_status wf_lex_app_bsky_notification_put_preferences_main_call_auth(
@@ -30402,6 +30707,10 @@ wf_status wf_lex_app_bsky_notification_put_preferences_v2_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_notification_put_preferences_v2_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_notification_put_preferences_v2_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_put_preferences_v2_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_notification_put_preferences_v2_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_notification_put_preferences_v2_main_input *input,
@@ -30414,6 +30723,10 @@ wf_status wf_lex_app_bsky_notification_register_push_main_input_encode_json(
 void wf_lex_app_bsky_notification_register_push_main_json_free(char *json);
 wf_status wf_lex_app_bsky_notification_register_push_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_notification_register_push_main_input *input,
+    wf_response *out);
+wf_status wf_lex_app_bsky_notification_register_push_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_notification_register_push_main_input *input,
     wf_response *out);
 wf_status wf_lex_app_bsky_notification_register_push_main_call_auth(
@@ -30430,6 +30743,10 @@ wf_status wf_lex_app_bsky_notification_unregister_push_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_notification_unregister_push_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_notification_unregister_push_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_notification_unregister_push_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_notification_unregister_push_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_notification_unregister_push_main_input *input,
@@ -30442,6 +30759,10 @@ wf_status wf_lex_app_bsky_notification_update_seen_main_input_encode_json(
 void wf_lex_app_bsky_notification_update_seen_main_json_free(char *json);
 wf_status wf_lex_app_bsky_notification_update_seen_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_notification_update_seen_main_input *input,
+    wf_response *out);
+wf_status wf_lex_app_bsky_notification_update_seen_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_notification_update_seen_main_input *input,
     wf_response *out);
 wf_status wf_lex_app_bsky_notification_update_seen_main_call_auth(
@@ -30458,6 +30779,8 @@ void wf_lex_app_bsky_unspecced_get_age_assurance_state_main_output_free(
     wf_lex_app_bsky_unspecced_get_age_assurance_state_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_get_age_assurance_state_main_call(
     wf_xrpc_client *client, wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_age_assurance_state_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_age_assurance_state_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -30473,6 +30796,12 @@ void wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_outp
 wf_status
 wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_params
         *params,
     wf_response *out);
@@ -30493,6 +30822,10 @@ wf_status wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_params *params,
@@ -30510,6 +30843,12 @@ void wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_ma
 wf_status
 wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_params
         *params,
     wf_response *out);
@@ -30536,6 +30875,12 @@ wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_ca
         *params,
     wf_response *out);
 wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_params
+        *params,
+    wf_response *out);
+wf_status
 wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_params
@@ -30552,6 +30897,11 @@ void wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_output_free(
     wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_params
         *params,
     wf_response *out);
@@ -30577,6 +30927,12 @@ wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_call(
         *params,
     wf_response *out);
 wf_status
+wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_params
+        *params,
+    wf_response *out);
+wf_status
 wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_params
@@ -30593,6 +30949,11 @@ void wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output_free(
     wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_params
         *params,
     wf_response *out);
@@ -30623,6 +30984,11 @@ wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_call(
     const wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_input
         *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_input
+        *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_input
@@ -30638,6 +31004,10 @@ void wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output_free(
     wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_call_auth(
@@ -30658,6 +31028,11 @@ wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_call(
     const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_params
         *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_params
+        *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_params
@@ -30672,6 +31047,8 @@ void wf_lex_app_bsky_unspecced_get_config_main_output_free(
     wf_lex_app_bsky_unspecced_get_config_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_get_config_main_call(wf_xrpc_client *client,
                                                          wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_config_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status
 wf_lex_app_bsky_unspecced_get_config_main_call_auth(wf_auth_client *client,
                                                     wf_response *out);
@@ -30688,6 +31065,12 @@ void wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_main_outpu
 wf_status
 wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_main_params
         *params,
     wf_response *out);
@@ -30714,6 +31097,12 @@ wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_skeleton_main_c
         *params,
     wf_response *out);
 wf_status
+wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_skeleton_main_params
+        *params,
+    wf_response *out);
+wf_status
 wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_skeleton_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_onboarding_suggested_starter_packs_skeleton_main_params
@@ -30732,6 +31121,12 @@ void wf_lex_app_bsky_unspecced_get_onboarding_suggested_users_skeleton_main_outp
 wf_status
 wf_lex_app_bsky_unspecced_get_onboarding_suggested_users_skeleton_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_onboarding_suggested_users_skeleton_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_app_bsky_unspecced_get_onboarding_suggested_users_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_onboarding_suggested_users_skeleton_main_params
         *params,
     wf_response *out);
@@ -30755,6 +31150,11 @@ wf_status wf_lex_app_bsky_unspecced_get_popular_feed_generators_main_call(
     const wf_lex_app_bsky_unspecced_get_popular_feed_generators_main_params
         *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_popular_feed_generators_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_popular_feed_generators_main_params
+        *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_popular_feed_generators_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_popular_feed_generators_main_params
@@ -30770,6 +31170,11 @@ void wf_lex_app_bsky_unspecced_get_post_thread_other_v2_main_output_free(
     wf_lex_app_bsky_unspecced_get_post_thread_other_v2_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_get_post_thread_other_v2_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_post_thread_other_v2_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_post_thread_other_v2_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_post_thread_other_v2_main_params
         *params,
     wf_response *out);
@@ -30789,6 +31194,10 @@ wf_status wf_lex_app_bsky_unspecced_get_post_thread_v2_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_unspecced_get_post_thread_v2_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_post_thread_v2_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_post_thread_v2_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_post_thread_v2_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_post_thread_v2_main_params *params,
@@ -30802,6 +31211,10 @@ void wf_lex_app_bsky_unspecced_get_suggested_feeds_main_output_free(
     wf_lex_app_bsky_unspecced_get_suggested_feeds_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_get_suggested_feeds_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_suggested_feeds_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_suggested_feeds_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_suggested_feeds_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_suggested_feeds_main_call_auth(
@@ -30819,6 +31232,11 @@ void wf_lex_app_bsky_unspecced_get_suggested_feeds_skeleton_main_output_free(
     wf_lex_app_bsky_unspecced_get_suggested_feeds_skeleton_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_get_suggested_feeds_skeleton_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_suggested_feeds_skeleton_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_suggested_feeds_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_suggested_feeds_skeleton_main_params
         *params,
     wf_response *out);
@@ -30843,6 +31261,12 @@ wf_status wf_lex_app_bsky_unspecced_get_suggested_onboarding_users_main_call(
         *params,
     wf_response *out);
 wf_status
+wf_lex_app_bsky_unspecced_get_suggested_onboarding_users_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_onboarding_users_main_params
+        *params,
+    wf_response *out);
+wf_status
 wf_lex_app_bsky_unspecced_get_suggested_onboarding_users_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_suggested_onboarding_users_main_params
@@ -30859,6 +31283,11 @@ void wf_lex_app_bsky_unspecced_get_suggested_starter_packs_main_output_free(
     wf_lex_app_bsky_unspecced_get_suggested_starter_packs_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_get_suggested_starter_packs_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_suggested_starter_packs_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_suggested_starter_packs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_suggested_starter_packs_main_params
         *params,
     wf_response *out);
@@ -30884,6 +31313,12 @@ wf_lex_app_bsky_unspecced_get_suggested_starter_packs_skeleton_main_call(
         *params,
     wf_response *out);
 wf_status
+wf_lex_app_bsky_unspecced_get_suggested_starter_packs_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_starter_packs_skeleton_main_params
+        *params,
+    wf_response *out);
+wf_status
 wf_lex_app_bsky_unspecced_get_suggested_starter_packs_skeleton_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_suggested_starter_packs_skeleton_main_params
@@ -30898,6 +31333,10 @@ void wf_lex_app_bsky_unspecced_get_suggested_users_main_output_free(
     wf_lex_app_bsky_unspecced_get_suggested_users_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_get_suggested_users_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_suggested_users_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_suggested_users_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_suggested_users_main_call_auth(
@@ -30916,6 +31355,12 @@ void wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_main_output_free
         *value);
 wf_status wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_main_params
         *params,
     wf_response *out);
@@ -30942,6 +31387,12 @@ wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_skeleton_main_call(
         *params,
     wf_response *out);
 wf_status
+wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_skeleton_main_params
+        *params,
+    wf_response *out);
+wf_status
 wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_skeleton_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_suggested_users_for_discover_skeleton_main_params
@@ -30959,6 +31410,12 @@ void wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_main_output_free(
         *value);
 wf_status wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_main_params
         *params,
     wf_response *out);
@@ -30985,6 +31442,12 @@ wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_skeleton_main_call(
         *params,
     wf_response *out);
 wf_status
+wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_skeleton_main_params
+        *params,
+    wf_response *out);
+wf_status
 wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_skeleton_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_suggested_users_for_explore_skeleton_main_params
@@ -31002,6 +31465,12 @@ void wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_main_output_free
         *value);
 wf_status wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_main_params
         *params,
     wf_response *out);
@@ -31028,6 +31497,12 @@ wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_skeleton_main_call(
         *params,
     wf_response *out);
 wf_status
+wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_skeleton_main_params
+        *params,
+    wf_response *out);
+wf_status
 wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_skeleton_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_suggested_users_for_see_more_skeleton_main_params
@@ -31044,6 +31519,11 @@ void wf_lex_app_bsky_unspecced_get_suggested_users_skeleton_main_output_free(
     wf_lex_app_bsky_unspecced_get_suggested_users_skeleton_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_get_suggested_users_skeleton_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_suggested_users_skeleton_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_suggested_users_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_suggested_users_skeleton_main_params
         *params,
     wf_response *out);
@@ -31065,6 +31545,11 @@ wf_status wf_lex_app_bsky_unspecced_get_suggestions_skeleton_main_call(
     const wf_lex_app_bsky_unspecced_get_suggestions_skeleton_main_params
         *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_suggestions_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_suggestions_skeleton_main_params
+        *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_suggestions_skeleton_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_suggestions_skeleton_main_params
@@ -31082,6 +31567,10 @@ wf_status wf_lex_app_bsky_unspecced_get_tagged_suggestions_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_unspecced_get_tagged_suggestions_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_tagged_suggestions_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_tagged_suggestions_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_tagged_suggestions_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_tagged_suggestions_main_params *params,
@@ -31095,6 +31584,10 @@ void wf_lex_app_bsky_unspecced_get_trending_topics_main_output_free(
     wf_lex_app_bsky_unspecced_get_trending_topics_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_get_trending_topics_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_trending_topics_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_trending_topics_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_trending_topics_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_trending_topics_main_call_auth(
@@ -31112,6 +31605,10 @@ wf_status wf_lex_app_bsky_unspecced_get_trends_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_unspecced_get_trends_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_trends_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_get_trends_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_trends_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_get_trends_main_params *params,
@@ -31125,6 +31622,10 @@ void wf_lex_app_bsky_unspecced_get_trends_skeleton_main_output_free(
     wf_lex_app_bsky_unspecced_get_trends_skeleton_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_get_trends_skeleton_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_get_trends_skeleton_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_get_trends_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_get_trends_skeleton_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_get_trends_skeleton_main_call_auth(
@@ -31147,6 +31648,10 @@ wf_status wf_lex_app_bsky_unspecced_init_age_assurance_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_unspecced_init_age_assurance_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_init_age_assurance_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_init_age_assurance_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_init_age_assurance_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_init_age_assurance_main_input *input,
@@ -31161,6 +31666,10 @@ void wf_lex_app_bsky_unspecced_search_actors_skeleton_main_output_free(
     wf_lex_app_bsky_unspecced_search_actors_skeleton_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_search_actors_skeleton_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_search_actors_skeleton_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_search_actors_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_search_actors_skeleton_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_search_actors_skeleton_main_call_auth(
@@ -31179,6 +31688,10 @@ wf_status wf_lex_app_bsky_unspecced_search_posts_skeleton_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_unspecced_search_posts_skeleton_main_params *params,
     wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_search_posts_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_unspecced_search_posts_skeleton_main_params *params,
+    wf_response *out);
 wf_status wf_lex_app_bsky_unspecced_search_posts_skeleton_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_unspecced_search_posts_skeleton_main_params *params,
@@ -31194,6 +31707,11 @@ void wf_lex_app_bsky_unspecced_search_starter_packs_skeleton_main_output_free(
     wf_lex_app_bsky_unspecced_search_starter_packs_skeleton_main_output *value);
 wf_status wf_lex_app_bsky_unspecced_search_starter_packs_skeleton_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_unspecced_search_starter_packs_skeleton_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_unspecced_search_starter_packs_skeleton_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_unspecced_search_starter_packs_skeleton_main_params
         *params,
     wf_response *out);
@@ -31219,6 +31737,10 @@ wf_status wf_lex_app_bsky_video_abort_upload_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_video_abort_upload_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_video_abort_upload_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_video_abort_upload_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_video_abort_upload_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_video_abort_upload_main_input *input,
@@ -31239,6 +31761,10 @@ wf_status wf_lex_app_bsky_video_finish_upload_main_call(
     wf_xrpc_client *client,
     const wf_lex_app_bsky_video_finish_upload_main_input *input,
     wf_response *out);
+wf_status wf_lex_app_bsky_video_finish_upload_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_app_bsky_video_finish_upload_main_input *input,
+    wf_response *out);
 wf_status wf_lex_app_bsky_video_finish_upload_main_call_auth(
     wf_auth_client *client,
     const wf_lex_app_bsky_video_finish_upload_main_input *input,
@@ -31252,6 +31778,10 @@ void wf_lex_app_bsky_video_get_job_status_main_output_free(
     wf_lex_app_bsky_video_get_job_status_main_output *value);
 wf_status wf_lex_app_bsky_video_get_job_status_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_video_get_job_status_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_video_get_job_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_video_get_job_status_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_video_get_job_status_main_call_auth(
@@ -31268,6 +31798,8 @@ void wf_lex_app_bsky_video_get_upload_limits_main_output_free(
 wf_status
 wf_lex_app_bsky_video_get_upload_limits_main_call(wf_xrpc_client *client,
                                                   wf_response *out);
+wf_status wf_lex_app_bsky_video_get_upload_limits_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status
 wf_lex_app_bsky_video_get_upload_limits_main_call_auth(wf_auth_client *client,
                                                        wf_response *out);
@@ -31280,6 +31812,10 @@ void wf_lex_app_bsky_video_get_upload_status_main_output_free(
     wf_lex_app_bsky_video_get_upload_status_main_output *value);
 wf_status wf_lex_app_bsky_video_get_upload_status_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_video_get_upload_status_main_params *params,
+    wf_response *out);
+wf_status wf_lex_app_bsky_video_get_upload_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_video_get_upload_status_main_params *params,
     wf_response *out);
 wf_status wf_lex_app_bsky_video_get_upload_status_main_call_auth(
@@ -31300,6 +31836,10 @@ void wf_lex_app_bsky_video_start_upload_main_output_free(
     wf_lex_app_bsky_video_start_upload_main_output *value);
 wf_status wf_lex_app_bsky_video_start_upload_main_call(
     wf_xrpc_client *client,
+    const wf_lex_app_bsky_video_start_upload_main_input *input,
+    wf_response *out);
+wf_status wf_lex_app_bsky_video_start_upload_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_app_bsky_video_start_upload_main_input *input,
     wf_response *out);
 wf_status wf_lex_app_bsky_video_start_upload_main_call_auth(
@@ -31327,6 +31867,8 @@ wf_status wf_lex_chat_bsky_actor_delete_account_main_output_decode_json(
     wf_lex_chat_bsky_actor_delete_account_main_output **out_value);
 void wf_lex_chat_bsky_actor_delete_account_main_output_free(
     wf_lex_chat_bsky_actor_delete_account_main_output *value);
+wf_status wf_lex_chat_bsky_actor_delete_account_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status
 wf_lex_chat_bsky_actor_delete_account_main_call(wf_xrpc_client *client,
                                                 wf_response *out);
@@ -31337,6 +31879,8 @@ wf_lex_chat_bsky_actor_delete_account_main_call_auth(wf_auth_client *client,
 wf_status
 wf_lex_chat_bsky_actor_export_account_data_main_call(wf_xrpc_client *client,
                                                      wf_response *out);
+wf_status wf_lex_chat_bsky_actor_export_account_data_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_chat_bsky_actor_export_account_data_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -31348,6 +31892,8 @@ void wf_lex_chat_bsky_actor_get_status_main_output_free(
     wf_lex_chat_bsky_actor_get_status_main_output *value);
 wf_status wf_lex_chat_bsky_actor_get_status_main_call(wf_xrpc_client *client,
                                                       wf_response *out);
+wf_status wf_lex_chat_bsky_actor_get_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status
 wf_lex_chat_bsky_actor_get_status_main_call_auth(wf_auth_client *client,
                                                  wf_response *out);
@@ -31365,6 +31911,10 @@ void wf_lex_chat_bsky_convo_accept_convo_main_output_free(
     wf_lex_chat_bsky_convo_accept_convo_main_output *value);
 wf_status wf_lex_chat_bsky_convo_accept_convo_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_convo_accept_convo_main_input *input,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_convo_accept_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_convo_accept_convo_main_input *input,
     wf_response *out);
 wf_status wf_lex_chat_bsky_convo_accept_convo_main_call_auth(
@@ -31385,6 +31935,10 @@ void wf_lex_chat_bsky_convo_add_reaction_main_output_free(
     wf_lex_chat_bsky_convo_add_reaction_main_output *value);
 wf_status wf_lex_chat_bsky_convo_add_reaction_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_convo_add_reaction_main_input *input,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_convo_add_reaction_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_convo_add_reaction_main_input *input,
     wf_response *out);
 wf_status wf_lex_chat_bsky_convo_add_reaction_main_call_auth(
@@ -31408,6 +31962,10 @@ wf_status wf_lex_chat_bsky_convo_delete_message_for_self_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_convo_delete_message_for_self_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_convo_delete_message_for_self_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_delete_message_for_self_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_convo_delete_message_for_self_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_delete_message_for_self_main_input *input,
@@ -31421,6 +31979,10 @@ void wf_lex_chat_bsky_convo_get_convo_main_output_free(
     wf_lex_chat_bsky_convo_get_convo_main_output *value);
 wf_status wf_lex_chat_bsky_convo_get_convo_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_convo_get_convo_main_params *params,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_convo_get_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_convo_get_convo_main_params *params,
     wf_response *out);
 wf_status wf_lex_chat_bsky_convo_get_convo_main_call_auth(
@@ -31438,6 +32000,10 @@ wf_status wf_lex_chat_bsky_convo_get_convo_availability_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_convo_get_convo_availability_main_params *params,
     wf_response *out);
+wf_status wf_lex_chat_bsky_convo_get_convo_availability_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_get_convo_availability_main_params *params,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_convo_get_convo_availability_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_get_convo_availability_main_params *params,
@@ -31451,6 +32017,10 @@ void wf_lex_chat_bsky_convo_get_convo_for_members_main_output_free(
     wf_lex_chat_bsky_convo_get_convo_for_members_main_output *value);
 wf_status wf_lex_chat_bsky_convo_get_convo_for_members_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_convo_get_convo_for_members_main_params *params,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_convo_get_convo_for_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_convo_get_convo_for_members_main_params *params,
     wf_response *out);
 wf_status wf_lex_chat_bsky_convo_get_convo_for_members_main_call_auth(
@@ -31468,6 +32038,10 @@ wf_status wf_lex_chat_bsky_convo_get_convo_members_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_convo_get_convo_members_main_params *params,
     wf_response *out);
+wf_status wf_lex_chat_bsky_convo_get_convo_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_get_convo_members_main_params *params,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_convo_get_convo_members_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_get_convo_members_main_params *params,
@@ -31481,6 +32055,9 @@ void wf_lex_chat_bsky_convo_get_log_main_output_free(
     wf_lex_chat_bsky_convo_get_log_main_output *value);
 wf_status wf_lex_chat_bsky_convo_get_log_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_convo_get_log_main_params *params, wf_response *out);
+wf_status wf_lex_chat_bsky_convo_get_log_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_convo_get_log_main_params *params, wf_response *out);
 wf_status wf_lex_chat_bsky_convo_get_log_main_call_auth(
     wf_auth_client *client,
@@ -31496,6 +32073,10 @@ wf_status wf_lex_chat_bsky_convo_get_messages_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_convo_get_messages_main_params *params,
     wf_response *out);
+wf_status wf_lex_chat_bsky_convo_get_messages_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_get_messages_main_params *params,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_convo_get_messages_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_get_messages_main_params *params,
@@ -31509,6 +32090,10 @@ void wf_lex_chat_bsky_convo_get_unread_counts_main_output_free(
     wf_lex_chat_bsky_convo_get_unread_counts_main_output *value);
 wf_status wf_lex_chat_bsky_convo_get_unread_counts_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_convo_get_unread_counts_main_params *params,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_convo_get_unread_counts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_convo_get_unread_counts_main_params *params,
     wf_response *out);
 wf_status wf_lex_chat_bsky_convo_get_unread_counts_main_call_auth(
@@ -31531,6 +32116,10 @@ wf_status wf_lex_chat_bsky_convo_leave_convo_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_convo_leave_convo_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_convo_leave_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_leave_convo_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_convo_leave_convo_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_leave_convo_main_input *input,
@@ -31546,6 +32135,10 @@ wf_status wf_lex_chat_bsky_convo_list_convo_requests_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_convo_list_convo_requests_main_params *params,
     wf_response *out);
+wf_status wf_lex_chat_bsky_convo_list_convo_requests_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_list_convo_requests_main_params *params,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_convo_list_convo_requests_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_list_convo_requests_main_params *params,
@@ -31559,6 +32152,10 @@ void wf_lex_chat_bsky_convo_list_convos_main_output_free(
     wf_lex_chat_bsky_convo_list_convos_main_output *value);
 wf_status wf_lex_chat_bsky_convo_list_convos_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_convo_list_convos_main_params *params,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_convo_list_convos_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_convo_list_convos_main_params *params,
     wf_response *out);
 wf_status wf_lex_chat_bsky_convo_list_convos_main_call_auth(
@@ -31580,6 +32177,10 @@ wf_status wf_lex_chat_bsky_convo_lock_convo_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_convo_lock_convo_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_convo_lock_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_lock_convo_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_convo_lock_convo_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_lock_convo_main_input *input,
@@ -31597,6 +32198,10 @@ void wf_lex_chat_bsky_convo_mute_convo_main_output_free(
     wf_lex_chat_bsky_convo_mute_convo_main_output *value);
 wf_status wf_lex_chat_bsky_convo_mute_convo_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_convo_mute_convo_main_input *input,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_convo_mute_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_convo_mute_convo_main_input *input,
     wf_response *out);
 wf_status wf_lex_chat_bsky_convo_mute_convo_main_call_auth(
@@ -31619,6 +32224,10 @@ wf_status wf_lex_chat_bsky_convo_remove_reaction_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_convo_remove_reaction_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_convo_remove_reaction_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_remove_reaction_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_convo_remove_reaction_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_remove_reaction_main_input *input,
@@ -31637,6 +32246,10 @@ void wf_lex_chat_bsky_convo_send_message_main_output_free(
     wf_lex_chat_bsky_convo_send_message_main_output *value);
 wf_status wf_lex_chat_bsky_convo_send_message_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_convo_send_message_main_input *input,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_convo_send_message_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_convo_send_message_main_input *input,
     wf_response *out);
 wf_status wf_lex_chat_bsky_convo_send_message_main_call_auth(
@@ -31659,6 +32272,10 @@ wf_status wf_lex_chat_bsky_convo_send_message_batch_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_convo_send_message_batch_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_convo_send_message_batch_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_send_message_batch_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_convo_send_message_batch_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_send_message_batch_main_input *input,
@@ -31677,6 +32294,10 @@ void wf_lex_chat_bsky_convo_unlock_convo_main_output_free(
     wf_lex_chat_bsky_convo_unlock_convo_main_output *value);
 wf_status wf_lex_chat_bsky_convo_unlock_convo_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_convo_unlock_convo_main_input *input,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_convo_unlock_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_convo_unlock_convo_main_input *input,
     wf_response *out);
 wf_status wf_lex_chat_bsky_convo_unlock_convo_main_call_auth(
@@ -31699,6 +32320,10 @@ wf_status wf_lex_chat_bsky_convo_unmute_convo_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_convo_unmute_convo_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_convo_unmute_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_unmute_convo_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_convo_unmute_convo_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_unmute_convo_main_input *input,
@@ -31717,6 +32342,10 @@ void wf_lex_chat_bsky_convo_update_all_read_main_output_free(
     wf_lex_chat_bsky_convo_update_all_read_main_output *value);
 wf_status wf_lex_chat_bsky_convo_update_all_read_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_convo_update_all_read_main_input *input,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_convo_update_all_read_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_convo_update_all_read_main_input *input,
     wf_response *out);
 wf_status wf_lex_chat_bsky_convo_update_all_read_main_call_auth(
@@ -31739,6 +32368,10 @@ wf_status wf_lex_chat_bsky_convo_update_read_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_convo_update_read_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_convo_update_read_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_convo_update_read_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_convo_update_read_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_convo_update_read_main_input *input,
@@ -31757,6 +32390,10 @@ void wf_lex_chat_bsky_group_add_members_main_output_free(
     wf_lex_chat_bsky_group_add_members_main_output *value);
 wf_status wf_lex_chat_bsky_group_add_members_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_group_add_members_main_input *input,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_group_add_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_group_add_members_main_input *input,
     wf_response *out);
 wf_status wf_lex_chat_bsky_group_add_members_main_call_auth(
@@ -31779,6 +32416,10 @@ wf_status wf_lex_chat_bsky_group_approve_join_request_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_group_approve_join_request_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_group_approve_join_request_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_approve_join_request_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_group_approve_join_request_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_approve_join_request_main_input *input,
@@ -31797,6 +32438,10 @@ void wf_lex_chat_bsky_group_create_group_main_output_free(
     wf_lex_chat_bsky_group_create_group_main_output *value);
 wf_status wf_lex_chat_bsky_group_create_group_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_group_create_group_main_input *input,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_group_create_group_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_group_create_group_main_input *input,
     wf_response *out);
 wf_status wf_lex_chat_bsky_group_create_group_main_call_auth(
@@ -31819,6 +32464,10 @@ wf_status wf_lex_chat_bsky_group_create_join_link_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_group_create_join_link_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_group_create_join_link_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_create_join_link_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_group_create_join_link_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_create_join_link_main_input *input,
@@ -31839,6 +32488,10 @@ wf_status wf_lex_chat_bsky_group_disable_join_link_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_group_disable_join_link_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_group_disable_join_link_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_disable_join_link_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_group_disable_join_link_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_disable_join_link_main_input *input,
@@ -31856,6 +32509,10 @@ void wf_lex_chat_bsky_group_edit_group_main_output_free(
     wf_lex_chat_bsky_group_edit_group_main_output *value);
 wf_status wf_lex_chat_bsky_group_edit_group_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_group_edit_group_main_input *input,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_group_edit_group_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_group_edit_group_main_input *input,
     wf_response *out);
 wf_status wf_lex_chat_bsky_group_edit_group_main_call_auth(
@@ -31878,6 +32535,10 @@ wf_status wf_lex_chat_bsky_group_edit_join_link_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_group_edit_join_link_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_group_edit_join_link_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_edit_join_link_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_group_edit_join_link_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_edit_join_link_main_input *input,
@@ -31898,6 +32559,10 @@ wf_status wf_lex_chat_bsky_group_enable_join_link_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_group_enable_join_link_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_group_enable_join_link_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_enable_join_link_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_group_enable_join_link_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_enable_join_link_main_input *input,
@@ -31911,6 +32576,10 @@ void wf_lex_chat_bsky_group_get_join_link_previews_main_output_free(
     wf_lex_chat_bsky_group_get_join_link_previews_main_output *value);
 wf_status wf_lex_chat_bsky_group_get_join_link_previews_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_group_get_join_link_previews_main_params *params,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_group_get_join_link_previews_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_group_get_join_link_previews_main_params *params,
     wf_response *out);
 wf_status wf_lex_chat_bsky_group_get_join_link_previews_main_call_auth(
@@ -31928,6 +32597,10 @@ wf_status wf_lex_chat_bsky_group_list_join_requests_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_group_list_join_requests_main_params *params,
     wf_response *out);
+wf_status wf_lex_chat_bsky_group_list_join_requests_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_list_join_requests_main_params *params,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_group_list_join_requests_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_list_join_requests_main_params *params,
@@ -31941,6 +32614,10 @@ void wf_lex_chat_bsky_group_list_mutual_groups_main_output_free(
     wf_lex_chat_bsky_group_list_mutual_groups_main_output *value);
 wf_status wf_lex_chat_bsky_group_list_mutual_groups_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_group_list_mutual_groups_main_params *params,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_group_list_mutual_groups_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_group_list_mutual_groups_main_params *params,
     wf_response *out);
 wf_status wf_lex_chat_bsky_group_list_mutual_groups_main_call_auth(
@@ -31963,6 +32640,10 @@ wf_status wf_lex_chat_bsky_group_reject_join_request_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_group_reject_join_request_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_group_reject_join_request_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_reject_join_request_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_group_reject_join_request_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_reject_join_request_main_input *input,
@@ -31983,6 +32664,10 @@ wf_status wf_lex_chat_bsky_group_remove_members_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_group_remove_members_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_group_remove_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_remove_members_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_group_remove_members_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_remove_members_main_input *input,
@@ -32001,6 +32686,10 @@ void wf_lex_chat_bsky_group_request_join_main_output_free(
     wf_lex_chat_bsky_group_request_join_main_output *value);
 wf_status wf_lex_chat_bsky_group_request_join_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_group_request_join_main_input *input,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_group_request_join_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_group_request_join_main_input *input,
     wf_response *out);
 wf_status wf_lex_chat_bsky_group_request_join_main_call_auth(
@@ -32026,6 +32715,10 @@ wf_status wf_lex_chat_bsky_group_update_join_requests_read_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_group_update_join_requests_read_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_group_update_join_requests_read_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_update_join_requests_read_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_group_update_join_requests_read_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_update_join_requests_read_main_input *input,
@@ -32046,6 +32739,10 @@ wf_status wf_lex_chat_bsky_group_withdraw_join_request_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_group_withdraw_join_request_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_group_withdraw_join_request_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_group_withdraw_join_request_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_group_withdraw_join_request_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_group_withdraw_join_request_main_input *input,
@@ -32060,6 +32757,10 @@ void wf_lex_chat_bsky_moderation_get_actor_metadata_main_output_free(
     wf_lex_chat_bsky_moderation_get_actor_metadata_main_output *value);
 wf_status wf_lex_chat_bsky_moderation_get_actor_metadata_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_moderation_get_actor_metadata_main_params *params,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_moderation_get_actor_metadata_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_moderation_get_actor_metadata_main_params *params,
     wf_response *out);
 wf_status wf_lex_chat_bsky_moderation_get_actor_metadata_main_call_auth(
@@ -32077,6 +32778,10 @@ wf_status wf_lex_chat_bsky_moderation_get_convo_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_moderation_get_convo_main_params *params,
     wf_response *out);
+wf_status wf_lex_chat_bsky_moderation_get_convo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_moderation_get_convo_main_params *params,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_moderation_get_convo_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_moderation_get_convo_main_params *params,
@@ -32092,6 +32797,10 @@ wf_status wf_lex_chat_bsky_moderation_get_convo_members_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_moderation_get_convo_members_main_params *params,
     wf_response *out);
+wf_status wf_lex_chat_bsky_moderation_get_convo_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_moderation_get_convo_members_main_params *params,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_moderation_get_convo_members_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_moderation_get_convo_members_main_params *params,
@@ -32105,6 +32814,10 @@ void wf_lex_chat_bsky_moderation_get_convos_main_output_free(
     wf_lex_chat_bsky_moderation_get_convos_main_output *value);
 wf_status wf_lex_chat_bsky_moderation_get_convos_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_moderation_get_convos_main_params *params,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_moderation_get_convos_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_moderation_get_convos_main_params *params,
     wf_response *out);
 wf_status wf_lex_chat_bsky_moderation_get_convos_main_call_auth(
@@ -32123,6 +32836,10 @@ wf_status wf_lex_chat_bsky_moderation_get_message_context_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_moderation_get_message_context_main_params *params,
     wf_response *out);
+wf_status wf_lex_chat_bsky_moderation_get_message_context_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_moderation_get_message_context_main_params *params,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_moderation_get_message_context_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_moderation_get_message_context_main_params *params,
@@ -32136,6 +32853,10 @@ wf_lex_chat_bsky_moderation_update_actor_access_main_input_encode_json(
 void wf_lex_chat_bsky_moderation_update_actor_access_main_json_free(char *json);
 wf_status wf_lex_chat_bsky_moderation_update_actor_access_main_call(
     wf_xrpc_client *client,
+    const wf_lex_chat_bsky_moderation_update_actor_access_main_input *input,
+    wf_response *out);
+wf_status wf_lex_chat_bsky_moderation_update_actor_access_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_chat_bsky_moderation_update_actor_access_main_input *input,
     wf_response *out);
 wf_status wf_lex_chat_bsky_moderation_update_actor_access_main_call_auth(
@@ -32152,6 +32873,8 @@ void wf_lex_chat_bsky_notification_get_preferences_main_output_free(
 wf_status
 wf_lex_chat_bsky_notification_get_preferences_main_call(wf_xrpc_client *client,
                                                         wf_response *out);
+wf_status wf_lex_chat_bsky_notification_get_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_chat_bsky_notification_get_preferences_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -32170,6 +32893,10 @@ wf_status wf_lex_chat_bsky_notification_put_preferences_main_call(
     wf_xrpc_client *client,
     const wf_lex_chat_bsky_notification_put_preferences_main_input *input,
     wf_response *out);
+wf_status wf_lex_chat_bsky_notification_put_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_chat_bsky_notification_put_preferences_main_input *input,
+    wf_response *out);
 wf_status wf_lex_chat_bsky_notification_put_preferences_main_call_auth(
     wf_auth_client *client,
     const wf_lex_chat_bsky_notification_put_preferences_main_input *input,
@@ -32182,6 +32909,10 @@ wf_status wf_lex_com_atproto_admin_delete_account_main_input_encode_json(
 void wf_lex_com_atproto_admin_delete_account_main_json_free(char *json);
 wf_status wf_lex_com_atproto_admin_delete_account_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_admin_delete_account_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_admin_delete_account_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_admin_delete_account_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_admin_delete_account_main_call_auth(
@@ -32200,6 +32931,10 @@ wf_status wf_lex_com_atproto_admin_disable_account_invites_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_admin_disable_account_invites_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_admin_disable_account_invites_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_disable_account_invites_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_admin_disable_account_invites_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_disable_account_invites_main_input *input,
@@ -32212,6 +32947,10 @@ wf_status wf_lex_com_atproto_admin_disable_invite_codes_main_input_encode_json(
 void wf_lex_com_atproto_admin_disable_invite_codes_main_json_free(char *json);
 wf_status wf_lex_com_atproto_admin_disable_invite_codes_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_admin_disable_invite_codes_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_admin_disable_invite_codes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_admin_disable_invite_codes_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_admin_disable_invite_codes_main_call_auth(
@@ -32229,6 +32968,10 @@ wf_status wf_lex_com_atproto_admin_enable_account_invites_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_admin_enable_account_invites_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_admin_enable_account_invites_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_enable_account_invites_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_admin_enable_account_invites_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_enable_account_invites_main_input *input,
@@ -32242,6 +32985,10 @@ void wf_lex_com_atproto_admin_get_account_info_main_output_free(
     wf_lex_com_atproto_admin_get_account_info_main_output *value);
 wf_status wf_lex_com_atproto_admin_get_account_info_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_admin_get_account_info_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_admin_get_account_info_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_admin_get_account_info_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_admin_get_account_info_main_call_auth(
@@ -32259,6 +33006,10 @@ wf_status wf_lex_com_atproto_admin_get_account_infos_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_admin_get_account_infos_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_admin_get_account_infos_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_get_account_infos_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_admin_get_account_infos_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_get_account_infos_main_params *params,
@@ -32272,6 +33023,10 @@ void wf_lex_com_atproto_admin_get_invite_codes_main_output_free(
     wf_lex_com_atproto_admin_get_invite_codes_main_output *value);
 wf_status wf_lex_com_atproto_admin_get_invite_codes_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_admin_get_invite_codes_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_admin_get_invite_codes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_admin_get_invite_codes_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_admin_get_invite_codes_main_call_auth(
@@ -32289,6 +33044,10 @@ wf_status wf_lex_com_atproto_admin_get_subject_status_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_admin_get_subject_status_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_admin_get_subject_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_get_subject_status_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_admin_get_subject_status_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_get_subject_status_main_params *params,
@@ -32302,6 +33061,10 @@ void wf_lex_com_atproto_admin_search_accounts_main_output_free(
     wf_lex_com_atproto_admin_search_accounts_main_output *value);
 wf_status wf_lex_com_atproto_admin_search_accounts_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_admin_search_accounts_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_admin_search_accounts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_admin_search_accounts_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_admin_search_accounts_main_call_auth(
@@ -32324,6 +33087,10 @@ wf_status wf_lex_com_atproto_admin_send_email_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_admin_send_email_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_admin_send_email_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_send_email_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_admin_send_email_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_send_email_main_input *input,
@@ -32338,6 +33105,10 @@ wf_status wf_lex_com_atproto_admin_update_account_email_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_admin_update_account_email_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_admin_update_account_email_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_update_account_email_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_admin_update_account_email_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_update_account_email_main_input *input,
@@ -32350,6 +33121,10 @@ wf_status wf_lex_com_atproto_admin_update_account_handle_main_input_encode_json(
 void wf_lex_com_atproto_admin_update_account_handle_main_json_free(char *json);
 wf_status wf_lex_com_atproto_admin_update_account_handle_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_admin_update_account_handle_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_admin_update_account_handle_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_admin_update_account_handle_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_admin_update_account_handle_main_call_auth(
@@ -32368,6 +33143,10 @@ wf_status wf_lex_com_atproto_admin_update_account_password_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_admin_update_account_password_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_admin_update_account_password_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_update_account_password_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_admin_update_account_password_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_update_account_password_main_input *input,
@@ -32382,6 +33161,10 @@ void wf_lex_com_atproto_admin_update_account_signing_key_main_json_free(
     char *json);
 wf_status wf_lex_com_atproto_admin_update_account_signing_key_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_admin_update_account_signing_key_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_admin_update_account_signing_key_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_admin_update_account_signing_key_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_admin_update_account_signing_key_main_call_auth(
@@ -32405,6 +33188,10 @@ wf_status wf_lex_com_atproto_admin_update_subject_status_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_admin_update_subject_status_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_admin_update_subject_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_admin_update_subject_status_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_admin_update_subject_status_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_admin_update_subject_status_main_input *input,
@@ -32421,6 +33208,9 @@ void wf_lex_com_atproto_identity_get_recommended_did_credentials_main_output_fre
         *value);
 wf_status wf_lex_com_atproto_identity_get_recommended_did_credentials_main_call(
     wf_xrpc_client *client, wf_response *out);
+wf_status
+wf_lex_com_atproto_identity_get_recommended_did_credentials_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status
 wf_lex_com_atproto_identity_get_recommended_did_credentials_main_call_auth(
     wf_auth_client *client, wf_response *out);
@@ -32440,11 +33230,18 @@ wf_status wf_lex_com_atproto_identity_refresh_identity_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_identity_refresh_identity_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_identity_refresh_identity_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_identity_refresh_identity_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_identity_refresh_identity_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_identity_refresh_identity_main_input *input,
     wf_response *out);
 
+wf_status
+wf_lex_com_atproto_identity_request_plc_operation_signature_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_com_atproto_identity_request_plc_operation_signature_main_call(
     wf_xrpc_client *client, wf_response *out);
 wf_status
@@ -32459,6 +33256,10 @@ void wf_lex_com_atproto_identity_resolve_did_main_output_free(
     wf_lex_com_atproto_identity_resolve_did_main_output *value);
 wf_status wf_lex_com_atproto_identity_resolve_did_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_identity_resolve_did_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_identity_resolve_did_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_identity_resolve_did_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_identity_resolve_did_main_call_auth(
@@ -32476,6 +33277,10 @@ wf_status wf_lex_com_atproto_identity_resolve_handle_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_identity_resolve_handle_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_identity_resolve_handle_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_identity_resolve_handle_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_identity_resolve_handle_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_identity_resolve_handle_main_params *params,
@@ -32489,6 +33294,10 @@ void wf_lex_com_atproto_identity_resolve_identity_main_output_free(
     wf_lex_com_atproto_identity_resolve_identity_main_output *value);
 wf_status wf_lex_com_atproto_identity_resolve_identity_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_identity_resolve_identity_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_identity_resolve_identity_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_identity_resolve_identity_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_identity_resolve_identity_main_call_auth(
@@ -32512,6 +33321,10 @@ wf_status wf_lex_com_atproto_identity_sign_plc_operation_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_identity_sign_plc_operation_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_identity_sign_plc_operation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_identity_sign_plc_operation_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_identity_sign_plc_operation_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_identity_sign_plc_operation_main_input *input,
@@ -32528,6 +33341,10 @@ wf_status wf_lex_com_atproto_identity_submit_plc_operation_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_identity_submit_plc_operation_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_identity_submit_plc_operation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_identity_submit_plc_operation_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_identity_submit_plc_operation_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_identity_submit_plc_operation_main_input *input,
@@ -32540,6 +33357,10 @@ wf_status wf_lex_com_atproto_identity_update_handle_main_input_encode_json(
 void wf_lex_com_atproto_identity_update_handle_main_json_free(char *json);
 wf_status wf_lex_com_atproto_identity_update_handle_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_identity_update_handle_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_identity_update_handle_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_identity_update_handle_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_identity_update_handle_main_call_auth(
@@ -32557,6 +33378,10 @@ wf_status wf_lex_com_atproto_label_query_labels_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_label_query_labels_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_label_query_labels_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_label_query_labels_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_label_query_labels_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_label_query_labels_main_params *params,
@@ -32570,6 +33395,10 @@ void wf_lex_com_atproto_lexicon_resolve_lexicon_main_output_free(
     wf_lex_com_atproto_lexicon_resolve_lexicon_main_output *value);
 wf_status wf_lex_com_atproto_lexicon_resolve_lexicon_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_lexicon_resolve_lexicon_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_lexicon_resolve_lexicon_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_lexicon_resolve_lexicon_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_lexicon_resolve_lexicon_main_call_auth(
@@ -32587,6 +33416,10 @@ wf_status wf_lex_com_atproto_managedspace_check_access_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_managedspace_check_access_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_managedspace_check_access_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_managedspace_check_access_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_managedspace_check_access_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_managedspace_check_access_main_params *params,
@@ -32600,6 +33433,10 @@ void wf_lex_com_atproto_memberspace_list_members_main_output_free(
     wf_lex_com_atproto_memberspace_list_members_main_output *value);
 wf_status wf_lex_com_atproto_memberspace_list_members_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_memberspace_list_members_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_memberspace_list_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_memberspace_list_members_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_memberspace_list_members_main_call_auth(
@@ -32616,6 +33453,10 @@ wf_status wf_lex_com_atproto_memberspace_put_members_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_memberspace_put_members_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_memberspace_put_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_memberspace_put_members_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_memberspace_put_members_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_memberspace_put_members_main_input *input,
@@ -32628,6 +33469,10 @@ wf_status wf_lex_com_atproto_memberspace_remove_members_main_input_encode_json(
 void wf_lex_com_atproto_memberspace_remove_members_main_json_free(char *json);
 wf_status wf_lex_com_atproto_memberspace_remove_members_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_memberspace_remove_members_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_memberspace_remove_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_memberspace_remove_members_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_memberspace_remove_members_main_call_auth(
@@ -32650,6 +33495,10 @@ wf_status wf_lex_com_atproto_moderation_create_report_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_moderation_create_report_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_moderation_create_report_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_moderation_create_report_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_moderation_create_report_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_moderation_create_report_main_input *input,
@@ -32668,6 +33517,10 @@ void wf_lex_com_atproto_repo_apply_writes_main_output_free(
     wf_lex_com_atproto_repo_apply_writes_main_output *value);
 wf_status wf_lex_com_atproto_repo_apply_writes_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_repo_apply_writes_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_repo_apply_writes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_repo_apply_writes_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_repo_apply_writes_main_call_auth(
@@ -32690,6 +33543,10 @@ wf_status wf_lex_com_atproto_repo_create_record_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_repo_create_record_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_repo_create_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_repo_create_record_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_repo_create_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_repo_create_record_main_input *input,
@@ -32710,6 +33567,10 @@ wf_status wf_lex_com_atproto_repo_delete_record_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_repo_delete_record_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_repo_delete_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_repo_delete_record_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_repo_delete_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_repo_delete_record_main_input *input,
@@ -32723,6 +33584,10 @@ void wf_lex_com_atproto_repo_describe_repo_main_output_free(
     wf_lex_com_atproto_repo_describe_repo_main_output *value);
 wf_status wf_lex_com_atproto_repo_describe_repo_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_repo_describe_repo_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_repo_describe_repo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_repo_describe_repo_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_repo_describe_repo_main_call_auth(
@@ -32740,6 +33605,10 @@ wf_status wf_lex_com_atproto_repo_get_record_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_repo_get_record_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_repo_get_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_repo_get_record_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_repo_get_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_repo_get_record_main_params *params,
@@ -32755,6 +33624,10 @@ wf_status wf_lex_com_atproto_repo_list_missing_blobs_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_repo_list_missing_blobs_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_repo_list_missing_blobs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_repo_list_missing_blobs_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_repo_list_missing_blobs_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_repo_list_missing_blobs_main_params *params,
@@ -32768,6 +33641,10 @@ void wf_lex_com_atproto_repo_list_records_main_output_free(
     wf_lex_com_atproto_repo_list_records_main_output *value);
 wf_status wf_lex_com_atproto_repo_list_records_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_repo_list_records_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_repo_list_records_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_repo_list_records_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_repo_list_records_main_call_auth(
@@ -32790,6 +33667,10 @@ wf_status wf_lex_com_atproto_repo_put_record_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_repo_put_record_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_repo_put_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_repo_put_record_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_repo_put_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_repo_put_record_main_input *input,
@@ -32802,6 +33683,8 @@ wf_status wf_lex_com_atproto_repo_upload_blob_main_output_decode_json(
 void wf_lex_com_atproto_repo_upload_blob_main_output_free(
     wf_lex_com_atproto_repo_upload_blob_main_output *value);
 
+wf_status wf_lex_com_atproto_server_activate_account_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status
 wf_lex_com_atproto_server_activate_account_main_call(wf_xrpc_client *client,
                                                      wf_response *out);
@@ -32818,6 +33701,8 @@ void wf_lex_com_atproto_server_check_account_status_main_output_free(
 wf_status
 wf_lex_com_atproto_server_check_account_status_main_call(wf_xrpc_client *client,
                                                          wf_response *out);
+wf_status wf_lex_com_atproto_server_check_account_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_com_atproto_server_check_account_status_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -32828,6 +33713,10 @@ wf_status wf_lex_com_atproto_server_confirm_email_main_input_encode_json(
 void wf_lex_com_atproto_server_confirm_email_main_json_free(char *json);
 wf_status wf_lex_com_atproto_server_confirm_email_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_server_confirm_email_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_server_confirm_email_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_server_confirm_email_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_server_confirm_email_main_call_auth(
@@ -32850,6 +33739,10 @@ wf_status wf_lex_com_atproto_server_create_account_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_server_create_account_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_server_create_account_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_create_account_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_server_create_account_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_create_account_main_input *input,
@@ -32868,6 +33761,10 @@ void wf_lex_com_atproto_server_create_app_password_main_output_free(
     wf_lex_com_atproto_server_create_app_password_main_output *value);
 wf_status wf_lex_com_atproto_server_create_app_password_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_server_create_app_password_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_server_create_app_password_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_server_create_app_password_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_server_create_app_password_main_call_auth(
@@ -32890,6 +33787,10 @@ wf_status wf_lex_com_atproto_server_create_invite_code_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_server_create_invite_code_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_server_create_invite_code_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_create_invite_code_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_server_create_invite_code_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_create_invite_code_main_input *input,
@@ -32908,6 +33809,10 @@ void wf_lex_com_atproto_server_create_invite_codes_main_output_free(
     wf_lex_com_atproto_server_create_invite_codes_main_output *value);
 wf_status wf_lex_com_atproto_server_create_invite_codes_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_server_create_invite_codes_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_server_create_invite_codes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_server_create_invite_codes_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_server_create_invite_codes_main_call_auth(
@@ -32930,6 +33835,10 @@ wf_status wf_lex_com_atproto_server_create_session_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_server_create_session_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_server_create_session_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_create_session_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_server_create_session_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_create_session_main_input *input,
@@ -32942,6 +33851,10 @@ wf_status wf_lex_com_atproto_server_deactivate_account_main_input_encode_json(
 void wf_lex_com_atproto_server_deactivate_account_main_json_free(char *json);
 wf_status wf_lex_com_atproto_server_deactivate_account_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_server_deactivate_account_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_server_deactivate_account_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_server_deactivate_account_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_server_deactivate_account_main_call_auth(
@@ -32958,11 +33871,17 @@ wf_status wf_lex_com_atproto_server_delete_account_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_server_delete_account_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_server_delete_account_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_delete_account_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_server_delete_account_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_delete_account_main_input *input,
     wf_response *out);
 
+wf_status wf_lex_com_atproto_server_delete_session_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status
 wf_lex_com_atproto_server_delete_session_main_call(wf_xrpc_client *client,
                                                    wf_response *out);
@@ -32979,6 +33898,8 @@ void wf_lex_com_atproto_server_describe_server_main_output_free(
 wf_status
 wf_lex_com_atproto_server_describe_server_main_call(wf_xrpc_client *client,
                                                     wf_response *out);
+wf_status wf_lex_com_atproto_server_describe_server_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status
 wf_lex_com_atproto_server_describe_server_main_call_auth(wf_auth_client *client,
                                                          wf_response *out);
@@ -32992,6 +33913,11 @@ void wf_lex_com_atproto_server_get_account_invite_codes_main_output_free(
     wf_lex_com_atproto_server_get_account_invite_codes_main_output *value);
 wf_status wf_lex_com_atproto_server_get_account_invite_codes_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_server_get_account_invite_codes_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_server_get_account_invite_codes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_server_get_account_invite_codes_main_params
         *params,
     wf_response *out);
@@ -33011,6 +33937,10 @@ wf_status wf_lex_com_atproto_server_get_service_auth_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_server_get_service_auth_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_server_get_service_auth_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_get_service_auth_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_server_get_service_auth_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_get_service_auth_main_params *params,
@@ -33025,6 +33955,8 @@ void wf_lex_com_atproto_server_get_session_main_output_free(
 wf_status
 wf_lex_com_atproto_server_get_session_main_call(wf_xrpc_client *client,
                                                 wf_response *out);
+wf_status wf_lex_com_atproto_server_get_session_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status
 wf_lex_com_atproto_server_get_session_main_call_auth(wf_auth_client *client,
                                                      wf_response *out);
@@ -33038,6 +33970,8 @@ void wf_lex_com_atproto_server_list_app_passwords_main_output_free(
 wf_status
 wf_lex_com_atproto_server_list_app_passwords_main_call(wf_xrpc_client *client,
                                                        wf_response *out);
+wf_status wf_lex_com_atproto_server_list_app_passwords_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_com_atproto_server_list_app_passwords_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -33047,6 +33981,8 @@ wf_status wf_lex_com_atproto_server_refresh_session_main_output_decode_json(
     wf_lex_com_atproto_server_refresh_session_main_output **out_value);
 void wf_lex_com_atproto_server_refresh_session_main_output_free(
     wf_lex_com_atproto_server_refresh_session_main_output *value);
+wf_status wf_lex_com_atproto_server_refresh_session_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status
 wf_lex_com_atproto_server_refresh_session_main_call(wf_xrpc_client *client,
                                                     wf_response *out);
@@ -33054,11 +33990,15 @@ wf_status
 wf_lex_com_atproto_server_refresh_session_main_call_auth(wf_auth_client *client,
                                                          wf_response *out);
 
+wf_status wf_lex_com_atproto_server_request_account_delete_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_com_atproto_server_request_account_delete_main_call(
     wf_xrpc_client *client, wf_response *out);
 wf_status wf_lex_com_atproto_server_request_account_delete_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
+wf_status wf_lex_com_atproto_server_request_email_confirmation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_com_atproto_server_request_email_confirmation_main_call(
     wf_xrpc_client *client, wf_response *out);
 wf_status wf_lex_com_atproto_server_request_email_confirmation_main_call_auth(
@@ -33071,6 +34011,8 @@ wf_lex_com_atproto_server_request_email_update_main_output_decode_json(
     wf_lex_com_atproto_server_request_email_update_main_output **out_value);
 void wf_lex_com_atproto_server_request_email_update_main_output_free(
     wf_lex_com_atproto_server_request_email_update_main_output *value);
+wf_status wf_lex_com_atproto_server_request_email_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status
 wf_lex_com_atproto_server_request_email_update_main_call(wf_xrpc_client *client,
                                                          wf_response *out);
@@ -33086,6 +34028,10 @@ void wf_lex_com_atproto_server_request_password_reset_main_json_free(
     char *json);
 wf_status wf_lex_com_atproto_server_request_password_reset_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_server_request_password_reset_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_server_request_password_reset_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_server_request_password_reset_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_server_request_password_reset_main_call_auth(
@@ -33108,6 +34054,10 @@ wf_status wf_lex_com_atproto_server_reserve_kem_key_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_server_reserve_kem_key_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_server_reserve_kem_key_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_reserve_kem_key_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_server_reserve_kem_key_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_reserve_kem_key_main_input *input,
@@ -33128,6 +34078,10 @@ wf_status wf_lex_com_atproto_server_reserve_signing_key_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_server_reserve_signing_key_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_server_reserve_signing_key_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_reserve_signing_key_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_server_reserve_signing_key_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_reserve_signing_key_main_input *input,
@@ -33140,6 +34094,10 @@ wf_status wf_lex_com_atproto_server_reset_password_main_input_encode_json(
 void wf_lex_com_atproto_server_reset_password_main_json_free(char *json);
 wf_status wf_lex_com_atproto_server_reset_password_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_server_reset_password_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_server_reset_password_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_server_reset_password_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_server_reset_password_main_call_auth(
@@ -33156,6 +34114,10 @@ wf_status wf_lex_com_atproto_server_revoke_app_password_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_server_revoke_app_password_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_server_revoke_app_password_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_server_revoke_app_password_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_server_revoke_app_password_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_server_revoke_app_password_main_input *input,
@@ -33168,6 +34130,10 @@ wf_status wf_lex_com_atproto_server_update_email_main_input_encode_json(
 void wf_lex_com_atproto_server_update_email_main_json_free(char *json);
 wf_status wf_lex_com_atproto_server_update_email_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_server_update_email_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_server_update_email_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_server_update_email_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_server_update_email_main_call_auth(
@@ -33190,6 +34156,10 @@ wf_status wf_lex_com_atproto_space_apply_writes_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_apply_writes_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_apply_writes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_apply_writes_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_apply_writes_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_apply_writes_main_input *input,
@@ -33208,6 +34178,10 @@ void wf_lex_com_atproto_space_authorize_space_sync_main_output_free(
     wf_lex_com_atproto_space_authorize_space_sync_main_output *value);
 wf_status wf_lex_com_atproto_space_authorize_space_sync_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_authorize_space_sync_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_authorize_space_sync_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_space_authorize_space_sync_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_space_authorize_space_sync_main_call_auth(
@@ -33230,6 +34204,10 @@ wf_status wf_lex_com_atproto_space_clear_records_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_clear_records_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_clear_records_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_clear_records_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_clear_records_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_clear_records_main_input *input,
@@ -33248,6 +34226,10 @@ void wf_lex_com_atproto_space_confirm_registration_main_output_free(
     wf_lex_com_atproto_space_confirm_registration_main_output *value);
 wf_status wf_lex_com_atproto_space_confirm_registration_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_confirm_registration_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_confirm_registration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_space_confirm_registration_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_space_confirm_registration_main_call_auth(
@@ -33270,6 +34252,10 @@ wf_status wf_lex_com_atproto_space_create_record_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_create_record_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_create_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_create_record_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_create_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_create_record_main_input *input,
@@ -33288,6 +34274,10 @@ void wf_lex_com_atproto_space_create_space_main_output_free(
     wf_lex_com_atproto_space_create_space_main_output *value);
 wf_status wf_lex_com_atproto_space_create_space_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_create_space_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_create_space_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_space_create_space_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_space_create_space_main_call_auth(
@@ -33310,6 +34300,10 @@ wf_status wf_lex_com_atproto_space_delete_record_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_delete_record_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_delete_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_delete_record_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_delete_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_delete_record_main_input *input,
@@ -33324,6 +34318,10 @@ wf_status wf_lex_com_atproto_space_delete_space_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_delete_space_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_delete_space_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_delete_space_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_delete_space_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_delete_space_main_input *input,
@@ -33333,6 +34331,10 @@ wf_status wf_lex_com_atproto_space_export_space_meta_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_export_space_meta_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_export_space_meta_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_export_space_meta_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_export_space_meta_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_export_space_meta_main_params *params,
@@ -33340,6 +34342,10 @@ wf_status wf_lex_com_atproto_space_export_space_meta_main_call_auth(
 
 wf_status wf_lex_com_atproto_space_get_blob_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_get_blob_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_get_blob_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_space_get_blob_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_space_get_blob_main_call_auth(
@@ -33357,6 +34363,10 @@ wf_status wf_lex_com_atproto_space_get_delegation_token_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_get_delegation_token_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_get_delegation_token_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_get_delegation_token_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_get_delegation_token_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_get_delegation_token_main_params *params,
@@ -33370,6 +34380,10 @@ void wf_lex_com_atproto_space_get_latest_commit_main_output_free(
     wf_lex_com_atproto_space_get_latest_commit_main_output *value);
 wf_status wf_lex_com_atproto_space_get_latest_commit_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_get_latest_commit_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_get_latest_commit_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_space_get_latest_commit_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_space_get_latest_commit_main_call_auth(
@@ -33387,6 +34401,10 @@ wf_status wf_lex_com_atproto_space_get_record_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_get_record_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_get_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_get_record_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_get_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_get_record_main_params *params,
@@ -33394,6 +34412,10 @@ wf_status wf_lex_com_atproto_space_get_record_main_call_auth(
 
 wf_status wf_lex_com_atproto_space_get_repo_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_get_repo_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_get_repo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_space_get_repo_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_space_get_repo_main_call_auth(
@@ -33411,6 +34433,10 @@ wf_status wf_lex_com_atproto_space_get_space_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_get_space_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_get_space_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_get_space_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_get_space_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_get_space_main_params *params,
@@ -33424,6 +34450,10 @@ void wf_lex_com_atproto_space_list_blobs_main_output_free(
     wf_lex_com_atproto_space_list_blobs_main_output *value);
 wf_status wf_lex_com_atproto_space_list_blobs_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_list_blobs_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_list_blobs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_space_list_blobs_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_space_list_blobs_main_call_auth(
@@ -33441,6 +34471,10 @@ wf_status wf_lex_com_atproto_space_list_records_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_list_records_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_list_records_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_list_records_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_list_records_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_list_records_main_params *params,
@@ -33454,6 +34488,10 @@ void wf_lex_com_atproto_space_list_repo_ops_main_output_free(
     wf_lex_com_atproto_space_list_repo_ops_main_output *value);
 wf_status wf_lex_com_atproto_space_list_repo_ops_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_list_repo_ops_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_list_repo_ops_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_space_list_repo_ops_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_space_list_repo_ops_main_call_auth(
@@ -33471,6 +34509,10 @@ wf_status wf_lex_com_atproto_space_list_spaces_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_list_spaces_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_list_spaces_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_list_spaces_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_list_spaces_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_list_spaces_main_params *params,
@@ -33484,6 +34526,10 @@ void wf_lex_com_atproto_space_list_writers_main_output_free(
     wf_lex_com_atproto_space_list_writers_main_output *value);
 wf_status wf_lex_com_atproto_space_list_writers_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_list_writers_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_list_writers_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_space_list_writers_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_space_list_writers_main_call_auth(
@@ -33502,6 +34548,10 @@ wf_status wf_lex_com_atproto_space_notify_credentials_revoked_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_notify_credentials_revoked_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_notify_credentials_revoked_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_notify_credentials_revoked_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_notify_credentials_revoked_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_notify_credentials_revoked_main_input *input,
@@ -33516,6 +34566,10 @@ wf_status wf_lex_com_atproto_space_notify_repo_update_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_notify_repo_update_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_notify_repo_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_notify_repo_update_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_notify_repo_update_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_notify_repo_update_main_input *input,
@@ -33528,6 +34582,10 @@ wf_status wf_lex_com_atproto_space_notify_space_update_main_input_encode_json(
 void wf_lex_com_atproto_space_notify_space_update_main_json_free(char *json);
 wf_status wf_lex_com_atproto_space_notify_space_update_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_notify_space_update_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_notify_space_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_space_notify_space_update_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_space_notify_space_update_main_call_auth(
@@ -33550,6 +34608,10 @@ wf_status wf_lex_com_atproto_space_put_record_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_put_record_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_put_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_put_record_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_put_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_put_record_main_input *input,
@@ -33562,6 +34624,10 @@ wf_status wf_lex_com_atproto_space_remove_writer_main_input_encode_json(
 void wf_lex_com_atproto_space_remove_writer_main_json_free(char *json);
 wf_status wf_lex_com_atproto_space_remove_writer_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_space_remove_writer_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_space_remove_writer_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_space_remove_writer_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_space_remove_writer_main_call_auth(
@@ -33578,6 +34644,10 @@ wf_status wf_lex_com_atproto_space_update_space_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_space_update_space_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_space_update_space_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_space_update_space_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_space_update_space_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_space_update_space_main_input *input,
@@ -33585,6 +34655,10 @@ wf_status wf_lex_com_atproto_space_update_space_main_call_auth(
 
 wf_status wf_lex_com_atproto_sync_get_blob_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_sync_get_blob_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_sync_get_blob_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_sync_get_blob_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_sync_get_blob_main_call_auth(
@@ -33596,6 +34670,10 @@ wf_status wf_lex_com_atproto_sync_get_blocks_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_sync_get_blocks_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_sync_get_blocks_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_get_blocks_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_sync_get_blocks_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_sync_get_blocks_main_params *params,
@@ -33603,6 +34681,10 @@ wf_status wf_lex_com_atproto_sync_get_blocks_main_call_auth(
 
 wf_status wf_lex_com_atproto_sync_get_checkout_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_sync_get_checkout_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_sync_get_checkout_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_sync_get_checkout_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_sync_get_checkout_main_call_auth(
@@ -33620,6 +34702,10 @@ wf_status wf_lex_com_atproto_sync_get_head_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_sync_get_head_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_sync_get_head_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_get_head_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_sync_get_head_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_sync_get_head_main_params *params,
@@ -33633,6 +34719,10 @@ void wf_lex_com_atproto_sync_get_host_status_main_output_free(
     wf_lex_com_atproto_sync_get_host_status_main_output *value);
 wf_status wf_lex_com_atproto_sync_get_host_status_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_sync_get_host_status_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_sync_get_host_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_sync_get_host_status_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_sync_get_host_status_main_call_auth(
@@ -33650,6 +34740,10 @@ wf_status wf_lex_com_atproto_sync_get_latest_commit_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_sync_get_latest_commit_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_sync_get_latest_commit_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_get_latest_commit_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_sync_get_latest_commit_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_sync_get_latest_commit_main_params *params,
@@ -33659,6 +34753,10 @@ wf_status wf_lex_com_atproto_sync_get_record_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_sync_get_record_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_sync_get_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_get_record_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_sync_get_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_sync_get_record_main_params *params,
@@ -33666,6 +34764,10 @@ wf_status wf_lex_com_atproto_sync_get_record_main_call_auth(
 
 wf_status wf_lex_com_atproto_sync_get_repo_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_sync_get_repo_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_sync_get_repo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_sync_get_repo_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_sync_get_repo_main_call_auth(
@@ -33683,6 +34785,10 @@ wf_status wf_lex_com_atproto_sync_get_repo_status_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_sync_get_repo_status_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_sync_get_repo_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_get_repo_status_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_sync_get_repo_status_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_sync_get_repo_status_main_params *params,
@@ -33696,6 +34802,10 @@ void wf_lex_com_atproto_sync_list_blobs_main_output_free(
     wf_lex_com_atproto_sync_list_blobs_main_output *value);
 wf_status wf_lex_com_atproto_sync_list_blobs_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_sync_list_blobs_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_sync_list_blobs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_sync_list_blobs_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_sync_list_blobs_main_call_auth(
@@ -33713,6 +34823,10 @@ wf_status wf_lex_com_atproto_sync_list_hosts_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_sync_list_hosts_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_sync_list_hosts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_list_hosts_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_sync_list_hosts_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_sync_list_hosts_main_params *params,
@@ -33726,6 +34840,10 @@ void wf_lex_com_atproto_sync_list_repos_main_output_free(
     wf_lex_com_atproto_sync_list_repos_main_output *value);
 wf_status wf_lex_com_atproto_sync_list_repos_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_sync_list_repos_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_sync_list_repos_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_sync_list_repos_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_sync_list_repos_main_call_auth(
@@ -33744,6 +34862,10 @@ wf_status wf_lex_com_atproto_sync_list_repos_by_collection_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_sync_list_repos_by_collection_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_sync_list_repos_by_collection_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_list_repos_by_collection_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_sync_list_repos_by_collection_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_sync_list_repos_by_collection_main_params *params,
@@ -33758,6 +34880,10 @@ wf_status wf_lex_com_atproto_sync_notify_of_update_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_sync_notify_of_update_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_sync_notify_of_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_sync_notify_of_update_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_sync_notify_of_update_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_sync_notify_of_update_main_input *input,
@@ -33770,6 +34896,10 @@ wf_status wf_lex_com_atproto_sync_request_crawl_main_input_encode_json(
 void wf_lex_com_atproto_sync_request_crawl_main_json_free(char *json);
 wf_status wf_lex_com_atproto_sync_request_crawl_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_sync_request_crawl_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_sync_request_crawl_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_sync_request_crawl_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_sync_request_crawl_main_call_auth(
@@ -33792,6 +34922,10 @@ wf_status wf_lex_com_atproto_temp_add_reserved_handle_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_temp_add_reserved_handle_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_temp_add_reserved_handle_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_temp_add_reserved_handle_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_temp_add_reserved_handle_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_temp_add_reserved_handle_main_input *input,
@@ -33808,6 +34942,10 @@ wf_status wf_lex_com_atproto_temp_check_handle_availability_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_temp_check_handle_availability_main_params *params,
     wf_response *out);
+wf_status wf_lex_com_atproto_temp_check_handle_availability_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_temp_check_handle_availability_main_params *params,
+    wf_response *out);
 wf_status wf_lex_com_atproto_temp_check_handle_availability_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_temp_check_handle_availability_main_params *params,
@@ -33822,6 +34960,8 @@ void wf_lex_com_atproto_temp_check_signup_queue_main_output_free(
 wf_status
 wf_lex_com_atproto_temp_check_signup_queue_main_call(wf_xrpc_client *client,
                                                      wf_response *out);
+wf_status wf_lex_com_atproto_temp_check_signup_queue_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_com_atproto_temp_check_signup_queue_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -33833,6 +34973,10 @@ void wf_lex_com_atproto_temp_dereference_scope_main_output_free(
     wf_lex_com_atproto_temp_dereference_scope_main_output *value);
 wf_status wf_lex_com_atproto_temp_dereference_scope_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_temp_dereference_scope_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_temp_dereference_scope_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_temp_dereference_scope_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_temp_dereference_scope_main_call_auth(
@@ -33848,6 +34992,10 @@ void wf_lex_com_atproto_temp_fetch_labels_main_output_free(
     wf_lex_com_atproto_temp_fetch_labels_main_output *value);
 wf_status wf_lex_com_atproto_temp_fetch_labels_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_temp_fetch_labels_main_params *params,
+    wf_response *out);
+wf_status wf_lex_com_atproto_temp_fetch_labels_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_temp_fetch_labels_main_params *params,
     wf_response *out);
 wf_status wf_lex_com_atproto_temp_fetch_labels_main_call_auth(
@@ -33866,6 +35014,10 @@ wf_status wf_lex_com_atproto_temp_request_phone_verification_main_call(
     wf_xrpc_client *client,
     const wf_lex_com_atproto_temp_request_phone_verification_main_input *input,
     wf_response *out);
+wf_status wf_lex_com_atproto_temp_request_phone_verification_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_com_atproto_temp_request_phone_verification_main_input *input,
+    wf_response *out);
 wf_status wf_lex_com_atproto_temp_request_phone_verification_main_call_auth(
     wf_auth_client *client,
     const wf_lex_com_atproto_temp_request_phone_verification_main_input *input,
@@ -33880,6 +35032,10 @@ void wf_lex_com_atproto_temp_revoke_account_credentials_main_json_free(
     char *json);
 wf_status wf_lex_com_atproto_temp_revoke_account_credentials_main_call(
     wf_xrpc_client *client,
+    const wf_lex_com_atproto_temp_revoke_account_credentials_main_input *input,
+    wf_response *out);
+wf_status wf_lex_com_atproto_temp_revoke_account_credentials_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_com_atproto_temp_revoke_account_credentials_main_input *input,
     wf_response *out);
 wf_status wf_lex_com_atproto_temp_revoke_account_credentials_main_call_auth(
@@ -33897,6 +35053,10 @@ wf_status wf_lex_internal_bsky_actor_get_profiles_main_call(
     wf_xrpc_client *client,
     const wf_lex_internal_bsky_actor_get_profiles_main_params *params,
     wf_response *out);
+wf_status wf_lex_internal_bsky_actor_get_profiles_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_internal_bsky_actor_get_profiles_main_params *params,
+    wf_response *out);
 wf_status wf_lex_internal_bsky_actor_get_profiles_main_call_auth(
     wf_auth_client *client,
     const wf_lex_internal_bsky_actor_get_profiles_main_params *params,
@@ -33910,6 +35070,10 @@ void wf_lex_internal_bsky_feed_get_posts_main_output_free(
     wf_lex_internal_bsky_feed_get_posts_main_output *value);
 wf_status wf_lex_internal_bsky_feed_get_posts_main_call(
     wf_xrpc_client *client,
+    const wf_lex_internal_bsky_feed_get_posts_main_params *params,
+    wf_response *out);
+wf_status wf_lex_internal_bsky_feed_get_posts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_internal_bsky_feed_get_posts_main_params *params,
     wf_response *out);
 wf_status wf_lex_internal_bsky_feed_get_posts_main_call_auth(
@@ -33932,6 +35096,10 @@ wf_status wf_lex_internal_pds_check_spaces_migration_main_call(
     wf_xrpc_client *client,
     const wf_lex_internal_pds_check_spaces_migration_main_input *input,
     wf_response *out);
+wf_status wf_lex_internal_pds_check_spaces_migration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_internal_pds_check_spaces_migration_main_input *input,
+    wf_response *out);
 wf_status wf_lex_internal_pds_check_spaces_migration_main_call_auth(
     wf_auth_client *client,
     const wf_lex_internal_pds_check_spaces_migration_main_input *input,
@@ -33950,6 +35118,10 @@ void wf_lex_internal_pds_complete_spaces_migration_main_output_free(
     wf_lex_internal_pds_complete_spaces_migration_main_output *value);
 wf_status wf_lex_internal_pds_complete_spaces_migration_main_call(
     wf_xrpc_client *client,
+    const wf_lex_internal_pds_complete_spaces_migration_main_input *input,
+    wf_response *out);
+wf_status wf_lex_internal_pds_complete_spaces_migration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_internal_pds_complete_spaces_migration_main_input *input,
     wf_response *out);
 wf_status wf_lex_internal_pds_complete_spaces_migration_main_call_auth(
@@ -33972,6 +35144,10 @@ wf_status wf_lex_internal_pds_prepare_spaces_migration_main_call(
     wf_xrpc_client *client,
     const wf_lex_internal_pds_prepare_spaces_migration_main_input *input,
     wf_response *out);
+wf_status wf_lex_internal_pds_prepare_spaces_migration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_internal_pds_prepare_spaces_migration_main_input *input,
+    wf_response *out);
 wf_status wf_lex_internal_pds_prepare_spaces_migration_main_call_auth(
     wf_auth_client *client,
     const wf_lex_internal_pds_prepare_spaces_migration_main_input *input,
@@ -33990,6 +35166,10 @@ void wf_lex_internal_pds_recount_spaces_migration_main_output_free(
     wf_lex_internal_pds_recount_spaces_migration_main_output *value);
 wf_status wf_lex_internal_pds_recount_spaces_migration_main_call(
     wf_xrpc_client *client,
+    const wf_lex_internal_pds_recount_spaces_migration_main_input *input,
+    wf_response *out);
+wf_status wf_lex_internal_pds_recount_spaces_migration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_internal_pds_recount_spaces_migration_main_input *input,
     wf_response *out);
 wf_status wf_lex_internal_pds_recount_spaces_migration_main_call_auth(
@@ -34014,6 +35194,10 @@ wf_status wf_lex_social_colibri_beta_actor_delete_account_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_actor_delete_account_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_delete_account_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_actor_delete_account_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_actor_delete_account_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_actor_delete_account_main_input *input,
@@ -34029,6 +35213,8 @@ void wf_lex_social_colibri_beta_actor_get_deletion_status_main_output_free(
     wf_lex_social_colibri_beta_actor_get_deletion_status_main_output *value);
 wf_status wf_lex_social_colibri_beta_actor_get_deletion_status_main_call(
     wf_xrpc_client *client, wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_get_deletion_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_social_colibri_beta_actor_get_deletion_status_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -34041,6 +35227,8 @@ void wf_lex_social_colibri_beta_actor_get_preferences_main_output_free(
     wf_lex_social_colibri_beta_actor_get_preferences_main_output *value);
 wf_status wf_lex_social_colibri_beta_actor_get_preferences_main_call(
     wf_xrpc_client *client, wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_get_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_social_colibri_beta_actor_get_preferences_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -34052,6 +35240,10 @@ void wf_lex_social_colibri_beta_actor_get_profile_main_output_free(
     wf_lex_social_colibri_beta_actor_get_profile_main_output *value);
 wf_status wf_lex_social_colibri_beta_actor_get_profile_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_actor_get_profile_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_get_profile_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_actor_get_profile_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_actor_get_profile_main_call_auth(
@@ -34078,6 +35270,10 @@ wf_status wf_lex_social_colibri_beta_actor_grant_space_access_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_actor_grant_space_access_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_grant_space_access_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_actor_grant_space_access_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_actor_grant_space_access_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_actor_grant_space_access_main_input *input,
@@ -34092,6 +35288,8 @@ void wf_lex_social_colibri_beta_actor_list_communities_main_output_free(
     wf_lex_social_colibri_beta_actor_list_communities_main_output *value);
 wf_status wf_lex_social_colibri_beta_actor_list_communities_main_call(
     wf_xrpc_client *client, wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_list_communities_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_social_colibri_beta_actor_list_communities_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -34108,6 +35306,10 @@ void wf_lex_social_colibri_beta_actor_put_blocks_main_output_free(
     wf_lex_social_colibri_beta_actor_put_blocks_main_output *value);
 wf_status wf_lex_social_colibri_beta_actor_put_blocks_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_actor_put_blocks_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_put_blocks_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_actor_put_blocks_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_actor_put_blocks_main_call_auth(
@@ -34130,6 +35332,10 @@ wf_status wf_lex_social_colibri_beta_actor_put_mutes_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_actor_put_mutes_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_put_mutes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_actor_put_mutes_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_actor_put_mutes_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_actor_put_mutes_main_input *input,
@@ -34148,6 +35354,10 @@ void wf_lex_social_colibri_beta_actor_put_settings_main_output_free(
     wf_lex_social_colibri_beta_actor_put_settings_main_output *value);
 wf_status wf_lex_social_colibri_beta_actor_put_settings_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_actor_put_settings_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_put_settings_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_actor_put_settings_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_actor_put_settings_main_call_auth(
@@ -34173,6 +35383,11 @@ void wf_lex_social_colibri_beta_actor_put_space_moderation_main_output_free(
     wf_lex_social_colibri_beta_actor_put_space_moderation_main_output *value);
 wf_status wf_lex_social_colibri_beta_actor_put_space_moderation_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_actor_put_space_moderation_main_input
+        *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_put_space_moderation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_actor_put_space_moderation_main_input
         *input,
     wf_response *out);
@@ -34203,6 +35418,11 @@ wf_status wf_lex_social_colibri_beta_actor_put_space_notification_main_call(
     const wf_lex_social_colibri_beta_actor_put_space_notification_main_input
         *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_put_space_notification_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_actor_put_space_notification_main_input
+        *input,
+    wf_response *out);
 wf_status
 wf_lex_social_colibri_beta_actor_put_space_notification_main_call_auth(
     wf_auth_client *client,
@@ -34225,6 +35445,10 @@ wf_status wf_lex_social_colibri_beta_actor_set_status_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_actor_set_status_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_actor_set_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_actor_set_status_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_actor_set_status_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_actor_set_status_main_input *input,
@@ -34232,6 +35456,10 @@ wf_status wf_lex_social_colibri_beta_actor_set_status_main_call_auth(
 
 wf_status wf_lex_social_colibri_beta_blob_get_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_blob_get_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_blob_get_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_blob_get_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_blob_get_main_call_auth(
@@ -34253,6 +35481,10 @@ void wf_lex_social_colibri_beta_bridge_add_reaction_main_output_free(
     wf_lex_social_colibri_beta_bridge_add_reaction_main_output *value);
 wf_status wf_lex_social_colibri_beta_bridge_add_reaction_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_add_reaction_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_add_reaction_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_bridge_add_reaction_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_add_reaction_main_call_auth(
@@ -34278,6 +35510,10 @@ wf_status wf_lex_social_colibri_beta_bridge_create_pairing_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_bridge_create_pairing_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_create_pairing_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_create_pairing_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_create_pairing_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_create_pairing_main_input *input,
@@ -34298,6 +35534,10 @@ void wf_lex_social_colibri_beta_bridge_create_thread_main_output_free(
     wf_lex_social_colibri_beta_bridge_create_thread_main_output *value);
 wf_status wf_lex_social_colibri_beta_bridge_create_thread_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_create_thread_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_create_thread_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_bridge_create_thread_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_create_thread_main_call_auth(
@@ -34323,6 +35563,10 @@ wf_status wf_lex_social_colibri_beta_bridge_delete_message_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_bridge_delete_message_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_delete_message_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_delete_message_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_delete_message_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_delete_message_main_input *input,
@@ -34343,6 +35587,10 @@ void wf_lex_social_colibri_beta_bridge_delete_thread_main_output_free(
     wf_lex_social_colibri_beta_bridge_delete_thread_main_output *value);
 wf_status wf_lex_social_colibri_beta_bridge_delete_thread_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_delete_thread_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_delete_thread_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_bridge_delete_thread_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_delete_thread_main_call_auth(
@@ -34366,6 +35614,10 @@ wf_status wf_lex_social_colibri_beta_bridge_edit_message_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_bridge_edit_message_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_edit_message_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_edit_message_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_edit_message_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_edit_message_main_input *input,
@@ -34381,6 +35633,11 @@ void wf_lex_social_colibri_beta_bridge_get_configuration_main_output_free(
     wf_lex_social_colibri_beta_bridge_get_configuration_main_output *value);
 wf_status wf_lex_social_colibri_beta_bridge_get_configuration_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_get_configuration_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_get_configuration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_bridge_get_configuration_main_params
         *params,
     wf_response *out);
@@ -34400,6 +35657,10 @@ wf_status wf_lex_social_colibri_beta_bridge_get_member_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_bridge_get_member_main_params *params,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_get_member_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_get_member_main_params *params,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_get_member_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_get_member_main_params *params,
@@ -34413,6 +35674,10 @@ void wf_lex_social_colibri_beta_bridge_get_pairing_main_output_free(
     wf_lex_social_colibri_beta_bridge_get_pairing_main_output *value);
 wf_status wf_lex_social_colibri_beta_bridge_get_pairing_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_get_pairing_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_get_pairing_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_bridge_get_pairing_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_get_pairing_main_call_auth(
@@ -34434,6 +35699,10 @@ void wf_lex_social_colibri_beta_bridge_hide_message_main_output_free(
     wf_lex_social_colibri_beta_bridge_hide_message_main_output *value);
 wf_status wf_lex_social_colibri_beta_bridge_hide_message_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_hide_message_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_hide_message_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_bridge_hide_message_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_hide_message_main_call_auth(
@@ -34459,6 +35728,10 @@ wf_status wf_lex_social_colibri_beta_bridge_import_messages_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_bridge_import_messages_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_import_messages_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_import_messages_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_import_messages_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_import_messages_main_input *input,
@@ -34477,6 +35750,10 @@ void wf_lex_social_colibri_beta_bridge_install_main_output_free(
     wf_lex_social_colibri_beta_bridge_install_main_output *value);
 wf_status wf_lex_social_colibri_beta_bridge_install_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_install_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_install_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_bridge_install_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_install_main_call_auth(
@@ -34499,6 +35776,10 @@ wf_status wf_lex_social_colibri_beta_bridge_leave_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_bridge_leave_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_leave_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_leave_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_leave_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_leave_main_input *input,
@@ -34513,6 +35794,10 @@ void wf_lex_social_colibri_beta_bridge_list_channels_main_output_free(
     wf_lex_social_colibri_beta_bridge_list_channels_main_output *value);
 wf_status wf_lex_social_colibri_beta_bridge_list_channels_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_list_channels_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_list_channels_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_bridge_list_channels_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_list_channels_main_call_auth(
@@ -34533,6 +35818,11 @@ wf_status wf_lex_social_colibri_beta_bridge_list_registrations_main_call(
     const wf_lex_social_colibri_beta_bridge_list_registrations_main_params
         *params,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_list_registrations_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_list_registrations_main_params
+        *params,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_list_registrations_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_list_registrations_main_params
@@ -34549,6 +35839,11 @@ void wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_output_free(
     wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_output *value);
 wf_status wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_params
         *params,
     wf_response *out);
@@ -34574,6 +35869,10 @@ wf_status wf_lex_social_colibri_beta_bridge_post_message_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_bridge_post_message_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_post_message_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_post_message_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_post_message_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_post_message_main_input *input,
@@ -34595,6 +35894,10 @@ void wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_output_free(
     wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_output *value);
 wf_status wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_call_auth(
@@ -34620,6 +35923,10 @@ wf_status wf_lex_social_colibri_beta_bridge_redeem_pairing_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_bridge_redeem_pairing_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_redeem_pairing_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_redeem_pairing_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_redeem_pairing_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_redeem_pairing_main_input *input,
@@ -34641,6 +35948,10 @@ void wf_lex_social_colibri_beta_bridge_remove_reaction_main_output_free(
     wf_lex_social_colibri_beta_bridge_remove_reaction_main_output *value);
 wf_status wf_lex_social_colibri_beta_bridge_remove_reaction_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_remove_reaction_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_remove_reaction_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_bridge_remove_reaction_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_remove_reaction_main_call_auth(
@@ -34666,6 +35977,10 @@ wf_status wf_lex_social_colibri_beta_bridge_replace_avatar_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_bridge_replace_avatar_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_replace_avatar_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_replace_avatar_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_replace_avatar_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_replace_avatar_main_input *input,
@@ -34689,6 +36004,10 @@ wf_status wf_lex_social_colibri_beta_bridge_report_backfill_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_bridge_report_backfill_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_report_backfill_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_report_backfill_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_report_backfill_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_report_backfill_main_input *input,
@@ -34707,6 +36026,10 @@ void wf_lex_social_colibri_beta_bridge_revoke_main_output_free(
     wf_lex_social_colibri_beta_bridge_revoke_main_output *value);
 wf_status wf_lex_social_colibri_beta_bridge_revoke_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_revoke_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_revoke_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_bridge_revoke_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_revoke_main_call_auth(
@@ -34729,6 +36052,10 @@ wf_status wf_lex_social_colibri_beta_bridge_update_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_bridge_update_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_bridge_update_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_update_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_bridge_update_main_input *input,
@@ -34749,6 +36076,10 @@ void wf_lex_social_colibri_beta_bridge_update_thread_main_output_free(
     wf_lex_social_colibri_beta_bridge_update_thread_main_output *value);
 wf_status wf_lex_social_colibri_beta_bridge_update_thread_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_bridge_update_thread_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_bridge_update_thread_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_bridge_update_thread_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_bridge_update_thread_main_call_auth(
@@ -34778,6 +36109,10 @@ wf_status wf_lex_social_colibri_beta_category_create_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_category_create_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_category_create_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_category_create_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_category_create_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_category_create_main_input *input,
@@ -34796,6 +36131,10 @@ void wf_lex_social_colibri_beta_category_delete_main_output_free(
     wf_lex_social_colibri_beta_category_delete_main_output *value);
 wf_status wf_lex_social_colibri_beta_category_delete_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_category_delete_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_category_delete_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_category_delete_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_category_delete_main_call_auth(
@@ -34818,6 +36157,10 @@ wf_status wf_lex_social_colibri_beta_category_update_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_category_update_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_category_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_category_update_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_category_update_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_category_update_main_input *input,
@@ -34836,6 +36179,10 @@ void wf_lex_social_colibri_beta_channel_create_main_output_free(
     wf_lex_social_colibri_beta_channel_create_main_output *value);
 wf_status wf_lex_social_colibri_beta_channel_create_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_create_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_create_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_channel_create_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_channel_create_main_call_auth(
@@ -34858,6 +36205,10 @@ wf_status wf_lex_social_colibri_beta_channel_delete_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_channel_delete_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_delete_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_delete_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_channel_delete_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_channel_delete_main_input *input,
@@ -34872,6 +36223,10 @@ void wf_lex_social_colibri_beta_channel_get_channel_main_output_free(
     wf_lex_social_colibri_beta_channel_get_channel_main_output *value);
 wf_status wf_lex_social_colibri_beta_channel_get_channel_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_get_channel_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_get_channel_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_channel_get_channel_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_channel_get_channel_main_call_auth(
@@ -34890,6 +36245,10 @@ wf_status wf_lex_social_colibri_beta_channel_list_messages_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_channel_list_messages_main_params *params,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_list_messages_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_list_messages_main_params *params,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_channel_list_messages_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_channel_list_messages_main_params *params,
@@ -34904,6 +36263,10 @@ void wf_lex_social_colibri_beta_channel_list_reactions_main_output_free(
     wf_lex_social_colibri_beta_channel_list_reactions_main_output *value);
 wf_status wf_lex_social_colibri_beta_channel_list_reactions_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_list_reactions_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_list_reactions_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_channel_list_reactions_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_channel_list_reactions_main_call_auth(
@@ -34922,6 +36285,10 @@ wf_status wf_lex_social_colibri_beta_channel_list_summaries_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_channel_list_summaries_main_params *params,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_list_summaries_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_list_summaries_main_params *params,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_channel_list_summaries_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_channel_list_summaries_main_params *params,
@@ -34937,6 +36304,11 @@ void wf_lex_social_colibri_beta_channel_list_unread_status_main_output_free(
     wf_lex_social_colibri_beta_channel_list_unread_status_main_output *value);
 wf_status wf_lex_social_colibri_beta_channel_list_unread_status_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_list_unread_status_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_list_unread_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_channel_list_unread_status_main_params
         *params,
     wf_response *out);
@@ -34965,6 +36337,10 @@ wf_status wf_lex_social_colibri_beta_channel_put_read_cursors_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_channel_put_read_cursors_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_put_read_cursors_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_put_read_cursors_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_channel_put_read_cursors_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_channel_put_read_cursors_main_input *input,
@@ -34983,6 +36359,10 @@ void wf_lex_social_colibri_beta_channel_reorder_main_output_free(
     wf_lex_social_colibri_beta_channel_reorder_main_output *value);
 wf_status wf_lex_social_colibri_beta_channel_reorder_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_channel_reorder_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_reorder_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_channel_reorder_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_channel_reorder_main_call_auth(
@@ -35005,6 +36385,10 @@ wf_status wf_lex_social_colibri_beta_channel_update_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_channel_update_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_channel_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_channel_update_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_channel_update_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_channel_update_main_input *input,
@@ -35023,6 +36407,10 @@ void wf_lex_social_colibri_beta_community_adopt_main_output_free(
     wf_lex_social_colibri_beta_community_adopt_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_adopt_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_adopt_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_adopt_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_adopt_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_adopt_main_call_auth(
@@ -35046,6 +36434,10 @@ void wf_lex_social_colibri_beta_community_apply_label_main_output_free(
     wf_lex_social_colibri_beta_community_apply_label_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_apply_label_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_apply_label_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_apply_label_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_apply_label_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_apply_label_main_call_auth(
@@ -35076,6 +36468,12 @@ wf_status wf_lex_social_colibri_beta_community_approve_application_main_call(
         *input,
     wf_response *out);
 wf_status
+wf_lex_social_colibri_beta_community_approve_application_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_approve_application_main_input
+        *input,
+    wf_response *out);
+wf_status
 wf_lex_social_colibri_beta_community_approve_application_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_approve_application_main_input
@@ -35101,6 +36499,10 @@ wf_status wf_lex_social_colibri_beta_community_authorize_host_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_community_authorize_host_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_authorize_host_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_authorize_host_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_authorize_host_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_authorize_host_main_input *input,
@@ -35121,6 +36523,10 @@ wf_status wf_lex_social_colibri_beta_community_ban_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_community_ban_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_ban_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_ban_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_ban_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_ban_main_input *input,
@@ -35139,6 +36545,10 @@ void wf_lex_social_colibri_beta_community_create_main_output_free(
     wf_lex_social_colibri_beta_community_create_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_create_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_create_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_create_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_create_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_create_main_call_auth(
@@ -35167,6 +36577,11 @@ wf_status wf_lex_social_colibri_beta_community_create_invitation_main_call(
     const wf_lex_social_colibri_beta_community_create_invitation_main_input
         *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_create_invitation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_create_invitation_main_input
+        *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_create_invitation_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_create_invitation_main_input
@@ -35188,6 +36603,10 @@ wf_status wf_lex_social_colibri_beta_community_delete_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_community_delete_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_delete_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_delete_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_delete_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_delete_main_input *input,
@@ -35200,6 +36619,8 @@ wf_lex_social_colibri_beta_community_delete_image_main_output_decode_json(
     wf_lex_social_colibri_beta_community_delete_image_main_output **out_value);
 void wf_lex_social_colibri_beta_community_delete_image_main_output_free(
     wf_lex_social_colibri_beta_community_delete_image_main_output *value);
+wf_status wf_lex_social_colibri_beta_community_delete_image_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_delete_image_main_call(
     wf_xrpc_client *client, wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_delete_image_main_call_auth(
@@ -35223,6 +36644,11 @@ void wf_lex_social_colibri_beta_community_delete_invitation_main_output_free(
     wf_lex_social_colibri_beta_community_delete_invitation_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_delete_invitation_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_delete_invitation_main_input
+        *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_delete_invitation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_delete_invitation_main_input
         *input,
     wf_response *out);
@@ -35255,6 +36681,12 @@ wf_status wf_lex_social_colibri_beta_community_dismiss_application_main_call(
         *input,
     wf_response *out);
 wf_status
+wf_lex_social_colibri_beta_community_dismiss_application_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_dismiss_application_main_input
+        *input,
+    wf_response *out);
+wf_status
 wf_lex_social_colibri_beta_community_dismiss_application_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_dismiss_application_main_input
@@ -35270,6 +36702,11 @@ void wf_lex_social_colibri_beta_community_get_community_main_output_free(
     wf_lex_social_colibri_beta_community_get_community_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_get_community_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_get_community_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_get_community_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_get_community_main_params
         *params,
     wf_response *out);
@@ -35294,6 +36731,12 @@ wf_status wf_lex_social_colibri_beta_community_get_host_authorization_main_call(
         *params,
     wf_response *out);
 wf_status
+wf_lex_social_colibri_beta_community_get_host_authorization_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_get_host_authorization_main_params
+        *params,
+    wf_response *out);
+wf_status
 wf_lex_social_colibri_beta_community_get_host_authorization_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_get_host_authorization_main_params
@@ -35311,6 +36754,10 @@ wf_status wf_lex_social_colibri_beta_community_get_hosting_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_community_get_hosting_main_params *params,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_get_hosting_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_get_hosting_main_params *params,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_get_hosting_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_get_hosting_main_params *params,
@@ -35326,6 +36773,11 @@ void wf_lex_social_colibri_beta_community_get_invitation_main_output_free(
     wf_lex_social_colibri_beta_community_get_invitation_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_get_invitation_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_get_invitation_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_get_invitation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_get_invitation_main_params
         *params,
     wf_response *out);
@@ -35354,6 +36806,10 @@ wf_status wf_lex_social_colibri_beta_community_hand_over_host_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_community_hand_over_host_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_hand_over_host_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_hand_over_host_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_hand_over_host_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_hand_over_host_main_input *input,
@@ -35372,6 +36828,10 @@ void wf_lex_social_colibri_beta_community_join_main_output_free(
     wf_lex_social_colibri_beta_community_join_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_join_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_join_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_join_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_join_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_join_main_call_auth(
@@ -35394,6 +36854,10 @@ wf_status wf_lex_social_colibri_beta_community_kick_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_community_kick_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_kick_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_kick_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_kick_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_kick_main_input *input,
@@ -35414,6 +36878,10 @@ wf_status wf_lex_social_colibri_beta_community_leave_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_community_leave_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_leave_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_leave_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_leave_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_leave_main_input *input,
@@ -35429,6 +36897,11 @@ void wf_lex_social_colibri_beta_community_list_applications_main_output_free(
     wf_lex_social_colibri_beta_community_list_applications_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_list_applications_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_list_applications_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_applications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_list_applications_main_params
         *params,
     wf_response *out);
@@ -35449,6 +36922,10 @@ wf_status wf_lex_social_colibri_beta_community_list_bans_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_community_list_bans_main_params *params,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_bans_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_list_bans_main_params *params,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_list_bans_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_list_bans_main_params *params,
@@ -35467,6 +36944,11 @@ wf_status wf_lex_social_colibri_beta_community_list_categories_main_call(
     const wf_lex_social_colibri_beta_community_list_categories_main_params
         *params,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_categories_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_list_categories_main_params
+        *params,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_list_categories_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_list_categories_main_params
@@ -35482,6 +36964,11 @@ void wf_lex_social_colibri_beta_community_list_channels_main_output_free(
     wf_lex_social_colibri_beta_community_list_channels_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_list_channels_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_list_channels_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_channels_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_list_channels_main_params
         *params,
     wf_response *out);
@@ -35504,6 +36991,11 @@ wf_status wf_lex_social_colibri_beta_community_list_invitations_main_call(
     const wf_lex_social_colibri_beta_community_list_invitations_main_params
         *params,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_invitations_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_list_invitations_main_params
+        *params,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_list_invitations_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_list_invitations_main_params
@@ -35521,6 +37013,10 @@ wf_status wf_lex_social_colibri_beta_community_list_members_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_community_list_members_main_params *params,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_list_members_main_params *params,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_list_members_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_list_members_main_params *params,
@@ -35536,6 +37032,11 @@ void wf_lex_social_colibri_beta_community_list_migratable_main_output_free(
     wf_lex_social_colibri_beta_community_list_migratable_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_list_migratable_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_list_migratable_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_migratable_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_list_migratable_main_params
         *params,
     wf_response *out);
@@ -35560,6 +37061,12 @@ wf_status wf_lex_social_colibri_beta_community_list_moderation_log_main_call(
         *params,
     wf_response *out);
 wf_status
+wf_lex_social_colibri_beta_community_list_moderation_log_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_list_moderation_log_main_params
+        *params,
+    wf_response *out);
+wf_status
 wf_lex_social_colibri_beta_community_list_moderation_log_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_list_moderation_log_main_params
@@ -35575,6 +37082,10 @@ void wf_lex_social_colibri_beta_community_list_roles_main_output_free(
     wf_lex_social_colibri_beta_community_list_roles_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_list_roles_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_list_roles_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_list_roles_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_list_roles_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_list_roles_main_call_auth(
@@ -35595,6 +37106,10 @@ void wf_lex_social_colibri_beta_community_migrate_main_output_free(
     wf_lex_social_colibri_beta_community_migrate_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_migrate_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_migrate_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_migrate_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_migrate_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_migrate_main_call_auth(
@@ -35618,6 +37133,10 @@ void wf_lex_social_colibri_beta_community_negate_label_main_output_free(
     wf_lex_social_colibri_beta_community_negate_label_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_negate_label_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_negate_label_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_negate_label_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_negate_label_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_negate_label_main_call_auth(
@@ -35656,6 +37175,12 @@ wf_status wf_lex_social_colibri_beta_community_register_credentials_main_call(
         *input,
     wf_response *out);
 wf_status
+wf_lex_social_colibri_beta_community_register_credentials_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_register_credentials_main_input
+        *input,
+    wf_response *out);
+wf_status
 wf_lex_social_colibri_beta_community_register_credentials_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_register_credentials_main_input
@@ -35680,6 +37205,11 @@ void wf_lex_social_colibri_beta_community_reorder_categories_main_output_free(
     wf_lex_social_colibri_beta_community_reorder_categories_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_reorder_categories_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_reorder_categories_main_input
+        *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_reorder_categories_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_reorder_categories_main_input
         *input,
     wf_response *out);
@@ -35711,6 +37241,11 @@ wf_status wf_lex_social_colibri_beta_community_set_member_roles_main_call(
     const wf_lex_social_colibri_beta_community_set_member_roles_main_input
         *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_set_member_roles_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_set_member_roles_main_input
+        *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_set_member_roles_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_set_member_roles_main_input
@@ -35738,6 +37273,11 @@ wf_status wf_lex_social_colibri_beta_community_transfer_ownership_main_call(
     const wf_lex_social_colibri_beta_community_transfer_ownership_main_input
         *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_transfer_ownership_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_transfer_ownership_main_input
+        *input,
+    wf_response *out);
 wf_status
 wf_lex_social_colibri_beta_community_transfer_ownership_main_call_auth(
     wf_auth_client *client,
@@ -35758,6 +37298,10 @@ void wf_lex_social_colibri_beta_community_unban_main_output_free(
     wf_lex_social_colibri_beta_community_unban_main_output *value);
 wf_status wf_lex_social_colibri_beta_community_unban_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_community_unban_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_unban_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_community_unban_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_unban_main_call_auth(
@@ -35788,6 +37332,12 @@ wf_status wf_lex_social_colibri_beta_community_undismiss_application_main_call(
         *input,
     wf_response *out);
 wf_status
+wf_lex_social_colibri_beta_community_undismiss_application_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_undismiss_application_main_input
+        *input,
+    wf_response *out);
+wf_status
 wf_lex_social_colibri_beta_community_undismiss_application_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_undismiss_application_main_input
@@ -35809,6 +37359,10 @@ wf_status wf_lex_social_colibri_beta_community_update_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_community_update_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_community_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_community_update_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_community_update_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_community_update_main_input *input,
@@ -35816,6 +37370,10 @@ wf_status wf_lex_social_colibri_beta_community_update_main_call_auth(
 
 wf_status wf_lex_social_colibri_beta_embed_get_image_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_embed_get_image_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_embed_get_image_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_embed_get_image_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_embed_get_image_main_call_auth(
@@ -35833,6 +37391,10 @@ wf_status wf_lex_social_colibri_beta_embed_get_metadata_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_embed_get_metadata_main_params *params,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_embed_get_metadata_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_embed_get_metadata_main_params *params,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_embed_get_metadata_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_embed_get_metadata_main_params *params,
@@ -35840,6 +37402,10 @@ wf_status wf_lex_social_colibri_beta_embed_get_metadata_main_call_auth(
 
 wf_status wf_lex_social_colibri_beta_embed_get_video_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_embed_get_video_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_embed_get_video_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_embed_get_video_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_embed_get_video_main_call_auth(
@@ -35856,6 +37422,8 @@ void wf_lex_social_colibri_beta_embed_gif_categories_main_output_free(
     wf_lex_social_colibri_beta_embed_gif_categories_main_output *value);
 wf_status wf_lex_social_colibri_beta_embed_gif_categories_main_call(
     wf_xrpc_client *client, wf_response *out);
+wf_status wf_lex_social_colibri_beta_embed_gif_categories_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_social_colibri_beta_embed_gif_categories_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -35867,6 +37435,10 @@ void wf_lex_social_colibri_beta_embed_search_gifs_main_output_free(
     wf_lex_social_colibri_beta_embed_search_gifs_main_output *value);
 wf_status wf_lex_social_colibri_beta_embed_search_gifs_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_embed_search_gifs_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_embed_search_gifs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_embed_search_gifs_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_embed_search_gifs_main_call_auth(
@@ -35883,6 +37455,10 @@ void wf_lex_social_colibri_beta_embed_trending_gifs_main_output_free(
     wf_lex_social_colibri_beta_embed_trending_gifs_main_output *value);
 wf_status wf_lex_social_colibri_beta_embed_trending_gifs_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_embed_trending_gifs_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_embed_trending_gifs_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_embed_trending_gifs_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_embed_trending_gifs_main_call_auth(
@@ -35905,6 +37481,10 @@ wf_status wf_lex_social_colibri_beta_emoji_create_pack_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_emoji_create_pack_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_create_pack_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_emoji_create_pack_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_emoji_create_pack_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_emoji_create_pack_main_input *input,
@@ -35923,6 +37503,10 @@ void wf_lex_social_colibri_beta_emoji_delete_main_output_free(
     wf_lex_social_colibri_beta_emoji_delete_main_output *value);
 wf_status wf_lex_social_colibri_beta_emoji_delete_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_emoji_delete_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_delete_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_emoji_delete_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_emoji_delete_main_call_auth(
@@ -35945,6 +37529,10 @@ wf_status wf_lex_social_colibri_beta_emoji_delete_pack_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_emoji_delete_pack_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_delete_pack_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_emoji_delete_pack_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_emoji_delete_pack_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_emoji_delete_pack_main_input *input,
@@ -35958,6 +37546,10 @@ void wf_lex_social_colibri_beta_emoji_get_catalog_main_output_free(
     wf_lex_social_colibri_beta_emoji_get_catalog_main_output *value);
 wf_status wf_lex_social_colibri_beta_emoji_get_catalog_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_emoji_get_catalog_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_get_catalog_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_emoji_get_catalog_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_emoji_get_catalog_main_call_auth(
@@ -35975,6 +37567,10 @@ wf_status wf_lex_social_colibri_beta_emoji_get_emojis_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_emoji_get_emojis_main_params *params,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_get_emojis_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_emoji_get_emojis_main_params *params,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_emoji_get_emojis_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_emoji_get_emojis_main_params *params,
@@ -35989,6 +37585,8 @@ void wf_lex_social_colibri_beta_emoji_get_library_main_output_free(
 wf_status
 wf_lex_social_colibri_beta_emoji_get_library_main_call(wf_xrpc_client *client,
                                                        wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_get_library_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_social_colibri_beta_emoji_get_library_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -36005,6 +37603,10 @@ void wf_lex_social_colibri_beta_emoji_put_follow_main_output_free(
     wf_lex_social_colibri_beta_emoji_put_follow_main_output *value);
 wf_status wf_lex_social_colibri_beta_emoji_put_follow_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_emoji_put_follow_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_put_follow_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_emoji_put_follow_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_emoji_put_follow_main_call_auth(
@@ -36027,6 +37629,10 @@ wf_status wf_lex_social_colibri_beta_emoji_rename_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_emoji_rename_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_rename_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_emoji_rename_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_emoji_rename_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_emoji_rename_main_input *input,
@@ -36045,6 +37651,10 @@ void wf_lex_social_colibri_beta_emoji_update_pack_main_output_free(
     wf_lex_social_colibri_beta_emoji_update_pack_main_output *value);
 wf_status wf_lex_social_colibri_beta_emoji_update_pack_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_emoji_update_pack_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_emoji_update_pack_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_emoji_update_pack_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_emoji_update_pack_main_call_auth(
@@ -36082,6 +37692,12 @@ wf_status wf_lex_social_colibri_beta_federation_deliver_notification_main_call(
         *input,
     wf_response *out);
 wf_status
+wf_lex_social_colibri_beta_federation_deliver_notification_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_federation_deliver_notification_main_input
+        *input,
+    wf_response *out);
+wf_status
 wf_lex_social_colibri_beta_federation_deliver_notification_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_federation_deliver_notification_main_input
@@ -36106,6 +37722,10 @@ wf_status wf_lex_social_colibri_beta_federation_deliver_read_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_federation_deliver_read_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_federation_deliver_read_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_federation_deliver_read_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_federation_deliver_read_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_federation_deliver_read_main_input *input,
@@ -36124,6 +37744,10 @@ void wf_lex_social_colibri_beta_federation_retract_main_output_free(
     wf_lex_social_colibri_beta_federation_retract_main_output *value);
 wf_status wf_lex_social_colibri_beta_federation_retract_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_federation_retract_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_federation_retract_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_federation_retract_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_federation_retract_main_call_auth(
@@ -36146,6 +37770,10 @@ wf_status wf_lex_social_colibri_beta_notification_clear_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_notification_clear_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_notification_clear_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_notification_clear_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_notification_clear_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_notification_clear_main_input *input,
@@ -36163,6 +37791,9 @@ void wf_lex_social_colibri_beta_notification_get_unread_count_main_output_free(
 wf_status wf_lex_social_colibri_beta_notification_get_unread_count_main_call(
     wf_xrpc_client *client, wf_response *out);
 wf_status
+wf_lex_social_colibri_beta_notification_get_unread_count_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
+wf_status
 wf_lex_social_colibri_beta_notification_get_unread_count_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -36175,6 +37806,11 @@ void wf_lex_social_colibri_beta_notification_get_unseen_main_output_free(
     wf_lex_social_colibri_beta_notification_get_unseen_main_output *value);
 wf_status wf_lex_social_colibri_beta_notification_get_unseen_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_notification_get_unseen_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_notification_get_unseen_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_notification_get_unseen_main_params
         *params,
     wf_response *out);
@@ -36195,6 +37831,12 @@ void wf_lex_social_colibri_beta_notification_list_notifications_main_output_free
         *value);
 wf_status wf_lex_social_colibri_beta_notification_list_notifications_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_notification_list_notifications_main_params
+        *params,
+    wf_response *out);
+wf_status
+wf_lex_social_colibri_beta_notification_list_notifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_notification_list_notifications_main_params
         *params,
     wf_response *out);
@@ -36229,6 +37871,12 @@ wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_call(
         *input,
     wf_response *out);
 wf_status
+wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_input
+        *input,
+    wf_response *out);
+wf_status
 wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_input
@@ -36253,6 +37901,11 @@ void wf_lex_social_colibri_beta_notification_register_push_main_output_free(
     wf_lex_social_colibri_beta_notification_register_push_main_output *value);
 wf_status wf_lex_social_colibri_beta_notification_register_push_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_notification_register_push_main_input
+        *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_notification_register_push_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_notification_register_push_main_input
         *input,
     wf_response *out);
@@ -36283,6 +37936,11 @@ wf_status wf_lex_social_colibri_beta_notification_unregister_push_main_call(
     const wf_lex_social_colibri_beta_notification_unregister_push_main_input
         *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_notification_unregister_push_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_notification_unregister_push_main_input
+        *input,
+    wf_response *out);
 wf_status
 wf_lex_social_colibri_beta_notification_unregister_push_main_call_auth(
     wf_auth_client *client,
@@ -36307,6 +37965,10 @@ void wf_lex_social_colibri_beta_notification_update_seen_main_output_free(
     wf_lex_social_colibri_beta_notification_update_seen_main_output *value);
 wf_status wf_lex_social_colibri_beta_notification_update_seen_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_notification_update_seen_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_notification_update_seen_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_notification_update_seen_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_notification_update_seen_main_call_auth(
@@ -36338,6 +38000,12 @@ wf_lex_social_colibri_beta_notification_update_seen_for_message_main_call(
         *input,
     wf_response *out);
 wf_status
+wf_lex_social_colibri_beta_notification_update_seen_for_message_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_notification_update_seen_for_message_main_input
+        *input,
+    wf_response *out);
+wf_status
 wf_lex_social_colibri_beta_notification_update_seen_for_message_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_notification_update_seen_for_message_main_input
@@ -36362,6 +38030,10 @@ wf_status wf_lex_social_colibri_beta_polyfill_apply_writes_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_polyfill_apply_writes_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_apply_writes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_polyfill_apply_writes_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_polyfill_apply_writes_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_polyfill_apply_writes_main_input *input,
@@ -36384,6 +38056,10 @@ void wf_lex_social_colibri_beta_polyfill_begin_migration_main_output_free(
     wf_lex_social_colibri_beta_polyfill_begin_migration_main_output *value);
 wf_status wf_lex_social_colibri_beta_polyfill_begin_migration_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_polyfill_begin_migration_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_begin_migration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_polyfill_begin_migration_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_polyfill_begin_migration_main_call_auth(
@@ -36412,6 +38088,11 @@ wf_status wf_lex_social_colibri_beta_polyfill_complete_migration_main_call(
     const wf_lex_social_colibri_beta_polyfill_complete_migration_main_input
         *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_complete_migration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_polyfill_complete_migration_main_input
+        *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_polyfill_complete_migration_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_polyfill_complete_migration_main_input
@@ -36420,6 +38101,10 @@ wf_status wf_lex_social_colibri_beta_polyfill_complete_migration_main_call_auth(
 
 wf_status wf_lex_social_colibri_beta_polyfill_get_blob_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_polyfill_get_blob_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_get_blob_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_polyfill_get_blob_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_polyfill_get_blob_main_call_auth(
@@ -36438,6 +38123,10 @@ wf_status wf_lex_social_colibri_beta_polyfill_get_record_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_polyfill_get_record_main_params *params,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_get_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_polyfill_get_record_main_params *params,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_polyfill_get_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_polyfill_get_record_main_params *params,
@@ -36453,6 +38142,8 @@ void wf_lex_social_colibri_beta_polyfill_get_status_main_output_free(
 wf_status
 wf_lex_social_colibri_beta_polyfill_get_status_main_call(wf_xrpc_client *client,
                                                          wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_get_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_social_colibri_beta_polyfill_get_status_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -36466,6 +38157,11 @@ void wf_lex_social_colibri_beta_polyfill_list_for_migration_main_output_free(
     wf_lex_social_colibri_beta_polyfill_list_for_migration_main_output *value);
 wf_status wf_lex_social_colibri_beta_polyfill_list_for_migration_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_polyfill_list_for_migration_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_list_for_migration_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_polyfill_list_for_migration_main_params
         *params,
     wf_response *out);
@@ -36484,6 +38180,10 @@ void wf_lex_social_colibri_beta_polyfill_list_records_main_output_free(
     wf_lex_social_colibri_beta_polyfill_list_records_main_output *value);
 wf_status wf_lex_social_colibri_beta_polyfill_list_records_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_polyfill_list_records_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_polyfill_list_records_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_polyfill_list_records_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_polyfill_list_records_main_call_auth(
@@ -36514,6 +38214,10 @@ wf_status wf_lex_social_colibri_beta_role_create_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_role_create_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_role_create_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_role_create_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_role_create_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_role_create_main_input *input,
@@ -36532,6 +38236,10 @@ void wf_lex_social_colibri_beta_role_delete_main_output_free(
     wf_lex_social_colibri_beta_role_delete_main_output *value);
 wf_status wf_lex_social_colibri_beta_role_delete_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_role_delete_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_role_delete_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_role_delete_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_role_delete_main_call_auth(
@@ -36562,6 +38270,10 @@ wf_status wf_lex_social_colibri_beta_role_update_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_role_update_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_role_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_role_update_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_role_update_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_role_update_main_input *input,
@@ -36576,6 +38288,8 @@ void wf_lex_social_colibri_beta_server_describe_server_main_output_free(
     wf_lex_social_colibri_beta_server_describe_server_main_output *value);
 wf_status wf_lex_social_colibri_beta_server_describe_server_main_call(
     wf_xrpc_client *client, wf_response *out);
+wf_status wf_lex_social_colibri_beta_server_describe_server_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_social_colibri_beta_server_describe_server_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -36588,6 +38302,8 @@ void wf_lex_social_colibri_beta_server_list_nodes_main_output_free(
 wf_status
 wf_lex_social_colibri_beta_server_list_nodes_main_call(wf_xrpc_client *client,
                                                        wf_response *out);
+wf_status wf_lex_social_colibri_beta_server_list_nodes_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_social_colibri_beta_server_list_nodes_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -36604,6 +38320,10 @@ void wf_lex_social_colibri_beta_thread_create_main_output_free(
     wf_lex_social_colibri_beta_thread_create_main_output *value);
 wf_status wf_lex_social_colibri_beta_thread_create_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_thread_create_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_create_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_thread_create_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_thread_create_main_call_auth(
@@ -36626,6 +38346,10 @@ wf_status wf_lex_social_colibri_beta_thread_delete_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_thread_delete_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_delete_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_thread_delete_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_thread_delete_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_thread_delete_main_input *input,
@@ -36639,6 +38363,10 @@ void wf_lex_social_colibri_beta_thread_get_thread_main_output_free(
     wf_lex_social_colibri_beta_thread_get_thread_main_output *value);
 wf_status wf_lex_social_colibri_beta_thread_get_thread_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_thread_get_thread_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_get_thread_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_thread_get_thread_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_thread_get_thread_main_call_auth(
@@ -36657,6 +38385,10 @@ wf_status wf_lex_social_colibri_beta_thread_list_members_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_thread_list_members_main_params *params,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_list_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_thread_list_members_main_params *params,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_thread_list_members_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_thread_list_members_main_params *params,
@@ -36671,6 +38403,10 @@ void wf_lex_social_colibri_beta_thread_list_threads_main_output_free(
     wf_lex_social_colibri_beta_thread_list_threads_main_output *value);
 wf_status wf_lex_social_colibri_beta_thread_list_threads_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_thread_list_threads_main_params *params,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_list_threads_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_thread_list_threads_main_params *params,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_thread_list_threads_main_call_auth(
@@ -36695,6 +38431,10 @@ wf_status wf_lex_social_colibri_beta_thread_move_messages_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_thread_move_messages_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_move_messages_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_thread_move_messages_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_thread_move_messages_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_thread_move_messages_main_input *input,
@@ -36713,6 +38453,10 @@ void wf_lex_social_colibri_beta_thread_repoint_main_output_free(
     wf_lex_social_colibri_beta_thread_repoint_main_output *value);
 wf_status wf_lex_social_colibri_beta_thread_repoint_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_thread_repoint_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_repoint_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_thread_repoint_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_thread_repoint_main_call_auth(
@@ -36735,6 +38479,10 @@ wf_status wf_lex_social_colibri_beta_thread_update_main_call(
     wf_xrpc_client *client,
     const wf_lex_social_colibri_beta_thread_update_main_input *input,
     wf_response *out);
+wf_status wf_lex_social_colibri_beta_thread_update_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_social_colibri_beta_thread_update_main_input *input,
+    wf_response *out);
 wf_status wf_lex_social_colibri_beta_thread_update_main_call_auth(
     wf_auth_client *client,
     const wf_lex_social_colibri_beta_thread_update_main_input *input,
@@ -36753,6 +38501,10 @@ void wf_lex_social_colibri_beta_voice_moderate_main_output_free(
     wf_lex_social_colibri_beta_voice_moderate_main_output *value);
 wf_status wf_lex_social_colibri_beta_voice_moderate_main_call(
     wf_xrpc_client *client,
+    const wf_lex_social_colibri_beta_voice_moderate_main_input *input,
+    wf_response *out);
+wf_status wf_lex_social_colibri_beta_voice_moderate_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_social_colibri_beta_voice_moderate_main_input *input,
     wf_response *out);
 wf_status wf_lex_social_colibri_beta_voice_moderate_main_call_auth(
@@ -36778,6 +38530,10 @@ wf_status wf_lex_tools_ozone_communication_create_template_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_communication_create_template_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_communication_create_template_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_communication_create_template_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_communication_create_template_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_communication_create_template_main_input *input,
@@ -36794,6 +38550,10 @@ wf_status wf_lex_tools_ozone_communication_delete_template_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_communication_delete_template_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_communication_delete_template_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_communication_delete_template_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_communication_delete_template_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_communication_delete_template_main_input *input,
@@ -36808,6 +38568,8 @@ void wf_lex_tools_ozone_communication_list_templates_main_output_free(
     wf_lex_tools_ozone_communication_list_templates_main_output *value);
 wf_status wf_lex_tools_ozone_communication_list_templates_main_call(
     wf_xrpc_client *client, wf_response *out);
+wf_status wf_lex_tools_ozone_communication_list_templates_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_tools_ozone_communication_list_templates_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -36829,6 +38591,10 @@ wf_status wf_lex_tools_ozone_communication_update_template_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_communication_update_template_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_communication_update_template_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_communication_update_template_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_communication_update_template_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_communication_update_template_main_input *input,
@@ -36843,6 +38609,10 @@ void wf_lex_tools_ozone_hosting_get_account_history_main_output_free(
     wf_lex_tools_ozone_hosting_get_account_history_main_output *value);
 wf_status wf_lex_tools_ozone_hosting_get_account_history_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_hosting_get_account_history_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_hosting_get_account_history_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_hosting_get_account_history_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_hosting_get_account_history_main_call_auth(
@@ -36865,6 +38635,10 @@ void wf_lex_tools_ozone_inbox_ack_push_notifications_main_output_free(
     wf_lex_tools_ozone_inbox_ack_push_notifications_main_output *value);
 wf_status wf_lex_tools_ozone_inbox_ack_push_notifications_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_inbox_ack_push_notifications_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_ack_push_notifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_inbox_ack_push_notifications_main_input *input,
     wf_response *out);
 wf_status wf_lex_tools_ozone_inbox_ack_push_notifications_main_call_auth(
@@ -36890,6 +38664,10 @@ wf_status wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_input *input,
@@ -36913,6 +38691,10 @@ wf_status wf_lex_tools_ozone_inbox_claim_push_notifications_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_inbox_claim_push_notifications_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_claim_push_notifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_claim_push_notifications_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_inbox_claim_push_notifications_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_claim_push_notifications_main_input *input,
@@ -36928,6 +38710,10 @@ wf_status wf_lex_tools_ozone_inbox_get_account_status_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_inbox_get_account_status_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_get_account_status_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_get_account_status_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_inbox_get_account_status_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_get_account_status_main_params *params,
@@ -36941,6 +38727,10 @@ void wf_lex_tools_ozone_inbox_get_actioned_subject_main_output_free(
     wf_lex_tools_ozone_inbox_get_actioned_subject_main_output *value);
 wf_status wf_lex_tools_ozone_inbox_get_actioned_subject_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_inbox_get_actioned_subject_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_get_actioned_subject_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_inbox_get_actioned_subject_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_inbox_get_actioned_subject_main_call_auth(
@@ -36961,6 +38751,11 @@ wf_status wf_lex_tools_ozone_inbox_get_notification_preferences_main_call(
     const wf_lex_tools_ozone_inbox_get_notification_preferences_main_params
         *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_get_notification_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_get_notification_preferences_main_params
+        *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_inbox_get_notification_preferences_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_get_notification_preferences_main_params
@@ -36975,6 +38770,10 @@ void wf_lex_tools_ozone_inbox_get_push_preference_main_output_free(
     wf_lex_tools_ozone_inbox_get_push_preference_main_output *value);
 wf_status wf_lex_tools_ozone_inbox_get_push_preference_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_inbox_get_push_preference_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_get_push_preference_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_inbox_get_push_preference_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_inbox_get_push_preference_main_call_auth(
@@ -36992,6 +38791,10 @@ wf_status wf_lex_tools_ozone_inbox_get_report_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_inbox_get_report_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_get_report_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_get_report_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_inbox_get_report_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_get_report_main_params *params,
@@ -37005,6 +38808,10 @@ void wf_lex_tools_ozone_inbox_get_unread_count_main_output_free(
     wf_lex_tools_ozone_inbox_get_unread_count_main_output *value);
 wf_status wf_lex_tools_ozone_inbox_get_unread_count_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_inbox_get_unread_count_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_get_unread_count_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_inbox_get_unread_count_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_inbox_get_unread_count_main_call_auth(
@@ -37023,6 +38830,10 @@ wf_status wf_lex_tools_ozone_inbox_list_actioned_subjects_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_inbox_list_actioned_subjects_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_list_actioned_subjects_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_list_actioned_subjects_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_inbox_list_actioned_subjects_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_list_actioned_subjects_main_params *params,
@@ -37038,6 +38849,10 @@ wf_status wf_lex_tools_ozone_inbox_list_notifications_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_inbox_list_notifications_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_list_notifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_list_notifications_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_inbox_list_notifications_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_list_notifications_main_params *params,
@@ -37051,6 +38866,10 @@ void wf_lex_tools_ozone_inbox_list_reports_main_output_free(
     wf_lex_tools_ozone_inbox_list_reports_main_output *value);
 wf_status wf_lex_tools_ozone_inbox_list_reports_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_inbox_list_reports_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_list_reports_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_inbox_list_reports_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_inbox_list_reports_main_call_auth(
@@ -37079,6 +38898,11 @@ wf_status wf_lex_tools_ozone_inbox_put_notification_preferences_main_call(
     const wf_lex_tools_ozone_inbox_put_notification_preferences_main_input
         *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_put_notification_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_inbox_put_notification_preferences_main_input
+        *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_inbox_put_notification_preferences_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_inbox_put_notification_preferences_main_input
@@ -37098,6 +38922,10 @@ void wf_lex_tools_ozone_inbox_update_seen_main_output_free(
     wf_lex_tools_ozone_inbox_update_seen_main_output *value);
 wf_status wf_lex_tools_ozone_inbox_update_seen_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_inbox_update_seen_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_inbox_update_seen_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_inbox_update_seen_main_input *input,
     wf_response *out);
 wf_status wf_lex_tools_ozone_inbox_update_seen_main_call_auth(
@@ -37126,6 +38954,11 @@ wf_status wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_call(
     const wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_input
         *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_input
+        *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_input
@@ -37145,6 +38978,10 @@ void wf_lex_tools_ozone_moderation_emit_event_main_output_free(
     wf_lex_tools_ozone_moderation_emit_event_main_output *value);
 wf_status wf_lex_tools_ozone_moderation_emit_event_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_moderation_emit_event_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_emit_event_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_moderation_emit_event_main_input *input,
     wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_emit_event_main_call_auth(
@@ -37167,6 +39004,10 @@ wf_status wf_lex_tools_ozone_moderation_emit_events_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_moderation_emit_events_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_emit_events_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_emit_events_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_emit_events_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_emit_events_main_input *input,
@@ -37182,6 +39023,11 @@ void wf_lex_tools_ozone_moderation_get_account_preferences_main_output_free(
     wf_lex_tools_ozone_moderation_get_account_preferences_main_output *value);
 wf_status wf_lex_tools_ozone_moderation_get_account_preferences_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_moderation_get_account_preferences_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_get_account_preferences_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_moderation_get_account_preferences_main_params
         *params,
     wf_response *out);
@@ -37203,6 +39049,11 @@ wf_status wf_lex_tools_ozone_moderation_get_account_timeline_main_call(
     const wf_lex_tools_ozone_moderation_get_account_timeline_main_params
         *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_get_account_timeline_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_get_account_timeline_main_params
+        *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_get_account_timeline_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_get_account_timeline_main_params
@@ -37217,6 +39068,10 @@ void wf_lex_tools_ozone_moderation_get_event_main_output_free(
     wf_lex_tools_ozone_moderation_get_event_main_output *value);
 wf_status wf_lex_tools_ozone_moderation_get_event_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_moderation_get_event_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_get_event_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_moderation_get_event_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_get_event_main_call_auth(
@@ -37234,6 +39089,10 @@ wf_status wf_lex_tools_ozone_moderation_get_record_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_moderation_get_record_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_get_record_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_get_record_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_get_record_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_get_record_main_params *params,
@@ -37249,6 +39108,10 @@ wf_status wf_lex_tools_ozone_moderation_get_records_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_moderation_get_records_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_get_records_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_get_records_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_get_records_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_get_records_main_params *params,
@@ -37262,6 +39125,10 @@ void wf_lex_tools_ozone_moderation_get_repo_main_output_free(
     wf_lex_tools_ozone_moderation_get_repo_main_output *value);
 wf_status wf_lex_tools_ozone_moderation_get_repo_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_moderation_get_repo_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_get_repo_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_moderation_get_repo_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_get_repo_main_call_auth(
@@ -37280,6 +39147,10 @@ wf_status wf_lex_tools_ozone_moderation_get_reporter_stats_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_moderation_get_reporter_stats_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_get_reporter_stats_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_get_reporter_stats_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_get_reporter_stats_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_get_reporter_stats_main_params *params,
@@ -37295,6 +39166,10 @@ wf_status wf_lex_tools_ozone_moderation_get_repos_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_moderation_get_repos_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_get_repos_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_get_repos_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_get_repos_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_get_repos_main_params *params,
@@ -37308,6 +39183,10 @@ void wf_lex_tools_ozone_moderation_get_subjects_main_output_free(
     wf_lex_tools_ozone_moderation_get_subjects_main_output *value);
 wf_status wf_lex_tools_ozone_moderation_get_subjects_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_moderation_get_subjects_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_get_subjects_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_moderation_get_subjects_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_get_subjects_main_call_auth(
@@ -37336,6 +39215,11 @@ wf_status wf_lex_tools_ozone_moderation_list_scheduled_actions_main_call(
     const wf_lex_tools_ozone_moderation_list_scheduled_actions_main_input
         *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_list_scheduled_actions_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_list_scheduled_actions_main_input
+        *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_list_scheduled_actions_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_list_scheduled_actions_main_input
@@ -37352,6 +39236,10 @@ wf_status wf_lex_tools_ozone_moderation_query_events_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_moderation_query_events_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_query_events_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_query_events_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_query_events_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_query_events_main_params *params,
@@ -37365,6 +39253,10 @@ void wf_lex_tools_ozone_moderation_query_statuses_main_output_free(
     wf_lex_tools_ozone_moderation_query_statuses_main_output *value);
 wf_status wf_lex_tools_ozone_moderation_query_statuses_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_moderation_query_statuses_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_query_statuses_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_moderation_query_statuses_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_query_statuses_main_call_auth(
@@ -37387,6 +39279,10 @@ wf_status wf_lex_tools_ozone_moderation_schedule_action_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_moderation_schedule_action_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_schedule_action_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_moderation_schedule_action_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_schedule_action_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_moderation_schedule_action_main_input *input,
@@ -37400,6 +39296,10 @@ void wf_lex_tools_ozone_moderation_search_repos_main_output_free(
     wf_lex_tools_ozone_moderation_search_repos_main_output *value);
 wf_status wf_lex_tools_ozone_moderation_search_repos_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_moderation_search_repos_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_moderation_search_repos_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_moderation_search_repos_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_moderation_search_repos_main_call_auth(
@@ -37422,6 +39322,10 @@ wf_status wf_lex_tools_ozone_queue_assign_moderator_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_queue_assign_moderator_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_queue_assign_moderator_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_queue_assign_moderator_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_queue_assign_moderator_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_queue_assign_moderator_main_input *input,
@@ -37440,6 +39344,10 @@ void wf_lex_tools_ozone_queue_create_queue_main_output_free(
     wf_lex_tools_ozone_queue_create_queue_main_output *value);
 wf_status wf_lex_tools_ozone_queue_create_queue_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_queue_create_queue_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_queue_create_queue_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_queue_create_queue_main_input *input,
     wf_response *out);
 wf_status wf_lex_tools_ozone_queue_create_queue_main_call_auth(
@@ -37462,6 +39370,10 @@ wf_status wf_lex_tools_ozone_queue_delete_queue_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_queue_delete_queue_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_queue_delete_queue_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_queue_delete_queue_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_queue_delete_queue_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_queue_delete_queue_main_input *input,
@@ -37477,6 +39389,10 @@ wf_status wf_lex_tools_ozone_queue_get_assignments_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_queue_get_assignments_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_queue_get_assignments_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_queue_get_assignments_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_queue_get_assignments_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_queue_get_assignments_main_params *params,
@@ -37490,6 +39406,10 @@ void wf_lex_tools_ozone_queue_list_queues_main_output_free(
     wf_lex_tools_ozone_queue_list_queues_main_output *value);
 wf_status wf_lex_tools_ozone_queue_list_queues_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_queue_list_queues_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_queue_list_queues_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_queue_list_queues_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_queue_list_queues_main_call_auth(
@@ -37512,6 +39432,10 @@ wf_status wf_lex_tools_ozone_queue_route_reports_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_queue_route_reports_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_queue_route_reports_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_queue_route_reports_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_queue_route_reports_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_queue_route_reports_main_input *input,
@@ -37524,6 +39448,10 @@ wf_status wf_lex_tools_ozone_queue_unassign_moderator_main_input_encode_json(
 void wf_lex_tools_ozone_queue_unassign_moderator_main_json_free(char *json);
 wf_status wf_lex_tools_ozone_queue_unassign_moderator_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_queue_unassign_moderator_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_queue_unassign_moderator_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_queue_unassign_moderator_main_input *input,
     wf_response *out);
 wf_status wf_lex_tools_ozone_queue_unassign_moderator_main_call_auth(
@@ -37546,6 +39474,10 @@ wf_status wf_lex_tools_ozone_queue_update_queue_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_queue_update_queue_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_queue_update_queue_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_queue_update_queue_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_queue_update_queue_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_queue_update_queue_main_input *input,
@@ -37564,6 +39496,10 @@ void wf_lex_tools_ozone_report_assign_moderator_main_output_free(
     wf_lex_tools_ozone_report_assign_moderator_main_output *value);
 wf_status wf_lex_tools_ozone_report_assign_moderator_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_report_assign_moderator_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_report_assign_moderator_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_report_assign_moderator_main_input *input,
     wf_response *out);
 wf_status wf_lex_tools_ozone_report_assign_moderator_main_call_auth(
@@ -37586,6 +39522,10 @@ wf_status wf_lex_tools_ozone_report_close_reports_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_report_close_reports_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_report_close_reports_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_close_reports_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_report_close_reports_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_close_reports_main_input *input,
@@ -37606,6 +39546,10 @@ wf_status wf_lex_tools_ozone_report_create_activity_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_report_create_activity_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_report_create_activity_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_create_activity_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_report_create_activity_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_create_activity_main_input *input,
@@ -37619,6 +39563,10 @@ void wf_lex_tools_ozone_report_get_assignments_main_output_free(
     wf_lex_tools_ozone_report_get_assignments_main_output *value);
 wf_status wf_lex_tools_ozone_report_get_assignments_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_report_get_assignments_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_report_get_assignments_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_report_get_assignments_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_report_get_assignments_main_call_auth(
@@ -37637,6 +39585,10 @@ wf_status wf_lex_tools_ozone_report_get_historical_stats_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_report_get_historical_stats_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_report_get_historical_stats_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_get_historical_stats_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_report_get_historical_stats_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_get_historical_stats_main_params *params,
@@ -37650,6 +39602,10 @@ void wf_lex_tools_ozone_report_get_latest_report_main_output_free(
     wf_lex_tools_ozone_report_get_latest_report_main_output *value);
 wf_status wf_lex_tools_ozone_report_get_latest_report_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_report_get_latest_report_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_report_get_latest_report_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_report_get_latest_report_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_report_get_latest_report_main_call_auth(
@@ -37667,6 +39623,10 @@ wf_status wf_lex_tools_ozone_report_get_live_stats_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_report_get_live_stats_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_report_get_live_stats_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_get_live_stats_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_report_get_live_stats_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_get_live_stats_main_params *params,
@@ -37680,6 +39640,10 @@ void wf_lex_tools_ozone_report_get_report_main_output_free(
     wf_lex_tools_ozone_report_get_report_main_output *value);
 wf_status wf_lex_tools_ozone_report_get_report_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_report_get_report_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_report_get_report_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_report_get_report_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_report_get_report_main_call_auth(
@@ -37698,6 +39662,10 @@ wf_status wf_lex_tools_ozone_report_get_stat_group_details_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_report_get_stat_group_details_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_report_get_stat_group_details_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_get_stat_group_details_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_report_get_stat_group_details_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_get_stat_group_details_main_params *params,
@@ -37713,6 +39681,10 @@ wf_status wf_lex_tools_ozone_report_list_activities_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_report_list_activities_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_report_list_activities_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_list_activities_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_report_list_activities_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_list_activities_main_params *params,
@@ -37726,6 +39698,10 @@ void wf_lex_tools_ozone_report_query_activities_main_output_free(
     wf_lex_tools_ozone_report_query_activities_main_output *value);
 wf_status wf_lex_tools_ozone_report_query_activities_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_report_query_activities_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_report_query_activities_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_report_query_activities_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_report_query_activities_main_call_auth(
@@ -37745,6 +39721,11 @@ wf_status wf_lex_tools_ozone_report_query_moderator_activity_main_call(
     const wf_lex_tools_ozone_report_query_moderator_activity_main_params
         *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_report_query_moderator_activity_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_query_moderator_activity_main_params
+        *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_report_query_moderator_activity_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_query_moderator_activity_main_params
@@ -37759,6 +39740,10 @@ void wf_lex_tools_ozone_report_query_reports_main_output_free(
     wf_lex_tools_ozone_report_query_reports_main_output *value);
 wf_status wf_lex_tools_ozone_report_query_reports_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_report_query_reports_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_report_query_reports_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_report_query_reports_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_report_query_reports_main_call_auth(
@@ -37781,6 +39766,10 @@ wf_status wf_lex_tools_ozone_report_reassign_queue_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_report_reassign_queue_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_report_reassign_queue_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_reassign_queue_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_report_reassign_queue_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_reassign_queue_main_input *input,
@@ -37799,6 +39788,10 @@ void wf_lex_tools_ozone_report_refresh_stats_main_output_free(
     wf_lex_tools_ozone_report_refresh_stats_main_output *value);
 wf_status wf_lex_tools_ozone_report_refresh_stats_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_report_refresh_stats_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_report_refresh_stats_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_report_refresh_stats_main_input *input,
     wf_response *out);
 wf_status wf_lex_tools_ozone_report_refresh_stats_main_call_auth(
@@ -37821,6 +39814,10 @@ wf_status wf_lex_tools_ozone_report_unassign_moderator_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_report_unassign_moderator_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_report_unassign_moderator_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_report_unassign_moderator_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_report_unassign_moderator_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_report_unassign_moderator_main_input *input,
@@ -37839,6 +39836,10 @@ void wf_lex_tools_ozone_safelink_add_rule_main_output_free(
     wf_lex_tools_ozone_safelink_add_rule_main_output *value);
 wf_status wf_lex_tools_ozone_safelink_add_rule_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_safelink_add_rule_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_safelink_add_rule_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_safelink_add_rule_main_input *input,
     wf_response *out);
 wf_status wf_lex_tools_ozone_safelink_add_rule_main_call_auth(
@@ -37861,6 +39862,10 @@ wf_status wf_lex_tools_ozone_safelink_query_events_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_safelink_query_events_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_safelink_query_events_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_safelink_query_events_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_safelink_query_events_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_safelink_query_events_main_input *input,
@@ -37879,6 +39884,10 @@ void wf_lex_tools_ozone_safelink_query_rules_main_output_free(
     wf_lex_tools_ozone_safelink_query_rules_main_output *value);
 wf_status wf_lex_tools_ozone_safelink_query_rules_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_safelink_query_rules_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_safelink_query_rules_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_safelink_query_rules_main_input *input,
     wf_response *out);
 wf_status wf_lex_tools_ozone_safelink_query_rules_main_call_auth(
@@ -37901,6 +39910,10 @@ wf_status wf_lex_tools_ozone_safelink_remove_rule_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_safelink_remove_rule_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_safelink_remove_rule_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_safelink_remove_rule_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_safelink_remove_rule_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_safelink_remove_rule_main_input *input,
@@ -37919,6 +39932,10 @@ void wf_lex_tools_ozone_safelink_sync_source_main_output_free(
     wf_lex_tools_ozone_safelink_sync_source_main_output *value);
 wf_status wf_lex_tools_ozone_safelink_sync_source_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_safelink_sync_source_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_safelink_sync_source_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_safelink_sync_source_main_input *input,
     wf_response *out);
 wf_status wf_lex_tools_ozone_safelink_sync_source_main_call_auth(
@@ -37941,6 +39958,10 @@ wf_status wf_lex_tools_ozone_safelink_update_rule_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_safelink_update_rule_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_safelink_update_rule_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_safelink_update_rule_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_safelink_update_rule_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_safelink_update_rule_main_input *input,
@@ -37955,6 +39976,8 @@ void wf_lex_tools_ozone_server_get_capabilities_main_output_free(
 wf_status
 wf_lex_tools_ozone_server_get_capabilities_main_call(wf_xrpc_client *client,
                                                      wf_response *out);
+wf_status wf_lex_tools_ozone_server_get_capabilities_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status wf_lex_tools_ozone_server_get_capabilities_main_call_auth(
     wf_auth_client *client, wf_response *out);
 
@@ -37966,6 +39989,8 @@ void wf_lex_tools_ozone_server_get_config_main_output_free(
     wf_lex_tools_ozone_server_get_config_main_output *value);
 wf_status wf_lex_tools_ozone_server_get_config_main_call(wf_xrpc_client *client,
                                                          wf_response *out);
+wf_status wf_lex_tools_ozone_server_get_config_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did, wf_response *out);
 wf_status
 wf_lex_tools_ozone_server_get_config_main_call_auth(wf_auth_client *client,
                                                     wf_response *out);
@@ -37976,6 +40001,10 @@ wf_status wf_lex_tools_ozone_set_add_values_main_input_encode_json(
 void wf_lex_tools_ozone_set_add_values_main_json_free(char *json);
 wf_status wf_lex_tools_ozone_set_add_values_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_set_add_values_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_set_add_values_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_set_add_values_main_input *input,
     wf_response *out);
 wf_status wf_lex_tools_ozone_set_add_values_main_call_auth(
@@ -37997,6 +40026,10 @@ wf_status wf_lex_tools_ozone_set_delete_set_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_set_delete_set_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_set_delete_set_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_set_delete_set_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_set_delete_set_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_set_delete_set_main_input *input,
@@ -38009,6 +40042,10 @@ wf_status wf_lex_tools_ozone_set_delete_values_main_input_encode_json(
 void wf_lex_tools_ozone_set_delete_values_main_json_free(char *json);
 wf_status wf_lex_tools_ozone_set_delete_values_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_set_delete_values_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_set_delete_values_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_set_delete_values_main_input *input,
     wf_response *out);
 wf_status wf_lex_tools_ozone_set_delete_values_main_call_auth(
@@ -38026,6 +40063,10 @@ wf_status wf_lex_tools_ozone_set_get_values_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_set_get_values_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_set_get_values_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_set_get_values_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_set_get_values_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_set_get_values_main_params *params,
@@ -38039,6 +40080,10 @@ void wf_lex_tools_ozone_set_query_sets_main_output_free(
     wf_lex_tools_ozone_set_query_sets_main_output *value);
 wf_status wf_lex_tools_ozone_set_query_sets_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_set_query_sets_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_set_query_sets_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_set_query_sets_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_set_query_sets_main_call_auth(
@@ -38060,6 +40105,10 @@ wf_status wf_lex_tools_ozone_set_upsert_set_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_set_upsert_set_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_set_upsert_set_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_set_upsert_set_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_set_upsert_set_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_set_upsert_set_main_input *input,
@@ -38073,6 +40122,10 @@ void wf_lex_tools_ozone_setting_list_options_main_output_free(
     wf_lex_tools_ozone_setting_list_options_main_output *value);
 wf_status wf_lex_tools_ozone_setting_list_options_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_setting_list_options_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_setting_list_options_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_setting_list_options_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_setting_list_options_main_call_auth(
@@ -38095,6 +40148,10 @@ wf_status wf_lex_tools_ozone_setting_remove_options_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_setting_remove_options_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_setting_remove_options_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_setting_remove_options_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_setting_remove_options_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_setting_remove_options_main_input *input,
@@ -38115,6 +40172,10 @@ wf_status wf_lex_tools_ozone_setting_upsert_option_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_setting_upsert_option_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_setting_upsert_option_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_setting_upsert_option_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_setting_upsert_option_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_setting_upsert_option_main_input *input,
@@ -38128,6 +40189,10 @@ void wf_lex_tools_ozone_signature_find_correlation_main_output_free(
     wf_lex_tools_ozone_signature_find_correlation_main_output *value);
 wf_status wf_lex_tools_ozone_signature_find_correlation_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_signature_find_correlation_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_signature_find_correlation_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_signature_find_correlation_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_signature_find_correlation_main_call_auth(
@@ -38147,6 +40212,11 @@ wf_status wf_lex_tools_ozone_signature_find_related_accounts_main_call(
     const wf_lex_tools_ozone_signature_find_related_accounts_main_params
         *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_signature_find_related_accounts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_signature_find_related_accounts_main_params
+        *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_signature_find_related_accounts_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_signature_find_related_accounts_main_params
@@ -38161,6 +40231,10 @@ void wf_lex_tools_ozone_signature_search_accounts_main_output_free(
     wf_lex_tools_ozone_signature_search_accounts_main_output *value);
 wf_status wf_lex_tools_ozone_signature_search_accounts_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_signature_search_accounts_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_signature_search_accounts_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_signature_search_accounts_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_signature_search_accounts_main_call_auth(
@@ -38183,6 +40257,10 @@ wf_status wf_lex_tools_ozone_team_add_member_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_team_add_member_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_team_add_member_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_team_add_member_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_team_add_member_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_team_add_member_main_input *input,
@@ -38195,6 +40273,10 @@ wf_status wf_lex_tools_ozone_team_delete_member_main_input_encode_json(
 void wf_lex_tools_ozone_team_delete_member_main_json_free(char *json);
 wf_status wf_lex_tools_ozone_team_delete_member_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_team_delete_member_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_team_delete_member_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_team_delete_member_main_input *input,
     wf_response *out);
 wf_status wf_lex_tools_ozone_team_delete_member_main_call_auth(
@@ -38212,6 +40294,10 @@ wf_status wf_lex_tools_ozone_team_list_members_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_team_list_members_main_params *params,
     wf_response *out);
+wf_status wf_lex_tools_ozone_team_list_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_team_list_members_main_params *params,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_team_list_members_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_team_list_members_main_params *params,
@@ -38225,6 +40311,10 @@ void wf_lex_tools_ozone_team_list_online_members_main_output_free(
     wf_lex_tools_ozone_team_list_online_members_main_output *value);
 wf_status wf_lex_tools_ozone_team_list_online_members_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_team_list_online_members_main_params *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_team_list_online_members_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_team_list_online_members_main_params *params,
     wf_response *out);
 wf_status wf_lex_tools_ozone_team_list_online_members_main_call_auth(
@@ -38245,6 +40335,10 @@ void wf_lex_tools_ozone_team_update_member_main_output_free(
     wf_lex_tools_ozone_team_update_member_main_output *value);
 wf_status wf_lex_tools_ozone_team_update_member_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_team_update_member_main_input *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_team_update_member_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_team_update_member_main_input *input,
     wf_response *out);
 wf_status wf_lex_tools_ozone_team_update_member_main_call_auth(
@@ -38271,6 +40365,10 @@ wf_status wf_lex_tools_ozone_verification_grant_verifications_main_call(
     wf_xrpc_client *client,
     const wf_lex_tools_ozone_verification_grant_verifications_main_input *input,
     wf_response *out);
+wf_status wf_lex_tools_ozone_verification_grant_verifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
+    const wf_lex_tools_ozone_verification_grant_verifications_main_input *input,
+    wf_response *out);
 wf_status wf_lex_tools_ozone_verification_grant_verifications_main_call_auth(
     wf_auth_client *client,
     const wf_lex_tools_ozone_verification_grant_verifications_main_input *input,
@@ -38285,6 +40383,11 @@ void wf_lex_tools_ozone_verification_list_verifications_main_output_free(
     wf_lex_tools_ozone_verification_list_verifications_main_output *value);
 wf_status wf_lex_tools_ozone_verification_list_verifications_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_verification_list_verifications_main_params
+        *params,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_verification_list_verifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_verification_list_verifications_main_params
         *params,
     wf_response *out);
@@ -38312,6 +40415,11 @@ void wf_lex_tools_ozone_verification_revoke_verifications_main_output_free(
     wf_lex_tools_ozone_verification_revoke_verifications_main_output *value);
 wf_status wf_lex_tools_ozone_verification_revoke_verifications_main_call(
     wf_xrpc_client *client,
+    const wf_lex_tools_ozone_verification_revoke_verifications_main_input
+        *input,
+    wf_response *out);
+wf_status wf_lex_tools_ozone_verification_revoke_verifications_main_call_via(
+    wf_xrpc_client *client, const char *proxy_did,
     const wf_lex_tools_ozone_verification_revoke_verifications_main_input
         *input,
     wf_response *out);
