@@ -139,6 +139,5 @@ client attestation are addressed to `<authority>#atproto_pds`
 
 Credential-authenticated sync requests, STAR archives, OAuth `space:` scopes
 and the host side of the space methods are not implemented.
->>>>>>> 9b0f540 (feat(network): capture response headers when a client asks for them)
 Spaces are not exposed through the C++, .NET or Node bindings, and nothing here
 is part of the Mac OS 9 target.
