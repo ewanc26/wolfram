@@ -83,16 +83,28 @@ static wf_status parse_cid_link_strict(cbor_item_t *item, wf_cid *out) {
     memset(out, 0, sizeof(*out));
     if (cbor_typeof(item) != CBOR_TYPE_TAG || cbor_tag_value(item) != 42)
         return WF_ERR_PARSE;
+    /* cbor_tag_item returns a new reference; release it on every path. */
     cbor_item_t *tagged = cbor_tag_item(item);
-    if (!cbor_isa_bytestring(tagged)) return WF_ERR_PARSE;
+    if (!tagged) return WF_ERR_PARSE;
+    if (!cbor_isa_bytestring(tagged)) {
+        cbor_decref(&tagged);
+        return WF_ERR_PARSE;
+    }
     size_t len = cbor_bytestring_length(tagged);
     const unsigned char *data = cbor_bytestring_handle(tagged);
-    if (len < 1 || data[0] != 0x00) return WF_ERR_PARSE;
+    if (len < 1 || data[0] != 0x00) {
+        cbor_decref(&tagged);
+        return WF_ERR_PARSE;
+    }
     len--;
     data++;
-    if (len > sizeof(out->bytes)) return WF_ERR_PARSE;
+    if (len > sizeof(out->bytes)) {
+        cbor_decref(&tagged);
+        return WF_ERR_PARSE;
+    }
     memcpy(out->bytes, data, len);
     out->len = len;
+    cbor_decref(&tagged);
     return WF_OK;
 }
 
