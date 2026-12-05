@@ -4,12 +4,9 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
-### Security
-
-- The Wii build's mbedTLS config no longer enables static RSA key exchange. A session key sent under the server's RSA key can be read later if that key is ever broken. The ECDHE suites stay on. ([#319](https://github.com/ewanc26/wolfram/issues/319))
-
 ### Added
 
+- `-DWOLFRAM_BUILD_FUZZ=ON` builds libFuzzer harnesses, under AddressSanitizer and UndefinedBehaviorSanitizer, for every decoder that reads untrusted bytes: firehose, label and chat moderation frames, CAR files, MST and commit blocks, Jetstream messages and all 280 generated lexicon response decoders. A seed corpus built from the existing fixtures is committed and replays on every pull request, and CI fuzzes each harness for a bounded time. It is host-only and off by default. See `docs/fuzzing.md`. ([#274](https://github.com/ewanc26/wolfram/issues/274))
 - `wf_xrpc_proxy_identifier` builds the `<did>#<service id>` value of an `atproto-proxy` header, with `WF_PROXY_SERVICE_CHAT` (`bsky_chat`) and `WF_PROXY_SERVICE_LABELER` (`atproto_labeler`) for the two services clients reach that way. It builds on every target, consoles and Mac OS 9 included. ([#271](https://github.com/ewanc26/wolfram/issues/271))
 - `wf_xrpc_query_params_via` and `wf_xrpc_procedure_via` send one request to a proxied service, such as a labeler's `<did>#atproto_labeler`, without changing the client's own `atproto-proxy` setting, on all three transports. A NULL proxy sends the request to the PDS itself even through a client that proxies everything, and a retry after a token refresh goes to the same service as the first attempt. ([#271](https://github.com/ewanc26/wolfram/issues/271))
 - `wf_agent_query_via` and `wf_agent_procedure_via` send one authenticated agent request through the PDS to a proxied service, such as the chat service or a labeler. ([#271](https://github.com/ewanc26/wolfram/issues/271))
@@ -17,11 +14,13 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Fixed
 
+- `wf_jetstream_event_parse_typed` no longer crashes on an `info` message, which carries no `seq` or `time_us`, and it rejects a `seq` that is out of range.
 - An OAuth session (`wf_auth_client`) now sends `atproto-accept-labelers` too. 0.48.0 sent it from the plain XRPC client only, so the labels of a subscribed labeler still never reached a client signed in with OAuth. ([#271](https://github.com/ewanc26/wolfram/issues/271))
 - `wf_agent_get_service_auth_typed` always sends `getServiceAuth` to the PDS itself. With a session-wide `atproto-proxy` set on the agent's client, the token request used to be forwarded to the proxied service along with everything else. A 200 reply with no `token` is now `WF_ERR_PARSE` instead of an empty token. ([#271](https://github.com/ewanc26/wolfram/issues/271))
 
 ### Security
 
+- The Wii build's mbedTLS config no longer enables static RSA key exchange. A session key sent under the server's RSA key can be read later if that key is ever broken. The ECDHE suites stay on. ([#319](https://github.com/ewanc26/wolfram/issues/319))
 - `wf_xrpc_client_set_proxy` refuses a value that is not `<did>#<service id>`, on all three transports. It used to put any string on the wire, so one holding CR/LF could inject a request header. ([#271](https://github.com/ewanc26/wolfram/issues/271))
 
 ## [0.58.0] - 2026-12-08
@@ -139,12 +138,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
-- `-DWOLFRAM_BUILD_FUZZ=ON` builds libFuzzer harnesses, under AddressSanitizer and UndefinedBehaviorSanitizer, for every decoder that reads untrusted bytes: firehose, label and chat moderation frames, CAR files, MST and commit blocks, Jetstream messages and all 280 generated lexicon response decoders. A seed corpus built from the existing fixtures is committed and replays on every pull request, and CI fuzzes each harness for a bounded time. It is host-only and off by default. See `docs/fuzzing.md`. ([#274](https://github.com/ewanc26/wolfram/issues/274))
 - `wf_xrpc_client_set_accept_labelers` sends `atproto-accept-labelers` on every XRPC request, on all three transports (curl, the Wii socket transport and Mac OS 9). Without it the AppView attaches only its default labels, so a client could never see labels from a labeler the account subscribes to. A value with a control character is refused, so it cannot inject a header. `wf_http_get_public` never sends it. ([cobalt#275](https://github.com/ewanc26/cobalt/issues/275))
-
-### Fixed
-
-- `wf_jetstream_event_parse_typed` no longer crashes on an `info` message, which carries no `seq` or `time_us`, and it rejects a `seq` that is not a whole number from 0 to 2^53 instead of converting it with undefined behaviour; a sync-family payload's `seq` gets the same check. Fuzzing found both. ([#274](https://github.com/ewanc26/wolfram/issues/274))
 
 ## [0.47.0] - 2026-11-27
 
