@@ -4,6 +4,12 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+- `-DWOLFRAM_BUILD_FUZZ=ON` builds libFuzzer harnesses, under AddressSanitizer and UndefinedBehaviorSanitizer, for every decoder that reads untrusted bytes: firehose, label and chat moderation frames, CAR files, MST and commit blocks, Jetstream messages and all 280 generated lexicon response decoders. A seed corpus built from the existing fixtures is committed and replays on every pull request, and CI fuzzes each harness for a bounded time. It is host-only and off by default. See `docs/fuzzing.md`. ([#274](https://github.com/ewanc26/wolfram/issues/274))
+
+### Fixed
+
+- `wf_jetstream_event_parse_typed` no longer crashes on an `info` message, which carries no `seq` or `time_us`, and it rejects a `seq` that is not a whole number from 0 to 2^53 instead of converting it with undefined behaviour; a sync-family payload's `seq` gets the same check. Fuzzing found both. ([#274](https://github.com/ewanc26/wolfram/issues/274))
+
 ### Added
 
 - `wf_xrpc_proxy_identifier` builds the `<did>#<service id>` value of an `atproto-proxy` header, with `WF_PROXY_SERVICE_CHAT` (`bsky_chat`) and `WF_PROXY_SERVICE_LABELER` (`atproto_labeler`) for the two services clients reach that way. It builds on every target, consoles and Mac OS 9 included. ([#271](https://github.com/ewanc26/wolfram/issues/271))
@@ -135,12 +141,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
-- `-DWOLFRAM_BUILD_FUZZ=ON` builds libFuzzer harnesses, under AddressSanitizer and UndefinedBehaviorSanitizer, for every decoder that reads untrusted bytes: firehose, label and chat moderation frames, CAR files, MST and commit blocks, Jetstream messages and all 280 generated lexicon response decoders. A seed corpus built from the existing fixtures is committed and replays on every pull request, and CI fuzzes each harness for a bounded time. It is host-only and off by default. See `docs/fuzzing.md`. ([#274](https://github.com/ewanc26/wolfram/issues/274))
 - `wf_xrpc_client_set_accept_labelers` sends `atproto-accept-labelers` on every XRPC request, on all three transports (curl, the Wii socket transport and Mac OS 9). Without it the AppView attaches only its default labels, so a client could never see labels from a labeler the account subscribes to. A value with a control character is refused, so it cannot inject a header. `wf_http_get_public` never sends it. ([cobalt#275](https://github.com/ewanc26/cobalt/issues/275))
-
-### Fixed
-
-- `wf_jetstream_event_parse_typed` no longer crashes on an `info` message, which carries no `seq` or `time_us`, and it rejects a `seq` that is not a whole number from 0 to 2^53 instead of converting it with undefined behaviour; a sync-family payload's `seq` gets the same check. Fuzzing found both. ([#274](https://github.com/ewanc26/wolfram/issues/274))
 
 ## [0.47.0] - 2026-11-27
 
