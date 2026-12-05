@@ -106,6 +106,7 @@ wf_status wf_mst_node_parse(const unsigned char *cbor, size_t len,
     for (size_t i = 0; i < out->count; i++) {
         wf_cbor_item *entry = e_item->children.items[i];
         if (entry->type != WF_CBOR_MAP) {
+            free(prev_key);
             wf_mst_node_free(out);
             wf_cbor_free(obj);
             return WF_ERR_PARSE;
@@ -115,12 +116,14 @@ wf_status wf_mst_node_parse(const unsigned char *cbor, size_t len,
 
         wf_cbor_item *p_item = wf_cbor_map_find(entry, "p", 1);
         if (!p_item || p_item->type != WF_CBOR_UNSIGNED) {
+            free(prev_key);
             wf_mst_node_free(out);
             wf_cbor_free(obj);
             return WF_ERR_PARSE;
         }
         uint64_t prefix_len = p_item->uinteger;
         if (prefix_len > prev_key_len) {
+            free(prev_key);
             wf_mst_node_free(out);
             wf_cbor_free(obj);
             return WF_ERR_PARSE;
@@ -128,6 +131,7 @@ wf_status wf_mst_node_parse(const unsigned char *cbor, size_t len,
 
         wf_cbor_item *k_item = wf_cbor_map_find(entry, "k", 1);
         if (!k_item || k_item->type != WF_CBOR_BYTES) {
+            free(prev_key);
             wf_mst_node_free(out);
             wf_cbor_free(obj);
             return WF_ERR_PARSE;
@@ -136,6 +140,7 @@ wf_status wf_mst_node_parse(const unsigned char *cbor, size_t len,
         size_t full_len = (size_t)prefix_len + k_item->bytes.len;
         ent->key = malloc(full_len);
         if (!ent->key) {
+            free(prev_key);
             wf_mst_node_free(out);
             wf_cbor_free(obj);
             return WF_ERR_ALLOC;
@@ -148,6 +153,7 @@ wf_status wf_mst_node_parse(const unsigned char *cbor, size_t len,
         ent->key_len = full_len;
 
         if (!wf_mst_key_is_valid(ent->key, ent->key_len)) {
+            free(prev_key);
             wf_mst_node_free(out);
             wf_cbor_free(obj);
             return WF_ERR_PARSE;
@@ -156,6 +162,7 @@ wf_status wf_mst_node_parse(const unsigned char *cbor, size_t len,
         wf_cbor_item *v_item = wf_cbor_map_find(entry, "v", 1);
         if (!v_item || v_item->type != WF_CBOR_LINK ||
             v_item->bytes.len != 36) {
+            free(prev_key);
             wf_mst_node_free(out);
             wf_cbor_free(obj);
             return WF_ERR_PARSE;
