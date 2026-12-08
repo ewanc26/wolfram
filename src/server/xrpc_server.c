@@ -1162,16 +1162,40 @@ static void wf_xrpc_response_drop_headers(wf_xrpc_response *resp) {
     }
 }
 
+/* Write the RateLimit-* headers for a response that passed (or was refused
+ * by) a rate limiter. */
+static wf_status wf_server_add_rate_headers(wf_xrpc_response *resp) {
+    char value[32];
+    const wf_rate_limit_status *st = &resp->rate_status;
+    snprintf(value, sizeof(value), "%u", st->limit);
+    if (wf_xrpc_response_add_header(resp, "RateLimit-Limit", value) != WF_OK)
+        return WF_ERR_ALLOC;
+    snprintf(value, sizeof(value), "%u", st->remaining);
+    if (wf_xrpc_response_add_header(resp, "RateLimit-Remaining", value) !=
+        WF_OK)
+        return WF_ERR_ALLOC;
+    snprintf(value, sizeof(value), "%u", st->reset_at);
+    if (wf_xrpc_response_add_header(resp, "RateLimit-Reset", value) != WF_OK)
+        return WF_ERR_ALLOC;
+    snprintf(value, sizeof(value), "%u;w=%u", st->limit, st->duration_seconds);
+    if (wf_xrpc_response_add_header(resp, "RateLimit-Policy", value) != WF_OK)
+        return WF_ERR_ALLOC;
+    return WF_OK;
+}
+
 /* Give the response finalizer its one look at a response about to be sent.
- * A failure replaces the response with a 500 and no headers, so a partial
- * header set is never emitted. */
+ * The rate-limit headers are written first, so a finalizer sees them. A
+ * failure, from either step, replaces the response with a 500 and no
+ * headers, so a partial header set is never emitted. */
 static void wf_server_finalize(wf_xrpc_server *server, const char *nsid,
                                const char *path, const char *method,
                                wf_xrpc_response *resp) {
-    if (!server || !server->finalizer || !resp) return;
-    if (server->finalizer(server->finalizer_ctx, nsid, path, method, resp) ==
-        WF_OK)
-        return;
+    if (!server || !resp) return;
+    wf_status st = WF_OK;
+    if (resp->has_rate_status) st = wf_server_add_rate_headers(resp);
+    if (st == WF_OK && server->finalizer)
+        st = server->finalizer(server->finalizer_ctx, nsid, path, method, resp);
+    if (st == WF_OK) return;
     wf_xrpc_response_drop_headers(resp);
     wf_xrpc_response_set_error(resp, 500, "InternalServerError",
                                "Response finalizer failed");
@@ -1259,8 +1283,13 @@ static bool wf_server_rate_limit_request(wf_xrpc_server *server,
     if (!limiter) return true;
 
     wf_rate_limit_status status = {0};
-    if (wf_rate_limiter_consume_status(limiter, client_ip, 1, &status) == WF_OK)
-        return true;
+    wf_status admitted =
+        wf_rate_limiter_consume_status(limiter, client_ip, 1, &status);
+    /* Both outcomes carry the bucket status, so the finalizer writes the
+     * RateLimit-* headers on the admitted response and on the 429 alike. */
+    response->rate_status = status;
+    response->has_rate_status = 1;
+    if (admitted == WF_OK) return true;
 
     time_t now = time(NULL);
     unsigned int retry_after = status.reset_at > (unsigned int)now
@@ -1274,15 +1303,6 @@ static bool wf_server_rate_limit_request(wf_xrpc_server *server,
     char value[32];
     snprintf(value, sizeof(value), "%u", retry_after);
     (void)wf_xrpc_response_add_header(response, "Retry-After", value);
-    snprintf(value, sizeof(value), "%u", status.limit);
-    (void)wf_xrpc_response_add_header(response, "RateLimit-Limit", value);
-    snprintf(value, sizeof(value), "%u", status.reset_at);
-    (void)wf_xrpc_response_add_header(response, "RateLimit-Reset", value);
-    snprintf(value, sizeof(value), "%u", status.remaining);
-    (void)wf_xrpc_response_add_header(response, "RateLimit-Remaining", value);
-    snprintf(value, sizeof(value), "%u;w=%u", status.limit,
-             status.duration_seconds);
-    (void)wf_xrpc_response_add_header(response, "RateLimit-Policy", value);
     return false;
 }
 

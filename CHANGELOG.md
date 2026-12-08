@@ -4,6 +4,10 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+### Changed
+
+- A server with a rate limiter attached now writes `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and `RateLimit-Policy` on every response that limiter admits, not only on a 429. The response carries the bucket status in a new `wf_xrpc_response` field, `has_rate_status` and `rate_status`, and the server writes the headers just before the response is sent, so they reach the response finalizer too. A 429 still carries `Retry-After`. Code that builds `wf_xrpc_response` by hand should start from `WF_XRPC_RESPONSE_INIT`. ([#256](https://github.com/ewanc26/metalbear/issues/256))
+
 ## [0.55.0] - 2026-12-08
 
 ### Added
