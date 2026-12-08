@@ -186,6 +186,33 @@ wf_status wf_colibri_parse_messages(const char *json, size_t len,
  * accepted. */
 void wf_colibri_message_list_free(wf_colibri_message_list *list);
 
+/* Per-channel unread state from social.colibri.beta.channel.listUnreadStatus.
+ * `channel` is canonical (at:space/...) and `cursor` is NULL when the body
+ * omits it. */
+typedef struct wf_colibri_unread_status {
+    char *channel;
+    bool has_unread;
+    int64_t unread_mentions;
+    char *cursor;
+} wf_colibri_unread_status;
+
+typedef struct wf_colibri_unread_list {
+    wf_colibri_unread_status *items;
+    size_t count;
+    size_t capacity; /* internal */
+} wf_colibri_unread_list;
+
+/* Parse a listUnreadStatus body into `out`. Entries missing `channel`,
+ * `hasUnread` or `unreadMentions` are skipped. Returns WF_ERR_PARSE when the
+ * body is not an object with a `statuses` array. On any error `out` is left
+ * empty. */
+wf_status wf_colibri_parse_unread_statuses(const char *json, size_t len,
+                                           wf_colibri_unread_list *out);
+
+/* Free a list from wf_colibri_parse_unread_statuses and reset it to empty.
+ * NULL is accepted. */
+void wf_colibri_unread_list_free(wf_colibri_unread_list *list);
+
 #ifdef __cplusplus
 }
 #endif
