@@ -6,7 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
-- `wf_colibri_parse_host_mode`, `wf_colibri_write_via_pds`, `wf_colibri_host_mismatch` and `wf_colibri_canonical_space` (`wolfram/colibri_host.h`): the Colibri write-routing rule and the canonical `at:space/...` reference, so clients stop copying them. Murmur carries its own copy until it moves to these. ([#328](https://github.com/ewanc26/wolfram/pull/328))
+- `wf_colibri_parse_host_mode`, `wf_colibri_write_via_pds`, `wf_colibri_host_mismatch` and `wf_colibri_canonical_space` (`wolfram/colibri_host.h`): the Colibri write-routing rule and the canonical `at:space/...` reference, so clients stop copying them. Murmur carries its own copy until it moves to these. ([#328](https://github.com/ewanc26/wolfram/pull/330))
 
 ## [0.54.0] - 2026-12-04
 
