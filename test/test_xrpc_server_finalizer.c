@@ -104,6 +104,73 @@ static int status_is(const char *reply, const char *code) {
     return strncmp(reply, line, strlen(line)) == 0;
 }
 
+/* Every response that passed the server's rate limiter carries the
+ * RateLimit-* budget, and a refused one carries it with its Retry-After. A
+ * server with no limiter attached sends none of them. */
+static void test_rate_limit_headers(void) {
+    wf_xrpc_server *server = wf_xrpc_server_start("127.0.0.1", 0, 2);
+    WF_CHECK(server != NULL);
+    if (!server) return;
+    unsigned short port = (unsigned short)wf_xrpc_server_port(server);
+    WF_CHECK(wf_xrpc_server_register_query(server, "test.ok", ok_handler,
+                                           NULL) == WF_OK);
+    wf_xrpc_server_set_auth_callback(server, NULL, NULL);
+
+    const char *get_ok =
+        "GET /xrpc/test.ok HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n";
+
+    /* No limiter: no RateLimit-* header on the response. */
+    char *reply = raw_request(port, get_ok);
+    WF_CHECK(reply != NULL);
+    if (reply) {
+        WF_CHECK(status_is(reply, "200"));
+        WF_CHECK(count_of(reply, "\r\nRateLimit-") == 0);
+        free(reply);
+    }
+
+    /* A limiter of two requests per minute, shared by every client here. */
+    wf_rate_limiter *rl = wf_rate_limiter_new(2, 60, 0);
+    WF_CHECK(rl != NULL);
+    wf_xrpc_server_set_rate_limiter(server, rl);
+
+    reply = raw_request(port, get_ok);
+    WF_CHECK(reply != NULL);
+    if (reply) {
+        WF_CHECK(status_is(reply, "200"));
+        WF_CHECK(count_of(reply, "\r\nRateLimit-Limit: 2\r\n") == 1);
+        WF_CHECK(count_of(reply, "\r\nRateLimit-Remaining: 1\r\n") == 1);
+        WF_CHECK(count_of(reply, "\r\nRateLimit-Reset: ") == 1);
+        WF_CHECK(count_of(reply, "\r\nRateLimit-Policy: 2;w=60\r\n") == 1);
+        WF_CHECK(count_of(reply, "\r\nRetry-After") == 0);
+        free(reply);
+    }
+
+    reply = raw_request(port, get_ok);
+    WF_CHECK(reply != NULL);
+    if (reply) {
+        WF_CHECK(status_is(reply, "200"));
+        WF_CHECK(count_of(reply, "\r\nRateLimit-Remaining: 0\r\n") == 1);
+        free(reply);
+    }
+
+    /* The third request is refused, and the refusal reports the same budget
+     * exactly once, next to its Retry-After. */
+    reply = raw_request(port, get_ok);
+    WF_CHECK(reply != NULL);
+    if (reply) {
+        WF_CHECK(status_is(reply, "429"));
+        WF_CHECK(count_of(reply, "\r\nRateLimit-Limit: 2\r\n") == 1);
+        WF_CHECK(count_of(reply, "\r\nRateLimit-Remaining: 0\r\n") == 1);
+        WF_CHECK(count_of(reply, "\r\nRateLimit-Policy: 2;w=60\r\n") == 1);
+        WF_CHECK(count_of(reply, "\r\nRetry-After: ") == 1);
+        free(reply);
+    }
+
+    wf_xrpc_server_set_rate_limiter(server, NULL);
+    wf_xrpc_server_free(server);
+    wf_rate_limiter_free(rl);
+}
+
 int main(void) {
     wf_xrpc_server *server = wf_xrpc_server_start("127.0.0.1", 0, 2);
     WF_CHECK(server != NULL);
@@ -185,5 +252,6 @@ int main(void) {
     WF_CHECK(finalizer_calls == 0);
 
     wf_xrpc_server_free(server);
+    test_rate_limit_headers();
     WF_TEST_SUMMARY();
 }

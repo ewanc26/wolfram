@@ -56,3 +56,9 @@ if (wf_retry_should_retry(kind, attempts, &policy)) {
 ```
 
 `jitter_seed` is any caller-supplied value, typically a per-process counter or a random number. The same inputs always give the same delay, which is what makes the schedule testable. Jitter only adds time; it never retries earlier than the exponential schedule. A 429 is already classified as `WF_FAIL_RATE_LIMIT` by `wf_failure_classify`, so a caller does not need a second rate-limit check.
+
+## Server side
+
+A server with a rate limiter attached (`wf_xrpc_server_set_rate_limiter`, or `wf_xrpc_server_set_route_rate_limiter` for one route) puts the bucket on every response the limiter decides about: the admitted response and the 429 alike. The four `RateLimit-*` headers carry the bucket's limit, what is left after this request, its reset time and its policy window, so a client can pace itself before it is refused. The server writes them just before sending, so a response finalizer sees them too. A 429 also carries `Retry-After`.
+
+A response that never reached a limiter, such as a request refused before routing, carries no `RateLimit-*` header.
