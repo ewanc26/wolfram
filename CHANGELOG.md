@@ -6,6 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
+- `wf_xrpc_request` carries the request's `Origin` and `Sec-Fetch-Site` headers as `origin_header` and `sec_fetch_site_header`, so a server can refuse a cookie-authorised state change that came from another site. Both are NULL when the client did not send them, which a non-browser client usually does not. ([#344](https://github.com/ewanc26/metalbear/issues/344))
 - `wf_colibri_parse_messages`: the typed parse of Colibri's `listMessages` body: attachments, forwards, link cards, labels and suppressed embeds as owned data. The rules about what to show stay with the client. Murmur parses it by hand today. ([#PR](https://github.com/ewanc26/wolfram/pull/339))
 
 ## [0.57.0] - 2026-12-08

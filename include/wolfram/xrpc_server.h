@@ -123,6 +123,14 @@ typedef struct wf_xrpc_request {
     char *authed_subject; /* resolved DID (iss for service tokens,
                              sub for user tokens) */
     wf_xrpc_principal_kind authed_principal_kind; /* kind of `authed_subject` */
+    /* Raw `Origin` request header (may be NULL). Valid only during the handler.
+     * A server that accepts cookie-authorised state changes checks it: a
+     * request from another origin is a cross-site request. */
+    const char *origin_header;
+    /* Raw `Sec-Fetch-Site` request header (may be NULL): "same-origin",
+     * "same-site", "cross-site" or "none", as the browser sent it. Valid only
+     * during the handler. A non-browser client sends neither header. */
+    const char *sec_fetch_site_header;
 } wf_xrpc_request;
 
 /**
