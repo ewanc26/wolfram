@@ -506,3 +506,75 @@ wf_status wf_colibri_parse_messages(const char *json, size_t len,
     if (st != WF_OK) wf_colibri_message_list_free(out);
     return st;
 }
+
+/* ---- unread status ---- */
+
+void wf_colibri_unread_list_free(wf_colibri_unread_list *list) {
+    if (!list) return;
+    for (size_t i = 0; i < list->count; i++) {
+        free(list->items[i].channel);
+        free(list->items[i].cursor);
+    }
+    free(list->items);
+    list->items = NULL;
+    list->count = 0;
+    list->capacity = 0;
+}
+
+wf_status wf_colibri_parse_unread_statuses(const char *json, size_t len,
+                                           wf_colibri_unread_list *out) {
+    if (!json || !out) return WF_ERR_INVALID_ARG;
+    out->items = NULL;
+    out->count = 0;
+    out->capacity = 0;
+
+    cJSON *root = cJSON_ParseWithLength(json, len);
+    const cJSON *statuses =
+        cJSON_IsObject(root)
+            ? cJSON_GetObjectItemCaseSensitive(root, "statuses")
+            : NULL;
+    if (!cJSON_IsArray(statuses)) {
+        cJSON_Delete(root);
+        return WF_ERR_PARSE;
+    }
+
+    wf_status st = WF_OK;
+    const cJSON *item;
+    cJSON_ArrayForEach(item, statuses) {
+        if (!cJSON_IsObject(item)) continue;
+        const char *channel = str_field(item, "channel");
+        const cJSON *has = cJSON_GetObjectItemCaseSensitive(item, "hasUnread");
+        const cJSON *mentions =
+            cJSON_GetObjectItemCaseSensitive(item, "unreadMentions");
+        if (!channel || !cJSON_IsBool(has) || !cJSON_IsNumber(mentions))
+            continue;
+
+        st = grow((void **)&out->items, &out->capacity, out->count,
+                  sizeof *out->items);
+        if (st != WF_OK) break;
+        wf_colibri_unread_status *u = &out->items[out->count];
+        memset(u, 0, sizeof *u);
+        out->count++;
+        u->has_unread = cJSON_IsTrue(has);
+        u->unread_mentions = (int64_t)mentions->valuedouble;
+        /* The channel is a space reference: canonicalise it as the channel
+         * parser does. */
+        const size_t canon_cap = strlen(channel) + 16;
+        char *canon = malloc(canon_cap);
+        if (!canon) {
+            st = WF_ERR_ALLOC;
+            break;
+        }
+        if (!wf_colibri_canonical_space(channel, canon, canon_cap)) {
+            free(canon);
+            out->count--;
+            continue;
+        }
+        u->channel = canon;
+        if ((st = copy_field(item, "cursor", &u->cursor)) != WF_OK) break;
+    }
+
+    cJSON_Delete(root);
+    if (st != WF_OK) wf_colibri_unread_list_free(out);
+    return st;
+}
