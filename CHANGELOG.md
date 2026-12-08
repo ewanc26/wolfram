@@ -4,6 +4,8 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-08
+
 ### Added
 
 - `wf_colibri_parse_host_mode`, `wf_colibri_write_via_pds`, `wf_colibri_host_mismatch` and `wf_colibri_canonical_space` (`wolfram/colibri_host.h`): the Colibri write-routing rule and the canonical `at:space/...` reference, so clients stop copying them. Murmur carries its own copy until it moves to these. ([#328](https://github.com/ewanc26/wolfram/pull/330))
@@ -633,7 +635,8 @@ Released before this changelog existed. The notes, generated from the commit sub
 
 Released before this changelog existed. The notes, generated from the commit subjects of the time, are on the [release page](https://github.com/ewanc26/wolfram/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.54.0...HEAD
+[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.55.0...HEAD
+[0.55.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.55.0
 [0.54.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.54.0
 [0.53.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.53.0
 [0.52.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.52.0
