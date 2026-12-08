@@ -505,6 +505,7 @@ add_library(
   src/transport/xrpc_via.c
   src/media/media_url.c
   src/colibri/colibri_host.c
+  src/colibri/colibri_typed.c
   src/crypto/sha384.c
   src/chat_group.c
   src/drag.c
@@ -2065,6 +2066,10 @@ if(WOLFRAM_BUILD_TESTS)
   target_link_libraries(test_colibri_host PRIVATE wolfram)
   target_include_directories(test_colibri_host PRIVATE test ${cjson_SOURCE_DIR})
   add_test(NAME colibri_host COMMAND test_colibri_host)
+  add_executable(test_colibri_typed test/test_colibri_typed.c)
+  target_link_libraries(test_colibri_typed PRIVATE wolfram)
+  target_include_directories(test_colibri_typed PRIVATE test ${cjson_SOURCE_DIR})
+  add_test(NAME colibri_typed COMMAND test_colibri_typed)
   add_executable(test_sha384 test/test_sha384.c)
   target_link_libraries(test_sha384 PRIVATE wolfram)
   target_include_directories(test_sha384 PRIVATE test ${cjson_SOURCE_DIR})
