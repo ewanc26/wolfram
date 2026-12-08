@@ -6,7 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
-- `wf_colibri_parse_communities` (`wolfram/colibri_typed.h`): the typed parse of Colibri's `listCommunities` body, owned and unbounded, with joined Spaces whose AppView did not answer kept as DID-only entries. Murmur parses it by hand today. ([#332](https://github.com/ewanc26/wolfram/pull/332))
+- `wf_colibri_parse_communities` (`wolfram/colibri_typed.h`): the typed parse of Colibri's `listCommunities` body, owned and unbounded, with joined Spaces whose AppView did not answer kept as DID-only entries. Murmur parses it by hand today. ([#332](https://github.com/ewanc26/wolfram/pull/336))
 
 ## [0.56.0] - 2026-12-08
 
