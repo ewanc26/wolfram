@@ -4,13 +4,16 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+### Added
+
+- `wf_colibri_parse_messages`: the typed parse of Colibri's `listMessages` body: attachments, forwards, link cards, labels and suppressed embeds as owned data. The rules about what to show stay with the client. Murmur parses it by hand today. ([#PR](https://github.com/ewanc26/wolfram/pull/339))
+
 ## [0.57.0] - 2026-12-08
 
 ### Added
 
 - `wf_colibri_parse_communities` (`wolfram/colibri_typed.h`): the typed parse of Colibri's `listCommunities` body, owned and unbounded, with joined Spaces whose AppView did not answer kept as DID-only entries. Murmur parses it by hand today. ([#336](https://github.com/ewanc26/wolfram/pull/336))
 - `wf_colibri_parse_channels`: the typed parse of Colibri's `listChannels` body, with each `space` canonicalised. Murmur parses it by hand today. ([#337](https://github.com/ewanc26/wolfram/pull/337))
-- `wf_colibri_parse_messages`: the typed parse of Colibri's `listMessages` body: attachments, forwards, link cards, labels and suppressed embeds as owned data. The rules about what to show stay with the client. Murmur parses it by hand today. ([#PR](https://github.com/ewanc26/wolfram/pull/339))
 
 ## [0.56.0] - 2026-12-08
 
