@@ -4,6 +4,8 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+## [0.58.0] - 2026-12-08
+
 ### Added
 
 - `wf_xrpc_request` carries the request's `Origin` and `Sec-Fetch-Site` headers as `origin_header` and `sec_fetch_site_header`, so a server can refuse a cookie-authorised state change that came from another site. Both are NULL when the client did not send them, which a non-browser client usually does not. ([#344](https://github.com/ewanc26/metalbear/issues/344))
@@ -654,7 +656,8 @@ Released before this changelog existed. The notes, generated from the commit sub
 
 Released before this changelog existed. The notes, generated from the commit subjects of the time, are on the [release page](https://github.com/ewanc26/wolfram/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.57.0...HEAD
+[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.58.0...HEAD
+[0.58.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.58.0
 [0.57.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.57.0
 [0.56.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.56.0
 [0.55.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.55.0
