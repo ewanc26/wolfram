@@ -171,6 +171,52 @@ static void test_rate_limit_headers(void) {
     wf_rate_limiter_free(rl);
 }
 
+static wf_status echo_origin_handler(void *ctx, const wf_xrpc_request *req,
+                                     wf_xrpc_response *resp) {
+    (void)ctx;
+    char body[256];
+    snprintf(body, sizeof(body), "origin=%s fetch=%s",
+             req->origin_header ? req->origin_header : "-",
+             req->sec_fetch_site_header ? req->sec_fetch_site_header : "-");
+    wf_xrpc_response_set_body(resp, body, strlen(body));
+    return WF_OK;
+}
+
+/* A handler sees the Origin and Sec-Fetch-Site headers exactly as the browser
+ * sent them, and sees NULL for each one a client did not send. */
+static void test_request_origin_headers(void) {
+    wf_xrpc_server *server = wf_xrpc_server_start("127.0.0.1", 0, 2);
+    WF_CHECK(server != NULL);
+    if (!server) return;
+    unsigned short port = (unsigned short)wf_xrpc_server_port(server);
+    WF_CHECK(wf_xrpc_server_register_query(server, "test.echo",
+                                           echo_origin_handler, NULL) == WF_OK);
+    wf_xrpc_server_set_auth_callback(server, NULL, NULL);
+
+    char *reply = raw_request(
+        port, "GET /xrpc/test.echo HTTP/1.1\r\nHost: x\r\n"
+              "Origin: https://evil.example\r\n"
+              "Sec-Fetch-Site: cross-site\r\nConnection: close\r\n\r\n");
+    WF_CHECK(reply != NULL);
+    if (reply) {
+        WF_CHECK(status_is(reply, "200"));
+        WF_CHECK(
+            strstr(reply, "origin=https://evil.example fetch=cross-site") !=
+            NULL);
+        free(reply);
+    }
+
+    reply = raw_request(port, "GET /xrpc/test.echo HTTP/1.1\r\nHost: x\r\n"
+                              "Connection: close\r\n\r\n");
+    WF_CHECK(reply != NULL);
+    if (reply) {
+        WF_CHECK(strstr(reply, "origin=- fetch=-") != NULL);
+        free(reply);
+    }
+
+    wf_xrpc_server_free(server);
+}
+
 int main(void) {
     wf_xrpc_server *server = wf_xrpc_server_start("127.0.0.1", 0, 2);
     WF_CHECK(server != NULL);
@@ -253,5 +299,6 @@ int main(void) {
 
     wf_xrpc_server_free(server);
     test_rate_limit_headers();
+    test_request_origin_headers();
     WF_TEST_SUMMARY();
 }
