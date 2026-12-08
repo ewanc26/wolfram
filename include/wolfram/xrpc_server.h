@@ -125,6 +125,21 @@ typedef struct wf_xrpc_request {
     wf_xrpc_principal_kind authed_principal_kind; /* kind of `authed_subject` */
 } wf_xrpc_request;
 
+/**
+ * Bucket status a caller can use to set RateLimit-Limit/Remaining/Reset/
+ * Policy response headers, matching the reference PDS's rate-limiter-http.ts
+ * (setStatusHeaders). `reset_at` is an absolute Unix timestamp — the
+ * reference reports an absolute time here, not a relative seconds-until
+ * value, despite the header's name.
+ */
+typedef struct wf_rate_limit_status {
+    unsigned int limit;     /* configured bucket capacity (points) */
+    unsigned int remaining; /* tokens left after this consume */
+    unsigned int reset_at;  /* absolute Unix timestamp */
+    unsigned int
+        duration_seconds; /* the bucket's window, for the Policy header */
+} wf_rate_limit_status;
+
 typedef struct wf_xrpc_response_header wf_xrpc_response_header;
 
 /* ------------------------------------------------------------------ */
@@ -139,11 +154,22 @@ typedef struct wf_xrpc_response {
      * blobs). Owned by the handler; the server frees it after sending. */
     char *content_type;
     wf_xrpc_response_header *headers; /* private owned response-header list */
+    /* Private: the bucket status of the rate limiter that admitted or refused
+     * this request. When `has_rate_status` is set, the server writes the
+     * RateLimit-Limit/Remaining/Reset/Policy headers on the response just
+     * before it is sent, so every response that passed a limiter carries them.
+     */
+    int has_rate_status;
+    wf_rate_limit_status rate_status;
 } wf_xrpc_response;
 
 /** Zero-initialiser for a response struct. */
 #define WF_XRPC_RESPONSE_INIT                                                  \
-    { 200, NULL, 0, NULL, NULL }
+    {                                                                          \
+        200, NULL, 0, NULL, NULL, 0, {                                         \
+            0, 0, 0, 0                                                         \
+        }                                                                      \
+    }
 
 /** Set the response body (copies the string). */
 void wf_xrpc_response_set_body(wf_xrpc_response *resp, const char *body,
@@ -667,21 +693,6 @@ void wf_rate_limiter_free(wf_rate_limiter *rl);
 wf_status wf_rate_limiter_consume(wf_rate_limiter *rl, const char *key,
                                   unsigned int cost,
                                   unsigned int *out_retry_after);
-
-/**
- * Bucket status a caller can use to set RateLimit-Limit/Remaining/Reset/
- * Policy response headers, matching the reference PDS's rate-limiter-http.ts
- * (setStatusHeaders). `reset_at` is an absolute Unix timestamp — the
- * reference reports an absolute time here, not a relative seconds-until
- * value, despite the header's name.
- */
-typedef struct wf_rate_limit_status {
-    unsigned int limit;     /* configured bucket capacity (points) */
-    unsigned int remaining; /* tokens left after this consume */
-    unsigned int reset_at;  /* absolute Unix timestamp */
-    unsigned int
-        duration_seconds; /* the bucket's window, for the Policy header */
-} wf_rate_limit_status;
 
 /**
  * Like wf_rate_limiter_consume, but also reports full bucket status
