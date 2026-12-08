@@ -1353,6 +1353,10 @@ wf_stream_request_begin(wf_xrpc_server *server, wf_route *route,
     request.raw_query = stream->raw_query;
     request.atproto_proxy =
         MHD_lookup_connection_value(conn, MHD_HEADER_KIND, "atproto-proxy");
+    request.origin_header =
+        MHD_lookup_connection_value(conn, MHD_HEADER_KIND, "Origin");
+    request.sec_fetch_site_header =
+        MHD_lookup_connection_value(conn, MHD_HEADER_KIND, "Sec-Fetch-Site");
     wf_server_populate_request_headers(&request, conn);
     request.client_ip = client_ip;
     request.handler_ctx = route->ctx;
@@ -1665,6 +1669,10 @@ process:
                 conn, MHD_HEADER_KIND, "Content-Type");
             freq.host_header =
                 MHD_lookup_connection_value(conn, MHD_HEADER_KIND, "Host");
+            freq.origin_header =
+                MHD_lookup_connection_value(conn, MHD_HEADER_KIND, "Origin");
+            freq.sec_fetch_site_header = MHD_lookup_connection_value(
+                conn, MHD_HEADER_KIND, "Sec-Fetch-Site");
             wf_server_populate_request_headers(&freq, conn);
             if (raw_pb) {
                 freq.body = (const unsigned char *)raw_pb->data;
@@ -1705,6 +1713,10 @@ process:
         auth_req.handler_ctx = route->ctx;
         auth_req.host_header =
             MHD_lookup_connection_value(conn, MHD_HEADER_KIND, "Host");
+        auth_req.origin_header =
+            MHD_lookup_connection_value(conn, MHD_HEADER_KIND, "Origin");
+        auth_req.sec_fetch_site_header = MHD_lookup_connection_value(
+            conn, MHD_HEADER_KIND, "Sec-Fetch-Site");
         auth_req.client_ip = client_ip_str;
         wf_server_content_length(conn, &auth_req);
         wf_server_populate_request_headers(&auth_req, conn);
@@ -1747,6 +1759,10 @@ process:
         MHD_lookup_connection_value(conn, MHD_HEADER_KIND, "Content-Type");
     req.host_header =
         MHD_lookup_connection_value(conn, MHD_HEADER_KIND, "Host");
+    req.origin_header =
+        MHD_lookup_connection_value(conn, MHD_HEADER_KIND, "Origin");
+    req.sec_fetch_site_header =
+        MHD_lookup_connection_value(conn, MHD_HEADER_KIND, "Sec-Fetch-Site");
     req.raw_query = wf_server_build_raw_query(conn);
     req.atproto_proxy =
         MHD_lookup_connection_value(conn, MHD_HEADER_KIND, "atproto-proxy");
