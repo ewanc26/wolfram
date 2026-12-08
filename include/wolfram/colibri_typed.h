@@ -16,6 +16,7 @@
 #define WOLFRAM_COLIBRI_TYPED_H
 
 #include "wolfram/_result.h"
+#include "wolfram/colibri_host.h"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -52,6 +53,35 @@ wf_status wf_colibri_parse_communities(const char *json, size_t len,
 /* Free a list from wf_colibri_parse_communities and reset it to empty. NULL
  * is accepted. */
 void wf_colibri_community_list_free(wf_colibri_community_list *list);
+
+/* One channel from social.colibri.beta.community.listChannels. `space` is
+ * canonical (at:space/...), `name` and `space` are always set, and the other
+ * strings are NULL when the body omits them. `type` is the raw lexicon type
+ * NSID, left for the client to compare. */
+typedef struct wf_colibri_channel {
+    char *space;
+    char *name;
+    char *description;
+    char *category;
+    char *type;
+} wf_colibri_channel;
+
+typedef struct wf_colibri_channel_list {
+    wf_colibri_channel *items;
+    size_t count;
+    size_t capacity; /* allocated slots; internal, set by the parser */
+} wf_colibri_channel_list;
+
+/* Parse a listChannels body into `out`. Entries missing `space` or `name` are
+ * skipped; a `space` in the legacy form is canonicalised. Returns WF_ERR_PARSE
+ * when the body is not an object with a `channels` array. On any error `out`
+ * is left empty. */
+wf_status wf_colibri_parse_channels(const char *json, size_t len,
+                                    wf_colibri_channel_list *out);
+
+/* Free a list from wf_colibri_parse_channels and reset it to empty. NULL is
+ * accepted. */
+void wf_colibri_channel_list_free(wf_colibri_channel_list *list);
 
 #ifdef __cplusplus
 }

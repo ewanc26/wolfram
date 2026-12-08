@@ -1,6 +1,7 @@
 /* colibri_typed.c -- wolfram/colibri_typed.h. Pure; builds on every target. */
 
 #include "wolfram/colibri_typed.h"
+#include "wolfram/colibri_host.h"
 
 #include <cJSON.h>
 
@@ -113,5 +114,101 @@ wf_status wf_colibri_parse_communities(const char *json, size_t len,
 
     cJSON_Delete(root);
     if (st != WF_OK) wf_colibri_community_list_free(out);
+    return st;
+}
+
+/* Duplicate the string value of `key` on `obj` into `*dst`, or leave it NULL
+ * when absent. Returns WF_ERR_ALLOC on allocation failure. */
+static wf_status copy_field(const cJSON *obj, const char *key, char **dst) {
+    const char *v = str_field(obj, key);
+    if (!v) return WF_OK;
+    *dst = dup_cstr(v);
+    return *dst ? WF_OK : WF_ERR_ALLOC;
+}
+
+void wf_colibri_channel_list_free(wf_colibri_channel_list *list) {
+    if (!list) return;
+    for (size_t i = 0; i < list->count; i++) {
+        free(list->items[i].space);
+        free(list->items[i].name);
+        free(list->items[i].description);
+        free(list->items[i].category);
+        free(list->items[i].type);
+    }
+    free(list->items);
+    list->items = NULL;
+    list->count = 0;
+    list->capacity = 0;
+}
+
+wf_status wf_colibri_parse_channels(const char *json, size_t len,
+                                    wf_colibri_channel_list *out) {
+    if (!json || !out) return WF_ERR_INVALID_ARG;
+    out->items = NULL;
+    out->count = 0;
+    out->capacity = 0;
+
+    cJSON *root = cJSON_ParseWithLength(json, len);
+    const cJSON *channels =
+        cJSON_IsObject(root)
+            ? cJSON_GetObjectItemCaseSensitive(root, "channels")
+            : NULL;
+    if (!cJSON_IsArray(channels)) {
+        cJSON_Delete(root);
+        return WF_ERR_PARSE;
+    }
+
+    wf_status st = WF_OK;
+    const cJSON *item;
+    cJSON_ArrayForEach(item, channels) {
+        if (!cJSON_IsObject(item)) continue;
+        const char *space = str_field(item, "space");
+        const char *name = str_field(item, "name");
+        if (!space || !name) continue;
+
+        if (out->count == out->capacity) {
+            size_t next = out->capacity ? out->capacity * 2 : 8;
+            wf_colibri_channel *grown =
+                realloc(out->items, next * sizeof *grown);
+            if (!grown) {
+                st = WF_ERR_ALLOC;
+                break;
+            }
+            out->items = grown;
+            out->capacity = next;
+        }
+        /* Counted before any field is allocated, as for communities. */
+        wf_colibri_channel *c = &out->items[out->count];
+        memset(c, 0, sizeof *c);
+        out->count++;
+
+        /* The canonical form is the input plus at most a few bytes (at:// to
+         * at:space/), so a buffer of the input's length plus slack always fits.
+         */
+        const size_t canon_cap = strlen(space) + 16;
+        char *canon = malloc(canon_cap);
+        if (!canon) {
+            st = WF_ERR_ALLOC;
+            break;
+        }
+        if (!wf_colibri_canonical_space(space, canon, canon_cap)) {
+            free(canon);
+            out->count--; /* not a reference this parser can canonicalise */
+            continue;
+        }
+        c->space = canon;
+        c->name = dup_cstr(name);
+        if (!c->name) {
+            st = WF_ERR_ALLOC;
+            break;
+        }
+        if ((st = copy_field(item, "description", &c->description)) != WF_OK)
+            break;
+        if ((st = copy_field(item, "category", &c->category)) != WF_OK) break;
+        if ((st = copy_field(item, "type", &c->type)) != WF_OK) break;
+    }
+
+    cJSON_Delete(root);
+    if (st != WF_OK) wf_colibri_channel_list_free(out);
     return st;
 }
