@@ -7,7 +7,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 ### Added
 
 - `wf_colibri_parse_messages`: the typed parse of Colibri's `listMessages` body: attachments, forwards, link cards, labels and suppressed embeds as owned data. The rules about what to show stay with the client. Murmur parses it by hand today. ([#PR](https://github.com/ewanc26/wolfram/pull/339))
-- `wf_colibri_parse_unread_statuses`: the typed parse of Colibri's `listUnreadStatus` body, with each channel canonicalised. Murmur does not read unread state yet. ([#PR](https://github.com/ewanc26/wolfram/pull/PR))
+- `wf_colibri_parse_unread_statuses`: the typed parse of Colibri's `listUnreadStatus` body, with each channel canonicalised. Murmur does not read unread state yet. ([#341](https://github.com/ewanc26/wolfram/pull/341))
 
 ## [0.57.0] - 2026-12-08
 
