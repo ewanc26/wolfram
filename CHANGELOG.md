@@ -20,6 +20,33 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 - `wf_xrpc_client_set_proxy` refuses a value that is not `<did>#<service id>`, on all three transports. It used to put any string on the wire, so one holding CR/LF could inject a request header. ([#271](https://github.com/ewanc26/wolfram/issues/271))
 
+## [0.58.0] - 2026-12-08
+
+### Added
+
+- `wf_xrpc_request` carries the request's `Origin` and `Sec-Fetch-Site` headers as `origin_header` and `sec_fetch_site_header`, so a server can refuse a cookie-authorised state change that came from another site. Both are NULL when the client did not send them, which a non-browser client usually does not. ([#344](https://github.com/ewanc26/metalbear/issues/344))
+- `wf_colibri_parse_messages`: the typed parse of Colibri's `listMessages` body: attachments, forwards, link cards, labels and suppressed embeds as owned data. The rules about what to show stay with the client. Murmur parses it by hand today. ([#339](https://github.com/ewanc26/wolfram/pull/339))
+- `wf_colibri_parse_unread_statuses`: the typed parse of Colibri's `listUnreadStatus` body, with each channel canonicalised. Murmur does not read unread state yet. ([#341](https://github.com/ewanc26/wolfram/pull/341))
+
+## [0.57.0] - 2026-12-08
+
+### Added
+
+- `wf_colibri_parse_communities` (`wolfram/colibri_typed.h`): the typed parse of Colibri's `listCommunities` body, owned and unbounded, with joined Spaces whose AppView did not answer kept as DID-only entries. Murmur parses it by hand today. ([#336](https://github.com/ewanc26/wolfram/pull/336))
+- `wf_colibri_parse_channels`: the typed parse of Colibri's `listChannels` body, with each `space` canonicalised. Murmur parses it by hand today. ([#337](https://github.com/ewanc26/wolfram/pull/337))
+
+## [0.56.0] - 2026-12-08
+
+### Changed
+
+- A server with a rate limiter attached now writes `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and `RateLimit-Policy` on every response that limiter admits, not only on a 429. The response carries the bucket status in a new `wf_xrpc_response` field, `has_rate_status` and `rate_status`, and the server writes the headers just before the response is sent, so they reach the response finalizer too. A 429 still carries `Retry-After`. Code that builds `wf_xrpc_response` by hand should start from `WF_XRPC_RESPONSE_INIT`. ([#256](https://github.com/ewanc26/metalbear/issues/256))
+
+## [0.55.0] - 2026-12-08
+
+### Added
+
+- `wf_colibri_parse_host_mode`, `wf_colibri_write_via_pds`, `wf_colibri_host_mismatch` and `wf_colibri_canonical_space` (`wolfram/colibri_host.h`): the Colibri write-routing rule and the canonical `at:space/...` reference, so clients stop copying them. Murmur carries its own copy until it moves to these. ([#328](https://github.com/ewanc26/wolfram/pull/330))
+
 ## [0.54.0] - 2026-12-04
 
 ### Changed
@@ -645,7 +672,11 @@ Released before this changelog existed. The notes, generated from the commit sub
 
 Released before this changelog existed. The notes, generated from the commit subjects of the time, are on the [release page](https://github.com/ewanc26/wolfram/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.54.0...HEAD
+[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.58.0...HEAD
+[0.58.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.58.0
+[0.57.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.57.0
+[0.56.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.56.0
+[0.55.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.55.0
 [0.54.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.54.0
 [0.53.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.53.0
 [0.52.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.52.0
