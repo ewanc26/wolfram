@@ -7,6 +7,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 ### Security
 
 - The Wii build's mbedTLS config no longer enables static RSA key exchange. A session key sent under the server's RSA key can be read later if that key is ever broken. The ECDHE suites stay on. ([#319](https://github.com/ewanc26/wolfram/issues/319))
+- Every connection that libcurl opens (XRPC, the OAuth and auth clients, and the WebSocket transport) now refuses TLS below 1.2. Before, the floor was whatever libcurl and its TLS library defaulted to, which on the console builds included TLS 1.1. TLS 1.3 is negotiated when the TLS library supports it. ([#318](https://github.com/ewanc26/wolfram/issues/318))
 
 ### Added
 
