@@ -11,6 +11,7 @@
 
 #include <cJSON.h>
 #include <curl/curl.h>
+#include "tls_floor.h"
 #include <ctype.h>
 #include <pthread.h>
 #include <stdarg.h>
@@ -857,6 +858,7 @@ static wf_status wf_xrpc_perform_cfg(const struct wf_client_config *cfg,
         curl_slist_free_all(headers);
         return WF_ERR_ALLOC;
     }
+    wf_curl_set_tls_floor(curl);
 
     struct wf_buffer buf = {0};
     buf.max = cfg->max_response_bytes;
