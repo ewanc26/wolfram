@@ -15,6 +15,7 @@
 #include <wolfram/bookmark_typed.h>
 #include <wolfram/bsky_agent.h>
 #include <wolfram/chat_typed.h>
+#include <wolfram/colibri_typed.h>
 #include <wolfram/contact_typed.h>
 #include <wolfram/draft_typed.h>
 #include <wolfram/embed_typed.h>
@@ -26,6 +27,7 @@
 #include <wolfram/graph_typed.h>
 #include <wolfram/identity.h>
 #include <wolfram/identity_typed.h>
+#include <wolfram/image.h>
 #include <wolfram/jetstream.h>
 #include <wolfram/jetstream_replay.h>
 #include <wolfram/label.h>
@@ -45,13 +47,16 @@
 #include <wolfram/oauth/par.h>
 #include <wolfram/oauth/state.h>
 #include <wolfram/oauth/verify.h>
+#include <wolfram/oauth_node.h>
 #include <wolfram/ozone_moderation_ops_typed.h>
 #include <wolfram/ozone_typed.h>
 #include <wolfram/platform.h>
 #include <wolfram/plc.h>
+#include <wolfram/plc_recovery.h>
 #include <wolfram/post_display.h>
 #include <wolfram/post_view_typed.h>
 #include <wolfram/relay_server.h>
+#include <wolfram/repo/block_pager.h>
 #include <wolfram/repo/car.h>
 #include <wolfram/repo/cid.h>
 #include <wolfram/repo/diff.h>
@@ -61,6 +66,9 @@
 #include <wolfram/server.h>
 #include <wolfram/server_typed.h>
 #include <wolfram/session.h>
+#include <wolfram/spaces/httpsig.h>
+#include <wolfram/spaces/token.h>
+#include <wolfram/spaces/uri.h>
 #include <wolfram/sync.h>
 #include <wolfram/sync_list_typed.h>
 #include <wolfram/sync_subscribe.h>
@@ -179,6 +187,8 @@ using wf_attestation_payload_handle =
 using wf_auth_client_handle =
     unique_handle<wf_auth_client, wf_auth_client_free>;
 using wf_blob_store_handle = unique_handle<wf_blob_store, wf_blob_store_free>;
+using wf_block_pager_handle =
+    unique_handle<wf_block_pager, wf_block_pager_free>;
 using wf_bookmark_create_result_handle =
     unique_handle<wf_bookmark_create_result, wf_bookmark_create_result_free>;
 using wf_bookmark_delete_result_handle =
@@ -210,6 +220,8 @@ using wf_chat_join_link_previews_handle =
 using wf_chat_join_requests_handle =
     unique_handle<wf_chat_join_requests, wf_chat_join_requests_free>;
 using wf_chat_log_handle = unique_handle<wf_chat_log, wf_chat_log_free>;
+using wf_chat_member_list_handle =
+    unique_handle<wf_chat_member_list, wf_chat_member_list_free>;
 using wf_chat_message_batch_handle =
     unique_handle<wf_chat_message_batch, wf_chat_message_batch_free>;
 using wf_chat_message_list_handle =
@@ -233,6 +245,14 @@ using wf_chat_unread_counts_handle =
 using wf_chat_updated_count_handle =
     unique_handle<wf_chat_updated_count, wf_chat_updated_count_free>;
 using wf_cid_hasher_handle = unique_handle<wf_cid_hasher, wf_cid_hasher_free>;
+using wf_colibri_channel_list_handle =
+    unique_handle<wf_colibri_channel_list, wf_colibri_channel_list_free>;
+using wf_colibri_community_list_handle =
+    unique_handle<wf_colibri_community_list, wf_colibri_community_list_free>;
+using wf_colibri_message_list_handle =
+    unique_handle<wf_colibri_message_list, wf_colibri_message_list_free>;
+using wf_colibri_unread_list_handle =
+    unique_handle<wf_colibri_unread_list, wf_colibri_unread_list_free>;
 using wf_contact_import_result_handle =
     unique_handle<wf_contact_import_result, wf_contact_import_result_free>;
 using wf_contact_match_list_handle =
@@ -329,6 +349,7 @@ using wf_identity_sign_plc_operation_result_handle =
 using wf_identity_signed_operation_handle =
     unique_handle<wf_identity_signed_operation,
                   wf_identity_signed_operation_free>;
+using wf_image_rgba_handle = unique_handle<wf_image_rgba, wf_image_rgba_free>;
 using wf_jetstream_handle = unique_handle<wf_jetstream, wf_jetstream_free>;
 using wf_jetstream_event_handle =
     unique_handle<wf_jetstream_event, wf_jetstream_event_free>;
@@ -538,6 +559,10 @@ using wf_lex_app_bsky_graph_search_starter_packs_v2_main_output_handle =
 using wf_lex_app_bsky_labeler_get_services_main_output_handle =
     unique_handle<wf_lex_app_bsky_labeler_get_services_main_output,
                   wf_lex_app_bsky_labeler_get_services_main_output_free>;
+using wf_lex_app_bsky_notification_get_grouped_notifications_main_output_handle =
+    unique_handle<
+        wf_lex_app_bsky_notification_get_grouped_notifications_main_output,
+        wf_lex_app_bsky_notification_get_grouped_notifications_main_output_free>;
 using wf_lex_app_bsky_notification_get_preferences_main_output_handle =
     unique_handle<
         wf_lex_app_bsky_notification_get_preferences_main_output,
@@ -566,6 +591,46 @@ using wf_lex_app_bsky_unspecced_get_age_assurance_state_main_output_handle =
     unique_handle<
         wf_lex_app_bsky_unspecced_get_age_assurance_state_main_output,
         wf_lex_app_bsky_unspecced_get_age_assurance_state_main_output_free>;
+using wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_output_handle =
+    unique_handle<
+        wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_output,
+        wf_lex_app_bsky_unspecced_get_atmosphere_activity_recommendations_main_output_free>;
+using wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_output_handle =
+    unique_handle<
+        wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_output,
+        wf_lex_app_bsky_unspecced_get_atmosphere_apps_main_output_free>;
+using wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_output_handle =
+    unique_handle<
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_output,
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_article_recommendations_main_output_free>;
+using wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_output_handle =
+    unique_handle<
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_output,
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_gallery_recommendations_main_output_free>;
+using wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_output_handle =
+    unique_handle<
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_output,
+        wf_lex_app_bsky_unspecced_get_atmosphere_explore_tab_main_output_free>;
+using wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_output_handle =
+    unique_handle<
+        wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_output,
+        wf_lex_app_bsky_unspecced_get_atmosphere_recommended_activity_main_output_free>;
+using wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output_handle =
+    unique_handle<
+        wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output,
+        wf_lex_app_bsky_unspecced_get_atmosphere_record_view_main_output_free>;
+using wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_output_handle =
+    unique_handle<
+        wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_output,
+        wf_lex_app_bsky_unspecced_get_atmosphere_record_views_main_output_free>;
+using wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output_handle =
+    unique_handle<
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output,
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_main_output_free>;
+using wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output_handle =
+    unique_handle<
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output,
+        wf_lex_app_bsky_unspecced_get_atmosphere_timeline_v2_main_output_free>;
 using wf_lex_app_bsky_unspecced_get_config_main_output_handle =
     unique_handle<wf_lex_app_bsky_unspecced_get_config_main_output,
                   wf_lex_app_bsky_unspecced_get_config_main_output_free>;
@@ -906,6 +971,13 @@ using wf_lex_com_atproto_label_query_labels_main_output_handle =
 using wf_lex_com_atproto_lexicon_resolve_lexicon_main_output_handle =
     unique_handle<wf_lex_com_atproto_lexicon_resolve_lexicon_main_output,
                   wf_lex_com_atproto_lexicon_resolve_lexicon_main_output_free>;
+using wf_lex_com_atproto_managedspace_check_access_main_output_handle =
+    unique_handle<
+        wf_lex_com_atproto_managedspace_check_access_main_output,
+        wf_lex_com_atproto_managedspace_check_access_main_output_free>;
+using wf_lex_com_atproto_memberspace_list_members_main_output_handle =
+    unique_handle<wf_lex_com_atproto_memberspace_list_members_main_output,
+                  wf_lex_com_atproto_memberspace_list_members_main_output_free>;
 using wf_lex_com_atproto_moderation_create_report_main_output_handle =
     unique_handle<wf_lex_com_atproto_moderation_create_report_main_output,
                   wf_lex_com_atproto_moderation_create_report_main_output_free>;
@@ -982,10 +1054,67 @@ using wf_lex_com_atproto_server_request_email_update_main_output_handle =
     unique_handle<
         wf_lex_com_atproto_server_request_email_update_main_output,
         wf_lex_com_atproto_server_request_email_update_main_output_free>;
+using wf_lex_com_atproto_server_reserve_kem_key_main_output_handle =
+    unique_handle<wf_lex_com_atproto_server_reserve_kem_key_main_output,
+                  wf_lex_com_atproto_server_reserve_kem_key_main_output_free>;
 using wf_lex_com_atproto_server_reserve_signing_key_main_output_handle =
     unique_handle<
         wf_lex_com_atproto_server_reserve_signing_key_main_output,
         wf_lex_com_atproto_server_reserve_signing_key_main_output_free>;
+using wf_lex_com_atproto_space_apply_writes_main_output_handle =
+    unique_handle<wf_lex_com_atproto_space_apply_writes_main_output,
+                  wf_lex_com_atproto_space_apply_writes_main_output_free>;
+using wf_lex_com_atproto_space_authorize_space_sync_main_output_handle =
+    unique_handle<
+        wf_lex_com_atproto_space_authorize_space_sync_main_output,
+        wf_lex_com_atproto_space_authorize_space_sync_main_output_free>;
+using wf_lex_com_atproto_space_clear_records_main_output_handle =
+    unique_handle<wf_lex_com_atproto_space_clear_records_main_output,
+                  wf_lex_com_atproto_space_clear_records_main_output_free>;
+using wf_lex_com_atproto_space_confirm_registration_main_output_handle =
+    unique_handle<
+        wf_lex_com_atproto_space_confirm_registration_main_output,
+        wf_lex_com_atproto_space_confirm_registration_main_output_free>;
+using wf_lex_com_atproto_space_create_record_main_output_handle =
+    unique_handle<wf_lex_com_atproto_space_create_record_main_output,
+                  wf_lex_com_atproto_space_create_record_main_output_free>;
+using wf_lex_com_atproto_space_create_space_main_output_handle =
+    unique_handle<wf_lex_com_atproto_space_create_space_main_output,
+                  wf_lex_com_atproto_space_create_space_main_output_free>;
+using wf_lex_com_atproto_space_delete_record_main_output_handle =
+    unique_handle<wf_lex_com_atproto_space_delete_record_main_output,
+                  wf_lex_com_atproto_space_delete_record_main_output_free>;
+using wf_lex_com_atproto_space_get_delegation_token_main_output_handle =
+    unique_handle<
+        wf_lex_com_atproto_space_get_delegation_token_main_output,
+        wf_lex_com_atproto_space_get_delegation_token_main_output_free>;
+using wf_lex_com_atproto_space_get_latest_commit_main_output_handle =
+    unique_handle<wf_lex_com_atproto_space_get_latest_commit_main_output,
+                  wf_lex_com_atproto_space_get_latest_commit_main_output_free>;
+using wf_lex_com_atproto_space_get_record_main_output_handle =
+    unique_handle<wf_lex_com_atproto_space_get_record_main_output,
+                  wf_lex_com_atproto_space_get_record_main_output_free>;
+using wf_lex_com_atproto_space_get_space_main_output_handle =
+    unique_handle<wf_lex_com_atproto_space_get_space_main_output,
+                  wf_lex_com_atproto_space_get_space_main_output_free>;
+using wf_lex_com_atproto_space_list_blobs_main_output_handle =
+    unique_handle<wf_lex_com_atproto_space_list_blobs_main_output,
+                  wf_lex_com_atproto_space_list_blobs_main_output_free>;
+using wf_lex_com_atproto_space_list_records_main_output_handle =
+    unique_handle<wf_lex_com_atproto_space_list_records_main_output,
+                  wf_lex_com_atproto_space_list_records_main_output_free>;
+using wf_lex_com_atproto_space_list_repo_ops_main_output_handle =
+    unique_handle<wf_lex_com_atproto_space_list_repo_ops_main_output,
+                  wf_lex_com_atproto_space_list_repo_ops_main_output_free>;
+using wf_lex_com_atproto_space_list_spaces_main_output_handle =
+    unique_handle<wf_lex_com_atproto_space_list_spaces_main_output,
+                  wf_lex_com_atproto_space_list_spaces_main_output_free>;
+using wf_lex_com_atproto_space_list_writers_main_output_handle =
+    unique_handle<wf_lex_com_atproto_space_list_writers_main_output,
+                  wf_lex_com_atproto_space_list_writers_main_output_free>;
+using wf_lex_com_atproto_space_put_record_main_output_handle =
+    unique_handle<wf_lex_com_atproto_space_put_record_main_output,
+                  wf_lex_com_atproto_space_put_record_main_output_free>;
 using wf_lex_com_atproto_sync_get_head_main_output_handle =
     unique_handle<wf_lex_com_atproto_sync_get_head_main_output,
                   wf_lex_com_atproto_sync_get_head_main_output_free>;
@@ -1030,6 +1159,540 @@ using wf_lex_com_atproto_temp_fetch_labels_main_output_handle =
 using wf_lex_internal_bsky_actor_get_profiles_main_output_handle =
     unique_handle<wf_lex_internal_bsky_actor_get_profiles_main_output,
                   wf_lex_internal_bsky_actor_get_profiles_main_output_free>;
+using wf_lex_internal_bsky_feed_get_posts_main_output_handle =
+    unique_handle<wf_lex_internal_bsky_feed_get_posts_main_output,
+                  wf_lex_internal_bsky_feed_get_posts_main_output_free>;
+using wf_lex_internal_pds_check_spaces_migration_main_output_handle =
+    unique_handle<wf_lex_internal_pds_check_spaces_migration_main_output,
+                  wf_lex_internal_pds_check_spaces_migration_main_output_free>;
+using wf_lex_internal_pds_complete_spaces_migration_main_output_handle =
+    unique_handle<
+        wf_lex_internal_pds_complete_spaces_migration_main_output,
+        wf_lex_internal_pds_complete_spaces_migration_main_output_free>;
+using wf_lex_internal_pds_prepare_spaces_migration_main_output_handle =
+    unique_handle<
+        wf_lex_internal_pds_prepare_spaces_migration_main_output,
+        wf_lex_internal_pds_prepare_spaces_migration_main_output_free>;
+using wf_lex_internal_pds_recount_spaces_migration_main_output_handle =
+    unique_handle<
+        wf_lex_internal_pds_recount_spaces_migration_main_output,
+        wf_lex_internal_pds_recount_spaces_migration_main_output_free>;
+using wf_lex_social_colibri_beta_actor_delete_account_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_actor_delete_account_main_output,
+        wf_lex_social_colibri_beta_actor_delete_account_main_output_free>;
+using wf_lex_social_colibri_beta_actor_get_deletion_status_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_actor_get_deletion_status_main_output,
+        wf_lex_social_colibri_beta_actor_get_deletion_status_main_output_free>;
+using wf_lex_social_colibri_beta_actor_get_preferences_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_actor_get_preferences_main_output,
+        wf_lex_social_colibri_beta_actor_get_preferences_main_output_free>;
+using wf_lex_social_colibri_beta_actor_get_profile_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_actor_get_profile_main_output,
+        wf_lex_social_colibri_beta_actor_get_profile_main_output_free>;
+using wf_lex_social_colibri_beta_actor_grant_space_access_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_actor_grant_space_access_main_output,
+        wf_lex_social_colibri_beta_actor_grant_space_access_main_output_free>;
+using wf_lex_social_colibri_beta_actor_list_communities_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_actor_list_communities_main_output,
+        wf_lex_social_colibri_beta_actor_list_communities_main_output_free>;
+using wf_lex_social_colibri_beta_actor_put_blocks_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_actor_put_blocks_main_output,
+                  wf_lex_social_colibri_beta_actor_put_blocks_main_output_free>;
+using wf_lex_social_colibri_beta_actor_put_mutes_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_actor_put_mutes_main_output,
+                  wf_lex_social_colibri_beta_actor_put_mutes_main_output_free>;
+using wf_lex_social_colibri_beta_actor_put_settings_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_actor_put_settings_main_output,
+        wf_lex_social_colibri_beta_actor_put_settings_main_output_free>;
+using wf_lex_social_colibri_beta_actor_put_space_moderation_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_actor_put_space_moderation_main_output,
+        wf_lex_social_colibri_beta_actor_put_space_moderation_main_output_free>;
+using wf_lex_social_colibri_beta_actor_put_space_notification_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_actor_put_space_notification_main_output,
+        wf_lex_social_colibri_beta_actor_put_space_notification_main_output_free>;
+using wf_lex_social_colibri_beta_actor_set_status_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_actor_set_status_main_output,
+                  wf_lex_social_colibri_beta_actor_set_status_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_add_reaction_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_add_reaction_main_output,
+        wf_lex_social_colibri_beta_bridge_add_reaction_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_create_pairing_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_create_pairing_main_output,
+        wf_lex_social_colibri_beta_bridge_create_pairing_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_create_thread_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_create_thread_main_output,
+        wf_lex_social_colibri_beta_bridge_create_thread_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_delete_message_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_delete_message_main_output,
+        wf_lex_social_colibri_beta_bridge_delete_message_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_delete_thread_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_delete_thread_main_output,
+        wf_lex_social_colibri_beta_bridge_delete_thread_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_edit_message_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_edit_message_main_output,
+        wf_lex_social_colibri_beta_bridge_edit_message_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_get_configuration_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_get_configuration_main_output,
+        wf_lex_social_colibri_beta_bridge_get_configuration_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_get_member_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_get_member_main_output,
+        wf_lex_social_colibri_beta_bridge_get_member_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_get_pairing_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_get_pairing_main_output,
+        wf_lex_social_colibri_beta_bridge_get_pairing_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_hide_message_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_hide_message_main_output,
+        wf_lex_social_colibri_beta_bridge_hide_message_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_import_messages_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_import_messages_main_output,
+        wf_lex_social_colibri_beta_bridge_import_messages_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_install_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_bridge_install_main_output,
+                  wf_lex_social_colibri_beta_bridge_install_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_leave_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_bridge_leave_main_output,
+                  wf_lex_social_colibri_beta_bridge_leave_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_list_channels_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_list_channels_main_output,
+        wf_lex_social_colibri_beta_bridge_list_channels_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_list_registrations_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_list_registrations_main_output,
+        wf_lex_social_colibri_beta_bridge_list_registrations_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_output,
+        wf_lex_social_colibri_beta_bridge_list_remote_rooms_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_post_message_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_post_message_main_output,
+        wf_lex_social_colibri_beta_bridge_post_message_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_output,
+        wf_lex_social_colibri_beta_bridge_put_remote_rooms_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_redeem_pairing_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_redeem_pairing_main_output,
+        wf_lex_social_colibri_beta_bridge_redeem_pairing_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_remove_reaction_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_remove_reaction_main_output,
+        wf_lex_social_colibri_beta_bridge_remove_reaction_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_replace_avatar_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_replace_avatar_main_output,
+        wf_lex_social_colibri_beta_bridge_replace_avatar_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_report_backfill_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_report_backfill_main_output,
+        wf_lex_social_colibri_beta_bridge_report_backfill_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_revoke_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_bridge_revoke_main_output,
+                  wf_lex_social_colibri_beta_bridge_revoke_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_update_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_bridge_update_main_output,
+                  wf_lex_social_colibri_beta_bridge_update_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_update_thread_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_update_thread_main_output,
+        wf_lex_social_colibri_beta_bridge_update_thread_main_output_free>;
+using wf_lex_social_colibri_beta_bridge_upload_blob_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_bridge_upload_blob_main_output,
+        wf_lex_social_colibri_beta_bridge_upload_blob_main_output_free>;
+using wf_lex_social_colibri_beta_category_create_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_category_create_main_output,
+                  wf_lex_social_colibri_beta_category_create_main_output_free>;
+using wf_lex_social_colibri_beta_category_delete_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_category_delete_main_output,
+                  wf_lex_social_colibri_beta_category_delete_main_output_free>;
+using wf_lex_social_colibri_beta_category_update_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_category_update_main_output,
+                  wf_lex_social_colibri_beta_category_update_main_output_free>;
+using wf_lex_social_colibri_beta_channel_create_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_channel_create_main_output,
+                  wf_lex_social_colibri_beta_channel_create_main_output_free>;
+using wf_lex_social_colibri_beta_channel_delete_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_channel_delete_main_output,
+                  wf_lex_social_colibri_beta_channel_delete_main_output_free>;
+using wf_lex_social_colibri_beta_channel_get_channel_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_channel_get_channel_main_output,
+        wf_lex_social_colibri_beta_channel_get_channel_main_output_free>;
+using wf_lex_social_colibri_beta_channel_list_messages_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_channel_list_messages_main_output,
+        wf_lex_social_colibri_beta_channel_list_messages_main_output_free>;
+using wf_lex_social_colibri_beta_channel_list_reactions_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_channel_list_reactions_main_output,
+        wf_lex_social_colibri_beta_channel_list_reactions_main_output_free>;
+using wf_lex_social_colibri_beta_channel_list_summaries_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_channel_list_summaries_main_output,
+        wf_lex_social_colibri_beta_channel_list_summaries_main_output_free>;
+using wf_lex_social_colibri_beta_channel_list_unread_status_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_channel_list_unread_status_main_output,
+        wf_lex_social_colibri_beta_channel_list_unread_status_main_output_free>;
+using wf_lex_social_colibri_beta_channel_put_read_cursors_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_channel_put_read_cursors_main_output,
+        wf_lex_social_colibri_beta_channel_put_read_cursors_main_output_free>;
+using wf_lex_social_colibri_beta_channel_reorder_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_channel_reorder_main_output,
+                  wf_lex_social_colibri_beta_channel_reorder_main_output_free>;
+using wf_lex_social_colibri_beta_channel_update_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_channel_update_main_output,
+                  wf_lex_social_colibri_beta_channel_update_main_output_free>;
+using wf_lex_social_colibri_beta_community_adopt_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_community_adopt_main_output,
+                  wf_lex_social_colibri_beta_community_adopt_main_output_free>;
+using wf_lex_social_colibri_beta_community_apply_label_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_apply_label_main_output,
+        wf_lex_social_colibri_beta_community_apply_label_main_output_free>;
+using wf_lex_social_colibri_beta_community_approve_application_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_approve_application_main_output,
+        wf_lex_social_colibri_beta_community_approve_application_main_output_free>;
+using wf_lex_social_colibri_beta_community_authorize_host_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_authorize_host_main_output,
+        wf_lex_social_colibri_beta_community_authorize_host_main_output_free>;
+using wf_lex_social_colibri_beta_community_ban_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_community_ban_main_output,
+                  wf_lex_social_colibri_beta_community_ban_main_output_free>;
+using wf_lex_social_colibri_beta_community_create_invitation_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_create_invitation_main_output,
+        wf_lex_social_colibri_beta_community_create_invitation_main_output_free>;
+using wf_lex_social_colibri_beta_community_create_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_community_create_main_output,
+                  wf_lex_social_colibri_beta_community_create_main_output_free>;
+using wf_lex_social_colibri_beta_community_delete_image_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_delete_image_main_output,
+        wf_lex_social_colibri_beta_community_delete_image_main_output_free>;
+using wf_lex_social_colibri_beta_community_delete_invitation_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_delete_invitation_main_output,
+        wf_lex_social_colibri_beta_community_delete_invitation_main_output_free>;
+using wf_lex_social_colibri_beta_community_delete_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_community_delete_main_output,
+                  wf_lex_social_colibri_beta_community_delete_main_output_free>;
+using wf_lex_social_colibri_beta_community_dismiss_application_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_dismiss_application_main_output,
+        wf_lex_social_colibri_beta_community_dismiss_application_main_output_free>;
+using wf_lex_social_colibri_beta_community_get_community_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_get_community_main_output,
+        wf_lex_social_colibri_beta_community_get_community_main_output_free>;
+using wf_lex_social_colibri_beta_community_get_host_authorization_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_get_host_authorization_main_output,
+        wf_lex_social_colibri_beta_community_get_host_authorization_main_output_free>;
+using wf_lex_social_colibri_beta_community_get_hosting_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_get_hosting_main_output,
+        wf_lex_social_colibri_beta_community_get_hosting_main_output_free>;
+using wf_lex_social_colibri_beta_community_get_invitation_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_get_invitation_main_output,
+        wf_lex_social_colibri_beta_community_get_invitation_main_output_free>;
+using wf_lex_social_colibri_beta_community_hand_over_host_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_hand_over_host_main_output,
+        wf_lex_social_colibri_beta_community_hand_over_host_main_output_free>;
+using wf_lex_social_colibri_beta_community_join_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_community_join_main_output,
+                  wf_lex_social_colibri_beta_community_join_main_output_free>;
+using wf_lex_social_colibri_beta_community_kick_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_community_kick_main_output,
+                  wf_lex_social_colibri_beta_community_kick_main_output_free>;
+using wf_lex_social_colibri_beta_community_leave_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_community_leave_main_output,
+                  wf_lex_social_colibri_beta_community_leave_main_output_free>;
+using wf_lex_social_colibri_beta_community_list_applications_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_list_applications_main_output,
+        wf_lex_social_colibri_beta_community_list_applications_main_output_free>;
+using wf_lex_social_colibri_beta_community_list_bans_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_list_bans_main_output,
+        wf_lex_social_colibri_beta_community_list_bans_main_output_free>;
+using wf_lex_social_colibri_beta_community_list_categories_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_list_categories_main_output,
+        wf_lex_social_colibri_beta_community_list_categories_main_output_free>;
+using wf_lex_social_colibri_beta_community_list_channels_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_list_channels_main_output,
+        wf_lex_social_colibri_beta_community_list_channels_main_output_free>;
+using wf_lex_social_colibri_beta_community_list_invitations_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_list_invitations_main_output,
+        wf_lex_social_colibri_beta_community_list_invitations_main_output_free>;
+using wf_lex_social_colibri_beta_community_list_members_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_list_members_main_output,
+        wf_lex_social_colibri_beta_community_list_members_main_output_free>;
+using wf_lex_social_colibri_beta_community_list_migratable_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_list_migratable_main_output,
+        wf_lex_social_colibri_beta_community_list_migratable_main_output_free>;
+using wf_lex_social_colibri_beta_community_list_moderation_log_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_list_moderation_log_main_output,
+        wf_lex_social_colibri_beta_community_list_moderation_log_main_output_free>;
+using wf_lex_social_colibri_beta_community_list_roles_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_list_roles_main_output,
+        wf_lex_social_colibri_beta_community_list_roles_main_output_free>;
+using wf_lex_social_colibri_beta_community_migrate_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_migrate_main_output,
+        wf_lex_social_colibri_beta_community_migrate_main_output_free>;
+using wf_lex_social_colibri_beta_community_negate_label_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_negate_label_main_output,
+        wf_lex_social_colibri_beta_community_negate_label_main_output_free>;
+using wf_lex_social_colibri_beta_community_put_image_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_put_image_main_output,
+        wf_lex_social_colibri_beta_community_put_image_main_output_free>;
+using wf_lex_social_colibri_beta_community_register_credentials_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_register_credentials_main_output,
+        wf_lex_social_colibri_beta_community_register_credentials_main_output_free>;
+using wf_lex_social_colibri_beta_community_reorder_categories_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_reorder_categories_main_output,
+        wf_lex_social_colibri_beta_community_reorder_categories_main_output_free>;
+using wf_lex_social_colibri_beta_community_set_member_roles_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_set_member_roles_main_output,
+        wf_lex_social_colibri_beta_community_set_member_roles_main_output_free>;
+using wf_lex_social_colibri_beta_community_transfer_ownership_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_transfer_ownership_main_output,
+        wf_lex_social_colibri_beta_community_transfer_ownership_main_output_free>;
+using wf_lex_social_colibri_beta_community_unban_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_community_unban_main_output,
+                  wf_lex_social_colibri_beta_community_unban_main_output_free>;
+using wf_lex_social_colibri_beta_community_undismiss_application_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_community_undismiss_application_main_output,
+        wf_lex_social_colibri_beta_community_undismiss_application_main_output_free>;
+using wf_lex_social_colibri_beta_community_update_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_community_update_main_output,
+                  wf_lex_social_colibri_beta_community_update_main_output_free>;
+using wf_lex_social_colibri_beta_embed_get_metadata_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_embed_get_metadata_main_output,
+        wf_lex_social_colibri_beta_embed_get_metadata_main_output_free>;
+using wf_lex_social_colibri_beta_embed_gif_categories_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_embed_gif_categories_main_output,
+        wf_lex_social_colibri_beta_embed_gif_categories_main_output_free>;
+using wf_lex_social_colibri_beta_embed_search_gifs_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_embed_search_gifs_main_output,
+        wf_lex_social_colibri_beta_embed_search_gifs_main_output_free>;
+using wf_lex_social_colibri_beta_embed_trending_gifs_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_embed_trending_gifs_main_output,
+        wf_lex_social_colibri_beta_embed_trending_gifs_main_output_free>;
+using wf_lex_social_colibri_beta_emoji_create_pack_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_emoji_create_pack_main_output,
+        wf_lex_social_colibri_beta_emoji_create_pack_main_output_free>;
+using wf_lex_social_colibri_beta_emoji_delete_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_emoji_delete_main_output,
+                  wf_lex_social_colibri_beta_emoji_delete_main_output_free>;
+using wf_lex_social_colibri_beta_emoji_delete_pack_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_emoji_delete_pack_main_output,
+        wf_lex_social_colibri_beta_emoji_delete_pack_main_output_free>;
+using wf_lex_social_colibri_beta_emoji_get_catalog_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_emoji_get_catalog_main_output,
+        wf_lex_social_colibri_beta_emoji_get_catalog_main_output_free>;
+using wf_lex_social_colibri_beta_emoji_get_emojis_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_emoji_get_emojis_main_output,
+                  wf_lex_social_colibri_beta_emoji_get_emojis_main_output_free>;
+using wf_lex_social_colibri_beta_emoji_get_library_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_emoji_get_library_main_output,
+        wf_lex_social_colibri_beta_emoji_get_library_main_output_free>;
+using wf_lex_social_colibri_beta_emoji_put_follow_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_emoji_put_follow_main_output,
+                  wf_lex_social_colibri_beta_emoji_put_follow_main_output_free>;
+using wf_lex_social_colibri_beta_emoji_rename_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_emoji_rename_main_output,
+                  wf_lex_social_colibri_beta_emoji_rename_main_output_free>;
+using wf_lex_social_colibri_beta_emoji_update_pack_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_emoji_update_pack_main_output,
+        wf_lex_social_colibri_beta_emoji_update_pack_main_output_free>;
+using wf_lex_social_colibri_beta_emoji_upload_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_emoji_upload_main_output,
+                  wf_lex_social_colibri_beta_emoji_upload_main_output_free>;
+using wf_lex_social_colibri_beta_federation_deliver_notification_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_federation_deliver_notification_main_output,
+        wf_lex_social_colibri_beta_federation_deliver_notification_main_output_free>;
+using wf_lex_social_colibri_beta_federation_deliver_read_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_federation_deliver_read_main_output,
+        wf_lex_social_colibri_beta_federation_deliver_read_main_output_free>;
+using wf_lex_social_colibri_beta_federation_retract_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_federation_retract_main_output,
+        wf_lex_social_colibri_beta_federation_retract_main_output_free>;
+using wf_lex_social_colibri_beta_notification_clear_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_notification_clear_main_output,
+        wf_lex_social_colibri_beta_notification_clear_main_output_free>;
+using wf_lex_social_colibri_beta_notification_get_unread_count_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_notification_get_unread_count_main_output,
+        wf_lex_social_colibri_beta_notification_get_unread_count_main_output_free>;
+using wf_lex_social_colibri_beta_notification_get_unseen_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_notification_get_unseen_main_output,
+        wf_lex_social_colibri_beta_notification_get_unseen_main_output_free>;
+using wf_lex_social_colibri_beta_notification_list_notifications_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_notification_list_notifications_main_output,
+        wf_lex_social_colibri_beta_notification_list_notifications_main_output_free>;
+using wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_output,
+        wf_lex_social_colibri_beta_notification_mark_read_from_notification_main_output_free>;
+using wf_lex_social_colibri_beta_notification_register_push_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_notification_register_push_main_output,
+        wf_lex_social_colibri_beta_notification_register_push_main_output_free>;
+using wf_lex_social_colibri_beta_notification_unregister_push_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_notification_unregister_push_main_output,
+        wf_lex_social_colibri_beta_notification_unregister_push_main_output_free>;
+using wf_lex_social_colibri_beta_notification_update_seen_for_message_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_notification_update_seen_for_message_main_output,
+        wf_lex_social_colibri_beta_notification_update_seen_for_message_main_output_free>;
+using wf_lex_social_colibri_beta_notification_update_seen_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_notification_update_seen_main_output,
+        wf_lex_social_colibri_beta_notification_update_seen_main_output_free>;
+using wf_lex_social_colibri_beta_polyfill_apply_writes_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_polyfill_apply_writes_main_output,
+        wf_lex_social_colibri_beta_polyfill_apply_writes_main_output_free>;
+using wf_lex_social_colibri_beta_polyfill_begin_migration_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_polyfill_begin_migration_main_output,
+        wf_lex_social_colibri_beta_polyfill_begin_migration_main_output_free>;
+using wf_lex_social_colibri_beta_polyfill_complete_migration_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_polyfill_complete_migration_main_output,
+        wf_lex_social_colibri_beta_polyfill_complete_migration_main_output_free>;
+using wf_lex_social_colibri_beta_polyfill_get_record_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_polyfill_get_record_main_output,
+        wf_lex_social_colibri_beta_polyfill_get_record_main_output_free>;
+using wf_lex_social_colibri_beta_polyfill_get_status_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_polyfill_get_status_main_output,
+        wf_lex_social_colibri_beta_polyfill_get_status_main_output_free>;
+using wf_lex_social_colibri_beta_polyfill_list_for_migration_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_polyfill_list_for_migration_main_output,
+        wf_lex_social_colibri_beta_polyfill_list_for_migration_main_output_free>;
+using wf_lex_social_colibri_beta_polyfill_list_records_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_polyfill_list_records_main_output,
+        wf_lex_social_colibri_beta_polyfill_list_records_main_output_free>;
+using wf_lex_social_colibri_beta_polyfill_upload_blob_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_polyfill_upload_blob_main_output,
+        wf_lex_social_colibri_beta_polyfill_upload_blob_main_output_free>;
+using wf_lex_social_colibri_beta_role_create_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_role_create_main_output,
+                  wf_lex_social_colibri_beta_role_create_main_output_free>;
+using wf_lex_social_colibri_beta_role_delete_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_role_delete_main_output,
+                  wf_lex_social_colibri_beta_role_delete_main_output_free>;
+using wf_lex_social_colibri_beta_role_put_badge_image_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_role_put_badge_image_main_output,
+        wf_lex_social_colibri_beta_role_put_badge_image_main_output_free>;
+using wf_lex_social_colibri_beta_role_update_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_role_update_main_output,
+                  wf_lex_social_colibri_beta_role_update_main_output_free>;
+using wf_lex_social_colibri_beta_server_describe_server_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_server_describe_server_main_output,
+        wf_lex_social_colibri_beta_server_describe_server_main_output_free>;
+using wf_lex_social_colibri_beta_server_list_nodes_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_server_list_nodes_main_output,
+        wf_lex_social_colibri_beta_server_list_nodes_main_output_free>;
+using wf_lex_social_colibri_beta_thread_create_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_thread_create_main_output,
+                  wf_lex_social_colibri_beta_thread_create_main_output_free>;
+using wf_lex_social_colibri_beta_thread_delete_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_thread_delete_main_output,
+                  wf_lex_social_colibri_beta_thread_delete_main_output_free>;
+using wf_lex_social_colibri_beta_thread_get_thread_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_thread_get_thread_main_output,
+        wf_lex_social_colibri_beta_thread_get_thread_main_output_free>;
+using wf_lex_social_colibri_beta_thread_list_members_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_thread_list_members_main_output,
+        wf_lex_social_colibri_beta_thread_list_members_main_output_free>;
+using wf_lex_social_colibri_beta_thread_list_threads_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_thread_list_threads_main_output,
+        wf_lex_social_colibri_beta_thread_list_threads_main_output_free>;
+using wf_lex_social_colibri_beta_thread_move_messages_main_output_handle =
+    unique_handle<
+        wf_lex_social_colibri_beta_thread_move_messages_main_output,
+        wf_lex_social_colibri_beta_thread_move_messages_main_output_free>;
+using wf_lex_social_colibri_beta_thread_repoint_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_thread_repoint_main_output,
+                  wf_lex_social_colibri_beta_thread_repoint_main_output_free>;
+using wf_lex_social_colibri_beta_thread_update_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_thread_update_main_output,
+                  wf_lex_social_colibri_beta_thread_update_main_output_free>;
+using wf_lex_social_colibri_beta_voice_moderate_main_output_handle =
+    unique_handle<wf_lex_social_colibri_beta_voice_moderate_main_output,
+                  wf_lex_social_colibri_beta_voice_moderate_main_output_free>;
 using wf_lex_tools_ozone_communication_create_template_main_output_handle =
     unique_handle<
         wf_lex_tools_ozone_communication_create_template_main_output,
@@ -1046,6 +1709,56 @@ using wf_lex_tools_ozone_hosting_get_account_history_main_output_handle =
     unique_handle<
         wf_lex_tools_ozone_hosting_get_account_history_main_output,
         wf_lex_tools_ozone_hosting_get_account_history_main_output_free>;
+using wf_lex_tools_ozone_inbox_ack_push_notifications_main_output_handle =
+    unique_handle<
+        wf_lex_tools_ozone_inbox_ack_push_notifications_main_output,
+        wf_lex_tools_ozone_inbox_ack_push_notifications_main_output_free>;
+using wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_output_handle =
+    unique_handle<
+        wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_output,
+        wf_lex_tools_ozone_inbox_appeal_actioned_subject_main_output_free>;
+using wf_lex_tools_ozone_inbox_claim_push_notifications_main_output_handle =
+    unique_handle<
+        wf_lex_tools_ozone_inbox_claim_push_notifications_main_output,
+        wf_lex_tools_ozone_inbox_claim_push_notifications_main_output_free>;
+using wf_lex_tools_ozone_inbox_get_account_status_main_output_handle =
+    unique_handle<wf_lex_tools_ozone_inbox_get_account_status_main_output,
+                  wf_lex_tools_ozone_inbox_get_account_status_main_output_free>;
+using wf_lex_tools_ozone_inbox_get_actioned_subject_main_output_handle =
+    unique_handle<
+        wf_lex_tools_ozone_inbox_get_actioned_subject_main_output,
+        wf_lex_tools_ozone_inbox_get_actioned_subject_main_output_free>;
+using wf_lex_tools_ozone_inbox_get_notification_preferences_main_output_handle =
+    unique_handle<
+        wf_lex_tools_ozone_inbox_get_notification_preferences_main_output,
+        wf_lex_tools_ozone_inbox_get_notification_preferences_main_output_free>;
+using wf_lex_tools_ozone_inbox_get_push_preference_main_output_handle =
+    unique_handle<
+        wf_lex_tools_ozone_inbox_get_push_preference_main_output,
+        wf_lex_tools_ozone_inbox_get_push_preference_main_output_free>;
+using wf_lex_tools_ozone_inbox_get_report_main_output_handle =
+    unique_handle<wf_lex_tools_ozone_inbox_get_report_main_output,
+                  wf_lex_tools_ozone_inbox_get_report_main_output_free>;
+using wf_lex_tools_ozone_inbox_get_unread_count_main_output_handle =
+    unique_handle<wf_lex_tools_ozone_inbox_get_unread_count_main_output,
+                  wf_lex_tools_ozone_inbox_get_unread_count_main_output_free>;
+using wf_lex_tools_ozone_inbox_list_actioned_subjects_main_output_handle =
+    unique_handle<
+        wf_lex_tools_ozone_inbox_list_actioned_subjects_main_output,
+        wf_lex_tools_ozone_inbox_list_actioned_subjects_main_output_free>;
+using wf_lex_tools_ozone_inbox_list_notifications_main_output_handle =
+    unique_handle<wf_lex_tools_ozone_inbox_list_notifications_main_output,
+                  wf_lex_tools_ozone_inbox_list_notifications_main_output_free>;
+using wf_lex_tools_ozone_inbox_list_reports_main_output_handle =
+    unique_handle<wf_lex_tools_ozone_inbox_list_reports_main_output,
+                  wf_lex_tools_ozone_inbox_list_reports_main_output_free>;
+using wf_lex_tools_ozone_inbox_put_notification_preferences_main_output_handle =
+    unique_handle<
+        wf_lex_tools_ozone_inbox_put_notification_preferences_main_output,
+        wf_lex_tools_ozone_inbox_put_notification_preferences_main_output_free>;
+using wf_lex_tools_ozone_inbox_update_seen_main_output_handle =
+    unique_handle<wf_lex_tools_ozone_inbox_update_seen_main_output,
+                  wf_lex_tools_ozone_inbox_update_seen_main_output_free>;
 using wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_output_handle =
     unique_handle<
         wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_output,
@@ -1053,6 +1766,13 @@ using wf_lex_tools_ozone_moderation_cancel_scheduled_actions_main_output_handle 
 using wf_lex_tools_ozone_moderation_emit_event_main_output_handle =
     unique_handle<wf_lex_tools_ozone_moderation_emit_event_main_output,
                   wf_lex_tools_ozone_moderation_emit_event_main_output_free>;
+using wf_lex_tools_ozone_moderation_emit_events_main_output_handle =
+    unique_handle<wf_lex_tools_ozone_moderation_emit_events_main_output,
+                  wf_lex_tools_ozone_moderation_emit_events_main_output_free>;
+using wf_lex_tools_ozone_moderation_get_account_preferences_main_output_handle =
+    unique_handle<
+        wf_lex_tools_ozone_moderation_get_account_preferences_main_output,
+        wf_lex_tools_ozone_moderation_get_account_preferences_main_output_free>;
 using wf_lex_tools_ozone_moderation_get_account_timeline_main_output_handle =
     unique_handle<
         wf_lex_tools_ozone_moderation_get_account_timeline_main_output,
@@ -1143,12 +1863,20 @@ using wf_lex_tools_ozone_report_get_live_stats_main_output_handle =
 using wf_lex_tools_ozone_report_get_report_main_output_handle =
     unique_handle<wf_lex_tools_ozone_report_get_report_main_output,
                   wf_lex_tools_ozone_report_get_report_main_output_free>;
+using wf_lex_tools_ozone_report_get_stat_group_details_main_output_handle =
+    unique_handle<
+        wf_lex_tools_ozone_report_get_stat_group_details_main_output,
+        wf_lex_tools_ozone_report_get_stat_group_details_main_output_free>;
 using wf_lex_tools_ozone_report_list_activities_main_output_handle =
     unique_handle<wf_lex_tools_ozone_report_list_activities_main_output,
                   wf_lex_tools_ozone_report_list_activities_main_output_free>;
 using wf_lex_tools_ozone_report_query_activities_main_output_handle =
     unique_handle<wf_lex_tools_ozone_report_query_activities_main_output,
                   wf_lex_tools_ozone_report_query_activities_main_output_free>;
+using wf_lex_tools_ozone_report_query_moderator_activity_main_output_handle =
+    unique_handle<
+        wf_lex_tools_ozone_report_query_moderator_activity_main_output,
+        wf_lex_tools_ozone_report_query_moderator_activity_main_output_free>;
 using wf_lex_tools_ozone_report_query_reports_main_output_handle =
     unique_handle<wf_lex_tools_ozone_report_query_reports_main_output,
                   wf_lex_tools_ozone_report_query_reports_main_output_free>;
@@ -1174,9 +1902,15 @@ using wf_lex_tools_ozone_safelink_query_rules_main_output_handle =
 using wf_lex_tools_ozone_safelink_remove_rule_main_output_handle =
     unique_handle<wf_lex_tools_ozone_safelink_remove_rule_main_output,
                   wf_lex_tools_ozone_safelink_remove_rule_main_output_free>;
+using wf_lex_tools_ozone_safelink_sync_source_main_output_handle =
+    unique_handle<wf_lex_tools_ozone_safelink_sync_source_main_output,
+                  wf_lex_tools_ozone_safelink_sync_source_main_output_free>;
 using wf_lex_tools_ozone_safelink_update_rule_main_output_handle =
     unique_handle<wf_lex_tools_ozone_safelink_update_rule_main_output,
                   wf_lex_tools_ozone_safelink_update_rule_main_output_free>;
+using wf_lex_tools_ozone_server_get_capabilities_main_output_handle =
+    unique_handle<wf_lex_tools_ozone_server_get_capabilities_main_output,
+                  wf_lex_tools_ozone_server_get_capabilities_main_output_free>;
 using wf_lex_tools_ozone_server_get_config_main_output_handle =
     unique_handle<wf_lex_tools_ozone_server_get_config_main_output,
                   wf_lex_tools_ozone_server_get_config_main_output_free>;
@@ -1219,6 +1953,9 @@ using wf_lex_tools_ozone_team_add_member_main_output_handle =
 using wf_lex_tools_ozone_team_list_members_main_output_handle =
     unique_handle<wf_lex_tools_ozone_team_list_members_main_output,
                   wf_lex_tools_ozone_team_list_members_main_output_free>;
+using wf_lex_tools_ozone_team_list_online_members_main_output_handle =
+    unique_handle<wf_lex_tools_ozone_team_list_online_members_main_output,
+                  wf_lex_tools_ozone_team_list_online_members_main_output_free>;
 using wf_lex_tools_ozone_team_update_member_main_output_handle =
     unique_handle<wf_lex_tools_ozone_team_update_member_main_output,
                   wf_lex_tools_ozone_team_update_member_main_output_free>;
@@ -1287,6 +2024,7 @@ using wf_oauth_dpop_key_handle =
     unique_handle<wf_oauth_dpop_key, wf_oauth_dpop_key_free>;
 using wf_oauth_dpop_replay_cache_handle =
     unique_handle<wf_oauth_dpop_replay_cache, wf_oauth_dpop_replay_cache_free>;
+using wf_oauth_node_handle = unique_handle<wf_oauth_node, wf_oauth_node_free>;
 using wf_oauth_par_response_handle =
     unique_handle<wf_oauth_par_response, wf_oauth_par_response_free>;
 using wf_oauth_resource_metadata_handle =
@@ -1349,6 +2087,8 @@ using wf_ozone_team_member_list_handle =
     unique_handle<wf_ozone_team_member_list, wf_ozone_team_member_list_free>;
 using wf_platform_mutex_handle =
     unique_handle<wf_platform_mutex, wf_platform_mutex_free>;
+using wf_plc_rotation_keys_handle =
+    unique_handle<wf_plc_rotation_keys, wf_plc_rotation_keys_free>;
 using wf_post_display_handle =
     unique_handle<wf_post_display, wf_post_display_free>;
 using wf_post_embed_handle = unique_handle<wf_post_embed, wf_post_embed_free>;
@@ -1415,6 +2155,17 @@ using wf_server_session_tokens_handle =
 using wf_service_auth_claims_handle =
     unique_handle<wf_service_auth_claims, wf_service_auth_claims_free>;
 using wf_session_handle = unique_handle<wf_session, wf_session_free>;
+using wf_space_commit_handle =
+    unique_handle<wf_space_commit, wf_space_commit_free>;
+using wf_space_mac_headers_handle =
+    unique_handle<wf_space_mac_headers, wf_space_mac_headers_free>;
+using wf_space_mac_request_handle =
+    unique_handle<wf_space_mac_request, wf_space_mac_request_free>;
+using wf_space_signature_handle =
+    unique_handle<wf_space_signature, wf_space_signature_free>;
+using wf_space_token_handle =
+    unique_handle<wf_space_token, wf_space_token_free>;
+using wf_space_uri_handle = unique_handle<wf_space_uri, wf_space_uri_free>;
 using wf_subscribe_event_handle =
     unique_handle<wf_subscribe_event, wf_subscribe_event_free>;
 using wf_sync_blob_cid_list_handle =
