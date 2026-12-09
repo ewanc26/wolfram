@@ -3,6 +3,7 @@
 #include "wolfram/log.h"
 
 #include <curl/curl.h>
+#include "tls_floor.h"
 
 /* The handshake RNG hook reaches into libcurl's mbedTLS backend, as the XRPC
  * transport's does, so it is compiled only where that backend is the one in
@@ -227,6 +228,7 @@ static wf_status wf_websocket_connect_impl(const char *url,
         free(socket);
         return WF_ERR_ALLOC;
     }
+    wf_curl_set_tls_floor(socket->curl);
     /* Give libcurl the native ws/wss URL so it performs the RFC 6455 upgrade
      * itself. Earlier macOS builds rewrote wss to https and hand-built the
      * upgrade request; Apple's libcurl then rejected the peer's valid 101
