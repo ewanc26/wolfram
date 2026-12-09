@@ -5,7 +5,7 @@ if(POLICY CMP0156)
 endif()
 project(
   wolfram
-  VERSION 0.54.0
+  VERSION 0.58.0
   DESCRIPTION "A C/C++ SDK for the AT Protocol"
   LANGUAGES C CXX)
 
@@ -536,6 +536,8 @@ add_library(
   src/cdn.c
   src/transport/xrpc_via.c
   src/media/media_url.c
+  src/colibri/colibri_host.c
+  src/colibri/colibri_typed.c
   src/crypto/sha384.c
   src/chat_group.c
   src/drag.c
@@ -2092,6 +2094,26 @@ if(WOLFRAM_BUILD_TESTS)
   target_link_libraries(test_media_url PRIVATE wolfram)
   target_include_directories(test_media_url PRIVATE test ${cjson_SOURCE_DIR})
   add_test(NAME media_url COMMAND test_media_url)
+  add_executable(test_colibri_host test/test_colibri_host.c)
+  target_link_libraries(test_colibri_host PRIVATE wolfram)
+  target_include_directories(test_colibri_host PRIVATE test ${cjson_SOURCE_DIR})
+  add_test(NAME colibri_host COMMAND test_colibri_host)
+  add_executable(test_colibri_typed test/test_colibri_typed.c)
+  target_link_libraries(test_colibri_typed PRIVATE wolfram)
+  target_include_directories(test_colibri_typed PRIVATE test ${cjson_SOURCE_DIR})
+  add_test(NAME colibri_typed COMMAND test_colibri_typed)
+  add_executable(test_colibri_typed_channels test/test_colibri_typed_channels.c)
+  target_link_libraries(test_colibri_typed_channels PRIVATE wolfram)
+  target_include_directories(test_colibri_typed_channels PRIVATE test ${cjson_SOURCE_DIR})
+  add_test(NAME colibri_typed_channels COMMAND test_colibri_typed_channels)
+  add_executable(test_colibri_typed_messages test/test_colibri_typed_messages.c)
+  target_link_libraries(test_colibri_typed_messages PRIVATE wolfram)
+  target_include_directories(test_colibri_typed_messages PRIVATE test ${cjson_SOURCE_DIR})
+  add_test(NAME colibri_typed_messages COMMAND test_colibri_typed_messages)
+  add_executable(test_colibri_typed_unread test/test_colibri_typed_unread.c)
+  target_link_libraries(test_colibri_typed_unread PRIVATE wolfram)
+  target_include_directories(test_colibri_typed_unread PRIVATE test ${cjson_SOURCE_DIR})
+  add_test(NAME colibri_typed_unread COMMAND test_colibri_typed_unread)
   add_executable(test_sha384 test/test_sha384.c)
   target_link_libraries(test_sha384 PRIVATE wolfram)
   target_include_directories(test_sha384 PRIVATE test ${cjson_SOURCE_DIR})
