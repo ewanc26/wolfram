@@ -14,7 +14,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Fixed
 
-- `wf_jetstream_event_parse_typed` no longer crashes on an `info` message, which carries no `seq` or `time_us`, and it rejects a `seq` that is out of range.
+- `wf_jetstream_event_parse_typed` no longer crashes on an `info` message, which carries no `seq` or `time_us`, and it rejects a `seq` that is out of range. (#352)
 - An OAuth session (`wf_auth_client`) now sends `atproto-accept-labelers` too. 0.48.0 sent it from the plain XRPC client only, so the labels of a subscribed labeler still never reached a client signed in with OAuth. ([#271](https://github.com/ewanc26/wolfram/issues/271))
 - `wf_agent_get_service_auth_typed` always sends `getServiceAuth` to the PDS itself. With a session-wide `atproto-proxy` set on the agent's client, the token request used to be forwarded to the proxied service along with everything else. A 200 reply with no `token` is now `WF_ERR_PARSE` instead of an empty token. ([#271](https://github.com/ewanc26/wolfram/issues/271))
 
