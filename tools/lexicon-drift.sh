@@ -63,6 +63,10 @@ awk '!seen[$2]++' "$work/upstream.idx" > "$work/upstream.idx.uniq"
 mv "$work/upstream.idx.uniq" "$work/upstream.idx"
 : > "$work/vendored.idx"
 index "lexicons" "$work/vendored.idx"
+# Colibri lexicons are vendored from colibri-social/api, not from upstream
+# (see lexicons/README.md), so they are never drift. Leave them out.
+grep -v '  social[.]colibri[.]' "$work/vendored.idx" > "$work/vendored.idx.f" || true
+mv "$work/vendored.idx.f" "$work/vendored.idx"
 
 cut -d' ' -f3- "$work/upstream.idx" | LC_ALL=C sort > "$work/up.nsid"
 cut -d' ' -f3- "$work/vendored.idx" | LC_ALL=C sort > "$work/ven.nsid"
