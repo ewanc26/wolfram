@@ -17,7 +17,7 @@ at commit `ca427b58fbe3f5c8a806d6b22188d6757b166021` (`packages/lexicons/lexicon
 under the MIT licence copied alongside it as `social/colibri/LICENSE`. They are
 Colibri's `social.colibri.beta.*` lexicons, which Murmur reads and writes through
 Wolfram. They are not part of the atproto upstream, so `tools/lexicon-drift.sh`
-reports them as added. Re-vendor from that repository in a deliberate PR; do not
+leaves them out of the comparison. Re-vendor from that repository in a deliberate PR; do not
 hand-edit them.
 
 ## Staying current
