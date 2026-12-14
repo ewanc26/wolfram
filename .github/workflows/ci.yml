@@ -682,7 +682,7 @@ jobs:
 
       - name: Upload reproducers
         if: failure() && matrix.compiler == 'clang'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fuzz-findings
           path: build-fuzz/fuzz-findings/
