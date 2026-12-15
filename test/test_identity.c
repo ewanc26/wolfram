@@ -785,6 +785,19 @@ int main(void) {
         wf_xrpc_set_handler(client, NULL, NULL);
     }
 
+    /* The did:plc directory defaults to plc.directory and can be changed. */
+    WF_CHECK(strcmp(wf_did_plc_directory(), "https://plc.directory") == 0);
+    WF_CHECK(wf_did_set_plc_directory("https://plc.example.test/") == WF_OK);
+    WF_CHECK(strcmp(wf_did_plc_directory(), "https://plc.example.test") == 0);
+    WF_CHECK(wf_did_set_plc_directory("http://127.0.0.1:2582") == WF_OK);
+    WF_CHECK(strcmp(wf_did_plc_directory(), "http://127.0.0.1:2582") == 0);
+    WF_CHECK(wf_did_set_plc_directory("ftp://plc.example.test") ==
+             WF_ERR_INVALID_ARG);
+    WF_CHECK(wf_did_set_plc_directory("https://") == WF_ERR_INVALID_ARG);
+    WF_CHECK(strcmp(wf_did_plc_directory(), "http://127.0.0.1:2582") == 0);
+    WF_CHECK(wf_did_set_plc_directory(NULL) == WF_OK);
+    WF_CHECK(strcmp(wf_did_plc_directory(), "https://plc.directory") == 0);
+
     wf_xrpc_client_free(client);
     WF_TEST_SUMMARY();
 }

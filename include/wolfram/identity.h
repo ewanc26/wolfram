@@ -71,6 +71,18 @@ void wf_did_cache_configure(time_t stale_ttl_seconds, time_t max_ttl_seconds);
 void wf_did_cache_clear(void);
 
 /**
+ * Set the base URL that did:plc documents are fetched from. NULL restores the
+ * default, https://plc.directory. Use this for a PLC other than the public
+ * directory (a self-hosted or sandbox PLC). The setting is process-wide and
+ * applies to every later resolution. A trailing slash is ignored. Only
+ * http:// and https:// URLs are accepted.
+ */
+wf_status wf_did_set_plc_directory(const char *base_url);
+
+/** The current did:plc base URL, without a trailing slash. Never NULL. */
+const char *wf_did_plc_directory(void);
+
+/**
  * Resolve a DID (did:plc or did:web) to its document.
  *
  * `client` is used purely as an HTTP transport (its base URL is

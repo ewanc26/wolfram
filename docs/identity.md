@@ -282,3 +282,19 @@ browse `include/wolfram/identity.h` and `include/wolfram/server.h`. Higher-level
 session-bound equivalents (e.g. `wf_agent_describe_server`,
 `wf_agent_create_invite_code`, `wf_agent_activate_account`) are documented in
 [agent.md](agent.md).
+
+## Choosing the did:plc directory
+
+did:plc documents are fetched from `https://plc.directory` by default. To use
+another PLC (a sandbox or self-hosted PLC), call `wf_did_set_plc_directory`
+once, before resolving:
+
+```c
+wf_did_set_plc_directory("https://plc.example.test");
+/* ... wf_did_resolve(...) now fetches https://plc.example.test/<did> ... */
+wf_did_set_plc_directory(NULL); /* back to plc.directory */
+```
+
+The setting is process-wide, so set it before threads start resolving DIDs.
+OAuth sign-in resolves the subject DID through the same setting.
+
