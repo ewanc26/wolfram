@@ -1824,6 +1824,11 @@ if(WOLFRAM_BUILD_TESTS)
   target_include_directories(test_richtext_extra PRIVATE test)
   add_test(NAME richtext_extra COMMAND test_richtext_extra)
 
+  add_executable(test_grapheme_clusters test/test_grapheme_clusters.c)
+  target_link_libraries(test_grapheme_clusters PRIVATE wolfram)
+  target_include_directories(test_grapheme_clusters PRIVATE test)
+  add_test(NAME grapheme_clusters COMMAND test_grapheme_clusters)
+
   add_executable(test_sync_verify test/test_sync_verify.c)
   target_link_libraries(test_sync_verify PRIVATE wolfram)
   target_include_directories(test_sync_verify PRIVATE test)
