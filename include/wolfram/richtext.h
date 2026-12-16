@@ -47,6 +47,14 @@ typedef struct wf_richtext {
 
 size_t wf_richtext_grapheme_len(const char *utf8_text, size_t utf8_len);
 
+/*
+ * Number of extended grapheme clusters (UAX #29) in the UTF-8 text: what a
+ * reader sees as characters, so an emoji with a skin tone or a ZWJ family is
+ * one. Invalid UTF-8 counts each bad byte as one U+FFFD cluster. Unlike
+ * wf_richtext_grapheme_len, which counts code points.
+ */
+size_t wf_richtext_grapheme_clusters(const char *utf8_text, size_t utf8_len);
+
 wf_status wf_richtext_init(wf_richtext *rt, const char *text);
 void wf_richtext_free(wf_richtext *rt);
 
