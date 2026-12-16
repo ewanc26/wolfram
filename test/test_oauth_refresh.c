@@ -13,27 +13,29 @@
 #include "wolfram/xrpc.h"
 
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 
-/* True when the DPoP proof's payload names the access token hash ("ath"). */
-static int proof_has_ath(const char *jwt) {
+/* The DPoP proof's decoded payload, or an empty string. */
+#define PAYLOAD_MAX 1024
+static void proof_payload(const char *jwt, char *payload) {
+    payload[0] = '\0';
     const char *dot = jwt ? strchr(jwt, '.') : NULL;
-    if (!dot) return 0;
+    if (!dot) return;
     dot++;
     const char *end = strchr(dot, '.');
-    if (!end) return 0;
-    char payload[1024];
+    if (!end) return;
     size_t n = 0;
     unsigned acc = 0;
     int bits = 0;
-    for (const char *c = dot; c < end && n < sizeof(payload) - 1; c++) {
+    for (const char *c = dot; c < end && n < PAYLOAD_MAX - 1; c++) {
         int v;
         if (*c >= 'A' && *c <= 'Z') v = *c - 'A';
         else if (*c >= 'a' && *c <= 'z') v = *c - 'a' + 26;
         else if (*c >= '0' && *c <= '9') v = *c - '0' + 52;
         else if (*c == '-') v = 62;
         else if (*c == '_') v = 63;
-        else return 0;
+        else return;
         acc = (acc << 6) | (unsigned)v;
         bits += 6;
         if (bits >= 8) {
@@ -42,7 +44,20 @@ static int proof_has_ath(const char *jwt) {
         }
     }
     payload[n] = '\0';
+}
+
+/* True when the DPoP proof's payload names the access token hash ("ath"). */
+static int proof_has_ath(const char *jwt) {
+    char payload[PAYLOAD_MAX];
+    proof_payload(jwt, payload);
     return strstr(payload, "\"ath\":\"") != NULL;
+}
+
+static int proof_has_nonce(const char *jwt, const char *nonce) {
+    char payload[PAYLOAD_MAX], want[160];
+    proof_payload(jwt, payload);
+    snprintf(want, sizeof(want), "\"nonce\":\"%s\"", nonce);
+    return strstr(payload, want) != NULL;
 }
 
 typedef struct {
@@ -54,6 +69,8 @@ typedef struct {
      * resource server that sends its nonce on every response does. */
     int reject_old_token;
     int saw_ath;
+    int sent_cached_nonce;
+    int cache_nonce;
     int bad_scheme;
     char observed_token[128];
     /* The atproto-proxy header on the last protected-resource call, if any. */
@@ -156,6 +173,7 @@ static wf_status fake_handler(void *ud, const char *method, const char *url,
         }
         if (headers[i].name && strcmp(headers[i].name, "DPoP") == 0) {
             st->saw_ath = proof_has_ath(headers[i].value);
+            st->sent_cached_nonce = proof_has_nonce(headers[i].value, "N1");
         }
         if (headers[i].name && strcmp(headers[i].name, "atproto-proxy") == 0) {
             st->saw_proxy = 1;
@@ -176,6 +194,7 @@ static wf_status fake_handler(void *ud, const char *method, const char *url,
         return WF_ERR_HTTP;
     }
     static const char ok[] = "{\"ok\":true}";
+    if (st->cache_nonce) out->dpop_nonce = strdup("N1");
     out->status = 200;
     out->body = strdup(ok);
     out->body_len = strlen(ok);
@@ -258,6 +277,31 @@ static void test_dpop_scheme_and_ath(void) {
     WF_CHECK(st.saw_ath == 1);
 
     wf_response_free(&out);
+    scenario_free(&sc);
+}
+
+/* A nonce sent on a successful response is used by the next call, so it does
+ * not start with a 401. */
+static void test_nonce_is_kept_between_calls(void) {
+    fake_state st = {0};
+    st.cache_nonce = 1;
+    scenario sc;
+    scenario_init(&sc, &st);
+
+    wf_response out = {0};
+    /* The first call is answered 401 without a nonce, then refreshed. */
+    WF_CHECK(wf_auth_client_query(sc.ac, "com.atproto.repo.describeRepo", NULL,
+                                  &out) == WF_OK);
+    WF_CHECK(st.sent_cached_nonce == 0);
+    wf_response_free(&out);
+
+    int calls = st.resource_calls;
+    WF_CHECK(wf_auth_client_query(sc.ac, "com.atproto.repo.describeRepo", NULL,
+                                  &out) == WF_OK);
+    WF_CHECK(st.resource_calls == calls + 1);
+    WF_CHECK(st.sent_cached_nonce == 1);
+    wf_response_free(&out);
+
     scenario_free(&sc);
 }
 
@@ -426,6 +470,7 @@ int main(void) {
     test_dpop_nonce_retry();
     test_dpop_scheme_and_ath();
     test_unchanged_nonce_still_refreshes();
+    test_nonce_is_kept_between_calls();
     test_refresh_failure_propagates();
     test_refresh_on_401_procedure();
     test_ensure_valid();

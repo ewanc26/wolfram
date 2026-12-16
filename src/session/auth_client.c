@@ -18,6 +18,9 @@ struct wf_auth_client {
     wf_oauth_session_state *session;
     const wf_oauth_server_metadata *server;
     const wf_oauth_client_auth *client_auth;
+    /* The newest DPoP nonce the resource server sent. Kept between calls so a
+     * request starts with it instead of costing a 401 and a retry. */
+    char *dpop_nonce;
 };
 
 wf_auth_client *wf_auth_client_new(wf_xrpc_client *client,
@@ -36,6 +39,7 @@ wf_auth_client *wf_auth_client_new(wf_xrpc_client *client,
 
 void wf_auth_client_free(wf_auth_client *auth_client) {
     if (!auth_client) return;
+    free(auth_client->dpop_nonce);
     free(auth_client);
 }
 
@@ -268,6 +272,7 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
 
     authorization =
         auth_client_build_authorization(auth_client->session->access_token);
+    if (auth_client->dpop_nonce) dpop_nonce = strdup(auth_client->dpop_nonce);
 
     for (int attempt = 0; attempt < 4; attempt++) {
         proof_opts.http_method =
@@ -322,6 +327,17 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
 
         free(proof_jwt);
         proof_jwt = NULL;
+
+        /* Remember the server's latest nonce for the next call. */
+        if (out->dpop_nonce &&
+            (!auth_client->dpop_nonce ||
+             strcmp(auth_client->dpop_nonce, out->dpop_nonce) != 0)) {
+            char *copy = strdup(out->dpop_nonce);
+            if (copy) {
+                free(auth_client->dpop_nonce);
+                auth_client->dpop_nonce = copy;
+            }
+        }
 
         if (status == WF_OK) {
             break;
