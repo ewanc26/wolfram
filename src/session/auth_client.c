@@ -39,15 +39,15 @@ void wf_auth_client_free(wf_auth_client *auth_client) {
     free(auth_client);
 }
 
-/* Build the credential value ("Bearer <token>") for an Authorization header
+/* Build the credential value ("DPoP <token>") for an Authorization header
  * for the current token, or NULL when no token is available. Caller owns the
  * result. The header name ("Authorization") is supplied by the caller. */
 static char *auth_client_build_authorization(const char *access_token) {
     if (!access_token) return NULL;
-    size_t needed = strlen("Bearer ") + strlen(access_token) + 1;
+    size_t needed = strlen("DPoP ") + strlen(access_token) + 1;
     char *authorization = malloc(needed);
     if (!authorization) return NULL;
-    snprintf(authorization, needed, "Bearer %s", access_token);
+    snprintf(authorization, needed, "DPoP %s", access_token);
     return authorization;
 }
 
@@ -269,11 +269,13 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
     authorization =
         auth_client_build_authorization(auth_client->session->access_token);
 
-    for (int attempt = 0; attempt < 3; attempt++) {
+    for (int attempt = 0; attempt < 4; attempt++) {
         proof_opts.http_method =
             is_upload ? "POST" : (is_procedure ? "POST" : "GET");
         proof_opts.http_uri = full_url;
         proof_opts.nonce = dpop_nonce;
+        /* A DPoP-bound access token must be named in the proof (`ath`). */
+        proof_opts.access_token = auth_client->session->access_token;
 
         status = wf_oauth_dpop_proof_create(dpop_key, &proof_opts, &proof_jwt);
         if (status != WF_OK) {
@@ -325,8 +327,12 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
             break;
         }
 
-        /* DPoP nonce rotation: re-issue once with the server-provided nonce. */
-        if (status == WF_ERR_HTTP && out->status == 401 && out->dpop_nonce) {
+        /* DPoP nonce rotation: re-issue with the server-provided nonce, but
+         * only when it differs from the one just used. A resource server
+         * sends its nonce on every response, so an unchanged nonce on a 401
+         * means the token itself was rejected. */
+        if (status == WF_ERR_HTTP && out->status == 401 && out->dpop_nonce &&
+            (!dpop_nonce || strcmp(dpop_nonce, out->dpop_nonce) != 0)) {
             free(dpop_nonce);
             dpop_nonce = out->dpop_nonce;
             out->dpop_nonce = NULL;
