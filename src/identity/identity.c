@@ -652,8 +652,8 @@ wf_status wf_did_plc_directory(char **out) {
 }
 
 static wf_status did_fetch_document_uncached(wf_xrpc_client *client,
-                                             const char *did,
-                                             cJSON **out_root) {
+                                             const char *did, cJSON **out_root,
+                                             long *out_http_status) {
     wf_did_method method = wf_did_method_of(did);
     char *url = NULL;
     if (method == WF_DID_METHOD_PLC) {
@@ -686,6 +686,8 @@ static wf_status did_fetch_document_uncached(wf_xrpc_client *client,
         /* WF_ERR_HTTP still transfers the body into `res` per wf_http_get's
          * contract (xrpc.c), so it must be freed on every non-WF_OK status
          * too, not just the happy path. */
+        if (status == WF_ERR_HTTP && out_http_status)
+            *out_http_status = res.status;
         wf_response_free(&res);
         return status;
     }
@@ -795,14 +797,17 @@ store:
     pthread_mutex_unlock(&wf_did_cache_lock);
 }
 
-static wf_status did_fetch_document(wf_xrpc_client *client, const char *did,
-                                    cJSON **out_root) {
+static wf_status did_fetch_document_status(wf_xrpc_client *client,
+                                           const char *did, cJSON **out_root,
+                                           long *out_http_status) {
     pthread_mutex_lock(&wf_did_cache_lock);
     time_t stale_ttl = wf_did_cache_stale_ttl;
     time_t max_ttl = wf_did_cache_max_ttl;
     pthread_mutex_unlock(&wf_did_cache_lock);
 
-    if (max_ttl <= 0) return did_fetch_document_uncached(client, did, out_root);
+    if (max_ttl <= 0)
+        return did_fetch_document_uncached(client, did, out_root,
+                                           out_http_status);
 
     time_t age = 0;
     char *cached_json = wf_did_cache_get(did, &age);
@@ -820,7 +825,8 @@ static wf_status did_fetch_document(wf_xrpc_client *client, const char *did,
      * fetch fails; past max_ttl -- or with nothing cached at all -- the
      * fetch's own error is the honest answer. */
     cJSON *fresh = NULL;
-    wf_status status = did_fetch_document_uncached(client, did, &fresh);
+    wf_status status =
+        did_fetch_document_uncached(client, did, &fresh, out_http_status);
     if (status == WF_OK) {
         char *serialized = cJSON_PrintUnformatted(fresh);
         if (serialized) {
@@ -842,6 +848,11 @@ static wf_status did_fetch_document(wf_xrpc_client *client, const char *did,
 
     free(cached_json);
     return status;
+}
+
+static wf_status did_fetch_document(wf_xrpc_client *client, const char *did,
+                                    cJSON **out_root) {
+    return did_fetch_document_status(client, did, out_root, NULL);
 }
 
 wf_did_method wf_did_method_of(const char *did) {
@@ -882,11 +893,18 @@ wf_status wf_did_resolve(wf_xrpc_client *client, const char *did,
 
 wf_status wf_did_resolve_raw(wf_xrpc_client *client, const char *did,
                              char **out_json) {
+    return wf_did_resolve_raw_status(client, did, out_json, NULL);
+}
+
+wf_status wf_did_resolve_raw_status(wf_xrpc_client *client, const char *did,
+                                    char **out_json, long *out_http_status) {
+    if (out_http_status) *out_http_status = 0;
     if (!client || !did || !out_json) return WF_ERR_INVALID_ARG;
     *out_json = NULL;
 
     cJSON *root = NULL;
-    wf_status status = did_fetch_document(client, did, &root);
+    wf_status status =
+        did_fetch_document_status(client, did, &root, out_http_status);
     if (status != WF_OK) return status;
 
     char *json = cJSON_PrintUnformatted(root);

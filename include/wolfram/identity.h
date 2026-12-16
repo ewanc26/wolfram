@@ -114,6 +114,18 @@ wf_status wf_did_resolve_raw(wf_xrpc_client *client, const char *did,
                              char **out_json);
 
 /**
+ * wf_did_resolve_raw that also reports why the server refused. When the call
+ * returns WF_ERR_HTTP, *out_http_status is the response status, so a caller
+ * can tell a did:plc tombstone (410) or an unknown DID (404) from a server
+ * fault (5xx). Otherwise it is 0. `out_http_status` may be NULL.
+ *
+ * A document still within the cache's maximum age is served when a refresh
+ * fails, and the call then returns WF_OK.
+ */
+wf_status wf_did_resolve_raw_status(wf_xrpc_client *client, const char *did,
+                                    char **out_json, long *out_http_status);
+
+/**
  * Resolve a known atproto service by its canonical ID and expected type.
  * Unknown service types return WF_ERR_NOT_FOUND; use the by-ID API below for
  * extensions.

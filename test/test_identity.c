@@ -104,6 +104,50 @@ static wf_xrpc_client *test_client(void) {
     return wf_xrpc_client_new("https://example.com");
 }
 
+static long g_refusal_status = 0;
+
+static wf_status refusal_handler(void *userdata, const char *method,
+                                 const char *url, const char *content_type,
+                                 const char *body, size_t body_len,
+                                 const wf_http_header *headers,
+                                 size_t header_count, wf_response *out) {
+    (void)userdata;
+    (void)method;
+    (void)url;
+    (void)content_type;
+    (void)body;
+    (void)body_len;
+    (void)headers;
+    (void)header_count;
+    out->status = g_refusal_status;
+    return WF_ERR_HTTP;
+}
+
+/* The HTTP status behind a refused DID lookup reaches the caller. */
+static void test_resolve_raw_status(void) {
+    wf_xrpc_client *client = wf_xrpc_client_new("https://example.com");
+    char *json = NULL;
+    long status = -1;
+
+    wf_did_cache_clear();
+    wf_xrpc_set_handler(client, refusal_handler, NULL);
+    g_refusal_status = 410;
+    WF_CHECK(wf_did_resolve_raw_status(client, "did:plc:gone", &json,
+                                       &status) == WF_ERR_HTTP);
+    WF_CHECK(status == 410 && json == NULL);
+    g_refusal_status = 503;
+    WF_CHECK(wf_did_resolve_raw_status(client, "did:plc:gone", &json,
+                                       &status) == WF_ERR_HTTP);
+    WF_CHECK(status == 503);
+    WF_CHECK(wf_did_resolve_raw_status(client, "did:plc:gone", &json, NULL) ==
+             WF_ERR_HTTP);
+    status = -1;
+    WF_CHECK(wf_did_resolve_raw_status(NULL, "did:plc:gone", &json, &status) ==
+             WF_ERR_INVALID_ARG);
+    WF_CHECK(status == 0);
+    wf_xrpc_client_free(client);
+}
+
 static char *test_strdup(const char *s) {
     if (!s) return NULL;
     size_t n = strlen(s) + 1;
@@ -817,6 +861,8 @@ int main(void) {
     }
     WF_CHECK(wf_did_set_plc_directory(NULL) == WF_OK);
     WF_CHECK(plc_directory_is("https://plc.directory"));
+
+    test_resolve_raw_status();
 
     wf_xrpc_client_free(client);
     WF_TEST_SUMMARY();
