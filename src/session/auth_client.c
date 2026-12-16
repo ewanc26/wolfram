@@ -263,6 +263,9 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
         return WF_ERR_ALLOC;
     }
 
+    /* Callers pass the query with or without its '?'; join it with one. */
+    if (query_string && query_string[0] == '?') query_string++;
+
     if (query_string && query_string[0] != '\0') {
         snprintf(full_url, url_cap, "%s/xrpc/%s?%s", base_url, nsid,
                  query_string);
