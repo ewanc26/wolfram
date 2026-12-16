@@ -9,7 +9,8 @@ Usage:
 Writes the break-property ranges (UAX #29 Grapheme_Cluster_Break, the
 Extended_Pictographic property, and Indic_Conjunct_Break for GB9c) and the
 conformance vectors from GraphemeBreakTest.txt. Standard library only. The
-outputs are checked in, so the C build never runs this.
+outputs are checked in, so the C build never runs this. After regenerating,
+run `clang-format -i` on the two .inc files, as CI checks them.
 """
 
 import sys
