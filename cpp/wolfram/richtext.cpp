@@ -31,6 +31,184 @@ size_t wf_richtext_grapheme_len(const char *utf8_text, size_t utf8_len) {
     return count;
 }
 
+/* ── Extended grapheme clusters (UAX #29, revision 49, Unicode 18.0) ── */
+
+#include "grapheme_tables.inc"
+
+namespace {
+
+enum gcb_class {
+    GCB_OTHER,
+    GCB_CR,
+    GCB_LF,
+    GCB_CONTROL,
+    GCB_EXTEND,
+    GCB_ZWJ,
+    GCB_REGIONAL_INDICATOR,
+    GCB_PREPEND,
+    GCB_SPACING_MARK,
+    GCB_L,
+    GCB_V,
+    GCB_T,
+    GCB_LV,
+    GCB_LVT
+};
+
+enum incb_class { INCB_NONE, INCB_CONSONANT, INCB_EXTEND, INCB_LINKER };
+
+template <size_t N>
+unsigned char lookup(const grapheme_range (&table)[N], unsigned cp,
+                     unsigned char fallback) {
+    size_t lo = 0, hi = N;
+    while (lo < hi) {
+        size_t mid = lo + (hi - lo) / 2;
+        if (cp < table[mid].lo) {
+            hi = mid;
+        } else if (cp > table[mid].hi) {
+            lo = mid + 1;
+        } else {
+            return table[mid].value;
+        }
+    }
+    return fallback;
+}
+
+/* Decode one UTF-8 sequence at s[i]. Invalid input yields U+FFFD and one byte.
+ */
+unsigned decode_utf8(const unsigned char *s, size_t n, size_t i, size_t *used) {
+    unsigned c = s[i];
+    size_t len = 0;
+    unsigned cp = 0, min = 0;
+    if (c < 0x80) {
+        *used = 1;
+        return c;
+    } else if (c >= 0xC2 && c <= 0xDF) {
+        len = 2;
+        cp = c & 0x1F;
+        min = 0x80;
+    } else if (c >= 0xE0 && c <= 0xEF) {
+        len = 3;
+        cp = c & 0x0F;
+        min = 0x800;
+    } else if (c >= 0xF0 && c <= 0xF4) {
+        len = 4;
+        cp = c & 0x07;
+        min = 0x10000;
+    } else {
+        *used = 1;
+        return 0xFFFD;
+    }
+    if (i + len > n) {
+        *used = 1;
+        return 0xFFFD;
+    }
+    for (size_t k = 1; k < len; k++) {
+        unsigned char b = s[i + k];
+        if ((b & 0xC0) != 0x80) {
+            *used = 1;
+            return 0xFFFD;
+        }
+        cp = (cp << 6) | (b & 0x3F);
+    }
+    if (cp < min || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) {
+        *used = 1;
+        return 0xFFFD;
+    }
+    *used = len;
+    return cp;
+}
+
+struct cluster_state {
+    int prev_gcb = GCB_OTHER;
+    int pict_seq =
+        0; /* GB11: 1 after Extended_Pictographic Extend*, 2 after its ZWJ */
+    int ri_run = 0; /* GB12/13: consecutive Regional_Indicators so far */
+    bool after_linker = false; /* GB9c: a Linker, then only InCB=Extend since */
+};
+
+/* Advance the state past one code point, and say whether a break is allowed
+ * before it. The first code point of the text is handled by the caller. */
+bool break_before(cluster_state &st, int gcb, int incb, bool pict) {
+    int prev = st.prev_gcb;
+    bool may_break;
+
+    if (prev == GCB_CR && gcb == GCB_LF)
+        may_break = false; /* GB3 */
+    else if (prev == GCB_CR || prev == GCB_LF || prev == GCB_CONTROL)
+        may_break = true; /* GB4 */
+    else if (gcb == GCB_CR || gcb == GCB_LF || gcb == GCB_CONTROL)
+        may_break = true; /* GB5 */
+    else if (prev == GCB_L &&
+             (gcb == GCB_L || gcb == GCB_V || gcb == GCB_LV || gcb == GCB_LVT))
+        may_break = false; /* GB6 */
+    else if ((prev == GCB_LV || prev == GCB_V) &&
+             (gcb == GCB_V || gcb == GCB_T))
+        may_break = false; /* GB7 */
+    else if ((prev == GCB_LVT || prev == GCB_T) && gcb == GCB_T)
+        may_break = false; /* GB8 */
+    else if (gcb == GCB_EXTEND || gcb == GCB_ZWJ || gcb == GCB_SPACING_MARK)
+        may_break = false; /* GB9, GB9a */
+    else if (prev == GCB_PREPEND)
+        may_break = false; /* GB9b */
+    else if (incb == INCB_CONSONANT && st.after_linker)
+        may_break = false; /* GB9c */
+    else if (pict && st.pict_seq == 2)
+        may_break = false; /* GB11 */
+    else if (prev == GCB_REGIONAL_INDICATOR && gcb == GCB_REGIONAL_INDICATOR)
+        may_break = (st.ri_run % 2) == 0; /* GB12, GB13 */
+    else
+        may_break = true; /* GB999 */
+
+    if (pict)
+        st.pict_seq = 1;
+    else if (gcb == GCB_EXTEND && st.pict_seq == 1)
+        st.pict_seq = 1;
+    else if (gcb == GCB_ZWJ && st.pict_seq == 1)
+        st.pict_seq = 2;
+    else
+        st.pict_seq = 0;
+
+    st.ri_run = gcb == GCB_REGIONAL_INDICATOR ? st.ri_run + 1 : 0;
+
+    if (incb == INCB_LINKER)
+        st.after_linker = true;
+    else if (incb != INCB_EXTEND)
+        st.after_linker = false;
+
+    st.prev_gcb = gcb;
+    return may_break;
+}
+
+} /* namespace */
+
+size_t wf_richtext_grapheme_clusters(const char *utf8_text, size_t utf8_len) {
+    if (!utf8_text || utf8_len == 0) return 0;
+    const unsigned char *s = (const unsigned char *)utf8_text;
+    size_t clusters = 0, i = 0;
+    cluster_state st;
+    bool first = true;
+    while (i < utf8_len) {
+        size_t used = 1;
+        unsigned cp = decode_utf8(s, utf8_len, i, &used);
+        i += used;
+        int gcb = lookup(gcb_ranges, cp, GCB_OTHER);
+        int incb = lookup(incb_ranges, cp, INCB_NONE);
+        bool pict = lookup(pict_ranges, cp, 0) != 0;
+        if (first) {
+            /* The first code point opens a cluster and seeds the state. */
+            st.prev_gcb = gcb;
+            st.pict_seq = pict ? 1 : 0;
+            st.ri_run = gcb == GCB_REGIONAL_INDICATOR ? 1 : 0;
+            st.after_linker = incb == INCB_LINKER;
+            clusters = 1;
+            first = false;
+            continue;
+        }
+        if (break_before(st, gcb, incb, pict)) clusters++;
+    }
+    return clusters;
+}
+
 /* ── Internal helpers ── */
 
 static char *wf_richtext_strdup(const char *s) {

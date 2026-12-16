@@ -4,6 +4,10 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+### Added
+
+- `wf_richtext_grapheme_clusters` counts extended grapheme clusters (UAX #29, revision 49 for Unicode 18.0), so an emoji with a skin tone, a ZWJ family, a flag or a combining accent is one character. It passes Unicode's own GraphemeBreakTest, all 853 cases at every prefix. Invalid UTF-8 counts each bad byte as one cluster. `wf_richtext_grapheme_len` is unchanged: it counts code points, and its callers rely on that. Generated tables come from `tools/gen_grapheme_tables.py`.
+
 ## [0.59.0] - 2026-12-16
 
 ### Security
