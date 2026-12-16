@@ -71,6 +71,7 @@ typedef struct {
     int saw_ath;
     int sent_cached_nonce;
     int cache_nonce;
+    char observed_url[256];
     int bad_scheme;
     char observed_token[128];
     /* The atproto-proxy header on the last protected-resource call, if any. */
@@ -159,6 +160,7 @@ static wf_status fake_handler(void *ud, const char *method, const char *url,
 
     /* The protected XRPC resource itself. */
     st->resource_calls++;
+    snprintf(st->observed_url, sizeof(st->observed_url), "%s", url);
     st->saw_proxy = 0;
     st->observed_proxy[0] = '\0';
     for (size_t i = 0; i < header_count; i++) {
@@ -302,6 +304,23 @@ static void test_nonce_is_kept_between_calls(void) {
     WF_CHECK(st.sent_cached_nonce == 1);
     wf_response_free(&out);
 
+    scenario_free(&sc);
+}
+
+/* Structured parameters are joined to the URL with a single '?'. */
+static void test_query_params_url(void) {
+    fake_state st = {0};
+    scenario sc;
+    scenario_init(&sc, &st);
+
+    wf_xrpc_param params[] = {{"limit", "5"}, {"cursor", "a b"}};
+    wf_response out = {0};
+    WF_CHECK(wf_auth_client_query_params(sc.ac, "app.bsky.feed.getTimeline",
+                                         params, 2, &out) == WF_OK);
+    WF_CHECK(strcmp(st.observed_url,
+                    "https://pds.example/xrpc/app.bsky.feed.getTimeline"
+                    "?limit=5&cursor=a%20b") == 0);
+    wf_response_free(&out);
     scenario_free(&sc);
 }
 
@@ -471,6 +490,7 @@ int main(void) {
     test_dpop_scheme_and_ath();
     test_unchanged_nonce_still_refreshes();
     test_nonce_is_kept_between_calls();
+    test_query_params_url();
     test_refresh_failure_propagates();
     test_refresh_on_401_procedure();
     test_ensure_valid();
