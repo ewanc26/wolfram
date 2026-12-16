@@ -30,6 +30,29 @@ When `st` is `WF_ERR_HTTP`, the XRPC error name decides first, then the HTTP sta
 
 A 400, 403 or 404 is `other` on purpose: the service answered and refused the request, which is not a failure of the service, and what to say depends on the call. Look at the XRPC error name yourself for those.
 
+## Session login and refresh
+
+`wf_session_login` and `wf_session_refresh` map the transport's result before they return, so the `wf_status` already says what the call meant:
+
+| Response | Returned | Also readable |
+| --- | --- | --- |
+| 401 | `WF_ERR_AUTH` | |
+| 400 or 403 with a credential error (`AuthFactorTokenRequired`, `AuthenticationRequired`, `AuthMissing`, `ExpiredToken`, `InvalidToken`) | `WF_ERR_AUTH` | |
+| 429 | `WF_ERR_RATE_LIMIT` | |
+| 5xx, or any other non-2xx | `WF_ERR_HTTP` | `wf_session_last_http_status` |
+| no response | `WF_ERR_NETWORK` or `WF_ERR_TLS` | status 0 |
+
+`WF_ERR_AUTH` from a refresh means the session has been dropped. The HTTP status and the XRPC error name stay on the session, so the same call works for every row:
+
+```c
+wf_status st = wf_session_login(session, id, password);
+wf_failure_kind k = wf_failure_classify(st,
+        wf_session_last_http_status(session),
+        wf_session_last_xrpc_error(session));
+```
+
+A 400 or 403 without a credential error, and a 5xx, are the cases that need the status: `other` and `server` respectively.
+
 ## Vectors
 
 [`test/vectors/failure.json`](../test/vectors/failure.json) holds every case as `{status, http, xrpc_error, kind}` with the status given by name and a `statuses` table of values, so another language's port can run the same file. `test/test_failure.c` runs it and also checks the function is total and the tags are distinct.

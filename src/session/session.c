@@ -255,23 +255,49 @@ static void wf_session_apply_pds(wf_session *session) {
     wf_xrpc_client_set_base_url(session->client, session->data.pds_url);
 }
 
-/* Classify a failed session XRPC call: auth errors (expired/invalid/failed
- * credentials) should clear the session, while transient network/transport
- * errors should keep it. */
-static int wf_session_is_auth_error(wf_status status, const wf_response *res) {
-    if (status == WF_OK) return 0;
-    if (res && res->status == 401) return 1;
-
+/* Keep the HTTP status and XRPC error name of a login or refresh response, so
+ * the caller can tell a 5xx from a refusal (wf_session_last_http_status). Both
+ * are reset first: a call that got no response leaves them 0 and NULL. */
+static void wf_session_record_response(wf_session *session,
+                                       const wf_response *res) {
     char *err = NULL;
-    if (res && wf_xrpc_error(res, &err, NULL) == WF_OK && err) {
-        int match = strcmp(err, "ExpiredToken") == 0 ||
-                    strcmp(err, "InvalidToken") == 0 ||
-                    strcmp(err, "AuthFailed") == 0;
+    free(session->last_xrpc_error);
+    session->last_xrpc_error = NULL;
+    session->last_http_status = res ? res->status : 0;
+    if (res && wf_xrpc_error(res, &err, NULL) == WF_OK) {
+        session->last_xrpc_error = err;
+    } else {
         free(err);
-        return match;
     }
-    free(err);
-    return 0;
+}
+
+/* The XRPC error names that mean the credentials were refused (the same set
+ * failure.c treats as bad credentials). AuthFactorTokenRequired is the 2FA
+ * prompt at login. */
+static int wf_session_is_credential_error(const char *name) {
+    if (!name) return 0;
+    return strcmp(name, "AuthenticationRequired") == 0 ||
+           strcmp(name, "AuthFactorTokenRequired") == 0 ||
+           strcmp(name, "AuthMissing") == 0 ||
+           strcmp(name, "ExpiredToken") == 0 ||
+           strcmp(name, "InvalidToken") == 0;
+}
+
+/* Turn an HTTP refusal into the wf_status the caller acts on. Only the
+ * transport's WF_ERR_HTTP is mapped; everything else passes through. A 5xx
+ * and any other non-2xx stay WF_ERR_HTTP, and the status is kept in
+ * wf_session_last_http_status. Call after wf_session_record_response. */
+static wf_status wf_session_map_status(wf_status status,
+                                       const wf_session *session) {
+    if (status != WF_ERR_HTTP) return status;
+    if (session->last_http_status == 429) return WF_ERR_RATE_LIMIT;
+    if (session->last_http_status == 401) return WF_ERR_AUTH;
+    if ((session->last_http_status == 400 ||
+         session->last_http_status == 403) &&
+        wf_session_is_credential_error(session->last_xrpc_error)) {
+        return WF_ERR_AUTH;
+    }
+    return status;
 }
 
 wf_session *wf_session_new(const char *service_base_url) {
@@ -292,6 +318,7 @@ wf_session *wf_session_new(const char *service_base_url) {
 void wf_session_free(wf_session *session) {
     if (!session) return;
     wf_session_data_free(&session->data);
+    free(session->last_xrpc_error);
     wf_xrpc_client_free(session->client);
     free(session);
 }
@@ -308,6 +335,9 @@ wf_status wf_session_login_with_opts(wf_session *session,
     if (!session || !identifier || !password) {
         return WF_ERR_INVALID_ARG;
     }
+    session->last_http_status = 0;
+    free(session->last_xrpc_error);
+    session->last_xrpc_error = NULL;
 
     /* Clear any existing session */
     wf_session_data_free(&session->data);
@@ -349,17 +379,12 @@ wf_status wf_session_login_with_opts(wf_session *session,
         session->client, "com.atproto.server.createSession", json_str, &res);
     free(json_str);
 
+    wf_session_record_response(session, &res);
     if (status != WF_OK) {
         /* createSession is unauthenticated, so the transport reports a
-         * rejected login as a plain HTTP error. Give callers the specific
-         * outcomes: 401 is "wrong identifier or password" and 429 is the
-         * service rate-limiting login attempts. */
-        if (status == WF_ERR_HTTP) {
-            if (res.status == 401)
-                status = WF_ERR_AUTH;
-            else if (res.status == 429)
-                status = WF_ERR_RATE_LIMIT;
-        }
+         * rejected login as a plain HTTP error. Map it to the outcome the
+         * caller acts on (see wf_session_map_status). */
+        status = wf_session_map_status(status, session);
         wf_response_free(&res);
         return status;
     }
@@ -385,6 +410,9 @@ wf_status wf_session_login_with_opts(wf_session *session,
 
 wf_status wf_session_resume(wf_session *session, const wf_session_data *data) {
     if (!session || !data) return WF_ERR_INVALID_ARG;
+    session->last_http_status = 0;
+    free(session->last_xrpc_error);
+    session->last_xrpc_error = NULL;
 
     wf_session_data copy;
     wf_status status = wf_session_data_copy(&copy, data);
@@ -415,9 +443,14 @@ wf_status wf_session_refresh(wf_session *session) {
     wf_response res = {0};
     wf_status status = wf_xrpc_procedure(
         session->client, "com.atproto.server.refreshSession", NULL, &res);
+    wf_session_record_response(session, &res);
 
     if (status != WF_OK) {
-        if (wf_session_is_auth_error(status, &res)) {
+        status = wf_session_map_status(status, session);
+        /* WF_ERR_AUTH means the credentials are refused for good: the
+         * transport's own check (401, ExpiredToken, InvalidToken) or the
+         * mapping above. Anything else keeps the session. */
+        if (status == WF_ERR_AUTH) {
             /* Credentials are no longer valid: drop the session entirely, as
              * the reference client does on ExpiredToken/InvalidToken. */
             wf_session_data_free(&session->data);
@@ -530,6 +563,14 @@ wf_status wf_session_delete(wf_session *session) {
 
 int wf_session_has_session(const wf_session *session) {
     return session ? session->has_session : 0;
+}
+
+long wf_session_last_http_status(const wf_session *session) {
+    return session ? session->last_http_status : 0;
+}
+
+const char *wf_session_last_xrpc_error(const wf_session *session) {
+    return session ? session->last_xrpc_error : NULL;
 }
 
 wf_status wf_session_data_to_json(const wf_session_data *data,
