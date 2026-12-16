@@ -57,6 +57,21 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure -j"$(nproc)"
 
+      # A shared build installed into a temporary prefix must be usable from
+      # there alone: library, headers and pkg-config file.
+      - name: Install into a temporary prefix
+        run: |
+          prefix="$RUNNER_TEMP/wolfram"
+          cmake -S . -B build-install -DBUILD_SHARED_LIBS=ON \
+            -DWOLFRAM_BUILD_TESTS=OFF -DWOLFRAM_BUILD_EXAMPLES=OFF \
+            -DCMAKE_INSTALL_PREFIX="$prefix"
+          cmake --build build-install -j"$(nproc)"
+          cmake --install build-install
+          libdir="$(dirname "$(find "$prefix" -name wolfram.pc)")"
+          printf '#include <wolfram/identity.h>\nint main(void) { wf_did_cache_clear(); return 0; }\n' > "$RUNNER_TEMP/use.c"
+          cc "$RUNNER_TEMP/use.c" -o "$RUNNER_TEMP/use" $(PKG_CONFIG_PATH="$libdir" pkg-config --cflags --libs wolfram)
+          LD_LIBRARY_PATH="$(dirname "$libdir")" "$RUNNER_TEMP/use"
+
       # The job log is hard to read back with the tools agents use; annotations
       # are not. Name the failing tests there.
       - name: Name the failing tests
