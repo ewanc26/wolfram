@@ -7,3 +7,12 @@
 .claude/** linguist-vendored
 .opencode/** linguist-vendored
 .letta/** linguist-vendored
+
+# Language statistics: generated code and vendored code are not counted.
+src/atproto_lex.c linguist-generated
+include/wolfram/atproto_lex.h linguist-generated
+cpp/wolfram-cpp/wolfram/generated_owners.hpp linguist-generated
+dotnet/**/*.generated.cs linguist-generated
+cpp/wolfram/grapheme_tables.inc linguist-generated
+test/grapheme_break_test.inc linguist-generated
+third_party/** linguist-vendored
