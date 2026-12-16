@@ -30,12 +30,18 @@ static void proof_payload(const char *jwt, char *payload) {
     int bits = 0;
     for (const char *c = dot; c < end && n < PAYLOAD_MAX - 1; c++) {
         int v;
-        if (*c >= 'A' && *c <= 'Z') v = *c - 'A';
-        else if (*c >= 'a' && *c <= 'z') v = *c - 'a' + 26;
-        else if (*c >= '0' && *c <= '9') v = *c - '0' + 52;
-        else if (*c == '-') v = 62;
-        else if (*c == '_') v = 63;
-        else return;
+        if (*c >= 'A' && *c <= 'Z')
+            v = *c - 'A';
+        else if (*c >= 'a' && *c <= 'z')
+            v = *c - 'a' + 26;
+        else if (*c >= '0' && *c <= '9')
+            v = *c - '0' + 52;
+        else if (*c == '-')
+            v = 62;
+        else if (*c == '_')
+            v = 63;
+        else
+            return;
         acc = (acc << 6) | (unsigned)v;
         bits += 6;
         if (bits >= 8) {
