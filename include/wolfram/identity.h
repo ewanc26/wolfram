@@ -79,8 +79,12 @@ void wf_did_cache_clear(void);
  */
 wf_status wf_did_set_plc_directory(const char *base_url);
 
-/** The current did:plc base URL, without a trailing slash. Never NULL. */
-const char *wf_did_plc_directory(void);
+/**
+ * The current did:plc base URL, without a trailing slash. On WF_OK, `*out` is
+ * a heap copy the caller frees with free(); it is safe to read while another
+ * thread changes the setting.
+ */
+wf_status wf_did_plc_directory(char **out);
 
 /**
  * Resolve a DID (did:plc or did:web) to its document.

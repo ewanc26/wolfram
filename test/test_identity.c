@@ -174,6 +174,16 @@ static wf_status well_known_handler(void *userdata, const char *method,
     return WF_OK;
 }
 
+/* 1 when the did:plc directory is exactly `want`. */
+static int plc_directory_is(const char *want) {
+    char *got = NULL;
+    int same;
+    if (wf_did_plc_directory(&got) != WF_OK || !got) return 0;
+    same = strcmp(got, want) == 0;
+    free(got);
+    return same;
+}
+
 int main(void) {
     /* This file resolves the same DID strings (e.g. "did:plc:chatdid")
      * repeatedly against many different hand-crafted documents via the
@@ -786,17 +796,27 @@ int main(void) {
     }
 
     /* The did:plc directory defaults to plc.directory and can be changed. */
-    WF_CHECK(strcmp(wf_did_plc_directory(), "https://plc.directory") == 0);
+    WF_CHECK(plc_directory_is("https://plc.directory"));
     WF_CHECK(wf_did_set_plc_directory("https://plc.example.test/") == WF_OK);
-    WF_CHECK(strcmp(wf_did_plc_directory(), "https://plc.example.test") == 0);
+    WF_CHECK(plc_directory_is("https://plc.example.test"));
     WF_CHECK(wf_did_set_plc_directory("http://127.0.0.1:2582") == WF_OK);
-    WF_CHECK(strcmp(wf_did_plc_directory(), "http://127.0.0.1:2582") == 0);
+    WF_CHECK(plc_directory_is("http://127.0.0.1:2582"));
     WF_CHECK(wf_did_set_plc_directory("ftp://plc.example.test") ==
              WF_ERR_INVALID_ARG);
     WF_CHECK(wf_did_set_plc_directory("https://") == WF_ERR_INVALID_ARG);
-    WF_CHECK(strcmp(wf_did_plc_directory(), "http://127.0.0.1:2582") == 0);
+    WF_CHECK(plc_directory_is("http://127.0.0.1:2582"));
+    WF_CHECK(wf_did_plc_directory(NULL) == WF_ERR_INVALID_ARG);
+    {
+        /* A long URL is kept whole, not dropped back to plc.directory. */
+        char long_url[2048];
+        memcpy(long_url, "https://", 8);
+        memset(long_url + 8, 'p', sizeof(long_url) - 9);
+        long_url[sizeof(long_url) - 1] = '\0';
+        WF_CHECK(wf_did_set_plc_directory(long_url) == WF_OK);
+        WF_CHECK(plc_directory_is(long_url));
+    }
     WF_CHECK(wf_did_set_plc_directory(NULL) == WF_OK);
-    WF_CHECK(strcmp(wf_did_plc_directory(), "https://plc.directory") == 0);
+    WF_CHECK(plc_directory_is("https://plc.directory"));
 
     wf_xrpc_client_free(client);
     WF_TEST_SUMMARY();
