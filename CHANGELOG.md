@@ -22,6 +22,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Fixed
 
+- An OAuth session (`wf_auth_client`) now sends `Authorization: DPoP <token>` and puts the access token's hash (`ath`) in the DPoP proof, as atproto OAuth requires. It sent `Bearer` with no `ath`, which a conforming PDS rejects. It also re-issues on a nonce only when the nonce changed, so an expired token on a server that repeats its nonce is refreshed instead of failing. ([#364](https://github.com/ewanc26/wolfram/pull/364))
 - `wf_jetstream_event_parse_typed` no longer crashes on an `info` message, which carries no `seq` or `time_us`, and it rejects a `seq` that is not a whole number from 0 to 2^53 instead of converting it with undefined behaviour; a sync-family payload's `seq` gets the same check. Fuzzing found both. ([#274](https://github.com/ewanc26/wolfram/issues/274))
 - An OAuth session (`wf_auth_client`) now sends `atproto-accept-labelers` too. 0.48.0 sent it from the plain XRPC client only, so the labels of a subscribed labeler still never reached a client signed in with OAuth. ([#271](https://github.com/ewanc26/wolfram/issues/271))
 - `wf_agent_get_service_auth_typed` always sends `getServiceAuth` to the PDS itself. With a session-wide `atproto-proxy` set on the agent's client, the token request used to be forwarded to the proxied service along with everything else. A 200 reply with no `token` is now `WF_ERR_PARSE` instead of an empty token. ([#271](https://github.com/ewanc26/wolfram/issues/271))
