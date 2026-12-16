@@ -632,16 +632,23 @@ wf_status wf_did_set_plc_directory(const char *base_url) {
     return WF_OK;
 }
 
-const char *wf_did_plc_directory(void) {
-    static char current[1024];
-    const char *out = WF_PLC_DEFAULT_DIRECTORY;
+wf_status wf_did_plc_directory(char **out) {
+    const char *base;
+    char *copy;
+    size_t len;
+    if (!out) return WF_ERR_INVALID_ARG;
+    *out = NULL;
+    /* Copy under the lock: another thread may replace the setting, and free
+     * the old string, as soon as the lock is released. */
     pthread_mutex_lock(&wf_plc_lock);
-    if (wf_plc_base && strlen(wf_plc_base) < sizeof(current)) {
-        strcpy(current, wf_plc_base);
-        out = current;
-    }
+    base = wf_plc_base ? wf_plc_base : WF_PLC_DEFAULT_DIRECTORY;
+    len = strlen(base);
+    copy = malloc(len + 1);
+    if (copy) memcpy(copy, base, len + 1);
     pthread_mutex_unlock(&wf_plc_lock);
-    return out;
+    if (!copy) return WF_ERR_ALLOC;
+    *out = copy;
+    return WF_OK;
 }
 
 static wf_status did_fetch_document_uncached(wf_xrpc_client *client,
@@ -650,11 +657,18 @@ static wf_status did_fetch_document_uncached(wf_xrpc_client *client,
     wf_did_method method = wf_did_method_of(did);
     char *url = NULL;
     if (method == WF_DID_METHOD_PLC) {
-        const char *base = wf_did_plc_directory();
-        size_t url_len = strlen(base) + 1 + strlen(did) + 1;
+        char *base = NULL;
+        size_t url_len;
+        wf_status st = wf_did_plc_directory(&base);
+        if (st != WF_OK) return st;
+        url_len = strlen(base) + 1 + strlen(did) + 1;
         url = malloc(url_len);
-        if (!url) return WF_ERR_ALLOC;
+        if (!url) {
+            free(base);
+            return WF_ERR_ALLOC;
+        }
         snprintf(url, url_len, "%s/%s", base, did);
+        free(base);
     } else if (method == WF_DID_METHOD_WEB) {
         wf_status st = did_web_build_url(did, &url);
         if (st != WF_OK) {
