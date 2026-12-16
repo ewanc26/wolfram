@@ -25,7 +25,7 @@
 | `wolfram/plc.h`          | Implemented | DID PLC operation build/sign/submit helpers (`wf_plc_*`): create/rotate/tombstone, signing-key and handle operations with ES256 signature + verification |
 | `wolfram/plc_recovery.h` | Implemented | Pre-registered recovery rotation keys: goat-compatible secret encoding, registration check, validated rotation-key update ops (`wf_plc_recovery_*`, `wf_plc_rotation_key_*`) |
 | `wolfram/xrpc_server.h`  | Implemented | Optional XRPC server (libmicrohttpd) — route registration, auth middleware, CORS, buffered JSON POSTs, bounded-memory streaming procedures with interruption cleanup, GET query-param parsing, token-bucket rate limiter (`wf_rate_limiter`) |
-| `wolfram/richtext.h`     | Implemented | Rich text facets, grapheme detection, mention/link/tag parsing |
+| `wolfram/richtext.h`     | Implemented | Rich text facets, extended grapheme-cluster counting (`wf_richtext_grapheme_clusters`, UAX #29; `wf_richtext_grapheme_len` counts code points), mention/link/tag parsing |
 | `wolfram/syntax.h`        | Implemented | DID, handle, NSID, TID, AT URI, RFC 3339, BCP 47 validators |
 | `wolfram/atproto_lex.h`   | Implemented | Generated C types/codecs for 494 lexicons and JSON wrappers for the corpus's 389 query/procedure definitions; binary procedures use the dedicated upload/import APIs (the two Spaces STAR imports have none yet) |
 | `wolfram/moderation.h`    | Implemented | Moderation decision engine — blur/alert/inform/filter for accounts, profiles, posts, notifications, feed generators, and user lists from labels, blocks, mutes, hidden posts, and muted words |
