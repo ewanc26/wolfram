@@ -6,12 +6,12 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
-- `wf_session_last_http_status` and `wf_session_last_xrpc_error` report the HTTP status and the XRPC error name of the last login or refresh response, so a client can tell a server error or a rate limit from a refusal. The status is 0 when the call got no response. The error name is always the name, where `wf_xrpc_last_error` keeps the server's message when it sends one.
+- `wf_session_last_http_status` and `wf_session_last_xrpc_error` report the HTTP status and the XRPC error name of the last login or refresh response, so a client can tell a server error or a rate limit from a refusal. The status is 0 when the call got no response. The error name is always the name, where `wf_xrpc_last_error` keeps the server's message when it sends one. ([#371](https://github.com/ewanc26/wolfram/pull/371))
 
 ### Changed
 
-- `wf_session_login` returns `WF_ERR_AUTH` for an HTTP 400 or 403 whose XRPC error is a credential error, such as `AuthFactorTokenRequired` (the two-factor prompt), where it returned `WF_ERR_HTTP`. A 5xx and other refusals still return `WF_ERR_HTTP`, now with the status readable.
-- `wf_session_refresh` returns `WF_ERR_AUTH` only when it has dropped the session. A 429 now returns `WF_ERR_RATE_LIMIT` (it was `WF_ERR_HTTP`), and any other failure keeps the session.
+- `wf_session_login` returns `WF_ERR_AUTH` for an HTTP 400 or 403 whose XRPC error is a credential error, such as `AuthFactorTokenRequired` (the two-factor prompt), where it returned `WF_ERR_HTTP`. A 5xx and other refusals still return `WF_ERR_HTTP`, now with the status readable. ([#371](https://github.com/ewanc26/wolfram/pull/371))
+- `wf_session_refresh` returns `WF_ERR_AUTH` only when it has dropped the session. A 429 now returns `WF_ERR_RATE_LIMIT` (it was `WF_ERR_HTTP`), and any other failure keeps the session. ([#371](https://github.com/ewanc26/wolfram/pull/371))
 
 ## [0.59.0] - 2026-12-16
 
