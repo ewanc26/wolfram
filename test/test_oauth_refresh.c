@@ -15,11 +15,46 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* True when the DPoP proof's payload names the access token hash ("ath"). */
+static int proof_has_ath(const char *jwt) {
+    const char *dot = jwt ? strchr(jwt, '.') : NULL;
+    if (!dot) return 0;
+    dot++;
+    const char *end = strchr(dot, '.');
+    if (!end) return 0;
+    char payload[1024];
+    size_t n = 0;
+    unsigned acc = 0;
+    int bits = 0;
+    for (const char *c = dot; c < end && n < sizeof(payload) - 1; c++) {
+        int v;
+        if (*c >= 'A' && *c <= 'Z') v = *c - 'A';
+        else if (*c >= 'a' && *c <= 'z') v = *c - 'a' + 26;
+        else if (*c >= '0' && *c <= '9') v = *c - '0' + 52;
+        else if (*c == '-') v = 62;
+        else if (*c == '_') v = 63;
+        else return 0;
+        acc = (acc << 6) | (unsigned)v;
+        bits += 6;
+        if (bits >= 8) {
+            bits -= 8;
+            payload[n++] = (char)((acc >> bits) & 0xff);
+        }
+    }
+    payload[n] = '\0';
+    return strstr(payload, "\"ath\":\"") != NULL;
+}
+
 typedef struct {
     int resource_calls;
     int token_calls;
     int refresh_fail;
     int nonce_on_401;
+    /* Reject OLDTOKEN with a 401 that always carries the same nonce, as a
+     * resource server that sends its nonce on every response does. */
+    int reject_old_token;
+    int saw_ath;
+    int bad_scheme;
     char observed_token[128];
     /* The atproto-proxy header on the last protected-resource call, if any. */
     int saw_proxy;
@@ -111,9 +146,16 @@ static wf_status fake_handler(void *ud, const char *method, const char *url,
     st->observed_proxy[0] = '\0';
     for (size_t i = 0; i < header_count; i++) {
         if (headers[i].name && strcmp(headers[i].name, "Authorization") == 0 &&
-            headers[i].value && strncmp(headers[i].value, "Bearer ", 7) == 0) {
-            snprintf(st->observed_token, sizeof(st->observed_token), "%s",
-                     headers[i].value + 7);
+            headers[i].value) {
+            if (strncmp(headers[i].value, "DPoP ", 5) == 0) {
+                snprintf(st->observed_token, sizeof(st->observed_token), "%s",
+                         headers[i].value + 5);
+            } else {
+                st->bad_scheme = 1;
+            }
+        }
+        if (headers[i].name && strcmp(headers[i].name, "DPoP") == 0) {
+            st->saw_ath = proof_has_ath(headers[i].value);
         }
         if (headers[i].name && strcmp(headers[i].name, "atproto-proxy") == 0) {
             st->saw_proxy = 1;
@@ -121,7 +163,12 @@ static wf_status fake_handler(void *ud, const char *method, const char *url,
                      headers[i].value ? headers[i].value : "");
         }
     }
-    if (st->resource_calls == 1) {
+    if (st->reject_old_token && strcmp(st->observed_token, "OLDTOKEN") == 0) {
+        out->status = 401;
+        out->dpop_nonce = strdup("server-nonce-123");
+        return WF_ERR_HTTP;
+    }
+    if (st->resource_calls == 1 && !st->reject_old_token) {
         out->status = 401;
         if (st->nonce_on_401) {
             out->dpop_nonce = strdup("server-nonce-123");
@@ -190,6 +237,45 @@ static void test_refresh_on_401(void) {
     WF_CHECK(st.token_calls == 1);
     WF_CHECK(strcmp(st.observed_token, "NEWTOKEN") == 0);
     WF_CHECK(strcmp(sc.session.access_token, "NEWTOKEN") == 0);
+    WF_CHECK(out.status == 200);
+
+    wf_response_free(&out);
+    scenario_free(&sc);
+}
+
+/* Requests use the DPoP scheme and the proof names the token (ath). */
+static void test_dpop_scheme_and_ath(void) {
+    fake_state st = {0};
+    scenario sc;
+    scenario_init(&sc, &st);
+
+    wf_response out = {0};
+    wf_status s = wf_auth_client_query(sc.ac, "com.atproto.repo.describeRepo",
+                                       NULL, &out);
+
+    WF_CHECK(s == WF_OK);
+    WF_CHECK(st.bad_scheme == 0);
+    WF_CHECK(st.saw_ath == 1);
+
+    wf_response_free(&out);
+    scenario_free(&sc);
+}
+
+/* A server that repeats the same nonce on every 401 must not stop an expired
+ * token from being refreshed. */
+static void test_unchanged_nonce_still_refreshes(void) {
+    fake_state st = {0};
+    st.reject_old_token = 1;
+    scenario sc;
+    scenario_init(&sc, &st);
+
+    wf_response out = {0};
+    wf_status s = wf_auth_client_query(sc.ac, "com.atproto.repo.describeRepo",
+                                       NULL, &out);
+
+    WF_CHECK(s == WF_OK);
+    WF_CHECK(st.token_calls == 1);
+    WF_CHECK(strcmp(st.observed_token, "NEWTOKEN") == 0);
     WF_CHECK(out.status == 200);
 
     wf_response_free(&out);
@@ -338,6 +424,8 @@ int main(void) {
     test_proxy_header_on_chat_query();
     test_refresh_on_401();
     test_dpop_nonce_retry();
+    test_dpop_scheme_and_ath();
+    test_unchanged_nonce_still_refreshes();
     test_refresh_failure_propagates();
     test_refresh_on_401_procedure();
     test_ensure_valid();
