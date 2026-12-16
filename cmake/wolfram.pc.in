@@ -1,0 +1,10 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+libdir=@CMAKE_INSTALL_FULL_LIBDIR@
+includedir=@CMAKE_INSTALL_FULL_INCLUDEDIR@
+
+Name: wolfram
+Description: AT Protocol SDK in C
+URL: https://github.com/ewanc26/wolfram
+Version: @PROJECT_VERSION@
+Libs: -L${libdir} -lwolfram -lcjson
+Cflags: -I${includedir} -I${includedir}/cjson @WOLFRAM_PC_CFLAGS@

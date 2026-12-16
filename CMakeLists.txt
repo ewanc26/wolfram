@@ -2674,6 +2674,45 @@ if(WOLFRAM_BUILD_CPP)
   add_subdirectory(cpp)
 endif()
 
+# ---- Install ---------------------------------------------------------------
+# `cmake --install` for hosts: the library, the public headers and a pkg-config
+# file. Console and Mac OS 9 builds are linked straight from their build trees.
+# cJSON (and libcbor, when shared) come with their own install rules; set
+# CMAKE_INSTALL_PREFIX when configuring, because cJSON ignores --prefix.
+if(NOT WOLFRAM_BUILD_NON_POSIX AND NOT WOLFRAM_BUILD_WINDOWS)
+  include(GNUInstallDirs)
+  # While the major version is 0 a breaking change bumps the minor, so both are
+  # part of the shared library's soname.
+  set_target_properties(
+    wolfram
+    PROPERTIES VERSION ${PROJECT_VERSION}
+               SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR})
+  if(APPLE)
+    set_target_properties(wolfram PROPERTIES INSTALL_RPATH "@loader_path")
+    # libcbor names itself by bare file name, which dyld cannot find.
+    if(TARGET cbor)
+      set_target_properties(cbor PROPERTIES INSTALL_NAME_DIR "@rpath")
+    endif()
+  else()
+    set_target_properties(wolfram PROPERTIES INSTALL_RPATH "$ORIGIN")
+  endif()
+  install(
+    TARGETS wolfram
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+  install(DIRECTORY include/wolfram DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+
+  set(WOLFRAM_PC_CFLAGS
+      "-DWOLFRAM_VERSION_MAJOR=${WOLFRAM_VERSION_MAJOR} -DWOLFRAM_VERSION_MINOR=${WOLFRAM_VERSION_MINOR} -DWOLFRAM_VERSION_PATCH=${WOLFRAM_VERSION_PATCH}")
+  if(WOLFRAM_BUILD_SPACES)
+    string(APPEND WOLFRAM_PC_CFLAGS " -DWOLFRAM_HAS_SPACES")
+  endif()
+  configure_file(cmake/wolfram.pc.in ${CMAKE_CURRENT_BINARY_DIR}/wolfram.pc @ONLY)
+  install(FILES ${CMAKE_CURRENT_BINARY_DIR}/wolfram.pc
+          DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+endif()
+
 if(WOLFRAM_BUILD_FUZZ)
   # At top level too, so `ctest -L fuzz` finds the replay tests from the
   # build root when WOLFRAM_BUILD_TESTS is OFF.
