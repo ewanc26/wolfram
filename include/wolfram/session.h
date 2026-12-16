@@ -37,6 +37,11 @@ typedef struct wf_session {
     wf_xrpc_client *client;
     wf_session_data data;
     int has_session;
+    /* The HTTP status and XRPC error name of the last login or refresh
+     * response, as reported by wf_session_last_http_status and
+     * wf_session_last_xrpc_error. Owned by the session. */
+    long last_http_status;
+    char *last_xrpc_error;
 } wf_session;
 
 /**
@@ -53,9 +58,15 @@ void wf_session_free(wf_session *session);
  * Calls com.atproto.server.createSession.
  *
  * On WF_OK, session->data is populated and the access JWT is set
- * as the auth token on the underlying client. A rejected login returns
- * WF_ERR_AUTH (HTTP 401) or WF_ERR_RATE_LIMIT (HTTP 429); the server's error
- * envelope stays available from the client's last error.
+ * as the auth token on the underlying client. A rejected login returns:
+ *   - WF_ERR_AUTH for HTTP 401, and for HTTP 400 or 403 whose XRPC error is
+ *     an authentication error (AuthFactorTokenRequired, for a missing 2FA
+ *     code, among them);
+ *   - WF_ERR_RATE_LIMIT for HTTP 429;
+ *   - WF_ERR_HTTP for any other non-2xx, including 5xx, with the status in
+ *     wf_session_last_http_status;
+ *   - WF_ERR_NETWORK or WF_ERR_TLS when no response arrived.
+ * The XRPC error name is in wf_session_last_xrpc_error. See docs/failure.md.
  */
 wf_status wf_session_login(wf_session *session, const char *identifier,
                            const char *password);
@@ -114,9 +125,29 @@ wf_status wf_session_resume(wf_session *session, const wf_session_data *data);
  * Temporarily swaps the auth token to the refresh JWT for this call,
  * then restores the new access JWT afterwards.
  *
- * On WF_OK, session->data is updated with fresh tokens.
+ * On WF_OK, session->data is updated with fresh tokens. WF_ERR_AUTH means the
+ * session has been dropped (has_session is 0). WF_ERR_RATE_LIMIT and
+ * WF_ERR_HTTP (any other non-2xx, 5xx included) keep the session, so the
+ * caller can retry; the status is in wf_session_last_http_status.
  */
 wf_status wf_session_refresh(wf_session *session);
+
+/**
+ * The HTTP status of the response to the last wf_session_login,
+ * wf_session_login_with_opts, wf_session_resume or wf_session_refresh call, or
+ * 0 when that call got no HTTP response (a transport failure, or an argument
+ * error before any request). Other session calls do not change it.
+ */
+long wf_session_last_http_status(const wf_session *session);
+
+/**
+ * The XRPC error name (for example "AuthFactorTokenRequired" or
+ * "InternalServerError") in the body of the last login or refresh response,
+ * or NULL when there was none. Owned by the session and valid until the next
+ * login or refresh; copy it to keep it. Unlike wf_xrpc_last_error, which holds
+ * the message when the server sent one, this is always the name.
+ */
+const char *wf_session_last_xrpc_error(const wf_session *session);
 
 /**
  * Get current session info from the server.
