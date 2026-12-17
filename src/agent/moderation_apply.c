@@ -296,6 +296,23 @@ wf_status wf_agent_moderate_init_opts(wf_agent *agent, wf_mod_opts *out) {
         free(prefs_json);
     }
 
+    /* The protocol's global definitions (!hide, graphic-media, ...): every
+     * client knows them, and wf_mod_add_label ignores a label without one, so
+     * they are always present, whatever the labelers declare. Owned by the
+     * array after append. */
+    {
+        wf_mod_label_def *global = NULL;
+        size_t global_count = 0;
+
+        if (wf_mod_global_label_defs(&global, &global_count) == WF_OK) {
+            wf_status gs = append_label_defs(out, global, global_count);
+            if (gs != WF_OK) {
+                wf_mod_prefs_free(&out->prefs);
+                return gs;
+            }
+        }
+    }
+
     /* Resolve label value definitions for each configured labeler. This is
      * best-effort: a labeler record we cannot fetch is simply skipped, leaving
      * its labels without a definition (the engine ignores unrecognised ones).

@@ -19,6 +19,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Fixed
 
+- `wf_agent_moderate_init_opts` includes the protocol's global label definitions (`!hide`, `!warn`, `graphic-media`, `porn`, ...), which every client knows and which no labeler declares. Without them a label had no definition and was ignored, so a subscribed labeler's `!hide` never filtered anything. Labels from a labeler the user has not subscribed to are still ignored. ([#380](https://github.com/ewanc26/wolfram/pull/380))
 - `wf_actor_parse_preferences` reads the labelers preference as the lexicon gives it, an array of objects with a `did` (`app.bsky.actor.defs#labelerPrefItem`). It read only bare DID strings, so an account with a labelers preference failed to parse, and every preference that reads from the same reply (muted words included) failed with it. Bare strings are still read, and the serializer now writes the lexicon shape. ([#379](https://github.com/ewanc26/wolfram/pull/379))
 - A muted word now matches a word followed by punctuation and a space, as the header of `muted_words.h` documents: `cat` and `cat.` both match "a cat, sat" and "a cat. sat". Before, only a word at the end of the text matched when punctuation followed it, because the punctuation check measured the rest of the text instead of the word. ([#374](https://github.com/ewanc26/wolfram/pull/374))
 
