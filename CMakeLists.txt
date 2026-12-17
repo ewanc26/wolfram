@@ -1875,6 +1875,11 @@ if(WOLFRAM_BUILD_TESTS)
   target_include_directories(test_agent_sync PRIVATE test)
   add_test(NAME agent_sync COMMAND test_agent_sync)
 
+  add_executable(test_moderation_global_defs test/test_moderation_global_defs.c)
+  target_link_libraries(test_moderation_global_defs PRIVATE wolfram)
+  target_include_directories(test_moderation_global_defs PRIVATE ${cjson_SOURCE_DIR})
+  add_test(NAME moderation_global_defs COMMAND test_moderation_global_defs)
+
   add_executable(test_graph_lists test/test_graph_lists.c)
   target_link_libraries(test_graph_lists PRIVATE wolfram)
   target_include_directories(test_graph_lists PRIVATE test ${cjson_SOURCE_DIR})
