@@ -502,14 +502,44 @@ wf_actor_pref_parse_bsky_app_state(cJSON *obj,
     return s;
 }
 
+/* The lexicon (app.bsky.actor.defs#labelerPrefItem) gives each labeler as an
+ * object with a "did". A bare DID string is still read, as older data was
+ * written that way. */
 static wf_status wf_actor_pref_parse_labelers(cJSON *obj,
                                               wf_actor_pref_labelers *p) {
     cJSON *labelers = cJSON_GetObjectItemCaseSensitive(obj, "labelers");
+    size_t n;
+    char **items;
+
     if (!cJSON_IsArray(labelers)) {
         return WF_ERR_PARSE;
     }
-    return wf_actor_prefs_parse_string_array(labelers, &p->labelers,
-                                             &p->labeler_count);
+    n = (size_t)cJSON_GetArraySize(labelers);
+    if (n == 0) {
+        p->labelers = NULL;
+        p->labeler_count = 0;
+        return WF_OK;
+    }
+    items = (char **)calloc(n, sizeof(char *));
+    if (!items) {
+        return WF_ERR_ALLOC;
+    }
+    for (size_t i = 0; i < n; ++i) {
+        cJSON *it = cJSON_GetArrayItem(labelers, (int)i);
+        cJSON *did = cJSON_IsObject(it)
+                         ? cJSON_GetObjectItemCaseSensitive(it, "did")
+                         : it;
+        wf_status s = (did && cJSON_IsString(did) && did->valuestring)
+                          ? wf_str_set(&items[i], did->valuestring)
+                          : WF_ERR_PARSE;
+        if (s != WF_OK) {
+            wf_actor_prefs_free_string_array(items, n);
+            return s;
+        }
+    }
+    p->labelers = items;
+    p->labeler_count = n;
+    return WF_OK;
 }
 
 static wf_status wf_actor_pref_parse_post_interaction_settings(
@@ -1051,8 +1081,11 @@ wf_status wf_actor_build_preferences(const wf_actor_preferences *prefs,
         cJSON *o = cJSON_CreateObject();
         cJSON_AddStringToObject(o, "$type", "app.bsky.actor.defs#labelersPref");
         cJSON *labelers = cJSON_CreateArray();
-        wf_actor_prefs_add_string_array(labelers, prefs->labelers.labelers,
-                                        prefs->labelers.labeler_count);
+        for (size_t i = 0; i < prefs->labelers.labeler_count; ++i) {
+            cJSON *item = cJSON_CreateObject();
+            cJSON_AddStringToObject(item, "did", prefs->labelers.labelers[i]);
+            cJSON_AddItemToArray(labelers, item);
+        }
         cJSON_AddItemToObject(o, "labelers", labelers);
         cJSON_AddItemToArray(arr, o);
     }
