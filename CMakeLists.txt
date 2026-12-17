@@ -1716,7 +1716,7 @@ if(WOLFRAM_BUILD_TESTS)
 
   add_executable(test_session test/test_session.c)
   target_link_libraries(test_session PRIVATE wolfram)
-  target_include_directories(test_session PRIVATE test)
+  target_include_directories(test_session PRIVATE test ${cjson_SOURCE_DIR})
   add_test(NAME session COMMAND test_session)
 
   add_executable(test_sync test/test_sync.c)

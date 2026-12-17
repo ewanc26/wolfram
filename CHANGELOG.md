@@ -7,6 +7,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 ### Added
 
 - `wf_session_last_http_status` and `wf_session_last_xrpc_error` report the HTTP status and the XRPC error name of the last login or refresh response, so a client can tell a server error or a rate limit from a refusal. The status is 0 when the call got no response. The error name is always the name, where `wf_xrpc_last_error` keeps the server's message when it sends one. ([#371](https://github.com/ewanc26/wolfram/pull/371))
+- `wf_session_restore` resumes persisted credentials without rotating the refresh token. It checks the access JWT with `com.atproto.server.getSession` and refreshes only when the server refuses it, so a second process holding the same credentials keeps a valid refresh token. `wf_session_resume` is unchanged and still always refreshes. Clients that run more than one process on one session should use the new call ([#368](https://github.com/ewanc26/wolfram/issues/368)).
 - `wf_richtext_grapheme_clusters` counts extended grapheme clusters (UAX #29, revision 49 for Unicode 18.0), so an emoji with a skin tone, a ZWJ family, a flag or a combining accent is one character. It passes Unicode's own GraphemeBreakTest, all 853 cases at every prefix. Invalid UTF-8 counts each bad byte as one cluster. `wf_richtext_grapheme_len` is unchanged: it counts code points, and its callers rely on that. Generated tables come from `tools/gen_grapheme_tables.py`.
 
 ### Changed
