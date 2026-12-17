@@ -195,6 +195,26 @@ wf_status wf_handle_resolve(wf_xrpc_client *client, const char *handle,
                             char **out_did);
 
 /**
+ * Answer the DNS TXT lookup that wf_handle_resolve makes first, in place of the
+ * built-in resolver. `qname` is `_atproto.<handle>`. On WF_OK the callee sets
+ * `*out_did` to a heap-allocated DID, as wf_handle_resolve does. Any other
+ * status means the DNS answer is unavailable, and the .well-known lookup
+ * decides as usual. The .well-known lookup still runs alongside it, so a test
+ * must mock that path too.
+ *
+ * Pass NULL to restore the built-in resolver. The setting is process-wide: set
+ * it before any resolution starts, and make the callee safe to call from the
+ * resolver's worker thread. Lets an embedding application or a test supply the
+ * answer without network access.
+ */
+typedef wf_status (*wf_dns_txt_resolver_fn)(void *userdata, const char *qname,
+                                            char **out_did);
+
+/** Install (or, with NULL, remove) the DNS TXT resolver used by
+ * wf_handle_resolve. */
+void wf_handle_set_dns_txt_resolver(wf_dns_txt_resolver_fn fn, void *userdata);
+
+/**
  * Account / identity-management operations for the com.atproto.identity
  * lexicon. These are thin XRPC wrappers over the directory/identity
  * endpoints that complement the resolution helpers above. The PLC write

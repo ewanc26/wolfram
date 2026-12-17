@@ -228,6 +228,37 @@ static int plc_directory_is(const char *want) {
     return same;
 }
 
+/* DNS TXT seam (wf_handle_set_dns_txt_resolver): the embedding code answers. */
+static int g_seam_calls = 0;
+static char g_seam_qname[256];
+
+static wf_status seam_dns_resolver(void *userdata, const char *qname,
+                                   char **out_did) {
+    (void)userdata;
+    g_seam_calls++;
+    snprintf(g_seam_qname, sizeof g_seam_qname, "%s", qname);
+    *out_did = strdup("did:plc:seam");
+    return *out_did ? WF_OK : WF_ERR_ALLOC;
+}
+
+/* The .well-known lookup refuses, so the DNS answer is the only one. */
+static wf_status
+refuse_well_known_handler(void *userdata, const char *method, const char *url,
+                          const char *content_type, const char *body,
+                          size_t body_len, const wf_http_header *headers,
+                          size_t header_count, wf_response *out) {
+    (void)userdata;
+    (void)method;
+    (void)url;
+    (void)content_type;
+    (void)body;
+    (void)body_len;
+    (void)headers;
+    (void)header_count;
+    out->status = 404;
+    return WF_ERR_HTTP;
+}
+
 int main(void) {
     /* This file resolves the same DID strings (e.g. "did:plc:chatdid")
      * repeatedly against many different hand-crafted documents via the
@@ -267,6 +298,22 @@ int main(void) {
     WF_CHECK(wf_handle_resolve(client, "example.com", NULL) ==
              WF_ERR_INVALID_ARG);
     WF_CHECK(wf_handle_resolve(client, "", &out_did) == WF_ERR_INVALID_ARG);
+
+    /* --- DNS TXT seam: an installed resolver answers, and is removed again ---
+     */
+    wf_xrpc_set_handler(client, refuse_well_known_handler, NULL);
+    wf_handle_set_dns_txt_resolver(seam_dns_resolver, NULL);
+    {
+        char *seam_did = NULL;
+        g_seam_calls = 0;
+        WF_CHECK(wf_handle_resolve(client, "seam.test", &seam_did) == WF_OK);
+        WF_CHECK(seam_did != NULL && strcmp(seam_did, "did:plc:seam") == 0);
+        WF_CHECK(g_seam_calls == 1);
+        WF_CHECK(strcmp(g_seam_qname, "_atproto.seam.test") == 0);
+        free(seam_did);
+    }
+    wf_handle_set_dns_txt_resolver(NULL, NULL);
+    wf_xrpc_set_handler(client, NULL, NULL);
 
     /* TXT chunks are joined per record; unrelated records are ignored. */
     const wf_dns_txt_chunk chunked[] = {
