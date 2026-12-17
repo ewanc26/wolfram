@@ -741,6 +741,20 @@ wf_status wf_agent_resume(wf_agent *agent, const wf_session_data *data) {
     return status;
 }
 
+/* Restore a saved session without a refresh unless the server refuses the
+ * access token (wf_session_restore). Use this for repeated reads;
+ * wf_agent_resume refreshes every time. */
+wf_status wf_agent_restore(wf_agent *agent, const wf_session_data *data) {
+    if (!agent || !agent->session || !agent->client || !data) {
+        return WF_ERR_INVALID_ARG;
+    }
+
+    wf_status status = wf_session_restore(agent->session, data);
+    wf_agent_sync_auth(agent);
+    wf_agent_apply_session_pds(agent);
+    return status;
+}
+
 wf_status wf_agent_set_bearer(wf_agent *agent, const char *access_token,
                               const char *handle, const char *did) {
     if (!agent || !agent->session || !agent->client || !access_token ||
