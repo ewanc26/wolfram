@@ -408,8 +408,9 @@ wf_status wf_session_login_with_opts(wf_session *session,
     return WF_OK;
 }
 
-wf_status wf_session_resume(wf_session *session, const wf_session_data *data) {
-    if (!session || !data) return WF_ERR_INVALID_ARG;
+/* Install a deep copy of persisted credentials and route at their PDS. Shared by
+ * wf_session_resume and wf_session_restore. */
+static wf_status wf_session_install(wf_session *session, const wf_session_data *data) {
     session->last_http_status = 0;
     free(session->last_xrpc_error);
     session->last_xrpc_error = NULL;
@@ -426,10 +427,41 @@ wf_status wf_session_resume(wf_session *session, const wf_session_data *data) {
     /* If the persisted data already carries a PDS endpoint, route at it before
      * validating the credentials. */
     wf_session_apply_pds(session);
+    return WF_OK;
+}
+
+wf_status wf_session_resume(wf_session *session, const wf_session_data *data) {
+    if (!session || !data) return WF_ERR_INVALID_ARG;
+    wf_status status = wf_session_install(session, data);
+    if (status != WF_OK) return status;
 
     /* Match the reference client's semantics: install first, then validate
      * persisted credentials by forcing a token refresh. */
     return wf_session_refresh(session);
+}
+
+wf_status wf_session_restore(wf_session *session, const wf_session_data *data) {
+    if (!session || !data) return WF_ERR_INVALID_ARG;
+    wf_status status = wf_session_install(session, data);
+    if (status != WF_OK) return status;
+
+    /* Check the access JWT with getSession. A refresh rotates the refresh JWT,
+     * which invalidates the copy another process holds, so refresh only when
+     * the server refuses the access JWT (it has expired or was revoked). */
+    wf_response res = {0};
+    status = wf_xrpc_query(session->client, "com.atproto.server.getSession", NULL, &res);
+    wf_session_record_response(session, &res);
+    if (status == WF_OK) {
+        status = wf_session_data_update_from_get(&session->data, res.body, res.body_len);
+    }
+    wf_response_free(&res);
+    if (status == WF_OK) return WF_OK;
+
+    status = wf_session_map_status(status, session);
+    if (status == WF_ERR_AUTH) return wf_session_refresh(session);
+
+    /* A transient failure keeps the session installed, so the caller can retry. */
+    return status;
 }
 
 wf_status wf_session_refresh(wf_session *session) {

@@ -119,6 +119,22 @@ wf_status wf_session_data_from_json(const char *json, size_t json_len,
 wf_status wf_session_resume(wf_session *session, const wf_session_data *data);
 
 /**
+ * Resume persisted credentials without rotating the refresh token.
+ *
+ * The access JWT is checked with com.atproto.server.getSession. Only when the
+ * server refuses it (a 401, or an AuthenticationRequired, ExpiredToken or
+ * InvalidToken error) does this call refresh, so a second process that holds
+ * the same credentials keeps a valid refresh token. Use it when more than one
+ * process resumes one session; wf_session_resume always refreshes.
+ *
+ * `data` and all strings it points to remain caller-owned; the session makes
+ * a deep copy. After a transient failure the copied credentials stay installed,
+ * so the caller can retry. A refused refresh drops the session, as
+ * wf_session_refresh does.
+ */
+wf_status wf_session_restore(wf_session *session, const wf_session_data *data);
+
+/**
  * Refresh the session using the refresh JWT.
  * Calls com.atproto.server.refreshSession.
  *
