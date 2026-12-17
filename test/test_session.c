@@ -447,7 +447,8 @@ static wf_status session_route_handler(void *userdata, const char *method,
 static wf_session *routed_session(void) {
     wf_session *session = wf_session_new("https://pds.example.com");
     assert(session != NULL);
-    wf_xrpc_set_handler(session->client, session_route_handler, &session_route_next);
+    wf_xrpc_set_handler(session->client, session_route_handler,
+                        &session_route_next);
     return session;
 }
 
@@ -464,7 +465,8 @@ static void test_session_restore_valid_access_does_not_refresh(void) {
     wf_session *session = routed_session();
     memset(&session_route_next, 0, sizeof session_route_next);
     session_route_next.get_status = 200;
-    session_route_next.get_body = "{\"did\":\"did:plc:abc\",\"handle\":\"alice.example.com\"}";
+    session_route_next.get_body =
+        "{\"did\":\"did:plc:abc\",\"handle\":\"alice.example.com\"}";
     stored_credentials(&data);
 
     assert(wf_session_restore(session, &data) == WF_OK);
@@ -484,9 +486,10 @@ static void test_session_restore_expired_access_refreshes_once(void) {
     session_route_next.get_status = 400;
     session_route_next.get_body = "{\"error\":\"ExpiredToken\"}";
     session_route_next.refresh_status = 200;
-    session_route_next.refresh_body = "{\"accessJwt\":\"a2\",\"refreshJwt\":\"r2\","
-                                      "\"handle\":\"alice.example.com\","
-                                      "\"did\":\"did:plc:abc\"}";
+    session_route_next.refresh_body =
+        "{\"accessJwt\":\"a2\",\"refreshJwt\":\"r2\","
+        "\"handle\":\"alice.example.com\","
+        "\"did\":\"did:plc:abc\"}";
     stored_credentials(&data);
 
     assert(wf_session_restore(session, &data) == WF_OK);
@@ -544,9 +547,10 @@ static void test_session_resume_still_refreshes(void) {
     wf_session *session = routed_session();
     memset(&session_route_next, 0, sizeof session_route_next);
     session_route_next.refresh_status = 200;
-    session_route_next.refresh_body = "{\"accessJwt\":\"a2\",\"refreshJwt\":\"r2\","
-                                      "\"handle\":\"alice.example.com\","
-                                      "\"did\":\"did:plc:abc\"}";
+    session_route_next.refresh_body =
+        "{\"accessJwt\":\"a2\",\"refreshJwt\":\"r2\","
+        "\"handle\":\"alice.example.com\","
+        "\"did\":\"did:plc:abc\"}";
     stored_credentials(&data);
 
     /* wf_session_resume keeps its semantics: it always refreshes. */

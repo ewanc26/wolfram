@@ -408,9 +408,10 @@ wf_status wf_session_login_with_opts(wf_session *session,
     return WF_OK;
 }
 
-/* Install a deep copy of persisted credentials and route at their PDS. Shared by
- * wf_session_resume and wf_session_restore. */
-static wf_status wf_session_install(wf_session *session, const wf_session_data *data) {
+/* Install a deep copy of persisted credentials and route at their PDS. Shared
+ * by wf_session_resume and wf_session_restore. */
+static wf_status wf_session_install(wf_session *session,
+                                    const wf_session_data *data) {
     session->last_http_status = 0;
     free(session->last_xrpc_error);
     session->last_xrpc_error = NULL;
@@ -449,10 +450,12 @@ wf_status wf_session_restore(wf_session *session, const wf_session_data *data) {
      * which invalidates the copy another process holds, so refresh only when
      * the server refuses the access JWT (it has expired or was revoked). */
     wf_response res = {0};
-    status = wf_xrpc_query(session->client, "com.atproto.server.getSession", NULL, &res);
+    status = wf_xrpc_query(session->client, "com.atproto.server.getSession",
+                           NULL, &res);
     wf_session_record_response(session, &res);
     if (status == WF_OK) {
-        status = wf_session_data_update_from_get(&session->data, res.body, res.body_len);
+        status = wf_session_data_update_from_get(&session->data, res.body,
+                                                 res.body_len);
     }
     wf_response_free(&res);
     if (status == WF_OK) return WF_OK;
@@ -460,7 +463,8 @@ wf_status wf_session_restore(wf_session *session, const wf_session_data *data) {
     status = wf_session_map_status(status, session);
     if (status == WF_ERR_AUTH) return wf_session_refresh(session);
 
-    /* A transient failure keeps the session installed, so the caller can retry. */
+    /* A transient failure keeps the session installed, so the caller can retry.
+     */
     return status;
 }
 
