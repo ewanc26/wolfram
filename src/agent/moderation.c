@@ -1148,9 +1148,10 @@ static int word_has_space_or_punct(const char *w) {
     return 0;
 }
 
-/* Trim leading/trailing punctuation from a word (returns pointer into s) */
-static const char *trim_punct(const char *s, size_t *out_len) {
-    size_t len = strlen(s);
+/* Trim leading/trailing punctuation from the word of `len` bytes at s (returns
+ * pointer into s). The word is not NUL-terminated: it ends where the text's
+ * next space is, so its length is given, not taken from strlen. */
+static const char *trim_punct(const char *s, size_t len, size_t *out_len) {
     while (len > 0 && is_punct(s[0])) {
         s++;
         len--;
@@ -1322,10 +1323,16 @@ wf_status wf_mod_match_mute_words(wf_mod_mute_word_match **out_matches,
 
                 /* Trim punctuation and compare */
                 size_t trimmed_len;
-                const char *trimmed = trim_punct(word_start, &trimmed_len);
+                const char *trimmed =
+                    trim_punct(word_start, word_len, &trimmed_len);
                 if (trimmed_len > 0) {
-                    if (trimmed_len == mw_len &&
-                        strncmp(trimmed, muted_word, mw_len) == 0) {
+                    /* Punctuation at the muted word's end is ignored too:
+                     * "cat." matches "cat" (muted_words.h). */
+                    size_t key_len = mw_len;
+                    while (key_len > 0 && is_punct(muted_word[key_len - 1]))
+                        key_len--;
+                    if (key_len > 0 && trimmed_len == key_len &&
+                        strncmp(trimmed, muted_word, key_len) == 0) {
                         results[result_count].value = wf_str_dup(mw->value);
                         char *pred = malloc(word_len + 1);
                         if (pred) {
