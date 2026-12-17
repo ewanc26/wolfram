@@ -1244,6 +1244,18 @@ static wf_status wf_handle_resolve_cares(const char *qname, char **out_did) {
 }
 #endif
 
+/* The embedding application's DNS TXT answer, when one is installed (see
+ * wf_handle_set_dns_txt_resolver). */
+static struct {
+    wf_dns_txt_resolver_fn fn;
+    void *userdata;
+} wf_dns_txt_override;
+
+void wf_handle_set_dns_txt_resolver(wf_dns_txt_resolver_fn fn, void *userdata) {
+    wf_dns_txt_override.fn = fn;
+    wf_dns_txt_override.userdata = userdata;
+}
+
 static wf_status wf_handle_resolve_dns_txt(wf_xrpc_client *client,
                                            const char *handle, char **out_did) {
     (void)client;
@@ -1254,6 +1266,13 @@ static wf_status wf_handle_resolve_dns_txt(wf_xrpc_client *client,
     char *qname = malloc(qname_len);
     if (!qname) return WF_ERR_ALLOC;
     snprintf(qname, qname_len, "_atproto.%s", handle);
+
+    if (wf_dns_txt_override.fn) {
+        wf_status status = wf_dns_txt_override.fn(wf_dns_txt_override.userdata,
+                                                  qname, out_did);
+        free(qname);
+        return status;
+    }
 
 #ifdef HAVE_CARES
     wf_status status = wf_handle_resolve_cares(qname, out_did);
