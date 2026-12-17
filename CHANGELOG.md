@@ -14,6 +14,10 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 - `wf_session_login` returns `WF_ERR_AUTH` for an HTTP 400 or 403 whose XRPC error is a credential error, such as `AuthFactorTokenRequired` (the two-factor prompt), where it returned `WF_ERR_HTTP`. A 5xx and other refusals still return `WF_ERR_HTTP`, now with the status readable. ([#371](https://github.com/ewanc26/wolfram/pull/371))
 - `wf_session_refresh` returns `WF_ERR_AUTH` only when it has dropped the session. A 429 now returns `WF_ERR_RATE_LIMIT` (it was `WF_ERR_HTTP`), and any other failure keeps the session. ([#371](https://github.com/ewanc26/wolfram/pull/371))
 
+### Fixed
+
+- A muted word now matches a word followed by punctuation and a space, as the header of `muted_words.h` documents: `cat` and `cat.` both match "a cat, sat" and "a cat. sat". Before, only a word at the end of the text matched when punctuation followed it, because the punctuation check measured the rest of the text instead of the word. ([#374](https://github.com/ewanc26/wolfram/pull/374))
+
 ## [0.59.0] - 2026-12-16
 
 ### Security
