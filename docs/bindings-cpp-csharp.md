@@ -1,4 +1,4 @@
-# Companion language bindings (C++, C# and Node)
+# Companion language bindings (C++, C#, Node and Rust)
 
 wolfram's core SDK **must remain pure C23**. The C23 core (`libwolfram`) is the
 single source of truth: it owns transport, crypto, DAG-CBOR, DNS, and the
@@ -6,8 +6,9 @@ server. Companion languages are **consumer layers** that link `libwolfram` and
 call into it — they must never re-implement signing, hashing, serialization,
 transport, or server logic.
 
-This document records the agreed conventions for the two C-adjacent bindings:
-**C++** (`wolfram-cpp`) and **C#** (`Wolfram.Interop`).
+This document records the agreed conventions for the companion bindings:
+**C++** (`wolfram-cpp`), **C#** (`Wolfram.Interop`), **Node** (`node/`) and
+**Rust** (`rust/`).
 
 ## Hard constraints (apply to every binding)
 
@@ -126,14 +127,54 @@ the addon never re-implements an update rule; it is bridging plumbing only.
   built `build/wolfram_core.node` however they stage their own tree; it is a
   git artifact of the build, not a published package.
 
+## Rust — `rust/` (`wolfram-sys` + `wolfram`)
+
+Two crates in a Cargo workspace under `rust/`. Neither reimplements anything:
+both call the shared `libwolfram`, built first with CMake.
+
+- **Raw tier** (`rust/wolfram-sys/`) — `links = "wolfram"`. `build.rs` links the
+  shared library and runs bindgen over `wrapper.h`, which lists the public
+  headers the crate exposes. Status codes and constants are plain `u32` consts,
+  not a Rust enum, so a status C adds later is not undefined behaviour. The
+  library is found through `WOLFRAM_LIB_DIR` (default: the repository's
+  `build/`), the headers through `WOLFRAM_INCLUDE_DIR` (default: `include/`).
+  The build sets an rpath, so `cargo test` runs without `DYLD_LIBRARY_PATH`.
+- **Safe tier** (`rust/wolfram/`) — `Result`-returning functions. Every
+  `wf_status` other than `WF_OK` becomes an `Error` whose `code()` is the status
+  name (`"WF_ERR_PARSE"`), the same code the Node addon throws. Owned C strings
+  are copied and released with the matching C free, never Rust's allocator.
+  Strings are explicit UTF-8 through `CString`/`CStr`.
+
+The first slice is the offline contracts: TIDs (`tid.h`) and the update
+contract (`update.h`: version comparison, SHA-256, manifest parsing, streaming
+asset verification). Signature verification is not yet wrapped; the release key
+is the owner's to supply. Networked APIs (XRPC, OAuth, sessions) are not bound
+yet.
+
+Tests run the shared vectors through the crate, as the other bindings do:
+`test/vectors/update/*.json` for the update contract. The TID tests use values
+the spec fixes plus round-trip and ordering properties, since no TID vector file
+exists yet.
+
+Run from the repository root:
+
+```sh
+cmake -S . -B build -DWOLFRAM_BUILD_TESTS=OFF && cmake --build build --target wolfram
+cd rust && cargo clippy --all-targets -- -D warnings && cargo test --locked
+```
+
+`--locked` checks `rust/Cargo.lock`. Both crates set `publish = false`: the
+binding is consumed from this repository, not from a registry.
+
 ## Layout
 
 - `cpp/wolfram-cpp/` — header-only C++ RAII wrapper (links `libwolfram`).
 - `dotnet/Wolfram.Interop/` — raw P/Invoke tier + hand-written managed layer
   (links `libwolfram`).
-
 - `node/wolfram_core.c` — N-API addon (links libwolfram's static archive into
   `build/wolfram_core.node`).
+- `rust/wolfram-sys/` and `rust/wolfram/` — bindgen raw tier and safe Rust
+  layer (link the shared `libwolfram`).
 
-All three consume the same built `libwolfram`; none ships crypto/transport
+All four consume the same built `libwolfram`; none ships crypto/transport
 code of its own.

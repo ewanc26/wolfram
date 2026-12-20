@@ -106,3 +106,6 @@ venv/
 # Local Wii cross-compile artifacts (mbedTLS portlib + build tree)
 build-wii*
 wii-portlibs/
+
+# Rust binding build output (rust/target/)
+rust/target/
