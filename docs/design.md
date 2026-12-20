@@ -59,3 +59,8 @@ This is not a claim that C is universally better — the TypeScript and Rust
 ecosystems have far richer tooling. `wolfram` targets the case where you want a
 small, embeddable, dependency-light native core and are willing to do a little
 more of the wiring yourself.
+
+Rust applications do not have to write that wiring themselves: `rust/` is a
+safe binding over the same `libwolfram`, so the core stays C and the crate adds
+only ownership and error mapping. See
+[docs/bindings-cpp-csharp.md](bindings-cpp-csharp.md#rust--rust-wolfram-sys--wolfram).

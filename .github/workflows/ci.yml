@@ -339,6 +339,38 @@ jobs:
           node --test node/test/ageassurance.test.mjs
           node --test node/test/notification_v2.test.mjs
 
+  # The Rust binding (rust/) links the shared libwolfram and runs the shared
+  # vectors through the safe crate, so a status that changes meaning fails
+  # here as well as in the C suite. bindgen needs libclang at build time.
+  rust:
+    name: Rust binding (wolfram, wolfram-sys)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install system dependencies
+        run: |
+          sudo bash tools/apt-install.sh gcc g++ make cmake pkg-config libcurl4-openssl-dev libssl-dev clang libclang-dev
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build libwolfram
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DWOLFRAM_BUILD_TESTS=OFF -DWOLFRAM_BUILD_EXAMPLES=OFF
+          cmake --build build -j"$(nproc)" --target wolfram
+
+      - name: Test the Rust binding against the shared vectors
+        working-directory: rust
+        env:
+          WOLFRAM_LIB_DIR: ${{ github.workspace }}/build
+          # On Linux libwolfram loads cJSON and libcbor as shared libraries
+          # from their build directories (as the dotnet job does).
+          LD_LIBRARY_PATH: ${{ github.workspace }}/build:${{ github.workspace }}/build/_deps/cjson-build:${{ github.workspace }}/build/_deps/libcbor-build/src
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo test --locked
+
   # The Classic Mac OS 9 transport is a C89/CodeWarrior target, which no other
   # job here checks: the main builds compile it as part of nothing (it is a
   # separate, opt-in target) and would happily accept C99 constructs that
@@ -717,6 +749,7 @@ jobs:
       - full
       - dotnet
       - node
+      - rust
       - macos9-transport
       - console-cross
       - host-cross
