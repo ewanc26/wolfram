@@ -5,12 +5,14 @@
 //! It does no protocol work of its own. The raw declarations live in the
 //! `wolfram-sys` crate.
 //!
-//! Only offline contracts are wrapped so far: TIDs and the update contract.
+//! Wrapped so far: TIDs, the update contract, and XRPC queries (`xrpc`).
+//! Procedures, sessions and OAuth are not wrapped yet.
 //! Each is checked by the shared vectors in `test/vectors/`, run through this
 //! crate in `tests/`.
 
 pub mod error;
 pub mod tid;
 pub mod update;
+pub mod xrpc;
 
 pub use error::Error;
