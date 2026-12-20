@@ -148,7 +148,9 @@ both call the shared `libwolfram`, built first with CMake.
 The first slice is the offline contracts: TIDs (`tid.h`) and the update
 contract (`update.h`: version comparison, SHA-256, manifest parsing, streaming
 asset verification). Signature verification is not yet wrapped; the release key
-is the owner's to supply. Networked APIs (XRPC, OAuth, sessions) are not bound
+is the owner's to supply. `XrpcClient` (`xrpc.rs`) wraps the client and
+`query`, with the response copied out and freed; its tests run through the
+transport seam, offline. Procedures, sessions and OAuth are not bound
 yet.
 
 Tests run the shared vectors through the crate, as the other bindings do:
