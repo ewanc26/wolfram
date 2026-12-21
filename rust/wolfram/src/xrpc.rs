@@ -1,8 +1,5 @@
 //! XRPC client (`include/wolfram/xrpc.h`): a client bound to one service base
-//! URL, issuing `xrpc/{nsid}` queries.
-//!
-//! Only queries are wrapped so far. Procedures, blob upload and sessions are
-//! follow-ups under the networked XRPC issue.
+//! URL, issuing `xrpc/{nsid}` queries and procedures.
 
 use std::ffi::CString;
 use std::ptr::NonNull;
@@ -53,7 +50,6 @@ impl XrpcClient {
             })
             .collect();
 
-        // Zeroed, so a C path that fills nothing leaves nothing to free.
         let mut out: sys::wf_response = unsafe { std::mem::zeroed() };
         let status = unsafe {
             sys::wf_xrpc_query_params(
@@ -64,11 +60,33 @@ impl XrpcClient {
                 &mut out,
             )
         };
-        // libwolfram fills `out` on an HTTP error too, so it is freed on every path.
-        let response = copy_response(&out);
-        unsafe { sys::wf_response_free(&mut out) };
-        check(status)?;
-        Ok(response)
+        finish(status, &mut out)
+    }
+
+    /// Issues `xrpc/{nsid}` as a POST. `json_body` is an already-serialised
+    /// JSON document, or `None` for an empty body. Same status rules as
+    /// [`XrpcClient::query`].
+    pub fn procedure(&mut self, nsid: &str, json_body: Option<&str>) -> Result<Response, Error> {
+        let nsid = to_cstring(nsid)?;
+        let body = json_body.map(to_cstring).transpose()?;
+        let body_ptr = body.as_ref().map_or(std::ptr::null(), |b| b.as_ptr());
+
+        let mut out: sys::wf_response = unsafe { std::mem::zeroed() };
+        let status =
+            unsafe { sys::wf_xrpc_procedure(self.raw.as_ptr(), nsid.as_ptr(), body_ptr, &mut out) };
+        finish(status, &mut out)
+    }
+
+    /// Wraps a C client that someone else owns. The caller must not let the
+    /// result drop unless it also gives up ownership (see `Session::client`).
+    pub(crate) fn from_raw(raw: NonNull<sys::wf_xrpc_client>) -> Self {
+        XrpcClient { raw }
+    }
+
+    /// The raw C client, for the transport seam in tests.
+    #[cfg(test)]
+    pub(crate) fn as_raw(&self) -> *mut sys::wf_xrpc_client {
+        self.raw.as_ptr()
     }
 }
 
@@ -76,6 +94,15 @@ impl Drop for XrpcClient {
     fn drop(&mut self) {
         unsafe { sys::wf_xrpc_client_free(self.raw.as_ptr()) };
     }
+}
+
+/// Copies the response out and frees it, on every path. libwolfram fills
+/// `out` on an HTTP error too, so this runs whatever `status` is.
+fn finish(status: sys::wf_status, out: &mut sys::wf_response) -> Result<Response, Error> {
+    let response = copy_response(out);
+    unsafe { sys::wf_response_free(out) };
+    check(status)?;
+    Ok(response)
 }
 
 fn copy_response(out: &sys::wf_response) -> Response {
@@ -90,97 +117,42 @@ fn copy_response(out: &sys::wf_response) -> Response {
     }
 }
 
-fn to_cstring(s: &str) -> Result<CString, Error> {
+pub(crate) fn to_cstring(s: &str) -> Result<CString, Error> {
     CString::new(s).map_err(|_| Error::from_status(sys::WF_ERR_INVALID_ARG))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::ffi::{c_void, CStr};
-    use std::os::raw::c_char;
+    use crate::test_transport::{install, uninstall, Canned};
 
-    // Libc `malloc`: libwolfram frees response bodies with `free`, so the test
-    // must hand it memory from the same allocator.
-    extern "C" {
-        fn malloc(size: usize) -> *mut c_void;
-    }
-
-    /// Canned transport for `wf_xrpc_set_handler`. Its `userdata` is a
-    /// `(status, body)` pair; it records the URL it was asked for.
-    struct Canned {
-        status: i64,
-        body: &'static str,
-        seen_url: Option<String>,
-    }
-
-    unsafe extern "C" fn handler(
-        userdata: *mut c_void,
-        _method: *const c_char,
-        url: *const c_char,
-        _content_type: *const c_char,
-        _body: *const c_char,
-        _body_len: usize,
-        _headers: *const sys::wf_http_header,
-        _header_count: usize,
-        out: *mut sys::wf_response,
-    ) -> sys::wf_status {
-        let canned = &mut *(userdata as *mut Canned);
-        canned.seen_url = Some(CStr::from_ptr(url).to_string_lossy().into_owned());
-        let bytes = canned.body.as_bytes();
-        let buf = malloc(bytes.len()) as *mut u8;
-        std::ptr::copy_nonoverlapping(bytes.as_ptr(), buf, bytes.len());
-        (*out).status = canned.status as _;
-        (*out).body = buf as *mut c_char;
-        (*out).body_len = bytes.len();
-        if (200..300).contains(&canned.status) {
-            sys::WF_OK
-        } else {
-            sys::WF_ERR_HTTP
-        }
-    }
-
-    /// Runs `f` against a client whose transport is `canned`, then restores the
-    /// real transport before returning so no test leaks a handler.
+    /// Runs `f` against a client whose transport is `canned`, then restores
+    /// the real transport so no test leaks a handler.
     fn with_canned<R>(canned: &mut Canned, f: impl FnOnce(&mut XrpcClient) -> R) -> R {
         let mut client = XrpcClient::new("https://example.test").unwrap();
-        unsafe {
-            sys::wf_xrpc_set_handler(
-                client.raw.as_ptr(),
-                Some(handler),
-                canned as *mut Canned as *mut c_void,
-            )
-        };
+        install(client.as_raw(), canned);
         let result = f(&mut client);
-        unsafe { sys::wf_xrpc_set_handler(client.raw.as_ptr(), None, std::ptr::null_mut()) };
+        uninstall(client.as_raw());
         result
     }
 
     #[test]
     fn query_returns_the_status_and_body() {
-        let mut canned = Canned {
-            status: 200,
-            body: r#"{"handle":"example.test"}"#,
-            seen_url: None,
-        };
+        let mut canned = Canned::new(200, r#"{"handle":"example.test"}"#);
         let res = with_canned(&mut canned, |c| {
             c.query("com.example.getThing", &[("actor", "example.test")])
         })
         .unwrap();
         assert_eq!(res.status, 200);
         assert_eq!(res.body, br#"{"handle":"example.test"}"#);
-        let url = canned.seen_url.expect("handler was called");
+        let url = &canned.seen_urls[0];
         assert!(url.contains("com.example.getThing"), "{url}");
         assert!(url.contains("actor=example.test"), "{url}");
     }
 
     #[test]
     fn non_2xx_is_an_http_error_not_a_response() {
-        let mut canned = Canned {
-            status: 404,
-            body: r#"{"error":"NotFound"}"#,
-            seen_url: None,
-        };
+        let mut canned = Canned::new(404, r#"{"error":"NotFound"}"#);
         let err = with_canned(&mut canned, |c| c.query("com.example.getThing", &[])).unwrap_err();
         assert_eq!(err.code(), "WF_ERR_HTTP");
     }
@@ -192,5 +164,23 @@ mod tests {
             .query("com.example.getThing", &[("actor", "a\0b")])
             .unwrap_err();
         assert_eq!(err.code(), "WF_ERR_INVALID_ARG");
+    }
+
+    #[test]
+    fn procedure_sends_the_json_body_as_a_post() {
+        let mut canned = Canned::new(200, r#"{"uri":"at://x"}"#);
+        let res = with_canned(&mut canned, |c| {
+            c.procedure("com.example.createThing", Some(r#"{"text":"hi"}"#))
+        })
+        .unwrap();
+        assert_eq!(res.body, br#"{"uri":"at://x"}"#);
+        assert_eq!(canned.seen_bodies[0], r#"{"text":"hi"}"#);
+    }
+
+    #[test]
+    fn procedure_without_a_body_sends_none() {
+        let mut canned = Canned::new(200, "{}");
+        with_canned(&mut canned, |c| c.procedure("com.example.ping", None)).unwrap();
+        assert_eq!(canned.seen_bodies[0], "");
     }
 }

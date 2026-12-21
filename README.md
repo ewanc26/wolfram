@@ -112,7 +112,7 @@ cmake -S . -B build -DWOLFRAM_BUILD_TESTS=OFF && cmake --build build --target wo
 cd rust && cargo test
 ```
 
-It wraps TIDs, the update contract and XRPC queries so far. See
+It wraps TIDs, the update contract, XRPC queries and procedures, and sessions so far. See
 [docs/bindings-cpp-csharp.md](docs/bindings-cpp-csharp.md#rust--rust-wolfram-sys--wolfram).
 
 ## Releases
