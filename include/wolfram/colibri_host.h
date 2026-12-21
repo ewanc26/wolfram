@@ -48,6 +48,13 @@ bool wf_colibri_write_via_pds(wf_colibri_host_mode mode);
  */
 bool wf_colibri_host_mismatch(const char *error, long http_status);
 
+/* True when an XRPC error is a stock PDS reporting it does not serve
+ * com.atproto.space.* methods: error "InvalidRequest" with a message starting
+ * "No service configured for com.atproto.space." (Colibri's
+ * isSpaceMethodUnserved). Treated as a host mismatch until host_mismatch
+ * inspects the message too. Either argument may be NULL. */
+bool wf_colibri_space_unserved(const char *error, const char *message);
+
 /* Write the canonical form of space reference `in` into `out`. at://<authority>
  * /space/<rest>, with <rest> of 2 or 5 non-empty segments, becomes
  * at:space/<authority>/<rest>; anything else is copied unchanged. A NULL `in`

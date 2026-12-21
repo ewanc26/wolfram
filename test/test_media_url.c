@@ -49,8 +49,27 @@ static void check_expiry(void) {
     WF_CHECK(wf_media_url_expiry("https://x.test/b?expx=5") == 0);
 }
 
+static void check_key(void) {
+    char out[128];
+    WF_CHECK(wf_media_url_key(
+        "https://pds.example/blob.get?did=did:plc:abc&cid=bafy1&sig=x", out,
+        sizeof out));
+    WF_CHECK(strcmp(out, "did:plc:abc bafy1") == 0);
+    WF_CHECK(!wf_media_url_key("https://pds.example/blob.get?did=did:plc:abc",
+                               out, sizeof out));
+    WF_CHECK(out[0] == '\0');
+    WF_CHECK(!wf_media_url_key("https://pds.example/blob.get?cid=bafy1", out,
+                               sizeof out));
+    WF_CHECK(!wf_media_url_key(NULL, out, sizeof out));
+    WF_CHECK(!wf_media_url_key("https://x.test/?did=a&cid=b", NULL, 16));
+    /* "a b" needs 4 bytes including NUL. */
+    WF_CHECK(!wf_media_url_key("https://x.test/?did=a&cid=b", out, 3));
+    WF_CHECK(wf_media_url_key("https://x.test/?did=a&cid=b", out, 4));
+}
+
 int main(void) {
     check_set_variant();
     check_expiry();
+    check_key();
     WF_TEST_SUMMARY();
 }

@@ -33,6 +33,12 @@ bool wf_media_url_set_variant(const char *url, const char *variant, char *out,
  * not all digits, or too large for int64_t. */
 int64_t wf_media_url_expiry(const char *url);
 
+/* The blob identity carried by a signed media link: writes "<did> <cid>" into
+ * `out` when both query parameters are present and non-empty. Returns false
+ * (and the empty string) when either is missing, when arguments are NULL, or
+ * when the result does not fit `cap`. */
+bool wf_media_url_key(const char *url, char *out, size_t cap);
+
 #ifdef __cplusplus
 }
 #endif
