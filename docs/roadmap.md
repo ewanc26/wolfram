@@ -683,8 +683,9 @@ tested). For what's still ahead, see [Next planned work](#next-planned-work).
   cross-build-verified (though unverified on physical hardware — see items 59
   and 60). Wii secp256k1 is now implemented via mbedTLS (which supports
   secp256k1 natively). The 3DS is now cross-build-verified too: it shares the
-  desktop/Wii U libcurl transport (linked against devkitPro's `3ds-curl` +
-  `3ds-mbedtls` + `3ds-zlib` portlibs) instead of a bespoke httpc one, so there
+  desktop/Wii U libcurl transport (linked against a vendored, pinned curl 8.12.1 +
+  devkitPro's `3ds-mbedtls` + `3ds-zlib` portlibs; devkitPro's own `3ds-curl`
+  is 8.4.0) instead of a bespoke httpc one, so there
   is no undefined `wii_tls_*` at consumer link time. P-256 key generation and
   ECDSA signing are backed by a CTR-DRBG seeded from the console's hardware RNG
   (`sslcGenerateRandomData`) in `src/crypto/3ds_random.c`, so — unlike the Wii
