@@ -156,7 +156,10 @@ is the owner's to supply. `XrpcClient` (`xrpc.rs`) wraps the client and
 `getSession` and refreshes only if refused), the session's own query and
 procedure calls, and the JSON form of the credentials (`SessionData`, whose
 `Debug` prints no token). Its tests run through the transport seam, offline.
-OAuth is not bound yet.
+The offline OAuth pieces are bound too (`oauth.rs`): PKCE verifiers and S256
+challenges (`pkce.h`, checked against RFC 7636 Appendix B), and callback
+validation against the one-time state and issuer (`callback.h`). The network
+steps (discovery, PAR, token exchange, DPoP proofs) are not bound yet.
 
 Tests run the shared vectors through the crate, as the other bindings do:
 `test/vectors/update/*.json` for the update contract. The TID tests use values

@@ -9,3 +9,5 @@
 #include "wolfram/update.h"
 #include "wolfram/agent.h"
 #include "wolfram/session.h"
+#include "wolfram/oauth/pkce.h"
+#include "wolfram/oauth/callback.h"
