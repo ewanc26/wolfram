@@ -43,6 +43,23 @@ static void check_mismatch(void) {
     WF_CHECK(wf_colibri_host_mismatch(NULL, 501));
     WF_CHECK(!wf_colibri_host_mismatch("InvalidRequest", 400));
     WF_CHECK(!wf_colibri_host_mismatch(NULL, 500));
+
+    WF_CHECK(wf_colibri_space_unserved(
+        "InvalidRequest",
+        "No service configured for com.atproto.space.createRecord"));
+    WF_CHECK(wf_colibri_space_unserved(
+        "InvalidRequest",
+        "No service configured for com.atproto.space.putRecord"));
+    WF_CHECK(!wf_colibri_space_unserved(
+        "InvalidRequest", "No service configured for com.example.thing"));
+    WF_CHECK(!wf_colibri_space_unserved("InvalidRequest",
+                                        "did and cid are required"));
+    WF_CHECK(!wf_colibri_space_unserved(
+        "RepoNotHosted",
+        "No service configured for com.atproto.space.createRecord"));
+    WF_CHECK(!wf_colibri_space_unserved(
+        NULL, "No service configured for com.atproto.space.createRecord"));
+    WF_CHECK(!wf_colibri_space_unserved("InvalidRequest", NULL));
 }
 
 static void check_canonical(void) {

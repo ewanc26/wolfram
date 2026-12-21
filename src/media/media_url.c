@@ -67,3 +67,23 @@ int64_t wf_media_url_expiry(const char *url) {
     }
     return exp;
 }
+
+bool wf_media_url_key(const char *url, char *out, size_t cap) {
+    size_t dl = 0, cl = 0;
+    const char *did = query_param(url, "did", &dl);
+    const char *cid = query_param(url, "cid", &cl);
+    int n;
+    if (!out || cap == 0) {
+        return false;
+    }
+    out[0] = '\0';
+    if (!did || !cid || dl == 0 || cl == 0) {
+        return false;
+    }
+    n = snprintf(out, cap, "%.*s %.*s", (int)dl, did, (int)cl, cid);
+    if (n < 0 || (size_t)n >= cap) {
+        out[0] = '\0';
+        return false;
+    }
+    return true;
+}
