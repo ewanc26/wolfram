@@ -11,6 +11,10 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 - The Rust binding gains the offline OAuth pieces: PKCE (`Pkce::generate`, `Pkce::from_verifier`, checked against RFC 7636's own example) and callback validation (`validate_callback`), which checks the one-time state and the issuer. The network OAuth steps are still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
 - The Rust binding gains sessions (`Session`: login, restore, and the JSON form of the credentials) and XRPC procedures (`XrpcClient::procedure`, `Session::procedure`). Restore checks the access token with `getSession` and refreshes only if the server refuses it. OAuth is still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
 
+### Changed
+
+- The 3DS build vendors libcurl 8.12.1 instead of using devkitPro's `3ds-curl`, which is 8.4.0. One patch (`tools/patches/`) gives libctru's missing `SO_KEEPALIVE` a no-op fallback. Checked by cross-building the 3DS libwolfram and libcurl with the devkitARM toolchain; not run on hardware. The Wii U still uses devkitPro's 8.7.1.
+
 ## [0.60.0] - 2026-12-21
 
 ### Added

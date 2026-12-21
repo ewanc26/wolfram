@@ -185,8 +185,9 @@ endif()
 # net_* API and so only builds for the Wii, and windows_tls.c is the Windows
 # one, which does not open connections yet.
 #
-# The Wii U and the 3DS are the other case: devkitPro packages libcurl for both
-# (dkp-pacman -S wiiu-curl / 3ds-curl), so they use the same curl-based
+# The Wii U and the 3DS are the other case: devkitPro packages libcurl for the
+# Wii U (dkp-pacman -S wiiu-curl), and the 3DS vendors a pinned curl (see the
+# 3DS block below), so both use the same curl-based
 # transport as desktop. Routing either through the socket transport instead
 # left libwolfram.a with undefined wii_tls_* symbols -- invisible inside a
 # static archive, but a hard link failure for any executable that actually used
@@ -737,7 +738,7 @@ elseif(WOLFRAM_BUILD_3DS)
                                  src/platform/openssl_compat.c)
   target_compile_definitions(wolfram PUBLIC WOLFRAM_3DS)
   # The 3DS uses the curl-based transport (see WOLFRAM_USE_SOCKET_TRANSPORT
-  # above). devkitPro builds 3ds-curl against mbedTLS, which is what the
+  # above). curl is built against mbedTLS, which is what the
   # application TLS RNG hook in xrpc.c requires; without this definition
   # wf_3ds_apply_tls_rng() would be refused by wf_xrpc_tls_rng_supported().
   # curl is linked statically here, so its headers need CURL_STATICLIB or they
@@ -759,15 +760,7 @@ elseif(WOLFRAM_BUILD_3DS)
         "    dkp-pacman -S 3ds-mbedtls\n"
         "or set DEVKITPRO to your devkitPro root.")
   endif()
-  if(NOT EXISTS "${PORTLIBS}/lib/libcurl.a")
-    message(
-      FATAL_ERROR
-        "WOLFRAM_BUILD_3DS=ON requires libcurl for the 3DS. It was not found at "
-        "${PORTLIBS}/lib/libcurl.a. Install it with:\n"
-        "    dkp-pacman -S 3ds-curl\n"
-        "or set DEVKITPRO to your devkitPro root.")
-  endif()
-  # devkitPro builds 3ds-curl with zlib support, so libcurl.a references
+  # curl is built with zlib support, so libcurl.a references
   # inflate()/inflateInit_()/zlibVersion(). Link the portlib explicitly.
   if(NOT EXISTS "${PORTLIBS}/lib/libz.a")
     message(
@@ -777,11 +770,46 @@ elseif(WOLFRAM_BUILD_3DS)
         "Install it with:\n"
         "    dkp-pacman -S 3ds-zlib")
   endif()
+  # libcurl is vendored for the 3DS instead of taken from devkitPro, whose
+  # 3ds-curl is 8.4.0. This pins curl 8.12.1 and applies one patch
+  # (tools/patches/curl-8.12.1-libctru-keepalive.diff): libctru has no
+  # SO_KEEPALIVE, so cf-socket.c gets a no-op fallback. curl is built with the
+  # same toolchain against devkitPro's mbedTLS and zlib from the portlibs.
+  set(CURL_USE_MBEDTLS ON CACHE BOOL "" FORCE)
+  set(CURL_USE_OPENSSL OFF CACHE BOOL "" FORCE)
+  set(CURL_USE_LIBSSH2 OFF CACHE BOOL "" FORCE)
+  set(CURL_USE_LIBSSH OFF CACHE BOOL "" FORCE)
+  set(CURL_USE_LIBPSL OFF CACHE BOOL "" FORCE)
+  set(CURL_ZLIB ON CACHE BOOL "" FORCE)
+  set(USE_NGHTTP2 OFF CACHE BOOL "" FORCE)
+  set(ENABLE_UNIX_SOCKETS OFF CACHE BOOL "" FORCE)
+  set(BUILD_CURL_EXE OFF CACHE BOOL "" FORCE)
+  set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+  set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+  set(BUILD_STATIC_LIBS ON CACHE BOOL "" FORCE)
+  set(MBEDTLS_INCLUDE_DIR "${PORTLIBS}/include" CACHE PATH "" FORCE)
+  set(MBEDTLS_LIBRARY "${PORTLIBS}/lib/libmbedtls.a" CACHE FILEPATH "" FORCE)
+  set(MBEDX509_LIBRARY "${PORTLIBS}/lib/libmbedx509.a" CACHE FILEPATH "" FORCE)
+  set(MBEDCRYPTO_LIBRARY "${PORTLIBS}/lib/libmbedcrypto.a" CACHE FILEPATH "" FORCE)
+  set(ZLIB_INCLUDE_DIR "${PORTLIBS}/include" CACHE PATH "" FORCE)
+  set(ZLIB_LIBRARY "${PORTLIBS}/lib/libz.a" CACHE FILEPATH "" FORCE)
+  foreach(opt LDAP LDAPS NTLM DICT GOPHER IMAP POP3 SMTP TELNET TFTP FILE RTSP)
+    set(CURL_DISABLE_${opt} ON CACHE BOOL "" FORCE)
+  endforeach()
+  include(FetchContent)
+  FetchContent_Declare(
+    curl_3ds
+    GIT_REPOSITORY https://github.com/curl/curl.git
+    GIT_TAG 57495c64871d18905a0941db9196ef90bafe9a29 # curl-8_12_1
+    PATCH_COMMAND git apply --whitespace=nowarn
+                  ${CMAKE_CURRENT_SOURCE_DIR}/tools/patches/curl-8.12.1-libctru-keepalive.diff)
+  FetchContent_MakeAvailable(curl_3ds)
+
   target_include_directories(wolfram PRIVATE ${LIBCTRU}/include
                                              ${PORTLIBS}/include)
   target_link_libraries(
     wolfram
-    PUBLIC ${LIBCTRU}/lib/libctru.a ${PORTLIBS}/lib/libcurl.a
+    PUBLIC ${LIBCTRU}/lib/libctru.a libcurl_static
            ${PORTLIBS}/lib/libmbedtls.a ${PORTLIBS}/lib/libmbedx509.a
            ${PORTLIBS}/lib/libmbedcrypto.a ${PORTLIBS}/lib/libz.a)
   message(STATUS "Building for Nintendo 3DS (WOLFRAM_BUILD_3DS=ON), libctru + curl + mbedtls linked")
