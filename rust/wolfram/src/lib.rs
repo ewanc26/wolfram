@@ -6,11 +6,13 @@
 //! `wolfram-sys` crate.
 //!
 //! Wrapped so far: TIDs, the update contract, XRPC queries and procedures
-//! (`xrpc`), and sessions (`session`). OAuth is not wrapped yet.
+//! (`xrpc`), sessions (`session`), and the offline OAuth pieces (`oauth`:
+//! PKCE and callback validation). The network OAuth steps are not wrapped yet.
 //! Each is checked by the shared vectors in `test/vectors/`, run through this
 //! crate in `tests/`.
 
 pub mod error;
+pub mod oauth;
 pub mod session;
 pub mod tid;
 pub mod update;
