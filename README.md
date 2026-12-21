@@ -112,7 +112,7 @@ cmake -S . -B build -DWOLFRAM_BUILD_TESTS=OFF && cmake --build build --target wo
 cd rust && cargo test
 ```
 
-It wraps TIDs, the update contract, XRPC queries and procedures, sessions, and the offline OAuth pieces (PKCE and callback validation) so far. See
+It wraps TIDs, the update contract, XRPC queries and procedures, sessions, the offline OAuth pieces (PKCE, callback validation) and DPoP keys and proofs so far. See
 [docs/bindings-cpp-csharp.md](docs/bindings-cpp-csharp.md#rust--rust-wolfram-sys--wolfram).
 
 ## Releases

@@ -11,3 +11,4 @@
 #include "wolfram/session.h"
 #include "wolfram/oauth/pkce.h"
 #include "wolfram/oauth/callback.h"
+#include "wolfram/oauth/dpop.h"

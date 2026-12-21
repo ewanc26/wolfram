@@ -11,6 +11,7 @@
 //! Each is checked by the shared vectors in `test/vectors/`, run through this
 //! crate in `tests/`.
 
+pub mod dpop;
 pub mod error;
 pub mod oauth;
 pub mod session;
