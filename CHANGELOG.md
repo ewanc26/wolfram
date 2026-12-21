@@ -13,7 +13,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Changed
 
-- The 3DS build vendors libcurl 8.12.1 instead of using devkitPro's `3ds-curl`, which is 8.4.0. One patch (`tools/patches/`) gives libctru's missing `SO_KEEPALIVE` a no-op fallback. Checked by cross-building the 3DS libwolfram and libcurl with the devkitARM toolchain; not run on hardware. The Wii U still uses devkitPro's 8.7.1.
+- The 3DS build vendors libcurl 8.12.1 instead of using devkitPro's `3ds-curl`, which is 8.4.0. One patch (`tools/patches/`) gives libctru's missing `SO_KEEPALIVE` a no-op fallback. Checked by cross-building the 3DS libwolfram and libcurl with the devkitARM toolchain; not run on hardware. The Wii U still uses devkitPro's 8.7.1 ([#398](https://github.com/ewanc26/wolfram/pull/398)).
 
 ## [0.60.0] - 2026-12-21
 
