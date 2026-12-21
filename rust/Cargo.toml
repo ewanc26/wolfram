@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = ["wolfram-sys", "wolfram"]
+
+[workspace.package]
+version = "0.59.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+repository = "https://github.com/ewanc26/wolfram"
+rust-version = "1.80"
+publish = false

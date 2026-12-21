@@ -38,6 +38,12 @@ bool wf_colibri_host_mismatch(const char *error, long http_status) {
                      strcmp(error, "SpacesUnsupported") == 0);
 }
 
+bool wf_colibri_space_unserved(const char *error, const char *message) {
+    static const char PREFIX[] = "No service configured for com.atproto.space.";
+    return error && message && strcmp(error, "InvalidRequest") == 0 &&
+           strncmp(message, PREFIX, sizeof(PREFIX) - 1) == 0;
+}
+
 #define WF_SPACE_PREFIX "at:space/"
 #define WF_LEGACY_PREFIX "at://"
 

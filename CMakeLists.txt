@@ -5,7 +5,7 @@ if(POLICY CMP0156)
 endif()
 project(
   wolfram
-  VERSION 0.59.0
+  VERSION 0.60.0
   DESCRIPTION "A C/C++ SDK for the AT Protocol"
   LANGUAGES C CXX)
 
@@ -1716,7 +1716,7 @@ if(WOLFRAM_BUILD_TESTS)
 
   add_executable(test_session test/test_session.c)
   target_link_libraries(test_session PRIVATE wolfram)
-  target_include_directories(test_session PRIVATE test)
+  target_include_directories(test_session PRIVATE test ${cjson_SOURCE_DIR})
   add_test(NAME session COMMAND test_session)
 
   add_executable(test_sync test/test_sync.c)
@@ -1824,6 +1824,11 @@ if(WOLFRAM_BUILD_TESTS)
   target_include_directories(test_richtext_extra PRIVATE test)
   add_test(NAME richtext_extra COMMAND test_richtext_extra)
 
+  add_executable(test_grapheme_clusters test/test_grapheme_clusters.c)
+  target_link_libraries(test_grapheme_clusters PRIVATE wolfram)
+  target_include_directories(test_grapheme_clusters PRIVATE test)
+  add_test(NAME grapheme_clusters COMMAND test_grapheme_clusters)
+
   add_executable(test_sync_verify test/test_sync_verify.c)
   target_link_libraries(test_sync_verify PRIVATE wolfram)
   target_include_directories(test_sync_verify PRIVATE test)
@@ -1863,8 +1868,17 @@ if(WOLFRAM_BUILD_TESTS)
   add_executable(test_agent_sync test/test_agent_sync.c)
   target_link_libraries(test_agent_sync PRIVATE wolfram)
   target_include_directories(test_agent_sync PRIVATE ${cjson_SOURCE_DIR})
+  add_executable(test_agent_restore test/test_agent_restore.c)
+  target_link_libraries(test_agent_restore PRIVATE wolfram)
+  target_include_directories(test_agent_restore PRIVATE ${cjson_SOURCE_DIR})
+  add_test(NAME test_agent_restore COMMAND test_agent_restore)
   target_include_directories(test_agent_sync PRIVATE test)
   add_test(NAME agent_sync COMMAND test_agent_sync)
+
+  add_executable(test_moderation_global_defs test/test_moderation_global_defs.c)
+  target_link_libraries(test_moderation_global_defs PRIVATE wolfram)
+  target_include_directories(test_moderation_global_defs PRIVATE ${cjson_SOURCE_DIR})
+  add_test(NAME moderation_global_defs COMMAND test_moderation_global_defs)
 
   add_executable(test_graph_lists test/test_graph_lists.c)
   target_link_libraries(test_graph_lists PRIVATE wolfram)

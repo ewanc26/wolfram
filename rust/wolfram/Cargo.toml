@@ -1,0 +1,16 @@
+[package]
+name = "wolfram"
+description = "Safe Rust wrapper over libwolfram, the C AT Protocol SDK"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[dependencies]
+wolfram-sys = { path = "../wolfram-sys" }
+
+[dev-dependencies]
+serde_json = "1"

@@ -106,6 +106,11 @@ wf_status wf_agent_login(wf_agent *agent, const char *identifier,
                          const char *password);
 wf_status wf_agent_resume(wf_agent *agent, const wf_session_data *data);
 
+/** Restore a saved session: no refresh unless the access token is refused
+ * (WF_ERR_AUTH). Prefer this over wf_agent_resume for repeated use, since
+ * resume always refreshes. */
+wf_status wf_agent_restore(wf_agent *agent, const wf_session_data *data);
+
 /* Attach a bearer credential supplied by an external auth broker. The agent
  * does not attempt local refresh; the broker owns token refresh. */
 wf_status wf_agent_set_bearer(wf_agent *agent, const char *access_token,

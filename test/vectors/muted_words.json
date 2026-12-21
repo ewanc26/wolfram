@@ -616,6 +616,102 @@
    "author_followed": false,
    "now": 1000000000,
    "match": false
+  },
+  {
+   "name": "punctuation after the word, end of text, is ignored",
+   "words": [
+    {
+     "value": "cat.",
+     "targets": [
+      "content"
+     ]
+    }
+   ],
+   "text": "a cat.",
+   "tags": null,
+   "author_followed": false,
+   "now": 1000000000,
+   "match": true
+  },
+  {
+   "name": "comma after a word, followed by a space, ends the word",
+   "words": [
+    {
+     "value": "cat.",
+     "targets": [
+      "content"
+     ]
+    }
+   ],
+   "text": "a cat, sat",
+   "tags": null,
+   "author_followed": false,
+   "now": 1000000000,
+   "match": true
+  },
+  {
+   "name": "comma after a word, followed by a space, in the middle of text",
+   "words": [
+    {
+     "value": "there.",
+     "targets": [
+      "content"
+     ]
+    }
+   ],
+   "text": "hello there, friend",
+   "tags": null,
+   "author_followed": false,
+   "now": 1000000000,
+   "match": true
+  },
+  {
+   "name": "full stop after a word, followed by a space, in the middle of text",
+   "words": [
+    {
+     "value": "there.",
+     "targets": [
+      "content"
+     ]
+    }
+   ],
+   "text": "hello there. friend",
+   "tags": null,
+   "author_followed": false,
+   "now": 1000000000,
+   "match": true
+  },
+  {
+   "name": "a word with a trailing comma matches the plain word",
+   "words": [
+    {
+     "value": "cat",
+     "targets": [
+      "content"
+     ]
+    }
+   ],
+   "text": "a cat, sat",
+   "tags": null,
+   "author_followed": false,
+   "now": 1000000000,
+   "match": true
+  },
+  {
+   "name": "plural does not match the singular",
+   "words": [
+    {
+     "value": "cat",
+     "targets": [
+      "content"
+     ]
+    }
+   ],
+   "text": "cats",
+   "tags": null,
+   "author_followed": false,
+   "now": 1000000000,
+   "match": false
   }
  ]
 }

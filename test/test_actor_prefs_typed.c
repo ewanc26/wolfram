@@ -34,7 +34,7 @@ static const char *k_prefs_json =
     "{\"$type\":\"app.bsky.actor.defs#contentLabelPref\",\"label\":\"!\","
     "\"visibility\":\"hide\",\"labelerDid\":\"did:plc:lab\"},"
     "{\"$type\":\"app.bsky.actor.defs#labelersPref\",\"labelers\":"
-    "[\"did:plc:l1\",\"did:plc:l2\"]},"
+    "[{\"did\":\"did:plc:l1\"},\"did:plc:l2\"]},"
     "{\"$type\":\"app.bsky.actor.defs#mysteryPref\",\"foo\":\"bar\"}"
     "]";
 
@@ -67,6 +67,8 @@ int main(void) {
         WF_CHECK(out.content_labels[0].labeler_did &&
                  strcmp(out.content_labels[0].labeler_did, "did:plc:lab") == 0);
         WF_CHECK(out.labelers.labeler_count == 2);
+        WF_CHECK(out.labelers.labelers[0] &&
+                 strcmp(out.labelers.labelers[0], "did:plc:l1") == 0);
         WF_CHECK(out.labelers.labelers[1] &&
                  strcmp(out.labelers.labelers[1], "did:plc:l2") == 0);
         /* unknown $type preserved verbatim in extra */

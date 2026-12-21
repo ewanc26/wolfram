@@ -4,6 +4,36 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+### Added
+
+- The Rust binding gains DPoP keys and proofs (`DpopKey`): ES256 key generate and import, the RFC 7638 thumbprint, the public JWK, and the signed proof JWT. The thumbprint is checked against the RFC 7638 definition. The network OAuth steps are still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
+- The Rust binding gains the offline OAuth pieces: PKCE (`Pkce::generate`, `Pkce::from_verifier`, checked against RFC 7636's own example) and callback validation (`validate_callback`), which checks the one-time state and the issuer. The network OAuth steps are still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
+- The Rust binding gains sessions (`Session`: login, restore, and the JSON form of the credentials) and XRPC procedures (`XrpcClient::procedure`, `Session::procedure`). Restore checks the access token with `getSession` and refreshes only if the server refuses it. OAuth is still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
+
+## [0.60.0] - 2026-12-21
+
+### Added
+
+- `wf_colibri_space_unserved` reports a stock PDS `InvalidRequest` that says `com.atproto.space.*` is not served, so a Colibri client can treat it as a host mismatch and retry on the other host (the same rule as `isSpaceMethodUnserved` in Colibri's web client). ([#391](https://github.com/ewanc26/wolfram/pull/391))
+- `wf_media_url_key` reads the blob identity (`did` and `cid`) from a signed media link as the stable cache key, so callers do not parse the query by hand. ([#391](https://github.com/ewanc26/wolfram/pull/391))
+- A Rust binding, in `rust/`: `wolfram-sys` (bindgen over the public headers) and `wolfram`, a safe crate whose errors carry the `wf_status` name. It wraps TIDs and the offline update contract (version comparison, SHA-256, manifest parsing, streaming asset verification), and runs the shared vectors through the crate in CI. Build the C library first; see `docs/bindings-cpp-csharp.md`. ([#385](https://github.com/ewanc26/wolfram/pull/385))
+- `wf_handle_set_dns_txt_resolver` replaces the DNS TXT lookup that `wf_handle_resolve` makes first, so an embedding application or a test can supply the `_atproto.<handle>` answer without network access. With NULL the built-in resolver is restored. The setting is process-wide ([#373](https://github.com/ewanc26/wolfram/issues/373)).
+- `wf_session_last_http_status` and `wf_session_last_xrpc_error` report the HTTP status and the XRPC error name of the last login or refresh response, so a client can tell a server error or a rate limit from a refusal. The status is 0 when the call got no response. The error name is always the name, where `wf_xrpc_last_error` keeps the server's message when it sends one. ([#371](https://github.com/ewanc26/wolfram/pull/371))
+- `wf_session_restore` resumes persisted credentials without rotating the refresh token. It checks the access JWT with `com.atproto.server.getSession` and refreshes only when the server refuses it, so a second process holding the same credentials keeps a valid refresh token. `wf_session_resume` is unchanged and still always refreshes. Clients that run more than one process on one session should use the new call ([#368](https://github.com/ewanc26/wolfram/issues/368)).
+- `wf_richtext_grapheme_clusters` counts extended grapheme clusters (UAX #29, revision 49 for Unicode 18.0), so an emoji with a skin tone, a ZWJ family, a flag or a combining accent is one character. It passes Unicode's own GraphemeBreakTest, all 853 cases at every prefix. Invalid UTF-8 counts each bad byte as one cluster. `wf_richtext_grapheme_len` is unchanged: it counts code points, and its callers rely on that. Generated tables come from `tools/gen_grapheme_tables.py`.
+- `wf_agent_restore` resumes a saved agent session the way `wf_session_restore` does: no refresh unless the server refuses the access JWT. `wf_agent_resume` is unchanged and still always refreshes. Use the new call for repeated use from one process ([#368](https://github.com/ewanc26/wolfram/issues/368)).
+
+### Changed
+
+- `wf_session_login` returns `WF_ERR_AUTH` for an HTTP 400 or 403 whose XRPC error is a credential error, such as `AuthFactorTokenRequired` (the two-factor prompt), where it returned `WF_ERR_HTTP`. A 5xx and other refusals still return `WF_ERR_HTTP`, now with the status readable. ([#371](https://github.com/ewanc26/wolfram/pull/371))
+- `wf_session_refresh` returns `WF_ERR_AUTH` only when it has dropped the session. A 429 now returns `WF_ERR_RATE_LIMIT` (it was `WF_ERR_HTTP`), and any other failure keeps the session. ([#371](https://github.com/ewanc26/wolfram/pull/371))
+
+### Fixed
+
+- `wf_agent_moderate_init_opts` includes the protocol's global label definitions (`!hide`, `!warn`, `graphic-media`, `porn`, ...), which every client knows and which no labeler declares. Without them a label had no definition and was ignored, so a subscribed labeler's `!hide` never filtered anything. Labels from a labeler the user has not subscribed to are still ignored. ([#380](https://github.com/ewanc26/wolfram/pull/380))
+- `wf_actor_parse_preferences` reads the labelers preference as the lexicon gives it, an array of objects with a `did` (`app.bsky.actor.defs#labelerPrefItem`). It read only bare DID strings, so an account with a labelers preference failed to parse, and every preference that reads from the same reply (muted words included) failed with it. Bare strings are still read, and the serializer now writes the lexicon shape. ([#379](https://github.com/ewanc26/wolfram/pull/379))
+- A muted word now matches a word followed by punctuation and a space, as the header of `muted_words.h` documents: `cat` and `cat.` both match "a cat, sat" and "a cat. sat". Before, only a word at the end of the text matched when punctuation followed it, because the punctuation check measured the rest of the text instead of the word. ([#374](https://github.com/ewanc26/wolfram/pull/374))
+
 ## [0.59.0] - 2026-12-16
 
 ### Security
@@ -685,7 +715,8 @@ Released before this changelog existed. The notes, generated from the commit sub
 
 Released before this changelog existed. The notes, generated from the commit subjects of the time, are on the [release page](https://github.com/ewanc26/wolfram/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.59.0...HEAD
+[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.60.0...HEAD
+[0.60.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.60.0
 [0.59.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.59.0
 [0.58.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.58.0
 [0.57.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.57.0
