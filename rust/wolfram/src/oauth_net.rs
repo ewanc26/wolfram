@@ -413,6 +413,77 @@ pub fn par_with_auth(
     Ok(ParResponse { raw: out })
 }
 
+/// Exchanges an authorization code with client authentication, for a
+/// confidential client. `auth.signing_key` signs the `private_key_jwt` assertion.
+pub fn exchange_code_with_auth(
+    client: &mut XrpcClient,
+    token_endpoint: &str,
+    key: &DpopKey,
+    auth: &ClientAuth<'_>,
+    code: &str,
+    redirect_uri: &str,
+    code_verifier: &str,
+) -> Result<TokenResponse, Error> {
+    let token_endpoint = to_cstring(token_endpoint)?;
+    let owned = CAuth::new(auth)?;
+    let c_auth = owned.as_c(auth);
+    let code = to_cstring(code)?;
+    let redirect_uri = to_cstring(redirect_uri)?;
+    let code_verifier = to_cstring(code_verifier)?;
+    let mut out: sys::wf_oauth_token_response = unsafe { std::mem::zeroed() };
+    let status = unsafe {
+        sys::wf_oauth_exchange_code_with_auth(
+            client.as_raw(),
+            token_endpoint.as_ptr(),
+            key.as_raw(),
+            &c_auth,
+            code.as_ptr(),
+            redirect_uri.as_ptr(),
+            code_verifier.as_ptr(),
+            &mut out,
+        )
+    };
+    if status != sys::WF_OK {
+        unsafe { sys::wf_oauth_token_response_free(&mut out) };
+    }
+    check(status)?;
+    Ok(TokenResponse { raw: out })
+}
+
+/// Refreshes tokens with client authentication, for a confidential client.
+/// The new subject must match `expected_sub`.
+pub fn refresh_with_auth(
+    client: &mut XrpcClient,
+    token_endpoint: &str,
+    key: &DpopKey,
+    auth: &ClientAuth<'_>,
+    refresh_token: &str,
+    expected_sub: &str,
+) -> Result<TokenResponse, Error> {
+    let token_endpoint = to_cstring(token_endpoint)?;
+    let owned = CAuth::new(auth)?;
+    let c_auth = owned.as_c(auth);
+    let refresh_token = to_cstring(refresh_token)?;
+    let expected_sub = to_cstring(expected_sub)?;
+    let mut out: sys::wf_oauth_token_response = unsafe { std::mem::zeroed() };
+    let status = unsafe {
+        sys::wf_oauth_refresh_with_auth(
+            client.as_raw(),
+            token_endpoint.as_ptr(),
+            key.as_raw(),
+            &c_auth,
+            refresh_token.as_ptr(),
+            expected_sub.as_ptr(),
+            &mut out,
+        )
+    };
+    if status != sys::WF_OK {
+        unsafe { sys::wf_oauth_token_response_free(&mut out) };
+    }
+    check(status)?;
+    Ok(TokenResponse { raw: out })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -696,5 +767,66 @@ mod tests {
 
         assert_eq!(par.expires_in(), 60);
         assert_eq!(canned.seen_urls.len(), 2, "exactly one retry");
+    }
+
+    #[test]
+    fn exchange_with_a_private_key_sends_a_client_assertion() {
+        let mut client = client();
+        let key = DpopKey::generate().expect("key");
+        let signing = DpopKey::generate().expect("signing key");
+        let auth = ClientAuth {
+            client_id: "https://app.example/client-metadata.json",
+            authorization_server_issuer: Some(PDS),
+            signing_key: Some(&signing),
+            key_id: Some("key-1"),
+        };
+        let mut canned = Canned::new(200, TOKEN_JSON);
+        test_transport::install(client.as_raw(), &mut canned);
+        let tokens = exchange_code_with_auth(
+            &mut client,
+            "https://pds.example/oauth/token",
+            &key,
+            &auth,
+            "code-1",
+            "https://app.example/callback",
+            "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+        )
+        .expect("exchange");
+        test_transport::uninstall(client.as_raw());
+
+        assert_eq!(tokens.sub().unwrap().as_deref(), Some("did:plc:abc234"));
+        let body = &canned.seen_bodies[0];
+        assert!(body.contains("client_assertion="), "body: {body}");
+        assert!(body.contains("code_verifier=dBjftJeZ4"), "body: {body}");
+    }
+
+    #[test]
+    fn refresh_with_a_private_key_sends_a_client_assertion() {
+        let mut client = client();
+        let key = DpopKey::generate().expect("key");
+        let signing = DpopKey::generate().expect("signing key");
+        let auth = ClientAuth {
+            client_id: "https://app.example/client-metadata.json",
+            authorization_server_issuer: Some(PDS),
+            signing_key: Some(&signing),
+            key_id: Some("key-1"),
+        };
+        let mut canned = Canned::new(200, TOKEN_JSON);
+        test_transport::install(client.as_raw(), &mut canned);
+        let tokens = refresh_with_auth(
+            &mut client,
+            "https://pds.example/oauth/token",
+            &key,
+            &auth,
+            "old-refresh",
+            "did:plc:abc234",
+        )
+        .expect("refresh");
+        test_transport::uninstall(client.as_raw());
+
+        assert_eq!(tokens.sub().unwrap().as_deref(), Some("did:plc:abc234"));
+        let body = &canned.seen_bodies[0];
+        assert!(body.contains("client_assertion="), "body: {body}");
+        assert!(body.contains("grant_type=refresh_token"), "body: {body}");
     }
 }
