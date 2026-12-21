@@ -6,6 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
+- The Rust binding gains DPoP keys and proofs (`DpopKey`): ES256 key generate and import, the RFC 7638 thumbprint, the public JWK, and the signed proof JWT. The thumbprint is checked against the RFC 7638 definition. The network OAuth steps are still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
 - The Rust binding gains the offline OAuth pieces: PKCE (`Pkce::generate`, `Pkce::from_verifier`, checked against RFC 7636's own example) and callback validation (`validate_callback`), which checks the one-time state and the issuer. The network OAuth steps are still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
 - The Rust binding gains sessions (`Session`: login, restore, and the JSON form of the credentials) and XRPC procedures (`XrpcClient::procedure`, `Session::procedure`). Restore checks the access token with `getSession` and refreshes only if the server refuses it. OAuth is still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
 

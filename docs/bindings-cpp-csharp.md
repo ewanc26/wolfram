@@ -158,8 +158,9 @@ procedure calls, and the JSON form of the credentials (`SessionData`, whose
 `Debug` prints no token). Its tests run through the transport seam, offline.
 The offline OAuth pieces are bound too (`oauth.rs`): PKCE verifiers and S256
 challenges (`pkce.h`, checked against RFC 7636 Appendix B), and callback
-validation against the one-time state and issuer (`callback.h`). The network
-steps (discovery, PAR, token exchange, DPoP proofs) are not bound yet.
+validation against the one-time state and issuer (`callback.h`). DPoP keys and proofs are bound too (`dpop.rs`): ES256 key generate, import and
+export, the RFC 7638 thumbprint, the public JWK, and the signed proof JWT. The
+network steps (discovery, PAR, token exchange) are not bound yet.
 
 Tests run the shared vectors through the crate, as the other bindings do:
 `test/vectors/update/*.json` for the update contract. The TID tests use values
