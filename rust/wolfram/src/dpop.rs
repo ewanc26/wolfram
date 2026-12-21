@@ -90,6 +90,11 @@ impl DpopKey {
         take_string(out)
     }
 
+    /// The C key, borrowed for a call. The key still owns it.
+    pub(crate) fn as_raw(&self) -> *const sys::wf_oauth_dpop_key {
+        self.raw.as_ptr()
+    }
+
     fn own(raw: *mut sys::wf_oauth_dpop_key) -> Result<Self, Error> {
         NonNull::new(raw)
             .map(|raw| DpopKey { raw })

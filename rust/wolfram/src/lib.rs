@@ -7,13 +7,15 @@
 //!
 //! Wrapped so far: TIDs, the update contract, XRPC queries and procedures
 //! (`xrpc`), sessions (`session`), and the offline OAuth pieces (`oauth`:
-//! PKCE and callback validation). The network OAuth steps are not wrapped yet.
+//! PKCE and callback validation), and the network OAuth steps (`oauth_net`:
+//! discovery, PAR, code exchange).
 //! Each is checked by the shared vectors in `test/vectors/`, run through this
 //! crate in `tests/`.
 
 pub mod dpop;
 pub mod error;
 pub mod oauth;
+pub mod oauth_net;
 pub mod session;
 pub mod tid;
 pub mod update;
