@@ -796,6 +796,13 @@ elseif(WOLFRAM_BUILD_3DS)
   foreach(opt LDAP LDAPS NTLM DICT GOPHER IMAP POP3 SMTP TELNET TFTP FILE RTSP)
     set(CURL_DISABLE_${opt} ON CACHE BOOL "" FORCE)
   endforeach()
+  # curl probes the target with try_compile and link checks (sys/socket.h,
+  # socket(), recv(), ...). The repo's toolchain files give no libctru include or
+  # link path to those probes, so every socket check fails and curl_config.h is
+  # wrong. These flags supply the path and the library to the probes.
+  set(CMAKE_REQUIRED_INCLUDES ${LIBCTRU}/include ${PORTLIBS}/include)
+  set(CMAKE_REQUIRED_LIBRARIES ${LIBCTRU}/lib/libctru.a)
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -I${LIBCTRU}/include -I${PORTLIBS}/include")
   include(FetchContent)
   FetchContent_Declare(
     curl_3ds
