@@ -83,8 +83,7 @@ impl XrpcClient {
         XrpcClient { raw }
     }
 
-    /// The raw C client, for the transport seam in tests.
-    #[cfg(test)]
+    /// The raw C client, for the crate's own wrappers over the C API.
     pub(crate) fn as_raw(&self) -> *mut sys::wf_xrpc_client {
         self.raw.as_ptr()
     }

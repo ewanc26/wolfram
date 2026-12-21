@@ -21,6 +21,10 @@ pub(crate) struct Canned {
     pub seen_urls: Vec<String>,
     /// Every request body, in order (empty for a body-less request).
     pub seen_bodies: Vec<String>,
+    /// Per-URL answers: a request whose URL ends with the path gets that
+    /// status and body instead of `status`/`body`. Lets a multi-request flow
+    /// (discovery) answer each document differently.
+    pub routes: Vec<(String, i64, String)>,
 }
 
 impl Canned {
@@ -30,6 +34,7 @@ impl Canned {
             body: body.to_owned(),
             seen_urls: Vec::new(),
             seen_bodies: Vec::new(),
+            routes: Vec::new(),
         }
     }
 }
@@ -57,13 +62,21 @@ unsafe extern "C" fn handler(
     };
     canned.seen_bodies.push(request_body);
 
-    let bytes = canned.body.as_bytes();
+    let url_str = CStr::from_ptr(url).to_string_lossy();
+    let (status, text) = canned
+        .routes
+        .iter()
+        .find(|(path, _, _)| url_str.ends_with(path.as_str()))
+        .map(|(_, status, text)| (*status, text.as_str()))
+        .unwrap_or((canned.status, canned.body.as_str()));
+
+    let bytes = text.as_bytes();
     let buf = malloc(bytes.len()) as *mut u8;
     std::ptr::copy_nonoverlapping(bytes.as_ptr(), buf, bytes.len());
-    (*out).status = canned.status as _;
+    (*out).status = status as _;
     (*out).body = buf as *mut c_char;
     (*out).body_len = bytes.len();
-    if (200..300).contains(&canned.status) {
+    if (200..300).contains(&status) {
         sys::WF_OK
     } else {
         sys::WF_ERR_HTTP
