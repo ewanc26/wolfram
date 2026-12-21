@@ -165,8 +165,9 @@ the protected resource and its authorization server, the PAR push, and the
 authorization-code exchange. Each goes through the XRPC transport, so the tests
 answer it offline with per-URL routes, or an ordered queue when a flow asks the
 same URL twice. The refresh grant is bound, and PAR accepts a `private_key_jwt`
-client assertion (`ClientAuth`). The token exchange and the refresh grant do not
-yet take client authentication, so a confidential client cannot use them.
+client assertion, and the code exchange and refresh grant have `_with_auth`
+variants (`ClientAuth`), so a confidential client can use all three. Session
+refresh (`wf_oauth_session_refresh`) is not wrapped yet.
 The DPoP nonce retry is tested on PAR.
 
 Tests run the shared vectors through the crate, as the other bindings do:
