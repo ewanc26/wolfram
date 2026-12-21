@@ -7,7 +7,7 @@
 //! authentication is not, so the binding cannot yet act as a confidential
 //! client.
 
-use std::ffi::CStr;
+use std::ffi::{CStr, CString};
 use std::os::raw::c_char;
 
 use wolfram_sys as sys;
@@ -293,6 +293,126 @@ pub fn exchange_code(
     Ok(TokenResponse { raw: out })
 }
 
+/// How a confidential client authenticates at the token and PAR endpoints.
+/// Without a `signing_key` the client is public (`none`).
+pub struct ClientAuth<'a> {
+    pub client_id: &'a str,
+    /// Required with `signing_key` (the `iss`/`aud` of the client assertion).
+    pub authorization_server_issuer: Option<&'a str>,
+    pub signing_key: Option<&'a DpopKey>,
+    /// Required with `signing_key`: the `kid` the assertion names.
+    pub key_id: Option<&'a str>,
+}
+
+/// Owns the C strings and the borrowed `wf_oauth_client_auth` built from a
+/// `ClientAuth`. The C struct borrows both, so they must live until the call
+/// returns.
+struct CAuth {
+    client_id: CString,
+    issuer: Option<CString>,
+    key_id: Option<CString>,
+}
+
+impl CAuth {
+    fn new(auth: &ClientAuth<'_>) -> Result<Self, Error> {
+        Ok(CAuth {
+            client_id: to_cstring(auth.client_id)?,
+            issuer: auth.authorization_server_issuer.map(to_cstring).transpose()?,
+            key_id: auth.key_id.map(to_cstring).transpose()?,
+        })
+    }
+
+    fn as_c(&self, auth: &ClientAuth<'_>) -> sys::wf_oauth_client_auth {
+        sys::wf_oauth_client_auth {
+            client_id: self.client_id.as_ptr(),
+            authorization_server_issuer: self
+                .issuer
+                .as_ref()
+                .map_or(std::ptr::null(), |s| s.as_ptr()),
+            signing_key: auth
+                .signing_key
+                .map_or(std::ptr::null(), |k| k.as_raw()),
+            key_id: self.key_id.as_ref().map_or(std::ptr::null(), |s| s.as_ptr()),
+        }
+    }
+}
+
+/// Refreshes a public client's tokens. The new subject must match `expected_sub`.
+pub fn refresh(
+    client: &mut XrpcClient,
+    token_endpoint: &str,
+    key: &DpopKey,
+    client_id: &str,
+    refresh_token: &str,
+    expected_sub: &str,
+) -> Result<TokenResponse, Error> {
+    let token_endpoint = to_cstring(token_endpoint)?;
+    let client_id = to_cstring(client_id)?;
+    let refresh_token = to_cstring(refresh_token)?;
+    let expected_sub = to_cstring(expected_sub)?;
+    let mut out: sys::wf_oauth_token_response = unsafe { std::mem::zeroed() };
+    let status = unsafe {
+        sys::wf_oauth_refresh(
+            client.as_raw(),
+            token_endpoint.as_ptr(),
+            key.as_raw(),
+            client_id.as_ptr(),
+            refresh_token.as_ptr(),
+            expected_sub.as_ptr(),
+            &mut out,
+        )
+    };
+    if status != sys::WF_OK {
+        unsafe { sys::wf_oauth_token_response_free(&mut out) };
+    }
+    check(status)?;
+    Ok(TokenResponse { raw: out })
+}
+
+/// PAR with client authentication. A confidential client signs a
+/// `private_key_jwt` assertion with `auth.signing_key`.
+pub fn par_with_auth(
+    client: &mut XrpcClient,
+    endpoint: &str,
+    key: &DpopKey,
+    auth: &ClientAuth<'_>,
+    request: &ParRequest<'_>,
+) -> Result<ParResponse, Error> {
+    let endpoint = to_cstring(endpoint)?;
+    let owned = CAuth::new(auth)?;
+    let c_auth = owned.as_c(auth);
+    let client_id = to_cstring(request.client_id)?;
+    let redirect_uri = to_cstring(request.redirect_uri)?;
+    let scope = to_cstring(request.scope)?;
+    let state = to_cstring(request.state)?;
+    let code_challenge = to_cstring(request.code_challenge)?;
+    let login_hint = request.login_hint.map(to_cstring).transpose()?;
+    let c_request = sys::wf_oauth_par_request {
+        client_id: client_id.as_ptr(),
+        redirect_uri: redirect_uri.as_ptr(),
+        scope: scope.as_ptr(),
+        state: state.as_ptr(),
+        code_challenge: code_challenge.as_ptr(),
+        login_hint: login_hint.as_ref().map_or(std::ptr::null(), |h| h.as_ptr()),
+    };
+    let mut out: sys::wf_oauth_par_response = unsafe { std::mem::zeroed() };
+    let status = unsafe {
+        sys::wf_oauth_par_with_auth(
+            client.as_raw(),
+            endpoint.as_ptr(),
+            key.as_raw(),
+            &c_auth,
+            &c_request,
+            &mut out,
+        )
+    };
+    if status != sys::WF_OK {
+        unsafe { sys::wf_oauth_par_response_free(&mut out) };
+    }
+    check(status)?;
+    Ok(ParResponse { raw: out })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -481,5 +601,100 @@ mod tests {
         let debug = format!("{tokens:?}");
         assert!(!debug.contains("secret-access"));
         assert!(!debug.contains("secret-refresh"));
+    }
+
+    #[test]
+    fn refresh_returns_tokens_for_the_expected_subject() {
+        let mut client = client();
+        let key = DpopKey::generate().expect("key");
+        let mut canned = Canned::new(200, TOKEN_JSON);
+        test_transport::install(client.as_raw(), &mut canned);
+        let tokens = refresh(
+            &mut client,
+            "https://pds.example/oauth/token",
+            &key,
+            "https://app.example/client-metadata.json",
+            "old-refresh",
+            "did:plc:abc234",
+        )
+        .expect("refresh");
+        test_transport::uninstall(client.as_raw());
+
+        assert_eq!(tokens.sub().unwrap().as_deref(), Some("did:plc:abc234"));
+        let body = &canned.seen_bodies[0];
+        assert!(body.contains("grant_type=refresh_token"), "body: {body}");
+        assert!(body.contains("refresh_token=old-refresh"), "body: {body}");
+    }
+
+    #[test]
+    fn refresh_rejects_a_token_for_another_subject() {
+        let mut client = client();
+        let key = DpopKey::generate().expect("key");
+        let mut canned = Canned::new(200, TOKEN_JSON);
+        test_transport::install(client.as_raw(), &mut canned);
+        let result = refresh(
+            &mut client,
+            "https://pds.example/oauth/token",
+            &key,
+            "https://app.example/client-metadata.json",
+            "old-refresh",
+            "did:plc:someone-else",
+        );
+        test_transport::uninstall(client.as_raw());
+        assert!(result.is_err(), "a token for another DID must be refused");
+    }
+
+    #[test]
+    fn par_with_a_private_key_sends_a_client_assertion() {
+        let mut client = client();
+        let key = DpopKey::generate().expect("key");
+        let signing = DpopKey::generate().expect("signing key");
+        let auth = ClientAuth {
+            client_id: "https://app.example/client-metadata.json",
+            authorization_server_issuer: Some(PDS),
+            signing_key: Some(&signing),
+            key_id: Some("key-1"),
+        };
+        let mut canned = Canned::new(201, PAR_JSON);
+        test_transport::install(client.as_raw(), &mut canned);
+        let par = par_with_auth(
+            &mut client,
+            "https://pds.example/oauth/par",
+            &key,
+            &auth,
+            &request(),
+        )
+        .expect("par");
+        test_transport::uninstall(client.as_raw());
+
+        assert_eq!(par.expires_in(), 60);
+        let body = &canned.seen_bodies[0];
+        assert!(
+            body.contains("client_assertion_type="),
+            "body: {body}"
+        );
+        assert!(body.contains("client_assertion="), "body: {body}");
+    }
+
+    #[test]
+    fn par_retries_once_with_the_server_dpop_nonce() {
+        let mut client = client();
+        let key = DpopKey::generate().expect("key");
+        let mut canned = Canned::new(201, PAR_JSON);
+        canned.queue = vec![
+            (
+                400,
+                r#"{"error":"use_dpop_nonce"}"#.into(),
+                Some("server-nonce-1".into()),
+            ),
+            (201, PAR_JSON.into(), None),
+        ];
+        test_transport::install(client.as_raw(), &mut canned);
+        let par = par(&mut client, "https://pds.example/oauth/par", &key, &request())
+            .expect("par after nonce retry");
+        test_transport::uninstall(client.as_raw());
+
+        assert_eq!(par.expires_in(), 60);
+        assert_eq!(canned.seen_urls.len(), 2, "exactly one retry");
     }
 }

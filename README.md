@@ -112,7 +112,7 @@ cmake -S . -B build -DWOLFRAM_BUILD_TESTS=OFF && cmake --build build --target wo
 cd rust && cargo test
 ```
 
-It wraps TIDs, the update contract, XRPC queries and procedures, sessions, the offline OAuth pieces (PKCE, callback validation) DPoP keys and proofs, and the network OAuth steps for a public client (discovery, PAR, authorization-code exchange). Only the `none` client authentication is wrapped so far. See
+It wraps TIDs, the update contract, XRPC queries and procedures, sessions, the offline OAuth pieces (PKCE, callback validation), DPoP keys and proofs, and the network OAuth steps (discovery, PAR, authorization-code exchange, token refresh). Public clients are covered; confidential clients can send a `private_key_jwt` assertion on PAR only. See
 [docs/bindings-cpp-csharp.md](docs/bindings-cpp-csharp.md#rust--rust-wolfram-sys--wolfram).
 
 ## Releases

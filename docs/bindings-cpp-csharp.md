@@ -163,9 +163,11 @@ export, the RFC 7638 thumbprint, the public JWK, and the signed proof JWT. The
 network steps for a public client are bound too (`oauth_net.rs`): discovery of
 the protected resource and its authorization server, the PAR push, and the
 authorization-code exchange. Each goes through the XRPC transport, so the tests
-answer it offline with per-URL routes. Only `none` client authentication is
-bound; `private_key_jwt`, the refresh grant and the DPoP nonce retry are not
-exercised by these tests yet.
+answer it offline with per-URL routes, or an ordered queue when a flow asks the
+same URL twice. The refresh grant is bound, and PAR accepts a `private_key_jwt`
+client assertion (`ClientAuth`). The token exchange and the refresh grant do not
+yet take client authentication, so a confidential client cannot use them.
+The DPoP nonce retry is tested on PAR.
 
 Tests run the shared vectors through the crate, as the other bindings do:
 `test/vectors/update/*.json` for the update contract. The TID tests use values
