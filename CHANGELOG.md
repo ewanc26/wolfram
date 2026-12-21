@@ -6,7 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
-- The Rust binding gains `XrpcClient` with `query`, which issues an `xrpc/{nsid}` GET with parameters and returns the status and body. A non-2xx status is an error with code `WF_ERR_HTTP`. Procedures and sessions are still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
+- The Rust binding gains sessions (`Session`: login, restore, and the JSON form of the credentials) and XRPC procedures (`XrpcClient::procedure`, `Session::procedure`). Restore checks the access token with `getSession` and refreshes only if the server refuses it. OAuth is still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
 
 ## [0.60.0] - 2026-12-21
 

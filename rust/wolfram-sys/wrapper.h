@@ -7,3 +7,5 @@
 #include "wolfram/_result.h"
 #include "wolfram/tid.h"
 #include "wolfram/update.h"
+#include "wolfram/agent.h"
+#include "wolfram/session.h"

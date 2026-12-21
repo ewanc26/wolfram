@@ -47,6 +47,19 @@ fn main() {
     println!("cargo:rustc-link-search=native={lib_dir_str}");
     println!("cargo:rustc-link-lib=dylib=wolfram");
     println!("cargo:rustc-link-arg=-Wl,-rpath,{lib_dir_str}");
+    // cJSON's header, which the C build fetches into its _deps tree. Public
+    // headers such as agent.h include it.
+    let cjson_dir = env::var_os("WOLFRAM_CJSON_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| lib_dir.join("_deps").join("cjson-src"));
+    println!("cargo:rerun-if-env-changed=WOLFRAM_CJSON_DIR");
+    if !cjson_dir.join("cJSON.h").is_file() {
+        panic!(
+            "cJSON.h not found under {}; build libwolfram first or set WOLFRAM_CJSON_DIR",
+            cjson_dir.display()
+        );
+    }
+
     // Exported to dependents (the safe `wolfram` crate) as DEP_WOLFRAM_LIB_DIR,
     // since rustc-link-arg does not propagate to them.
     println!("cargo:lib_dir={lib_dir_str}");
@@ -54,6 +67,8 @@ fn main() {
     let bindings = bindgen::Builder::default()
         .header("wrapper.h")
         .clang_arg(format!("-I{}", include_dir.display()))
+        // agent.h includes cJSON.h, which the C build fetches into _deps.
+        .clang_arg(format!("-I{}", cjson_dir.display()))
         // Status codes and constants become plain `u32`/`usize` consts rather
         // than a Rust enum: C can return a value this crate does not name, and
         // a Rust enum would make that undefined behaviour.

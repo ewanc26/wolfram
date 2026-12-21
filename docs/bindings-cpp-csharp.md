@@ -137,7 +137,9 @@ both call the shared `libwolfram`, built first with CMake.
   headers the crate exposes. Status codes and constants are plain `u32` consts,
   not a Rust enum, so a status C adds later is not undefined behaviour. The
   library is found through `WOLFRAM_LIB_DIR` (default: the repository's
-  `build/`), the headers through `WOLFRAM_INCLUDE_DIR` (default: `include/`).
+  `build/`), the headers through `WOLFRAM_INCLUDE_DIR` (default: `include/`),
+  and cJSON's header (which `agent.h` includes) through `WOLFRAM_CJSON_DIR`
+  (default: `<lib dir>/_deps/cjson-src`, where the C build fetches it).
   The build sets an rpath, so `cargo test` runs without `DYLD_LIBRARY_PATH`.
 - **Safe tier** (`rust/wolfram/`) — `Result`-returning functions. Every
   `wf_status` other than `WF_OK` becomes an `Error` whose `code()` is the status
@@ -149,9 +151,12 @@ The first slice is the offline contracts: TIDs (`tid.h`) and the update
 contract (`update.h`: version comparison, SHA-256, manifest parsing, streaming
 asset verification). Signature verification is not yet wrapped; the release key
 is the owner's to supply. `XrpcClient` (`xrpc.rs`) wraps the client and
-`query`, with the response copied out and freed; its tests run through the
-transport seam, offline. Procedures, sessions and OAuth are not bound
-yet.
+`query` and `procedure`, with the response copied out and freed. `Session`
+(`session.rs`) wraps login, restore (which checks the access token with
+`getSession` and refreshes only if refused), the session's own query and
+procedure calls, and the JSON form of the credentials (`SessionData`, whose
+`Debug` prints no token). Its tests run through the transport seam, offline.
+OAuth is not bound yet.
 
 Tests run the shared vectors through the crate, as the other bindings do:
 `test/vectors/update/*.json` for the update contract. The TID tests use values
