@@ -1,0 +1,16 @@
+diff --git a/lib/cf-socket.c b/lib/cf-socket.c
+index a6f9888..a9d8301 100644
+--- a/lib/cf-socket.c
++++ b/lib/cf-socket.c
+@@ -173,6 +173,11 @@ struct tcp_keepalive {
+ };
+ #endif
+ 
++#ifndef SO_KEEPALIVE
++/* libctru has no SO_KEEPALIVE. The setsockopt below then fails and is logged, which curl tolerates. */
++#define SO_KEEPALIVE 0
++#endif
++
+ static void
+ tcpkeepalive(struct Curl_easy *data,
+              curl_socket_t sockfd)
