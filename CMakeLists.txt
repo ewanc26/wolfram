@@ -170,6 +170,17 @@ if(WOLFRAM_BUILD_WINDOWS)
   set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build a shared libwolfram" FORCE)
 endif()
 
+# Derived: true where the OAuth client is built. It needs libcurl's URL API, so
+# the hosted builds and the two consoles on the curl transport have it; the Wii
+# and Windows do not (yet).
+if(NOT WOLFRAM_BUILD_EMBEDDED
+   OR WOLFRAM_BUILD_WIIU
+   OR WOLFRAM_BUILD_3DS)
+  set(WOLFRAM_BUILD_OAUTH_CLIENT ON)
+else()
+  set(WOLFRAM_BUILD_OAUTH_CLIENT OFF)
+endif()
+
 # Derived: true for any non-POSIX target (embedded or Windows)
 if(WOLFRAM_BUILD_EMBEDDED OR WOLFRAM_BUILD_WINDOWS)
   set(WOLFRAM_BUILD_NON_POSIX ON)
@@ -407,14 +418,14 @@ add_library(
   ${base64url_SOURCE_DIR}/librb64u.c
   # Session
   src/session/session.c
-  $<$<NOT:$<BOOL:${WOLFRAM_BUILD_EMBEDDED}>>:src/session/auth_client.c>
+  $<$<BOOL:${WOLFRAM_BUILD_OAUTH_CLIENT}>:src/session/auth_client.c>
   # OAuth pairing client: pure begin/poll parsing and driver, console-buildable
   src/session/oauth/pairing.c
   # Client self-update: manifest, versions, SHA-256 (console-buildable)
   src/update/update_core.c
   src/update/manifest.c
   # OAuth (metadata, PKCE, DPoP, PAR, state, callback, flow)
-  $<$<NOT:$<BOOL:${WOLFRAM_BUILD_EMBEDDED}>>:
+  $<$<BOOL:${WOLFRAM_BUILD_OAUTH_CLIENT}>:
   src/session/oauth/util.c
   src/session/oauth/meta.c
   src/session/oauth/pkce.c
@@ -424,6 +435,7 @@ add_library(
   src/session/oauth/callback.c
   src/session/oauth/flow.c
   >
+  $<$<BOOL:${WOLFRAM_BUILD_OAUTH_CLIENT}>:src/session/oauth/$<IF:$<BOOL:${WOLFRAM_BUILD_EMBEDDED}>,keys_mbedtls.c,keys_openssl.c>>
   # OAuth resource-server verification (Bearer + DPoP)
   $<$<NOT:$<BOOL:${WOLFRAM_BUILD_EMBEDDED}>>:src/oauth/verify.c>
   # Jetstream
@@ -802,6 +814,9 @@ elseif(WOLFRAM_BUILD_3DS)
   # wrong. These flags supply the path and the library to the probes.
   set(CMAKE_REQUIRED_INCLUDES ${LIBCTRU}/include ${PORTLIBS}/include)
   set(CMAKE_REQUIRED_LIBRARIES ${LIBCTRU}/lib/libctru.a)
+  # newlib declares basename() but does not provide it; say so, or curl's
+  # mime.c calls a function no 3DS program can link.
+  set(HAVE_BASENAME "" CACHE INTERNAL "")
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -I${LIBCTRU}/include -I${PORTLIBS}/include")
   include(FetchContent)
   FetchContent_Declare(
@@ -893,6 +908,25 @@ elseif(WOLFRAM_BUILD_WINDOWS)
   target_link_options(wolfram_windows_smoke PRIVATE -Wl,--gc-sections)
 else()
   target_sources(wolfram PRIVATE src/platform/posix_platform.c)
+endif()
+
+# Link-only guard for the consoles that build the OAuth client; see the file.
+if(WOLFRAM_BUILD_EMBEDDED AND WOLFRAM_BUILD_OAUTH_CLIENT)
+  add_executable(wolfram_oauth_link test/console_oauth_link.c)
+  target_link_libraries(wolfram_oauth_link PRIVATE wolfram)
+  target_link_options(wolfram_oauth_link PRIVATE -Wl,--gc-sections)
+  if(WOLFRAM_BUILD_3DS)
+    # Without libctru's start-up there is no entry point, --gc-sections then
+    # discards everything, and the link proves nothing.
+    target_link_options(wolfram_oauth_link PRIVATE -specs=3dsx.specs)
+    target_link_libraries(wolfram_oauth_link PRIVATE ${LIBCTRU}/lib/libctru.a)
+  else()
+    # What devkitPro's Wii U libcurl itself needs, as any Wii U client links.
+    foreach(lib brotlidec brotlicommon z)
+      target_link_libraries(wolfram_oauth_link
+                            PRIVATE $ENV{DEVKITPRO}/portlibs/ppc/lib/lib${lib}.a)
+    endforeach()
+  endif()
 endif()
 
 if(WOLFRAM_BUILD_EMBEDDED)
@@ -1819,6 +1853,24 @@ if(WOLFRAM_BUILD_TESTS)
   target_include_directories(test_oauth_refresh PRIVATE test
                                                         ${cjson_SOURCE_DIR})
   add_test(NAME oauth_refresh COMMAND test_oauth_refresh)
+
+  # The console OAuth key backend, checked against OpenSSL on the host. It needs
+  # the host's mbedTLS 2 or 3 and is left out when there is none.
+  find_path(WOLFRAM_HOST_MBEDTLS_INCLUDE mbedtls/ecdsa.h)
+  find_library(WOLFRAM_HOST_MBEDCRYPTO mbedcrypto)
+  if(WOLFRAM_HOST_MBEDTLS_INCLUDE AND WOLFRAM_HOST_MBEDCRYPTO)
+    add_executable(test_oauth_keys_mbedtls test/test_oauth_keys_mbedtls.c
+                                           src/session/oauth/keys_mbedtls.c)
+    target_include_directories(
+      test_oauth_keys_mbedtls
+      PRIVATE test include src ${WOLFRAM_HOST_MBEDTLS_INCLUDE})
+    target_link_libraries(
+      test_oauth_keys_mbedtls PRIVATE ${WOLFRAM_HOST_MBEDCRYPTO}
+                                      OpenSSL::Crypto)
+    add_test(NAME oauth_keys_mbedtls COMMAND test_oauth_keys_mbedtls)
+  else()
+    message(STATUS "Host mbedTLS not found; skipping test_oauth_keys_mbedtls")
+  endif()
 
   add_executable(test_oauth_verify test/test_oauth_verify.c)
   target_link_libraries(test_oauth_verify PRIVATE wolfram)

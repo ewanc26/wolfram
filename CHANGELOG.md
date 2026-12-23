@@ -10,6 +10,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 - The Rust binding gains DPoP keys and proofs (`DpopKey`): ES256 key generate and import, the RFC 7638 thumbprint, the public JWK, and the signed proof JWT. The thumbprint is checked against the RFC 7638 definition. The network OAuth steps are still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
 - The Rust binding gains the offline OAuth pieces: PKCE (`Pkce::generate`, `Pkce::from_verifier`, checked against RFC 7636's own example) and callback validation (`validate_callback`), which checks the one-time state and the issuer. The network OAuth steps are still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
 - The Rust binding gains sessions (`Session`: login, restore, and the JSON form of the credentials) and XRPC procedures (`XrpcClient::procedure`, `Session::procedure`). Restore checks the access token with `getSession` and refreshes only if the server refuses it. OAuth is still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
+- The OAuth client, DPoP and `wf_auth_client` now build on the Wii U and 3DS, with P-256 keys and randomness on mbedTLS. They were in the headers but in no console library ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 
 ### Changed
 
@@ -19,6 +20,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 - An OAuth session refresh no longer loses the session when the network fails part way: the issuer is checked before the single-use refresh token is spent. A reply that omits a new refresh token keeps the old one ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 - The Wii and Wii U random generators no longer stop working after 10,000 draws: the periodic reseed could not succeed because the provisioned seed is used once ([#404](https://github.com/ewanc26/wolfram/issues/404)).
+- A 3DS program linking the vendored libcurl no longer fails on an undefined `basename` ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 
 ## [0.60.0] - 2026-12-21
 

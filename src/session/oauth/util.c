@@ -1,10 +1,8 @@
 #include "internal.h"
+#include "wolfram/crypto.h"
 
 #include <curl/curl.h>
 #include <ctype.h>
-#include <limits.h>
-#include <openssl/evp.h>
-#include <openssl/rand.h>
 
 #include <stdlib.h>
 #include <string.h>
@@ -301,35 +299,14 @@ int wf_oauth_scope_has(const char *scope, const char *wanted) {
 
 wf_status wf_oauth_base64url(const unsigned char *input, size_t input_len,
                              char **out) {
-    size_t encoded_len = 4 * ((input_len + 2) / 3);
-    char *encoded;
-    int result;
-    if ((!input && input_len != 0) || !out || input_len > (size_t)INT_MAX) {
-        return WF_ERR_INVALID_ARG;
-    }
-    *out = NULL;
-    encoded = malloc(encoded_len + 1);
-    if (!encoded) return WF_ERR_ALLOC;
-    result = EVP_EncodeBlock((unsigned char *)encoded, input, (int)input_len);
-    if (result < 0) {
-        free(encoded);
-        return WF_ERR_PARSE;
-    }
-    while (result > 0 && encoded[result - 1] == '=') result--;
-    encoded[result] = '\0';
-    for (int i = 0; i < result; i++) {
-        if (encoded[i] == '+')
-            encoded[i] = '-';
-        else if (encoded[i] == '/')
-            encoded[i] = '_';
-    }
-    *out = encoded;
-    return WF_OK;
+    return wf_crypto_base64url_encode(input, input_len, out);
 }
 
 wf_status wf_oauth_random_jti(char **out) {
     unsigned char random[16];
+    wf_status status;
     if (!out) return WF_ERR_INVALID_ARG;
-    if (RAND_bytes(random, sizeof(random)) != 1) return WF_ERR_PARSE;
+    status = wf_oauth_random_bytes(random, sizeof(random));
+    if (status != WF_OK) return status;
     return wf_oauth_base64url(random, sizeof(random), out);
 }

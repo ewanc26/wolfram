@@ -13,6 +13,7 @@
 #include "wolfram/crypto.h"
 #include "platform/openssl_compat.h"
 #include "base58.h"
+#include "p256_low_s.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -871,22 +872,6 @@ wf_status wf_signing_key_public_didkey(const wf_signing_key *key,
         return wf_didkey_encode(WF_KEY_TYPE_SECP256K1, raw, 33, out_didkey);
     }
     return WF_ERR_INVALID_ARG;
-}
-
-/* An ECDSA signature has a twin: (r, s) and (r, n - s) both verify. atproto
- * accepts only the one whose s is in the lower half of the curve order, and
- * wf_verify() above enforces that. mbedtls_ecdsa_sign() returns either twin
- * with equal probability, so fold a high s down before the signature leaves
- * here. Returns 0 on success or an mbedTLS error. */
-static int wii_normalize_low_s(const mbedtls_ecp_group *grp, mbedtls_mpi *s) {
-    mbedtls_mpi half;
-    mbedtls_mpi_init(&half);
-    int rc = mbedtls_mpi_copy(&half, &grp->N);
-    if (rc == 0) rc = mbedtls_mpi_shift_r(&half, 1);
-    if (rc == 0 && mbedtls_mpi_cmp_mpi(s, &half) > 0)
-        rc = mbedtls_mpi_sub_mpi(s, &grp->N, s);
-    mbedtls_mpi_free(&half);
-    return rc;
 }
 
 wf_status wf_sign(const wf_signing_key *key, const unsigned char *msg,
