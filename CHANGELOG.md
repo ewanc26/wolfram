@@ -15,16 +15,19 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 - `wf_auth_client_set_persist` hands a client every rotated session before the new token is used, and blocks requests until it is stored ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 - OAuth sign-in can be bound to the DID the user asked for (`expected_subject`), and the begin result says how long the authorization URL lasts ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 - `wolfram/oauth/signin.h`: handle-first sign-in for a console (begin, complete, sign out). It checks the handle against the DID document, binds the session to that DID and refuses `transition:generic` ([#404](https://github.com/ewanc26/wolfram/issues/404)).
+- `wf_oauth_signin` carries the authorization server's `issuer`, to compare with the callback's `iss` ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 - OAuth sign-in can ask for the callback in the URL fragment (`prefer_fragment`), which keeps the code out of web server logs where the authorization server offers it ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 - `wf_agent_set_oauth` runs a `wf_agent` on an OAuth session: its calls, chat included, carry DPoP proofs, tokens are refreshed and stored, and the token is sent only to the account's PDS ([#412](https://github.com/ewanc26/wolfram/issues/412)).
 - `wf_wiiu_apply_xrpc_tls_rng` seeds TLS for a plain XRPC client on the Wii U, such as the one OAuth sign-in uses ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 
 ### Changed
 
+- A refused refresh token (`invalid_grant`), or none, is now `WF_ERR_AUTH` from `wf_oauth_session_refresh` and `wf_auth_client`, so a client can tell a dead session from a passing failure ([#407](https://github.com/ewanc26/wolfram/issues/407)).
 - The 3DS build vendors libcurl 8.12.1 instead of using devkitPro's `3ds-curl`, which is 8.4.0. One patch (`tools/patches/`) gives libctru's missing `SO_KEEPALIVE` a no-op fallback. Checked by cross-building the 3DS libwolfram and libcurl with the devkitARM toolchain; not run on hardware. The Wii U still uses devkitPro's 8.7.1 ([#398](https://github.com/ewanc26/wolfram/pull/398)).
 
 ### Fixed
 
+- A token refresh that finds the account moved to another data server no longer sends the new token to the old one ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 - Signing in again with the session's own handle or DID no longer reads freed memory ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 - An OAuth session refresh no longer loses the session when the network fails part way: the issuer is checked before the single-use refresh token is spent. A reply that omits a new refresh token keeps the old one ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 - The Wii and Wii U random generators no longer stop working after 10,000 draws: the periodic reseed could not succeed because the provisioned seed is used once ([#404](https://github.com/ewanc26/wolfram/issues/404)).

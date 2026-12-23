@@ -45,6 +45,8 @@ typedef struct {
     int expire_next; /* refuse the next one as an expired token */
     int persisted;
     int refuse_refresh;
+    int break_refresh;
+    int moved; /* the DID document now names another PDS */
     char xrpc_method[8];
     char xrpc_url[256];
     char xrpc_authorization[64];
@@ -125,6 +127,13 @@ static wf_status handler(void *ud, const char *method, const char *url,
 
     if (strstr(url, "/.well-known/atproto-did"))
         return reply(out, 200, "did:plc:alice\n");
+    if (strstr(url, "plc.directory") && w->moved)
+        return reply(out, 200,
+                     "{\"id\":\"did:plc:alice\",\"alsoKnownAs\":[\"at://"
+                     "alice.example\"],"
+                     "\"service\":[{\"id\":\"#atproto_pds\",\"type\":"
+                     "\"AtprotoPersonalDataServer\",\"serviceEndpoint\":"
+                     "\"https://new-pds.example\"}]}");
     if (strstr(url, "plc.directory") && w->handle_not_primary)
         return reply(
             out, 200,
@@ -146,8 +155,13 @@ static wf_status handler(void *ud, const char *method, const char *url,
                   "\"https://pds.example\"}]}");
     if (strstr(url, "oauth-protected-resource"))
         return reply(out, 200,
-                     "{\"resource\":\"https://pds.example\","
-                     "\"authorization_servers\":[\"https://auth.example\"]}");
+                     strstr(url, "new-pds.example")
+                         ? "{\"resource\":\"https://new-pds.example\","
+                           "\"authorization_servers\":"
+                           "[\"https://auth.example\"]}"
+                         : "{\"resource\":\"https://pds.example\","
+                           "\"authorization_servers\":"
+                           "[\"https://auth.example\"]}");
     if (strstr(url, "oauth-authorization-server"))
         return reply(
             out, 200,
@@ -201,6 +215,7 @@ static wf_status handler(void *ud, const char *method, const char *url,
         char *challenge = NULL;
         char token[512];
         w->token_calls++;
+        if (w->break_refresh) return reply(out, 503, "{}");
         if (w->refuse_refresh)
             return reply(out, 400, "{\"error\":\"invalid_grant\"}");
         form_get(body, body_len, "code_verifier", value, sizeof(value));
@@ -276,6 +291,8 @@ static void test_sign_in_refresh_and_out(void) {
     }
     WF_CHECK(strcmp(signin.handle, "alice.example") == 0);
     WF_CHECK(strcmp(signin.did, "did:plc:alice") == 0);
+    WF_CHECK(signin.issuer &&
+             strcmp(signin.issuer, "https://auth.example") == 0);
     WF_CHECK(w.par_calls == 2); /* the nonce retry */
     WF_CHECK(w.saw_login_hint);
     WF_CHECK(strcmp(w.response_mode, "query") == 0);
@@ -532,6 +549,29 @@ static void test_agent_on_the_session(void) {
     WF_CHECK(res.status == 401);
     wf_response_free(&res);
     w.refuse_refresh = 0;
+
+    /* A token server that is merely broken does not end the session. */
+    w.expire_next = 1;
+    w.break_refresh = 1;
+    WF_CHECK(wf_xrpc_query(data_client, "com.example.get", NULL, &res) ==
+             WF_ERR_HTTP);
+    wf_response_free(&res);
+    w.break_refresh = 0;
+
+    /* The account has moved: the refresh finds it and the call follows. */
+    w.expire_next = 1;
+    w.moved = 1;
+    wf_did_cache_clear(); /* else the old document stands until it expires */
+    WF_CHECK(wf_xrpc_query(data_client, "com.example.get", NULL, &res) ==
+             WF_OK);
+    wf_response_free(&res);
+    WF_CHECK(strcmp(w.xrpc_url,
+                    "https://new-pds.example/xrpc/com.example.get") == 0);
+    WF_CHECK(wf_xrpc_query(data_client, "com.example.get", NULL, &res) ==
+             WF_OK);
+    wf_response_free(&res);
+    WF_CHECK(strcmp(w.xrpc_url,
+                    "https://new-pds.example/xrpc/com.example.get") == 0);
 
     /* Another sign-in takes over from the session. */
     WF_CHECK(wf_agent_set_bearer(agent, "BEARER", "alice.example",

@@ -22,6 +22,9 @@ struct wf_auth_client {
     /* The newest DPoP nonce the resource server sent. Kept between calls so a
      * request starts with it instead of costing a 401 and a retry. */
     char *dpop_nonce;
+    /* The data server before a refresh found that the account had moved, so
+     * that requests still addressed to it follow. NULL if it has not. */
+    char *moved_from;
     wf_auth_client_persist_fn persist;
     void *persist_userdata;
     int persist_pending; /* rotated tokens not yet stored */
@@ -44,6 +47,7 @@ wf_auth_client *wf_auth_client_new(wf_xrpc_client *client,
 void wf_auth_client_free(wf_auth_client *auth_client) {
     if (!auth_client) return;
     free(auth_client->dpop_nonce);
+    free(auth_client->moved_from);
     free(auth_client);
 }
 
@@ -94,15 +98,53 @@ static wf_status auth_client_call(wf_auth_client *auth_client, const char *nsid,
 /* Refresh the access token in place using the stored refresh token.
  * Returns WF_OK on success; a transport/parse error (e.g. refresh rejected,
  * or no refresh token) otherwise. Does not touch `out`. */
+/* The part of `url` after `server`/xrpc/, or NULL if it is not there. */
+static const char *auth_client_path_at(const char *url, const char *server) {
+    size_t n = server ? strlen(server) : 0;
+    while (n > 0 && server[n - 1] == '/') n--;
+    if (n == 0 || strncmp(url, server, n) != 0 ||
+        strncmp(url + n, "/xrpc/", strlen("/xrpc/")) != 0)
+        return NULL;
+    return url + n;
+}
+
+/* `url` at the account's present server: a copy, or NULL on allocation. */
+static char *auth_client_retarget(const wf_auth_client *auth_client,
+                                  const char *url) {
+    const char *path = auth_client_path_at(url, auth_client->moved_from);
+    const char *base = path ? auth_client->session->audience : "";
+    if (!path) path = url;
+    size_t n = strlen(base);
+    while (n > 0 && base[n - 1] == '/') n--;
+    char *out = malloc(n + strlen(path) + 1);
+    if (!out) return NULL;
+    memcpy(out, base, n);
+    strcpy(out + n, path);
+    return out;
+}
+
 static wf_status auth_client_refresh(wf_auth_client *auth_client) {
     if (!auth_client->server || !auth_client->client_auth ||
         !auth_client->session->refresh_token) {
         return WF_ERR_NOT_FOUND;
     }
+    char *before = auth_client->session->audience
+                       ? strdup(auth_client->session->audience)
+                       : NULL;
     wf_status status = wf_oauth_session_refresh(
         auth_client->client, auth_client->server, auth_client->client_auth,
         auth_client->session, wf_oauth_now());
-    if (status != WF_OK) return status;
+    if (status != WF_OK) {
+        free(before);
+        return status;
+    }
+    if (before && auth_client->session->audience &&
+        strcmp(before, auth_client->session->audience) != 0) {
+        free(auth_client->moved_from);
+        auth_client->moved_from = before;
+    } else {
+        free(before);
+    }
     auth_client->persist_pending = auth_client->persist != NULL;
     return auth_client_flush(auth_client);
 }
@@ -275,13 +317,10 @@ wf_status wf_auth_client_authorize(void *userdata, wf_xrpc_client *client,
                                    const char *content_type, const void *body,
                                    size_t body_len, wf_response *out) {
     wf_auth_client *auth_client = userdata;
-    const char *audience = auth_client->session->audience;
-    size_t n = audience ? strlen(audience) : 0;
 
     /* The token is for the account's own PDS and is never sent elsewhere. */
-    while (n > 0 && audience[n - 1] == '/') n--;
-    if (n == 0 || strncmp(url, audience, n) != 0 ||
-        strncmp(url + n, "/xrpc/", strlen("/xrpc/")) != 0) {
+    if (!auth_client_path_at(url, auth_client->session->audience) &&
+        !auth_client_path_at(url, auth_client->moved_from)) {
         return WF_ERR_PERMISSION;
     }
 
@@ -354,9 +393,17 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
         auth_client_build_authorization(auth_client->session->access_token);
     if (auth_client->dpop_nonce) dpop_nonce = strdup(auth_client->dpop_nonce);
 
+    char *target = NULL;
     for (int attempt = 0; attempt < 5; attempt++) {
+        /* A refresh below may have found the account on another server. */
+        free(target);
+        target = auth_client_retarget(auth_client, full_url);
+        if (!target) {
+            status = WF_ERR_ALLOC;
+            break;
+        }
         proof_opts.http_method = call == WF_XRPC_CALL_QUERY ? "GET" : "POST";
-        proof_opts.http_uri = full_url;
+        proof_opts.http_uri = target;
         proof_opts.nonce = dpop_nonce;
         /* A DPoP-bound access token must be named in the proof (`ath`). */
         proof_opts.access_token = auth_client->session->access_token;
@@ -393,10 +440,10 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
         }
 
         if (call != WF_XRPC_CALL_QUERY) {
-            status = wf_http_post_bytes(client, full_url, content_type, body,
+            status = wf_http_post_bytes(client, target, content_type, body,
                                         body_len, headers, header_count, out);
         } else {
-            status = wf_http_get_with_headers(client, full_url, headers,
+            status = wf_http_get_with_headers(client, target, headers,
                                               header_count, out);
         }
 
@@ -446,10 +493,15 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
         if (status == WF_ERR_HTTP && out->status == 401 && !refreshed) {
             wf_status refresh = auth_client_refresh(auth_client);
             if (refresh != WF_OK) {
-                /* The tokens rotated but could not be stored: say that. Else
-                 * there was no refresh token, or the refresh was rejected, and
-                 * the original 401 error is propagated unchanged. */
-                status = auth_client->persist_pending ? refresh : WF_ERR_HTTP;
+                /* WF_ERR_AUTH means the session is over and the user has to
+                 * sign in again: the refresh token was refused, or there is
+                 * none. Anything else (the network, the token server, a
+                 * failed store) says nothing about the session and is
+                 * returned as it is. The 401 stays in `out` only with a
+                 * status that fills it. */
+                status = refresh == WF_ERR_NOT_FOUND ? WF_ERR_AUTH : refresh;
+                if (status != WF_ERR_AUTH && status != WF_ERR_HTTP)
+                    wf_response_free(out);
                 break;
             }
             wf_response_free(out);
@@ -463,6 +515,7 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
         break;
     }
 
+    free(target);
     free(dpop_nonce);
     free(authorization);
 
