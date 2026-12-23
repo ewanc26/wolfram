@@ -25,6 +25,7 @@
 #include <strings.h>
 
 #include "wolfram/log.h"
+#include "percent.h"
 
 #if !defined(WOLFRAM_CURL_MBEDTLS) && defined(WOLFRAM_WIIU)
 #define WOLFRAM_CURL_MBEDTLS 1
@@ -290,6 +291,7 @@ struct wf_header_capture {
     int dropped;         /* a header could not be kept, so none are */
     wf_response headers; /* only header_block is used */
     unsigned long server_date;
+    int cached;
 };
 
 /*
@@ -418,10 +420,15 @@ static size_t wf_curl_header_cb(char *ptr, size_t size, size_t nmemb,
         capture->dropped = 0;
         capture->in_headers = 1;
         capture->server_date = 0;
+        capture->cached = 0;
     } else if (capture->keep_all && capture->in_headers) {
         wf_capture_any_header(ptr, len, capture);
     }
     wf_capture_date(ptr, len, &capture->server_date);
+    /* A response served from a cache carries an old Date. */
+    if (len >= 4 && (ptr[0] | 32) == 'a' && (ptr[1] | 32) == 'g' &&
+        (ptr[2] | 32) == 'e' && ptr[3] == ':')
+        capture->cached = 1;
     wf_capture_header(ptr, len, "DPoP-Nonce:", sizeof("DPoP-Nonce:") - 1,
                       &capture->dpop_nonce);
     wf_capture_header(ptr, len, "Set-Cookie:", sizeof("Set-Cookie:") - 1,
@@ -979,7 +986,7 @@ static wf_status wf_xrpc_perform_cfg(const struct wf_client_config *cfg,
         out->location = capture.location;
         capture.location = NULL;
         out->rate_limit = capture.rate_limit;
-        out->server_date = capture.server_date;
+        out->server_date = capture.cached ? 0 : capture.server_date;
         out->header_block = capture.headers.header_block;
         capture.headers.header_block = NULL;
 
@@ -1192,34 +1199,6 @@ static void wf_xrpc_update_last_error(wf_xrpc_client *client,
 wf_status wf_xrpc_query(wf_xrpc_client *client, const char *nsid,
                         const char *query_string, wf_response *out) {
     return wf_xrpc_request(client, nsid, query_string, NULL, 0, NULL, 0, out);
-}
-
-/* Percent-encodes s the way curl_easy_escape does: RFC 3986 unreserved
- * characters pass through, everything else becomes %XX in uppercase hex.
- * Lumen's Wii U libcurl returned NULL from curl_easy_escape for some short
- * inputs, so query encoding does not depend on it. Returns a malloc'd string
- * or NULL. */
-static char *wf_percent_encode(const char *s) {
-    static const char hex[] = "0123456789ABCDEF";
-    size_t len = strlen(s);
-    if (len > (SIZE_MAX - 1) / 3) return NULL;
-    char *out = malloc(len * 3 + 1);
-    if (!out) return NULL;
-    size_t o = 0;
-    for (size_t i = 0; i < len; i++) {
-        unsigned char c = (unsigned char)s[i];
-        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
-            (c >= '0' && c <= '9') || c == '-' || c == '.' || c == '_' ||
-            c == '~') {
-            out[o++] = (char)c;
-        } else {
-            out[o++] = '%';
-            out[o++] = hex[c >> 4];
-            out[o++] = hex[c & 15];
-        }
-    }
-    out[o] = '\0';
-    return out;
 }
 
 static wf_status wf_xrpc_encode_params(const wf_xrpc_param *params,

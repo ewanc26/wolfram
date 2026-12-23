@@ -62,6 +62,14 @@ struct wf_agent; /* forward decl — avoid pulling in agent.h for all consumers 
  */
 wf_status wf_wiiu_apply_tls_rng(struct wf_agent *agent);
 
+/**
+ * The same for a plain XRPC client, such as the one OAuth sign-in uses. Call
+ * it before the first request: without it the handshake draws from the
+ * portlib's timer-seeded entropy, and tokens cross that connection.
+ */
+struct wf_xrpc_client;
+wf_status wf_wiiu_apply_xrpc_tls_rng(struct wf_xrpc_client *client);
+
 #ifdef __cplusplus
 }
 #endif

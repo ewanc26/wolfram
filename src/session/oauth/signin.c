@@ -42,9 +42,9 @@ static wf_status wf_oauth_resolve_account(wf_xrpc_client *transport,
     aka = root ? cJSON_GetObjectItemCaseSensitive(root, "alsoKnownAs") : NULL;
     cJSON_ArrayForEach(item, aka) {
         if (cJSON_IsString(item) && item->valuestring &&
-            strncmp(item->valuestring, "at://", 5) == 0 &&
-            wf_oauth_ascii_equal_fold(item->valuestring + 5, handle)) {
-            claimed = 1;
+            strncmp(item->valuestring, "at://", 5) == 0) {
+            /* The first at:// entry is the account's handle. */
+            claimed = wf_oauth_ascii_equal_fold(item->valuestring + 5, handle);
             break;
         }
     }

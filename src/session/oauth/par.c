@@ -1,7 +1,6 @@
 #include "internal.h"
+#include "../../transport/percent.h"
 #include "wolfram/log.h"
-
-#include <curl/curl.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -83,18 +82,13 @@ wf_status wf_oauth_token_response_validate_subject(
 
 static wf_status wf_oauth_form_encode(const wf_xrpc_param *params, size_t count,
                                       char **out) {
-    CURL *curl = curl_easy_init();
     size_t i, len = 1, off = 0;
     char **values;
-    if (!curl) return WF_ERR_ALLOC;
     values = calloc(count * 2, sizeof(*values));
-    if (!values) {
-        curl_easy_cleanup(curl);
-        return WF_ERR_ALLOC;
-    }
+    if (!values) return WF_ERR_ALLOC;
     for (i = 0; i < count; i++) {
-        values[i * 2] = curl_easy_escape(curl, params[i].name, 0);
-        values[i * 2 + 1] = curl_easy_escape(curl, params[i].value, 0);
+        values[i * 2] = wf_percent_encode(params[i].name);
+        values[i * 2 + 1] = wf_percent_encode(params[i].value);
         if (!values[i * 2] || !values[i * 2 + 1]) break;
         len += strlen(values[i * 2]) + strlen(values[i * 2 + 1]) + 2;
     }
@@ -104,9 +98,8 @@ static wf_status wf_oauth_form_encode(const wf_xrpc_param *params, size_t count,
             off +=
                 (size_t)snprintf(*out + off, len - off, "%s%s=%s", i ? "&" : "",
                                  values[i * 2], values[i * 2 + 1]);
-    for (i = 0; i < count * 2; i++) curl_free(values[i]);
+    for (i = 0; i < count * 2; i++) free(values[i]);
     free(values);
-    curl_easy_cleanup(curl);
     return *out ? WF_OK : WF_ERR_ALLOC;
 }
 
@@ -430,6 +423,7 @@ wf_status wf_oauth_session_refresh(wf_xrpc_client *transport,
     status = wf_oauth_verify_token_subject(transport, session->subject,
                                            server->issuer, &audience);
     if (status != WF_OK) return status;
+    long offset = wf_oauth_clock_offset();
     status = wf_oauth_refresh_with_auth(
         transport, server->token_endpoint, session->dpop_key, client_auth,
         session->refresh_token, session->subject, &token);
@@ -452,6 +446,8 @@ wf_status wf_oauth_session_refresh(wf_xrpc_client *transport,
     token.scope = NULL;
     free(session->audience);
     session->audience = audience;
+    /* The reply may be what showed this clock to be wrong. */
+    now += wf_oauth_clock_offset() - offset;
     session->expires_at =
         token.expires_in_present && now <= INT64_MAX - token.expires_in
             ? now + token.expires_in

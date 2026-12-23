@@ -3,6 +3,7 @@
  * management.
  */
 
+#include "../transport/percent.h"
 #include "wolfram/auth_client.h"
 #include "wolfram/oauth.h"
 #include "wolfram/xrpc.h"
@@ -10,7 +11,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-#include <curl/curl.h>
 
 struct wf_auth_client {
     wf_xrpc_client *client;
@@ -133,15 +133,11 @@ wf_status wf_auth_client_query_params(wf_auth_client *auth_client,
     if (param_count == 0) {
         return wf_auth_client_query(auth_client, nsid, NULL, out);
     }
-    CURL *curl = curl_easy_init();
-    if (!curl) return WF_ERR_ALLOC;
-
     char **names = calloc(param_count, sizeof(*names));
     char **values = calloc(param_count, sizeof(*values));
     if (!names || !values) {
         free(names);
         free(values);
-        curl_easy_cleanup(curl);
         return WF_ERR_ALLOC;
     }
     size_t query_len = 2; /* the '?' and the terminating NUL */
@@ -151,8 +147,8 @@ wf_status wf_auth_client_query_params(wf_auth_client *auth_client,
             status = WF_ERR_INVALID_ARG;
             break;
         }
-        names[i] = curl_easy_escape(curl, params[i].name, 0);
-        values[i] = curl_easy_escape(curl, params[i].value, 0);
+        names[i] = wf_percent_encode(params[i].name);
+        values[i] = wf_percent_encode(params[i].value);
         if (!names[i] || !values[i]) {
             status = WF_ERR_ALLOC;
             break;
@@ -162,23 +158,21 @@ wf_status wf_auth_client_query_params(wf_auth_client *auth_client,
     }
     if (status != WF_OK) {
         for (size_t i = 0; i < param_count; i++) {
-            curl_free(names[i]);
-            curl_free(values[i]);
+            free(names[i]);
+            free(values[i]);
         }
         free(names);
         free(values);
-        curl_easy_cleanup(curl);
         return status;
     }
     char *query = malloc(query_len);
     if (!query) {
         for (size_t i = 0; i < param_count; i++) {
-            curl_free(names[i]);
-            curl_free(values[i]);
+            free(names[i]);
+            free(values[i]);
         }
         free(names);
         free(values);
-        curl_easy_cleanup(curl);
         return WF_ERR_ALLOC;
     }
     query[0] = '?';
@@ -193,12 +187,11 @@ wf_status wf_auth_client_query_params(wf_auth_client *auth_client,
     }
     query[pos] = '\0';
     for (size_t i = 0; i < param_count; i++) {
-        curl_free(names[i]);
-        curl_free(values[i]);
+        free(names[i]);
+        free(values[i]);
     }
     free(names);
     free(values);
-    curl_easy_cleanup(curl);
 
     status = wf_auth_client_query(auth_client, nsid, query, out);
     free(query);
@@ -292,6 +285,8 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
     int clock_retried = 0;
 
     if (!dpop_key) return WF_ERR_INVALID_ARG;
+    /* A request refused before it is sent leaves `out` as it found it. */
+    memset(out, 0, sizeof(*out));
 
     base_url = wf_xrpc_get_base_url(auth_client->client);
     if (!base_url) return WF_ERR_ALLOC;

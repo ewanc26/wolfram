@@ -49,6 +49,9 @@ done:
     return origin;
 }
 
+static wf_status wf_oauth_parse_client_adapter(const char *json, size_t len,
+                                               const char *expected, void *out);
+
 static wf_status wf_oauth_metadata_get(wf_xrpc_client *transport,
                                        const char *url, const char *expected,
                                        wf_oauth_parse_metadata_fn parse,
@@ -58,7 +61,9 @@ static wf_status wf_oauth_metadata_get(wf_xrpc_client *transport,
     if (!transport || !url || !expected || !parse || !out)
         return WF_ERR_INVALID_ARG;
     status = wf_http_get(transport, url, &response);
-    wf_oauth_clock_observe(response.server_date);
+    /* Client metadata is a static file on a third-party host: not a clock. */
+    if (parse != wf_oauth_parse_client_adapter)
+        wf_oauth_clock_observe(response.server_date);
     if (status == WF_OK && response.status != 200) status = WF_ERR_HTTP;
     if (status == WF_OK)
         status = parse(response.body, response.body_len, expected, out);

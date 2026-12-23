@@ -1,9 +1,9 @@
 #include "internal.h"
+#include "../../transport/percent.h"
 
 #include "wolfram/identity.h"
 
-#include <curl/curl.h>
-
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -20,21 +20,17 @@ wf_status wf_oauth_authorization_url_create(const char *endpoint,
                                             const char *client_id,
                                             const char *request_uri,
                                             char **out) {
-    CURL *curl = NULL;
     char *escaped_client = NULL, *escaped_request = NULL, *url = NULL;
     size_t needed;
     const char *separator;
     if (!endpoint || !client_id || !request_uri || !out)
         return WF_ERR_INVALID_ARG;
     *out = NULL;
-    curl = curl_easy_init();
-    if (!curl) return WF_ERR_ALLOC;
-    escaped_client = curl_easy_escape(curl, client_id, 0);
-    escaped_request = curl_easy_escape(curl, request_uri, 0);
+    escaped_client = wf_percent_encode(client_id);
+    escaped_request = wf_percent_encode(request_uri);
     if (!escaped_client || !escaped_request) {
-        curl_free(escaped_client);
-        curl_free(escaped_request);
-        curl_easy_cleanup(curl);
+        free(escaped_client);
+        free(escaped_request);
         return WF_ERR_ALLOC;
     }
     separator = strchr(endpoint, '?') ? "&" : "?";
@@ -45,9 +41,8 @@ wf_status wf_oauth_authorization_url_create(const char *endpoint,
     if (url)
         snprintf(url, needed, "%s%sclient_id=%s&request_uri=%s", endpoint,
                  separator, escaped_client, escaped_request);
-    curl_free(escaped_client);
-    curl_free(escaped_request);
-    curl_easy_cleanup(curl);
+    free(escaped_client);
+    free(escaped_request);
     if (!url) return WF_ERR_ALLOC;
     *out = url;
     return WF_OK;
@@ -110,6 +105,7 @@ wf_status wf_oauth_authorization_begin(
     char *state = NULL, *state_json = NULL, *authorization_url = NULL;
     const char *scope;
     int64_t ttl;
+    long offset = 0;
     wf_status status;
     if (!transport || !server || !client || !client_auth || !options || !out ||
         !options->redirect_uri || options->now <= 0 ||
@@ -139,15 +135,20 @@ wf_status wf_oauth_authorization_begin(
         stored.expected_subject = wf_oauth_strdup(options->expected_subject);
         if (!stored.expected_subject) status = WF_ERR_ALLOC;
     }
-    if (status == WF_OK)
-        status = wf_oauth_authorization_state_serialize(&stored, &state_json);
     request = (wf_oauth_par_request){
         client->client_id, options->redirect_uri, scope, state,
         pkce.challenge,    options->login_hint};
+    offset = wf_oauth_clock_offset();
     if (status == WF_OK)
         status = wf_oauth_par_with_auth(
             transport, server->pushed_authorization_request_endpoint, dpop_key,
             client_auth, &request, &par);
+    /* Serialised after the push: its reply may have corrected the clock that
+     * `now` was read from, and the expiry has to move with it. */
+    if (status == WF_OK) {
+        stored.expires_at += wf_oauth_clock_offset() - offset;
+        status = wf_oauth_authorization_state_serialize(&stored, &state_json);
+    }
     if (status == WF_OK)
         status = wf_oauth_authorization_url_create(
             server->authorization_endpoint, client->client_id, par.request_uri,
@@ -192,6 +193,7 @@ wf_status wf_oauth_authorization_complete(
     wf_oauth_callback_result callback = {0};
     wf_oauth_token_response token = {0};
     char *audience = NULL;
+    long offset = 0;
     wf_status status;
     if (!transport || !server || !client || !client_auth || !params ||
         !expected_state || !*expected_state || !state_json || !state_json_len ||
@@ -235,6 +237,7 @@ wf_status wf_oauth_authorization_complete(
         status = WF_ERR_HTTP;
         goto done;
     }
+    offset = wf_oauth_clock_offset();
     status = wf_oauth_exchange_code_with_auth(
         transport, server->token_endpoint, pending.dpop_key, client_auth,
         callback.code, redirect_uri, pending.code_verifier, &token);
@@ -247,9 +250,10 @@ wf_status wf_oauth_authorization_complete(
                                                pending.issuer, &audience);
     if (status != WF_OK) {
         wf_oauth_revoke_issued_token(transport, server, pending.dpop_key,
-                                     client_auth, &token, 0);
+                                     client_auth, &token, 1);
         goto done;
     }
+    now += wf_oauth_clock_offset() - offset;
     status = wf_oauth_session_state_create(
         pending.issuer, audience, pending.dpop_key, &token,
         pending.client_auth_key_id, now, &out->session);
