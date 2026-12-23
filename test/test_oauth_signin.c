@@ -555,13 +555,13 @@ static void test_agent_on_the_session(void) {
     w.break_refresh = 1;
     WF_CHECK(wf_xrpc_query(data_client, "com.example.get", NULL, &res) ==
              WF_ERR_HTTP);
+    WF_CHECK(res.status == 0);
     wf_response_free(&res);
     w.break_refresh = 0;
 
     /* The account has moved: the refresh finds it and the call follows. */
     w.expire_next = 1;
     w.moved = 1;
-    wf_did_cache_clear(); /* else the old document stands until it expires */
     WF_CHECK(wf_xrpc_query(data_client, "com.example.get", NULL, &res) ==
              WF_OK);
     wf_response_free(&res);

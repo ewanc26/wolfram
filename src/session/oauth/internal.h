@@ -34,6 +34,9 @@ int wf_oauth_client_id_is_loopback(const char *client_id);
 int wf_oauth_client_id_valid(const char *client_id);
 int wf_oauth_scope_has(const char *scope, const char *wanted);
 
+/* Drop one DID from the document cache (identity.c). */
+void wf_did_cache_forget(const char *did);
+
 wf_status wf_oauth_base64url(const unsigned char *input, size_t input_len,
                              char **out);
 wf_status wf_oauth_random_jti(char **out);

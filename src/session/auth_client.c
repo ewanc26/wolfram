@@ -95,9 +95,6 @@ static wf_status auth_client_call(wf_auth_client *auth_client, const char *nsid,
                                   const char *content_type, const void *body,
                                   size_t body_len, wf_response *out);
 
-/* Refresh the access token in place using the stored refresh token.
- * Returns WF_OK on success; a transport/parse error (e.g. refresh rejected,
- * or no refresh token) otherwise. Does not touch `out`. */
 /* The part of `url` after `server`/xrpc/, or NULL if it is not there. */
 static const char *auth_client_path_at(const char *url, const char *server) {
     size_t n = server ? strlen(server) : 0;
@@ -123,14 +120,17 @@ static char *auth_client_retarget(const wf_auth_client *auth_client,
     return out;
 }
 
+/* Refresh the access token in place using the stored refresh token.
+ * Returns WF_OK on success; a transport/parse error (e.g. refresh rejected,
+ * or no refresh token) otherwise. Does not touch `out`. */
 static wf_status auth_client_refresh(wf_auth_client *auth_client) {
-    if (!auth_client->server || !auth_client->client_auth ||
-        !auth_client->session->refresh_token) {
+    if (!auth_client->session->refresh_token) return WF_ERR_AUTH;
+    if (!auth_client->server || !auth_client->client_auth)
         return WF_ERR_NOT_FOUND;
-    }
     char *before = auth_client->session->audience
                        ? strdup(auth_client->session->audience)
                        : NULL;
+    if (auth_client->session->audience && !before) return WF_ERR_ALLOC;
     wf_status status = wf_oauth_session_refresh(
         auth_client->client, auth_client->server, auth_client->client_auth,
         auth_client->session, wf_oauth_now());
@@ -139,8 +139,10 @@ static wf_status auth_client_refresh(wf_auth_client *auth_client) {
         return status;
     }
     if (before && auth_client->session->audience &&
-        strcmp(before, auth_client->session->audience) != 0) {
-        free(auth_client->moved_from);
+        strcmp(before, auth_client->session->audience) != 0 &&
+        !auth_client->moved_from) {
+        /* Keep the first: clients are still addressed to it after later
+         * moves. */
         auth_client->moved_from = before;
     } else {
         free(before);
@@ -340,9 +342,6 @@ static wf_status wf_auth_client_ensure_session(wf_auth_client *auth_client,
         now < auth_client->session->expires_at) {
         return WF_OK;
     }
-    if (!auth_client->server || !auth_client->client_auth) {
-        return WF_ERR_NOT_FOUND;
-    }
     return auth_client_refresh(auth_client);
 }
 
@@ -369,7 +368,8 @@ wf_status wf_auth_client_ensure_valid(wf_auth_client *auth_client) {
  *   - a DPoP nonce rotation (401 with a fresh `dpop-nonce` header), and
  *   - an expired/revoked access token (401 without a nonce), by refreshing
  *     the token and re-issuing with the new bearer credential.
- * If the token cannot be refreshed, the original 401 error is propagated.
+ * A refused refresh is WF_ERR_AUTH with the 401 in `out`; any other refresh
+ * failure is returned as it is, with `out` empty.
  */
 static wf_status auth_client_perform(wf_auth_client *auth_client,
                                      wf_xrpc_client *client,
@@ -494,14 +494,12 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
             wf_status refresh = auth_client_refresh(auth_client);
             if (refresh != WF_OK) {
                 /* WF_ERR_AUTH means the session is over and the user has to
-                 * sign in again: the refresh token was refused, or there is
-                 * none. Anything else (the network, the token server, a
-                 * failed store) says nothing about the session and is
-                 * returned as it is. The 401 stays in `out` only with a
-                 * status that fills it. */
-                status = refresh == WF_ERR_NOT_FOUND ? WF_ERR_AUTH : refresh;
-                if (status != WF_ERR_AUTH && status != WF_ERR_HTTP)
-                    wf_response_free(out);
+                 * sign in again, and keeps the 401. Anything else (the
+                 * network, the token server, a failed store) says nothing
+                 * about the session: return it without the 401, which would
+                 * read as refused credentials. */
+                status = refresh;
+                if (status != WF_ERR_AUTH) wf_response_free(out);
                 break;
             }
             wf_response_free(out);

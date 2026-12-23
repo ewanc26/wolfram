@@ -189,6 +189,7 @@ pub fn par(
         login_hint: login_hint
             .as_ref()
             .map_or(std::ptr::null(), |h| h.as_ptr()),
+        response_mode: std::ptr::null(),
     };
     let mut out: sys::wf_oauth_par_response = unsafe { std::mem::zeroed() };
     let status = unsafe {
@@ -394,6 +395,7 @@ pub fn par_with_auth(
         state: state.as_ptr(),
         code_challenge: code_challenge.as_ptr(),
         login_hint: login_hint.as_ref().map_or(std::ptr::null(), |h| h.as_ptr()),
+        response_mode: std::ptr::null(),
     };
     let mut out: sys::wf_oauth_par_response = unsafe { std::mem::zeroed() };
     let status = unsafe {
