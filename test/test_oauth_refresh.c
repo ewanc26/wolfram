@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 /* The DPoP proof's decoded payload, or an empty string. */
 #define PAYLOAD_MAX 1024
@@ -67,6 +68,14 @@ static int proof_has_nonce(const char *jwt, const char *nonce) {
     return strstr(payload, want) != NULL;
 }
 
+static long proof_iat(const char *jwt) {
+    char payload[PAYLOAD_MAX];
+    const char *at;
+    proof_payload(jwt, payload);
+    at = strstr(payload, "\"iat\":");
+    return at ? strtol(at + 6, NULL, 10) : 0;
+}
+
 typedef struct {
     int resource_calls;
     int token_calls;
@@ -74,6 +83,11 @@ typedef struct {
     int did_fail;
     /* Answer the refresh without a new refresh token. */
     int omit_refresh_token;
+    /* Seconds the servers' clock is ahead of this one; 0 sends no Date. */
+    long skew;
+    /* Refuse proofs not dated by the server's clock. */
+    int check_iat;
+    int stale_refusals;
     int refresh_fail;
     int nonce_on_401;
     /* Reject OLDTOKEN with a 401 that always carries the same nonce, as a
@@ -99,6 +113,22 @@ static wf_status fake_handler(void *ud, const char *method, const char *url,
     (void)body;
     (void)body_len;
     fake_state *st = ud;
+
+    if (st->skew) out->server_date = (unsigned long)(time(NULL) + st->skew);
+    if (st->check_iat) {
+        for (size_t i = 0; i < header_count; i++) {
+            if (strcmp(headers[i].name, "DPoP") == 0 &&
+                labs(proof_iat(headers[i].value) -
+                     (long)(time(NULL) + st->skew)) > 30) {
+                static const char err[] = "{\"error\":\"invalid_dpop_proof\"}";
+                st->stale_refusals++;
+                out->status = strstr(url, "/token") ? 400 : 401;
+                out->body = strdup(err);
+                out->body_len = strlen(err);
+                return WF_ERR_HTTP;
+            }
+        }
+    }
 
     /* OAuth token endpoint: return a freshly minted token (or fail). */
     if (strstr(url, "/token")) {
@@ -232,6 +262,7 @@ static void scenario_init(scenario *sc, fake_state *st) {
     memset(sc, 0, sizeof(*sc));
     /* The DID cache is process-wide; no test may lean on another's. */
     wf_did_cache_clear();
+    wf_oauth_clock_reset();
     sc->client = wf_xrpc_client_new("https://pds.example");
     wf_xrpc_set_handler(sc->client, fake_handler, st);
     wf_oauth_dpop_key_generate(&sc->key);
@@ -439,6 +470,56 @@ static void test_omitted_refresh_token_is_kept(void) {
     scenario_free(&sc);
 }
 
+/* A console an hour slow: the first refusal teaches the offset and the request
+ * goes through without spending a refresh on it. */
+static void test_clock_skew_on_resource(void) {
+    fake_state st = {0};
+    st.skew = 3600;
+    st.check_iat = 1;
+    scenario sc;
+    scenario_init(&sc, &st);
+    st.resource_calls = 1; /* skip the scripted first 401 */
+
+    wf_response out = {0};
+    WF_CHECK(wf_auth_client_query(sc.ac, "com.atproto.repo.describeRepo", NULL,
+                                  &out) == WF_OK);
+    WF_CHECK(st.stale_refusals == 1);
+    WF_CHECK(st.token_calls == 0);
+    WF_CHECK(wf_oauth_clock_offset() >= 3590 &&
+             wf_oauth_clock_offset() <= 3610);
+    wf_response_free(&out);
+    scenario_free(&sc);
+    wf_oauth_clock_reset();
+}
+
+/* The same on the token endpoint, and the lifetime is counted from corrected
+ * time. */
+static void test_clock_skew_on_refresh(void) {
+    fake_state st = {0};
+    st.skew = -7200;
+    st.check_iat = 1;
+    scenario sc;
+    scenario_init(&sc, &st);
+    wf_oauth_token_response token = {0};
+
+    WF_CHECK(wf_oauth_refresh(sc.client, sc.server.token_endpoint, sc.key,
+                              sc.auth.client_id, "refresh", "did:plc:alice",
+                              &token) == WF_OK);
+    WF_CHECK(st.stale_refusals == 1);
+    WF_CHECK(wf_oauth_now() < (int64_t)time(NULL) - 7000);
+    wf_oauth_token_response_free(&token);
+    scenario_free(&sc);
+    wf_oauth_clock_reset();
+}
+
+static void test_clock_small_difference_is_ignored(void) {
+    wf_oauth_clock_reset();
+    wf_oauth_clock_observe((unsigned long)time(NULL) + 3);
+    WF_CHECK(wf_oauth_clock_offset() == 0);
+    wf_oauth_clock_observe(0);
+    WF_CHECK(wf_oauth_clock_offset() == 0);
+}
+
 /* The same transparent refresh applies to procedures. */
 static void test_refresh_on_401_procedure(void) {
     fake_state st = {0};
@@ -547,5 +628,8 @@ int main(void) {
     test_ensure_valid();
     test_issuer_check_failure_keeps_refresh_token();
     test_omitted_refresh_token_is_kept();
+    test_clock_skew_on_resource();
+    test_clock_skew_on_refresh();
+    test_clock_small_difference_is_ignored();
     WF_TEST_SUMMARY();
 }

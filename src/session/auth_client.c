@@ -9,7 +9,6 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 #include <stdio.h>
 #include <curl/curl.h>
 
@@ -65,7 +64,7 @@ static wf_status auth_client_refresh(wf_auth_client *auth_client) {
     }
     return wf_oauth_session_refresh(auth_client->client, auth_client->server,
                                     auth_client->client_auth,
-                                    auth_client->session, time(NULL));
+                                    auth_client->session, wf_oauth_now());
 }
 
 /* Forward declarations of internal helpers */
@@ -83,7 +82,8 @@ wf_status wf_auth_client_query(wf_auth_client *auth_client, const char *nsid,
                                const char *query_string, wf_response *out) {
     if (!auth_client || !nsid || !out) return WF_ERR_INVALID_ARG;
 
-    wf_status status = wf_auth_client_ensure_session(auth_client, time(NULL));
+    wf_status status =
+        wf_auth_client_ensure_session(auth_client, wf_oauth_now());
     if (status != WF_OK) return status;
 
     return auth_client_perform(auth_client, nsid, query_string, NULL, 0, 0,
@@ -177,7 +177,8 @@ wf_status wf_auth_client_procedure(wf_auth_client *auth_client,
                                    wf_response *out) {
     if (!auth_client || !nsid || !out) return WF_ERR_INVALID_ARG;
 
-    wf_status status = wf_auth_client_ensure_session(auth_client, time(NULL));
+    wf_status status =
+        wf_auth_client_ensure_session(auth_client, wf_oauth_now());
     if (status != WF_OK) return status;
 
     return auth_client_perform(auth_client, nsid, NULL, json_body, 1, 0, NULL,
@@ -193,7 +194,8 @@ wf_status wf_auth_client_upload_blob(wf_auth_client *auth_client,
         return WF_ERR_INVALID_ARG;
     }
 
-    wf_status status = wf_auth_client_ensure_session(auth_client, time(NULL));
+    wf_status status =
+        wf_auth_client_ensure_session(auth_client, wf_oauth_now());
     if (status != WF_OK) return status;
 
     return auth_client_perform(auth_client, nsid, NULL, NULL, 0, 1, data,
@@ -214,7 +216,7 @@ static wf_status wf_auth_client_ensure_session(wf_auth_client *auth_client,
 
 wf_status wf_auth_client_ensure_valid(wf_auth_client *auth_client) {
     if (!auth_client || !auth_client->session) return WF_ERR_INVALID_ARG;
-    int64_t now = time(NULL);
+    int64_t now = wf_oauth_now();
     /* A present, unexpired token is still valid: no network needed. */
     if (auth_client->session->access_token &&
         (auth_client->session->expires_at <= 0 ||
@@ -229,6 +231,7 @@ wf_status wf_auth_client_ensure_valid(wf_auth_client *auth_client) {
 
 /*
  * Issue a single authenticated request, transparently retrying once each for:
+ *   - a proof refused while the clock was wrong,
  *   - a DPoP nonce rotation (401 with a fresh `dpop-nonce` header), and
  *   - an expired/revoked access token (401 without a nonce), by refreshing
  *     the token and re-issuing with the new bearer credential.
@@ -249,6 +252,7 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
     wf_oauth_dpop_proof_options proof_opts = {0};
     wf_oauth_dpop_key *dpop_key = auth_client->session->dpop_key;
     int refreshed = 0;
+    int clock_retried = 0;
 
     if (!dpop_key) return WF_ERR_INVALID_ARG;
 
@@ -277,7 +281,7 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
         auth_client_build_authorization(auth_client->session->access_token);
     if (auth_client->dpop_nonce) dpop_nonce = strdup(auth_client->dpop_nonce);
 
-    for (int attempt = 0; attempt < 4; attempt++) {
+    for (int attempt = 0; attempt < 5; attempt++) {
         proof_opts.http_method =
             is_upload ? "POST" : (is_procedure ? "POST" : "GET");
         proof_opts.http_uri = full_url;
@@ -285,6 +289,7 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
         /* A DPoP-bound access token must be named in the proof (`ath`). */
         proof_opts.access_token = auth_client->session->access_token;
 
+        long offset = wf_oauth_clock_offset();
         status = wf_oauth_dpop_proof_create(dpop_key, &proof_opts, &proof_jwt);
         if (status != WF_OK) {
             free(proof_jwt);
@@ -331,6 +336,8 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
         free(proof_jwt);
         proof_jwt = NULL;
 
+        wf_oauth_clock_observe(out->server_date);
+
         /* Remember the server's latest nonce for the next call. */
         if (out->dpop_nonce &&
             (!auth_client->dpop_nonce ||
@@ -355,6 +362,15 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
             free(dpop_nonce);
             dpop_nonce = out->dpop_nonce;
             out->dpop_nonce = NULL;
+            wf_response_free(out);
+            continue;
+        }
+
+        /* The proof was dated by a clock that has just been corrected: sign
+         * again before blaming the token. */
+        if (status == WF_ERR_HTTP && out->status == 401 && !clock_retried &&
+            wf_oauth_clock_offset() != offset) {
+            clock_retried = 1;
             wf_response_free(out);
             continue;
         }
