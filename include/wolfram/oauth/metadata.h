@@ -29,6 +29,7 @@ typedef struct wf_oauth_server_metadata {
     char *revocation_endpoint;
     char *pushed_authorization_request_endpoint;
     wf_oauth_string_list response_types_supported;
+    wf_oauth_string_list response_modes_supported; /* optional */
     wf_oauth_string_list grant_types_supported;
     wf_oauth_string_list code_challenge_methods_supported;
     wf_oauth_string_list token_endpoint_auth_methods_supported;

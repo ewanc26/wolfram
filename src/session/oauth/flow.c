@@ -137,7 +137,10 @@ wf_status wf_oauth_authorization_begin(
     }
     request = (wf_oauth_par_request){
         client->client_id, options->redirect_uri, scope, state,
-        pkce.challenge,    options->login_hint};
+        pkce.challenge,    options->login_hint,   NULL};
+    if (options->prefer_fragment &&
+        wf_oauth_string_list_has(&server->response_modes_supported, "fragment"))
+        request.response_mode = "fragment";
     offset = wf_oauth_clock_offset();
     if (status == WF_OK)
         status = wf_oauth_par_with_auth(

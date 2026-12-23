@@ -107,6 +107,7 @@ wf_status wf_oauth_signin_begin(wf_xrpc_client *transport,
     begin.scope = scope;
     begin.login_hint = handle;
     begin.app_state = options->app_state;
+    begin.prefer_fragment = options->prefer_fragment;
     /* Read after discovery, which is what corrects a wrong clock. */
     begin.now = wf_oauth_now();
     begin.state_ttl = options->state_ttl;

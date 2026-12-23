@@ -106,6 +106,7 @@ void wf_oauth_server_metadata_free(wf_oauth_server_metadata *metadata) {
     free(metadata->revocation_endpoint);
     free(metadata->pushed_authorization_request_endpoint);
     wf_oauth_string_list_free(&metadata->response_types_supported);
+    wf_oauth_string_list_free(&metadata->response_modes_supported);
     wf_oauth_string_list_free(&metadata->grant_types_supported);
     wf_oauth_string_list_free(&metadata->code_challenge_methods_supported);
     wf_oauth_string_list_free(&metadata->token_endpoint_auth_methods_supported);
@@ -201,6 +202,9 @@ wf_status wf_oauth_server_metadata_parse(const char *json, size_t json_len,
     WF_OAUTH_GET_STRING(pushed_authorization_request_endpoint,
                         "pushed_authorization_request_endpoint", 1);
     WF_OAUTH_GET_ARRAY(response_types_supported, "response_types_supported");
+    if (status == WF_OK)
+        status = wf_oauth_json_array(root, "response_modes_supported", 0,
+                                     &out->response_modes_supported);
     WF_OAUTH_GET_ARRAY(grant_types_supported, "grant_types_supported");
     WF_OAUTH_GET_ARRAY(code_challenge_methods_supported,
                        "code_challenge_methods_supported");

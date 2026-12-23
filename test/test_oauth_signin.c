@@ -34,6 +34,7 @@ typedef struct {
     int token_calls;
     int revoke_calls;
     int saw_login_hint;
+    char response_mode[16];
     int saw_dpop_on_all;
     int verifier_matched;
     char challenge[64];
@@ -163,6 +164,7 @@ static wf_status handler(void *ud, const char *method, const char *url,
             "\"token_endpoint_auth_signing_alg_values_supported\":[\"ES256\"],"
             "\"scopes_supported\":[\"atproto\"],"
             "\"dpop_signing_alg_values_supported\":[\"ES256\"],"
+            "\"response_modes_supported\":[\"query\",\"fragment\"],"
             "\"authorization_response_iss_parameter_supported\":true,"
             "\"require_pushed_authorization_requests\":true,"
             "\"client_id_metadata_document_supported\":true}");
@@ -186,6 +188,8 @@ static wf_status handler(void *ud, const char *method, const char *url,
         form_get(body, body_len, "code_challenge", w->challenge,
                  sizeof(w->challenge));
         form_get(body, body_len, "scope", w->par_scope, sizeof(w->par_scope));
+        form_get(body, body_len, "response_mode", w->response_mode,
+                 sizeof(w->response_mode));
         form_get(body, body_len, "login_hint", value, sizeof(value));
         w->saw_login_hint = strcmp(value, "alice.example") == 0;
         return reply(out, 201,
@@ -274,6 +278,7 @@ static void test_sign_in_refresh_and_out(void) {
     WF_CHECK(strcmp(signin.did, "did:plc:alice") == 0);
     WF_CHECK(w.par_calls == 2); /* the nonce retry */
     WF_CHECK(w.saw_login_hint);
+    WF_CHECK(strcmp(w.response_mode, "query") == 0);
     WF_CHECK(strcmp(w.par_scope, "atproto repo:app.bsky.feed.post") == 0);
     WF_CHECK(signin.url_expires_in == 90);
     WF_CHECK(strncmp(signin.authorization_url,
@@ -320,6 +325,20 @@ static void test_clock_learnt_from_the_push(void) {
     wf_oauth_signin_free(&signin);
     wf_xrpc_client_free(client);
     wf_oauth_clock_reset();
+}
+
+static void test_fragment_callback_on_request(void) {
+    world w = {0};
+    wf_xrpc_client *client = start(&w);
+    wf_oauth_signin signin = {0};
+    wf_oauth_signin_options options = {0};
+    options.handle = "alice.example";
+    options.client_id = CLIENT_ID;
+    options.prefer_fragment = 1;
+    WF_CHECK(wf_oauth_signin_begin(client, &options, &signin) == WF_OK);
+    WF_CHECK(strcmp(w.response_mode, "fragment") == 0);
+    wf_oauth_signin_free(&signin);
+    wf_xrpc_client_free(client);
 }
 
 static void test_bad_callbacks_exchange_nothing(void) {
@@ -538,6 +557,7 @@ int main(void) {
     wf_handle_set_dns_txt_resolver(no_dns, NULL);
     test_sign_in_refresh_and_out();
     test_clock_learnt_from_the_push();
+    test_fragment_callback_on_request();
     test_bad_callbacks_exchange_nothing();
     test_wrong_account_is_refused_and_revoked();
     test_refused_before_any_authorization();

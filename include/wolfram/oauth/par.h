@@ -34,7 +34,8 @@ typedef struct wf_oauth_par_request {
     const char *scope;
     const char *state;
     const char *code_challenge;
-    const char *login_hint; /* optional */
+    const char *login_hint;    /* optional */
+    const char *response_mode; /* NULL: "query" */
 } wf_oauth_par_request;
 
 /** Borrowed client authentication configuration for OAuth endpoint calls. */
