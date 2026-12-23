@@ -46,7 +46,10 @@ Wolfram does the protocol. The client supplies four things:
 
 ```c
 wf_xrpc_client *transport = wf_xrpc_client_new("https://plc.directory");
-/* No bearer token on this transport. */
+/* No bearer token on this transport. On the Wii U, seed its TLS first: */
+#ifdef __WIIU__
+if (wf_wiiu_apply_xrpc_tls_rng(transport) != WF_OK) return; /* do not go on */
+#endif
 
 wf_oauth_signin_options options = {
     .handle    = typed_handle,
@@ -68,8 +71,8 @@ st = wf_oauth_signin_complete(transport, options.client_id, NULL, &params,
 ```
 
 Then use the session with [`wf_auth_client`](#5-authenticated-xrpc-client-wf_auth_client),
-with the transport's base URL set to `done.session.audience`, and give it a
-persist callback before the first request:
+with the transport's base URL set to `done.session.audience` (and, on the Wii U,
+the same TLS seeding), and give it a persist callback before the first request:
 
 ```c
 static wf_status save(void *path, const char *session_json) {
@@ -137,6 +140,9 @@ one place per platform, and each fails rather than use anything weaker:
 | 3DS | mbedTLS CTR_DRBG seeded from the hardware RNG (`ps:ps`). |
 | Wii U | mbedTLS CTR_DRBG seeded from a secret the application provisions with `wf_wiiu_set_entropy_seed` and rotates each boot. Without it, sign-in fails with `WF_ERR_CRYPTO`. |
 
+The Wii U portlib's own TLS entropy is a timer-seeded `rand()`, so every
+transport that carries OAuth traffic needs `wf_wiiu_apply_xrpc_tls_rng`.
+
 On the Wii U the quality of every key is the quality of that seed, which must
 come from a real random source, and the generator is not locked: make OAuth and
 network calls from one thread.
@@ -196,7 +202,7 @@ wf_oauth_authorization_begin_options opts = {
     .scope        = "atproto repo:app.bsky.feed.post",
     .login_hint   = NULL,   // e.g. a handle or DID to pre-fill
     .app_state    = NULL,
-    .now          = time(NULL),   // Unix seconds; must be > 0
+    .now          = wf_oauth_now(),   // Unix seconds; must be > 0
     .state_ttl    = 600,
 };
 
@@ -248,7 +254,7 @@ wf_status st = wf_oauth_authorization_complete(
     transport, &server, &client, &client_auth,
     &params, expected_state, state_json, state_json_len,
     "https://my-app.example.com/callback",
-    time(NULL), &done);                                            // needs network
+    wf_oauth_now(), &done);                                            // needs network
 if (st == WF_OK && done.error == NULL) {
     // done.session is an owned wf_oauth_session_state (issuer, subject, tokens, dpop_key).
     // done.session_json is the serialized form — persist it under done.session.subject.
@@ -445,7 +451,7 @@ wf_oauth_authorization_begin_options opts = {
     .scope        = "atproto repo:app.bsky.feed.post",
     .login_hint   = NULL,
     .app_state    = NULL,
-    .now          = time(NULL),
+    .now          = wf_oauth_now(),
     .state_ttl    = 600,
 };
 
@@ -469,7 +475,7 @@ wf_status st = wf_oauth_authorization_complete(
     expected_state,     // the state you persisted at begin
     state_json, state_json_len,
     "https://my-app.example.com/callback",
-    time(NULL), &done);                                            // needs network
+    wf_oauth_now(), &done);                                            // needs network
 if (st == WF_OK && done.error == NULL) {
     printf("logged in as %s\n", done.session.subject);
     /* Persist done.session_json under done.session.subject. */

@@ -9,10 +9,17 @@
 #include "wolfram/auth_client.h"
 #include "wolfram/oauth.h"
 
+#ifdef __WIIU__
+#include "wolfram/wiiu.h"
+#endif
+
 #include <stdio.h>
 
 int main(void) {
     static const void *const volatile entry_points[] = {
+#ifdef __WIIU__
+        (const void *)&wf_wiiu_apply_xrpc_tls_rng,
+#endif
         (const void *)&wf_oauth_signin_begin,
         (const void *)&wf_oauth_signin_complete,
         (const void *)&wf_oauth_signout,

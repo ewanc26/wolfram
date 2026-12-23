@@ -21,6 +21,9 @@
 typedef struct {
     /* How the fake world misbehaves. */
     int handle_unclaimed;
+    int handle_not_primary;
+    /* Only the pushed request and token replies carry the server's clock. */
+    int date_on_posts_only;
     const char *token_sub; /* NULL: the account that was asked for */
     long skew;
     /* What it saw. */
@@ -78,12 +81,20 @@ static wf_status handler(void *ud, const char *method, const char *url,
     int has_dpop = 0;
     (void)method;
     (void)content_type;
-    if (w->skew) out->server_date = (unsigned long)(time(NULL) + w->skew);
+    if (w->skew && (!w->date_on_posts_only || body_len))
+        out->server_date = (unsigned long)(time(NULL) + w->skew);
     for (size_t i = 0; i < header_count; i++)
         if (strcmp(headers[i].name, "DPoP") == 0) has_dpop = 1;
 
     if (strstr(url, "/.well-known/atproto-did"))
         return reply(out, 200, "did:plc:alice\n");
+    if (strstr(url, "plc.directory") && w->handle_not_primary)
+        return reply(
+            out, 200,
+            "{\"id\":\"did:plc:alice\",\"alsoKnownAs\":[\"at://new.example\","
+            "\"at://alice.example\"],\"service\":[{\"id\":\"#atproto_pds\","
+            "\"type\":\"AtprotoPersonalDataServer\",\"serviceEndpoint\":"
+            "\"https://pds.example\"}]}");
     if (strstr(url, "plc.directory"))
         return reply(
             out, 200,
@@ -250,6 +261,29 @@ static void test_sign_in_refresh_and_out(void) {
     wf_oauth_clock_reset();
 }
 
+/* The clock is first seen to be wrong on the push itself. */
+static void test_clock_learnt_from_the_push(void) {
+    world w = {0};
+    w.skew = 3600;
+    w.date_on_posts_only = 1;
+    wf_xrpc_client *client = start(&w);
+    wf_oauth_signin signin = {0};
+    wf_oauth_authorization_complete_result done = {0};
+
+    WF_CHECK(begin(client, NULL, &signin) == WF_OK);
+    if (!signin.state_json) {
+        wf_xrpc_client_free(client);
+        return;
+    }
+    WF_CHECK(complete(client, &signin, NULL, "https://auth.example", &done) ==
+             WF_OK);
+    WF_CHECK(done.session.expires_at > (int64_t)time(NULL) + 3600 + 3500);
+    wf_oauth_authorization_complete_result_free(&done);
+    wf_oauth_signin_free(&signin);
+    wf_xrpc_client_free(client);
+    wf_oauth_clock_reset();
+}
+
 static void test_bad_callbacks_exchange_nothing(void) {
     world w = {0};
     wf_xrpc_client *client = start(&w);
@@ -291,6 +325,7 @@ static void test_wrong_account_is_refused_and_revoked(void) {
              WF_ERR_PERMISSION);
     WF_CHECK(done.session_json == NULL);
     WF_CHECK(w.revoke_calls == 1);
+    WF_CHECK(strcmp(w.revoked, "REFRESH") == 0);
     wf_oauth_authorization_complete_result_free(&done);
     wf_oauth_signin_free(&signin);
     wf_xrpc_client_free(client);
@@ -310,6 +345,10 @@ static void test_refused_before_any_authorization(void) {
              WF_ERR_INVALID_ARG);
     w.handle_unclaimed = 1;
     WF_CHECK(begin(client, NULL, &signin) == WF_ERR_HANDLE_RESOLVE);
+    w.handle_unclaimed = 0;
+    w.handle_not_primary = 1;
+    wf_did_cache_clear();
+    WF_CHECK(begin(client, NULL, &signin) == WF_ERR_HANDLE_RESOLVE);
     WF_CHECK(w.par_calls == 0);
     WF_CHECK(signin.authorization_url == NULL);
     wf_xrpc_client_free(client);
@@ -318,6 +357,7 @@ static void test_refused_before_any_authorization(void) {
 int main(void) {
     wf_handle_set_dns_txt_resolver(no_dns, NULL);
     test_sign_in_refresh_and_out();
+    test_clock_learnt_from_the_push();
     test_bad_callbacks_exchange_nothing();
     test_wrong_account_is_refused_and_revoked();
     test_refused_before_any_authorization();

@@ -114,6 +114,7 @@ test(xrpc-server): cover AppView-forwarding request headers
 - A refresh token is single use. Do every check that can fail for a passing reason before sending it, allocate nothing that can fail after the reply, and hand rotated sessions to the persist callback before use.
 - Pass `wf_oauth_now()`, not `time()`, as `now` to OAuth functions.
 - Console sign-in never asks for `transition:generic`.
+- Never call `curl_easy_escape` in code a console builds; the Wii U libcurl returns NULL for some short input. Use `src/transport/percent.h`.
 
 ## OAuth pairing
 
