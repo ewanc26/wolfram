@@ -1127,8 +1127,6 @@ static wf_status wf_xrpc_request(wf_xrpc_client *client, const char *nsid,
                                      is_post ? WF_XRPC_CALL_PROCEDURE
                                              : WF_XRPC_CALL_QUERY,
                                      url, content_type, body, body_len, out);
-            if (status == WF_ERR_HTTP && out->status == 401)
-                status = WF_ERR_AUTH;
             break;
         }
 
@@ -1403,7 +1401,6 @@ static wf_status wf_xrpc_upload_blob_query_with_headers(
                      : cfg->authorizer(cfg->authorizer_userdata, client,
                                        WF_XRPC_CALL_UPLOAD, url, content_type,
                                        data, data_len, out);
-        if (status == WF_ERR_HTTP && out->status == 401) status = WF_ERR_AUTH;
         wf_xrpc_update_last_error(client, out, status);
         free(url);
         wf_config_free(cfg);

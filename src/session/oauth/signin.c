@@ -12,6 +12,7 @@ void wf_oauth_signin_free(wf_oauth_signin *signin) {
     if (!signin) return;
     free(signin->handle);
     free(signin->did);
+    free(signin->issuer);
     free(signin->authorization_url);
     free(signin->state);
     free(signin->state_json);
@@ -119,6 +120,8 @@ wf_status wf_oauth_signin_begin(wf_xrpc_client *transport,
         handle = NULL;
         out->did = did;
         did = NULL;
+        out->issuer = server.issuer;
+        server.issuer = NULL;
         out->authorization_url = begun.authorization_url;
         begun.authorization_url = NULL;
         out->state = begun.state;

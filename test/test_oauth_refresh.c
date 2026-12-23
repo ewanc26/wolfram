@@ -416,8 +416,8 @@ static void test_dpop_nonce_retry(void) {
     scenario_free(&sc);
 }
 
-/* When the refresh is rejected, the original 401 error is propagated and only
- * a single resource attempt is made. */
+/* A refused refresh token ends the session: WF_ERR_AUTH, with the 401 kept,
+ * and only a single resource attempt. */
 static void test_refresh_failure_propagates(void) {
     fake_state st = {0};
     st.refresh_fail = 1;
@@ -428,7 +428,8 @@ static void test_refresh_failure_propagates(void) {
     wf_status s = wf_auth_client_query(sc.ac, "com.atproto.repo.describeRepo",
                                        NULL, &out);
 
-    WF_CHECK(s == WF_ERR_HTTP);
+    WF_CHECK(s == WF_ERR_AUTH);
+    WF_CHECK(out.status == 401);
     WF_CHECK(st.resource_calls == 1);
     WF_CHECK(st.token_calls == 1);
     WF_CHECK(strcmp(sc.session.access_token, "OLDTOKEN") == 0);

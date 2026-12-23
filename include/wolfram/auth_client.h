@@ -67,6 +67,12 @@ void wf_auth_client_set_persist(wf_auth_client *auth_client,
                                 wf_auth_client_persist_fn persist,
                                 void *userdata);
 
+/*
+ * On every request made through an auth client, WF_ERR_AUTH means the session
+ * is over (its refresh token was refused, or it has none): delete it and sign
+ * in again. Keep the session on any other failure.
+ */
+
 /**
  * Free the authenticated client.
  * Does not free the `xrpc_client` or the `session_state`.

@@ -41,6 +41,7 @@ typedef struct wf_oauth_signin_options {
 typedef struct wf_oauth_signin {
     char *handle; /* normalised: no "@", lower case */
     char *did;    /* what the handle resolved to */
+    char *issuer; /* the authorization server: `iss` in the callback */
     char *authorization_url;
     char *state;
     /* Secret: holds the PKCE verifier and DPoP private key. Keep it until the

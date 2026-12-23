@@ -392,6 +392,13 @@ wf_status wf_oauth_refresh_with_auth(wf_xrpc_client *t, const char *endpoint,
     p[n++] = (wf_xrpc_param){"refresh_token", refresh_token};
     if (s == WF_OK) s = wf_oauth_form_encode(p, n, &form);
     if (s == WF_OK) s = wf_oauth_post(t, endpoint, key, form, &res);
+    if (s == WF_ERR_HTTP && res.status == 400) {
+        char *error = NULL;
+        if (wf_xrpc_error(&res, &error, NULL) == WF_OK && error &&
+            strcmp(error, "invalid_grant") == 0)
+            s = WF_ERR_AUTH;
+        free(error);
+    }
     if (s == WF_OK)
         s = wf_oauth_token_response_parse(res.body, res.body_len, out);
     if (s == WF_OK &&
