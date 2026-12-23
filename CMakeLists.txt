@@ -419,6 +419,7 @@ add_library(
   # Session
   src/session/session.c
   $<$<BOOL:${WOLFRAM_BUILD_OAUTH_CLIENT}>:src/session/auth_client.c>
+  $<$<BOOL:${WOLFRAM_BUILD_OAUTH_CLIENT}>:src/agent/agent_oauth.c>
   # OAuth pairing client: pure begin/poll parsing and driver, console-buildable
   src/session/oauth/pairing.c
   # Client self-update: manifest, versions, SHA-256 (console-buildable)
@@ -916,6 +917,7 @@ endif()
 if(WOLFRAM_BUILD_EMBEDDED AND WOLFRAM_BUILD_OAUTH_CLIENT)
   add_executable(wolfram_oauth_link test/console_oauth_link.c)
   target_link_libraries(wolfram_oauth_link PRIVATE wolfram)
+  target_include_directories(wolfram_oauth_link PRIVATE ${cjson_SOURCE_DIR})
   target_link_options(wolfram_oauth_link PRIVATE -Wl,--gc-sections)
   if(WOLFRAM_BUILD_3DS)
     # Without libctru's start-up there is no entry point, --gc-sections then
@@ -1876,7 +1878,7 @@ if(WOLFRAM_BUILD_TESTS)
 
   add_executable(test_oauth_signin test/test_oauth_signin.c)
   target_link_libraries(test_oauth_signin PRIVATE wolfram)
-  target_include_directories(test_oauth_signin PRIVATE test)
+  target_include_directories(test_oauth_signin PRIVATE test ${cjson_SOURCE_DIR})
   add_test(NAME oauth_signin COMMAND test_oauth_signin)
 
   add_executable(test_oauth_verify test/test_oauth_verify.c)

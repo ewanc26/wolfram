@@ -15,6 +15,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 - `wf_auth_client_set_persist` hands a client every rotated session before the new token is used, and blocks requests until it is stored ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 - OAuth sign-in can be bound to the DID the user asked for (`expected_subject`), and the begin result says how long the authorization URL lasts ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 - `wolfram/oauth/signin.h`: handle-first sign-in for a console (begin, complete, sign out). It checks the handle against the DID document, binds the session to that DID and refuses `transition:generic` ([#404](https://github.com/ewanc26/wolfram/issues/404)).
+- `wf_agent_set_oauth` runs a `wf_agent` on an OAuth session: its calls, chat included, carry DPoP proofs, tokens are refreshed and stored, and the token is sent only to the account's PDS ([#412](https://github.com/ewanc26/wolfram/issues/412)).
 - `wf_wiiu_apply_xrpc_tls_rng` seeds TLS for a plain XRPC client on the Wii U, such as the one OAuth sign-in uses ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 
 ### Changed

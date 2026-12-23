@@ -29,8 +29,10 @@ static inline int wf_agent_int_to_str(int value, char *buf, size_t buf_len) {
 
 /* Helper: check if session is logged in */
 static inline int wf_agent_is_logged_in(const wf_agent *agent) {
-    return agent && agent->session && wf_session_has_session(agent->session) &&
-           agent->session->data.did && agent->session->data.access_jwt;
+    if (!agent || !agent->session || !agent->session->data.did) return 0;
+    if (agent->oauth) return 1;
+    return wf_session_has_session(agent->session) &&
+           agent->session->data.access_jwt;
 }
 
 /* Helper: set auth on the primary (PDS) XRPC client based on session */

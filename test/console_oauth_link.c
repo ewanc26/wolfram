@@ -6,6 +6,7 @@
  * it takes the address of each entry point and is not meant to be run.
  */
 
+#include "wolfram/agent.h"
 #include "wolfram/auth_client.h"
 #include "wolfram/oauth.h"
 
@@ -36,6 +37,7 @@ int main(void) {
         (const void *)&wf_oauth_dpop_key_generate,
         (const void *)&wf_oauth_dpop_proof_create,
         (const void *)&wf_auth_client_new,
+        (const void *)&wf_agent_set_oauth,
         (const void *)&wf_auth_client_query,
         (const void *)&wf_auth_client_procedure,
     };

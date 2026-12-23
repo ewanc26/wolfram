@@ -80,6 +80,8 @@ static wf_status wf_agent_build_oauth_state(wf_agent *agent,
     if (!agent || !out_state) return WF_ERR_INVALID_ARG;
     // Ensure we have a logged‑in session.
     if (!wf_agent_is_logged_in(agent)) return WF_ERR_INVALID_ARG;
+    // An OAuth agent has no bearer token to copy.
+    if (agent->oauth) return WF_ERR_STATE;
 
     // Copy the access JWT into the temporary state.
     out_state->access_token = strdup(agent->session->data.access_jwt);
