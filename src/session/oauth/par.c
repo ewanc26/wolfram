@@ -410,33 +410,37 @@ wf_status wf_oauth_session_refresh(wf_xrpc_client *transport,
         !client_auth->client_id || !session->subject || now <= 0) {
         return WF_ERR_INVALID_ARG;
     }
+    /* Refresh tokens are single use. Every check that can fail for a passing
+     * reason (the network) happens before this one is spent. */
+    status = wf_oauth_verify_token_subject(transport, session->subject,
+                                           server->issuer, &audience);
+    if (status != WF_OK) return status;
     status = wf_oauth_refresh_with_auth(
         transport, server->token_endpoint, session->dpop_key, client_auth,
         session->refresh_token, session->subject, &token);
-    if (status != WF_OK) return status;
-    status = wf_oauth_verify_token_subject(transport, token.sub, server->issuer,
-                                           &audience);
     if (status != WF_OK) {
-        wf_oauth_token_response_free(&token);
+        free(audience);
         return status;
     }
-    char *new_access_token =
-        token.access_token ? wf_oauth_strdup(token.access_token) : NULL;
-    char *new_refresh_token =
-        token.refresh_token ? wf_oauth_strdup(token.refresh_token) : NULL;
-    char *new_scope = token.scope ? wf_oauth_strdup(token.scope) : NULL;
-    int64_t new_expires_at = (token.expires_in_present)
-                                 ? (now + token.expires_in)
-                                 : session->expires_at;
+    /* Move the strings across rather than copying them: nothing after a
+     * successful exchange may fail and lose the rotated tokens. */
     free(session->access_token);
-    session->access_token = new_access_token;
-    free(session->refresh_token);
-    session->refresh_token = new_refresh_token;
+    session->access_token = token.access_token;
+    token.access_token = NULL;
+    if (token.refresh_token) {
+        free(session->refresh_token);
+        session->refresh_token = token.refresh_token;
+        token.refresh_token = NULL;
+    }
     free(session->scope);
-    session->scope = new_scope;
+    session->scope = token.scope;
+    token.scope = NULL;
     free(session->audience);
     session->audience = audience;
-    session->expires_at = new_expires_at;
+    session->expires_at =
+        token.expires_in_present && now <= INT64_MAX - token.expires_in
+            ? now + token.expires_in
+            : 0;
     wf_oauth_token_response_free(&token);
     return WF_OK;
 }

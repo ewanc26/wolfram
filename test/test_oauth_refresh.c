@@ -9,6 +9,7 @@
 
 #include "test.h"
 #include "wolfram/auth_client.h"
+#include "wolfram/identity.h"
 #include "wolfram/oauth.h"
 #include "wolfram/xrpc.h"
 
@@ -69,6 +70,10 @@ static int proof_has_nonce(const char *jwt, const char *nonce) {
 typedef struct {
     int resource_calls;
     int token_calls;
+    /* Fail DID resolution, as a flaky network would. */
+    int did_fail;
+    /* Answer the refresh without a new refresh token. */
+    int omit_refresh_token;
     int refresh_fail;
     int nonce_on_401;
     /* Reject OLDTOKEN with a 401 that always carries the same nonce, as a
@@ -109,14 +114,19 @@ static wf_status fake_handler(void *ud, const char *method, const char *url,
             "{\"access_token\":\"NEWTOKEN\",\"token_type\":\"DPoP\","
             "\"sub\":\"did:plc:alice\",\"scope\":\"atproto\","
             "\"refresh_token\":\"refresh2\",\"expires_in\":3600}";
+        static const char tok_bare[] =
+            "{\"access_token\":\"NEWTOKEN\",\"token_type\":\"DPoP\","
+            "\"sub\":\"did:plc:alice\",\"scope\":\"atproto\"}";
+        const char *reply = st->omit_refresh_token ? tok_bare : tok;
         out->status = 200;
-        out->body = strdup(tok);
-        out->body_len = strlen(tok);
+        out->body = strdup(reply);
+        out->body_len = strlen(reply);
         return WF_OK;
     }
 
     /* DID resolution (did:plc). */
     if (strstr(url, "plc.directory")) {
+        if (st->did_fail) return WF_ERR_NETWORK;
         static const char did[] =
             "{\"id\":\"did:plc:alice\",\"service\":[{\"id\":\"#atproto_pds\","
             "\"type\":\"AtprotoPersonalDataServer\",\"serviceEndpoint\":"
@@ -220,6 +230,8 @@ typedef struct {
 
 static void scenario_init(scenario *sc, fake_state *st) {
     memset(sc, 0, sizeof(*sc));
+    /* The DID cache is process-wide; no test may lean on another's. */
+    wf_did_cache_clear();
     sc->client = wf_xrpc_client_new("https://pds.example");
     wf_xrpc_set_handler(sc->client, fake_handler, st);
     wf_oauth_dpop_key_generate(&sc->key);
@@ -394,6 +406,39 @@ static void test_refresh_failure_propagates(void) {
     scenario_free(&sc);
 }
 
+/* A check that fails for a passing reason must not spend the refresh token. */
+static void test_issuer_check_failure_keeps_refresh_token(void) {
+    fake_state st = {0};
+    st.did_fail = 1;
+    scenario sc;
+    scenario_init(&sc, &st);
+    sc.session.expires_at = 1000000000;
+
+    WF_CHECK(wf_auth_client_ensure_valid(sc.ac) != WF_OK);
+    WF_CHECK(st.token_calls == 0);
+    WF_CHECK(strcmp(sc.session.refresh_token, "refresh") == 0);
+    WF_CHECK(strcmp(sc.session.access_token, "OLDTOKEN") == 0);
+    scenario_free(&sc);
+}
+
+/* A reply without a refresh token or lifetime keeps the old token and does not
+ * leave the session looking permanently expired. */
+static void test_omitted_refresh_token_is_kept(void) {
+    fake_state st = {0};
+    st.omit_refresh_token = 1;
+    scenario sc;
+    scenario_init(&sc, &st);
+    sc.session.expires_at = 1000000000;
+
+    WF_CHECK(wf_auth_client_ensure_valid(sc.ac) == WF_OK);
+    WF_CHECK(strcmp(sc.session.access_token, "NEWTOKEN") == 0);
+    WF_CHECK(sc.session.refresh_token != NULL);
+    WF_CHECK(sc.session.refresh_token &&
+             strcmp(sc.session.refresh_token, "refresh") == 0);
+    WF_CHECK(sc.session.expires_at == 0);
+    scenario_free(&sc);
+}
+
 /* The same transparent refresh applies to procedures. */
 static void test_refresh_on_401_procedure(void) {
     fake_state st = {0};
@@ -500,5 +545,7 @@ int main(void) {
     test_refresh_failure_propagates();
     test_refresh_on_401_procedure();
     test_ensure_valid();
+    test_issuer_check_failure_keeps_refresh_token();
+    test_omitted_refresh_token_is_kept();
     WF_TEST_SUMMARY();
 }
