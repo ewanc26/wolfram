@@ -31,6 +31,7 @@ typedef struct wf_oauth_authorization_state {
     char *client_auth_key_id; /* optional; private_key_jwt when populated */
     int64_t expires_at;       /* Unix seconds */
     wf_oauth_dpop_key *dpop_key;
+    char *expected_subject; /* optional DID the callback must be for */
 } wf_oauth_authorization_state;
 
 /**

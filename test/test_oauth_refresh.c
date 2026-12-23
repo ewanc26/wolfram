@@ -520,6 +520,66 @@ static void test_clock_small_difference_is_ignored(void) {
     WF_CHECK(wf_oauth_clock_offset() == 0);
 }
 
+typedef struct {
+    int calls;
+    int fail;
+    char stored[4096];
+} store;
+
+static wf_status store_session(void *userdata, const char *session_json) {
+    store *s = userdata;
+    s->calls++;
+    if (s->fail) return WF_ERR_STATE;
+    snprintf(s->stored, sizeof(s->stored), "%s", session_json);
+    return WF_OK;
+}
+
+static void test_rotation_is_persisted(void) {
+    fake_state st = {0};
+    store saved = {0};
+    scenario sc;
+    scenario_init(&sc, &st);
+    wf_auth_client_set_persist(sc.ac, store_session, &saved);
+    sc.session.expires_at = 1000000000;
+
+    WF_CHECK(wf_auth_client_ensure_valid(sc.ac) == WF_OK);
+    WF_CHECK(saved.calls == 1);
+    WF_CHECK(strstr(saved.stored, "refresh2") != NULL);
+    scenario_free(&sc);
+}
+
+/* A failed store stops the request, keeps the rotated tokens, and is retried
+ * before anything else is sent. */
+static void test_persist_failure(void) {
+    fake_state st = {0};
+    store saved = {0};
+    saved.fail = 1;
+    scenario sc;
+    scenario_init(&sc, &st);
+    wf_auth_client_set_persist(sc.ac, store_session, &saved);
+
+    wf_response out = {0};
+    /* Refresh prompted by a 401. */
+    WF_CHECK(wf_auth_client_query(sc.ac, "com.atproto.repo.describeRepo", NULL,
+                                  &out) == WF_ERR_STATE);
+    wf_response_free(&out);
+    WF_CHECK(st.resource_calls == 1);
+    WF_CHECK(strcmp(sc.session.refresh_token, "refresh2") == 0);
+
+    WF_CHECK(wf_auth_client_query(sc.ac, "com.atproto.repo.describeRepo", NULL,
+                                  &out) == WF_ERR_STATE);
+    WF_CHECK(st.resource_calls == 1);
+    WF_CHECK(st.token_calls == 1);
+
+    saved.fail = 0;
+    WF_CHECK(wf_auth_client_query(sc.ac, "com.atproto.repo.describeRepo", NULL,
+                                  &out) == WF_OK);
+    WF_CHECK(strstr(saved.stored, "refresh2") != NULL);
+    WF_CHECK(st.token_calls == 1);
+    wf_response_free(&out);
+    scenario_free(&sc);
+}
+
 /* The same transparent refresh applies to procedures. */
 static void test_refresh_on_401_procedure(void) {
     fake_state st = {0};
@@ -631,5 +691,7 @@ int main(void) {
     test_clock_skew_on_resource();
     test_clock_skew_on_refresh();
     test_clock_small_difference_is_ignored();
+    test_rotation_is_persisted();
+    test_persist_failure();
     WF_TEST_SUMMARY();
 }

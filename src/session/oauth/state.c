@@ -13,6 +13,7 @@ void wf_oauth_authorization_state_free(wf_oauth_authorization_state *state) {
     free(state->code_verifier);
     free(state->app_state);
     free(state->client_auth_key_id);
+    free(state->expected_subject);
     wf_oauth_dpop_key_free(state->dpop_key);
     memset(state, 0, sizeof(*state));
 }
@@ -116,6 +117,9 @@ wf_status wf_oauth_authorization_state_serialize(
     if (status == WF_OK && state->app_state &&
         !cJSON_AddStringToObject(root, "appState", state->app_state))
         status = WF_ERR_ALLOC;
+    if (status == WF_OK && state->expected_subject &&
+        !cJSON_AddStringToObject(root, "sub", state->expected_subject))
+        status = WF_ERR_ALLOC;
     if (status == WF_OK) {
         *json_out = cJSON_PrintUnformatted(root);
         if (!*json_out) status = WF_ERR_ALLOC;
@@ -197,7 +201,7 @@ wf_oauth_authorization_state_parse(const char *json, size_t len, int64_t now,
     cJSON *root = NULL;
     const cJSON *jwk, *item;
     char *issuer = NULL, *verifier = NULL, *app_state = NULL,
-         *auth_key_id = NULL;
+         *auth_key_id = NULL, *subject = NULL;
     const char *x, *y, *d;
     unsigned char private_key[32];
     wf_oauth_dpop_key *key = NULL;
@@ -217,6 +221,8 @@ wf_oauth_authorization_state_parse(const char *json, size_t len, int64_t now,
         status = wf_oauth_json_string(root, "verifier", 1, &verifier);
     if (status == WF_OK)
         status = wf_oauth_json_string(root, "appState", 0, &app_state);
+    if (status == WF_OK)
+        status = wf_oauth_json_string(root, "sub", 0, &subject);
     if (status == WF_OK)
         status =
             wf_oauth_positive_integer(root, "expiresAt", 1, &expires_at, NULL);
@@ -278,6 +284,8 @@ wf_oauth_authorization_state_parse(const char *json, size_t len, int64_t now,
         app_state = NULL;
         out->client_auth_key_id = auth_key_id;
         auth_key_id = NULL;
+        out->expected_subject = subject;
+        subject = NULL;
         out->expires_at = expires_at;
         out->dpop_key = key;
         key = NULL;
@@ -287,6 +295,7 @@ done:
     free(verifier);
     free(app_state);
     free(auth_key_id);
+    free(subject);
     free(expected_x);
     free(expected_y);
     cJSON_Delete(expected_jwk);

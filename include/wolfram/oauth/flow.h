@@ -19,6 +19,9 @@ typedef struct wf_oauth_authorization_begin_options {
     const char *app_state;  /* optional application-owned state */
     int64_t now;            /* current Unix seconds */
     int64_t state_ttl;      /* defaults to 600 when <= 0 */
+    /* Optional DID the user asked to sign in as. When set, the callback is
+     * refused with WF_ERR_PERMISSION if another account approved it. */
+    const char *expected_subject;
 } wf_oauth_authorization_begin_options;
 
 /** Owned output of the authorization flow's initial PAR transition. */
@@ -26,6 +29,8 @@ typedef struct wf_oauth_authorization_begin_result {
     char *authorization_url;
     char *state;
     char *state_json; /* persist atomically under `state` before redirecting */
+    /* Seconds the server will accept authorization_url for. */
+    int64_t url_expires_in;
 } wf_oauth_authorization_begin_result;
 
 /**
