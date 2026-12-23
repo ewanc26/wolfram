@@ -310,7 +310,7 @@ wf_status wf_oauth_par_with_auth(wf_xrpc_client *t, const char *endpoint,
     ADD("code_challenge", r->code_challenge);
     ADD("code_challenge_method", "S256");
     ADD("response_type", "code");
-    ADD("response_mode", "query");
+    ADD("response_mode", r->response_mode ? r->response_mode : "query");
     if (r->login_hint) ADD("login_hint", r->login_hint);
     if (s == WF_OK) s = wf_oauth_form_encode(p, n, &form);
     if (s == WF_OK) s = wf_oauth_post(t, endpoint, key, form, &res);

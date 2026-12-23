@@ -118,6 +118,11 @@ The `client_id` is the URL this is served from:
 }
 ```
 
+Set `options.prefer_fragment` to have `code`, `state` and `iss` returned after
+`#` in the redirect URI, so that they stay out of the web server's access logs.
+It takes effect when the authorization server lists `fragment` in
+`response_modes_supported`; the redirect page must read either form.
+
 Scopes are passed through as written. Ask for the fewest granular scopes or
 permission sets that work; `wf_oauth_signin_begin` refuses
 `transition:generic`. The server may grant less, so check `session.scope`.

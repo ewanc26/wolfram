@@ -30,6 +30,11 @@ typedef struct wf_oauth_signin_options {
     const char *scope;
     const char *app_state; /* optional, returned on completion */
     int64_t state_ttl;     /* seconds; 600 when <= 0 */
+    /* Nonzero: have `code`, `state` and `iss` returned in the fragment of
+     * redirect_uri, which a web server's logs never see, when the server
+     * lists that mode. The redirect page must read them in the browser, and
+     * still handle the query for servers that do not. */
+    int prefer_fragment;
 } wf_oauth_signin_options;
 
 /** Owned result of wf_oauth_signin_begin. */

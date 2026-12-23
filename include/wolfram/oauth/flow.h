@@ -17,8 +17,11 @@ typedef struct wf_oauth_authorization_begin_options {
     const char *scope;      /* optional; defaults to client metadata scope */
     const char *login_hint; /* optional handle or DID */
     const char *app_state;  /* optional application-owned state */
-    int64_t now;            /* current Unix seconds */
-    int64_t state_ttl;      /* defaults to 600 when <= 0 */
+    /* Ask for the callback in the URL fragment, if the server lists that
+     * mode; otherwise it arrives in the query. */
+    int prefer_fragment;
+    int64_t now;       /* current Unix seconds */
+    int64_t state_ttl; /* defaults to 600 when <= 0 */
     /* Optional DID the user asked to sign in as. When set, the callback is
      * refused with WF_ERR_PERMISSION if another account approved it. */
     const char *expected_subject;
