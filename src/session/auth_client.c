@@ -444,7 +444,6 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
 
         /* Expired/revoked token: refresh once and retry with the new token. */
         if (status == WF_ERR_HTTP && out->status == 401 && !refreshed) {
-            wf_response_free(out);
             wf_status refresh = auth_client_refresh(auth_client);
             if (refresh != WF_OK) {
                 /* The tokens rotated but could not be stored: say that. Else
@@ -453,6 +452,7 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
                 status = auth_client->persist_pending ? refresh : WF_ERR_HTTP;
                 break;
             }
+            wf_response_free(out);
             refreshed = 1;
             free(authorization);
             authorization = auth_client_build_authorization(

@@ -528,6 +528,8 @@ wf_status wf_agent_chat_subscribe_mod_events_typed(
     wf_agent *agent, const char *cursor, wf_chat_mod_event_cb on_event,
     wf_chat_mod_events_error_cb on_error, void *userdata) {
     if (!agent || !on_event) return WF_ERR_INVALID_ARG;
+    /* An OAuth session has no token a WebSocket upgrade can carry. */
+    if (agent->oauth) return WF_ERR_STATE;
 
     /* Resolve the chat service's own endpoint (not the PDS route the XRPC
      * wrappers use): a WebSocket upgrade cannot carry the atproto-proxy

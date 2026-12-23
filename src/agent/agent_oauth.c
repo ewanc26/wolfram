@@ -41,9 +41,6 @@ wf_status wf_agent_set_oauth(wf_agent *agent, wf_auth_client *auth,
     }
 
     wf_status status = wf_xrpc_client_set_base_url(agent->client, pds);
-    if (status == WF_OK && agent->chat_client) {
-        status = wf_xrpc_client_set_base_url(agent->chat_client, pds);
-    }
     if (status != WF_OK) {
         free(did);
         free(pds);
@@ -59,12 +56,11 @@ wf_status wf_agent_set_oauth(wf_agent *agent, wf_auth_client *auth,
     agent->session->has_session = 0;
 
     wf_xrpc_client_set_auth(agent->client, NULL);
-    if (agent->chat_client) {
-        wf_xrpc_client_set_auth(agent->chat_client, NULL);
-    }
+    /* Made again, for this account, on the next chat call. */
+    wf_xrpc_client_free(agent->chat_client);
+    agent->chat_client = NULL;
     agent->oauth = auth;
     agent->oauth_route = route;
     route(agent, agent->client);
-    if (agent->chat_client) route(agent, agent->chat_client);
     return WF_OK;
 }
