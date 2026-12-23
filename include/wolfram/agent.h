@@ -127,6 +127,27 @@ wf_agent *wf_agent_new_from_pairing(const struct wf_oauth_pair_poll *poll,
                                     const char *ca_bundle, wf_tls_rng_fn rng,
                                     void *rng_userdata);
 
+/*
+ * Run the agent on an on-device OAuth session (wolfram/oauth/signin.h). Every
+ * XRPC call the agent makes, chat included, is then sent with a DPoP proof,
+ * and tokens are refreshed (and stored, see wf_auth_client_set_persist) as
+ * they expire. The agent is pointed at the session's PDS, and the token is
+ * sent nowhere else. `handle` may be NULL.
+ *
+ * `auth` and its session are borrowed: free the agent first. All calls that
+ * share one auth client belong on one thread.
+ *
+ * Not available on such an agent: wf_agent_get_session, wf_agent_logout (call
+ * wf_oauth_signout), wf_agent_get_session_data, asynchronous XRPC, the
+ * moderation WebSocket and push registration. Signing in any other way
+ * (login, resume, restore, set_bearer) detaches `auth`.
+ *
+ * Built where the OAuth client is (hosts, Wii U, 3DS).
+ */
+struct wf_auth_client;
+wf_status wf_agent_set_oauth(wf_agent *agent, struct wf_auth_client *auth,
+                             const char *handle);
+
 wf_status wf_agent_get_session(wf_agent *agent);
 wf_status wf_agent_logout(wf_agent *agent);
 /* Copies the current session credentials; free the copy with

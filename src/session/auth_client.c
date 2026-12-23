@@ -3,7 +3,9 @@
  * management.
  */
 
+#include "../transport/authorizer.h"
 #include "../transport/percent.h"
+#include "auth_client_internal.h"
 #include "wolfram/auth_client.h"
 #include "wolfram/oauth.h"
 #include "wolfram/xrpc.h"
@@ -84,6 +86,11 @@ static char *auth_client_build_authorization(const char *access_token) {
     return authorization;
 }
 
+static wf_status auth_client_call(wf_auth_client *auth_client, const char *nsid,
+                                  const char *query_string, wf_xrpc_call call,
+                                  const char *content_type, const void *body,
+                                  size_t body_len, wf_response *out);
+
 /* Refresh the access token in place using the stored refresh token.
  * Returns WF_OK on success; a transport/parse error (e.g. refresh rejected,
  * or no refresh token) otherwise. Does not touch `out`. */
@@ -102,11 +109,10 @@ static wf_status auth_client_refresh(wf_auth_client *auth_client) {
 
 /* Forward declarations of internal helpers */
 static wf_status auth_client_perform(wf_auth_client *auth_client,
-                                     const char *nsid, const char *query_string,
-                                     const char *json_body, int is_procedure,
-                                     int is_upload, const void *blob,
-                                     size_t blob_len, const char *content_type,
-                                     wf_response *out);
+                                     wf_xrpc_client *client,
+                                     const char *full_url, wf_xrpc_call call,
+                                     const char *content_type, const void *body,
+                                     size_t body_len, wf_response *out);
 
 static wf_status wf_auth_client_ensure_session(wf_auth_client *auth_client,
                                                int64_t now);
@@ -119,8 +125,8 @@ wf_status wf_auth_client_query(wf_auth_client *auth_client, const char *nsid,
         wf_auth_client_ensure_session(auth_client, wf_oauth_now());
     if (status != WF_OK) return status;
 
-    return auth_client_perform(auth_client, nsid, query_string, NULL, 0, 0,
-                               NULL, 0, NULL, out);
+    return auth_client_call(auth_client, nsid, query_string, WF_XRPC_CALL_QUERY,
+                            NULL, NULL, 0, out);
 }
 
 wf_status wf_auth_client_query_params(wf_auth_client *auth_client,
@@ -207,8 +213,9 @@ wf_status wf_auth_client_procedure(wf_auth_client *auth_client,
         wf_auth_client_ensure_session(auth_client, wf_oauth_now());
     if (status != WF_OK) return status;
 
-    return auth_client_perform(auth_client, nsid, NULL, json_body, 1, 0, NULL,
-                               0, NULL, out);
+    return auth_client_call(auth_client, nsid, NULL, WF_XRPC_CALL_PROCEDURE,
+                            "application/json", json_body,
+                            json_body ? strlen(json_body) : 0, out);
 }
 
 wf_status wf_auth_client_upload_blob(wf_auth_client *auth_client,
@@ -224,8 +231,66 @@ wf_status wf_auth_client_upload_blob(wf_auth_client *auth_client,
         wf_auth_client_ensure_session(auth_client, wf_oauth_now());
     if (status != WF_OK) return status;
 
-    return auth_client_perform(auth_client, nsid, NULL, NULL, 0, 1, data,
-                               data_len, content_type, out);
+    return auth_client_call(auth_client, nsid, NULL, WF_XRPC_CALL_UPLOAD,
+                            content_type, data, data_len, out);
+}
+
+/* Build `base`/xrpc/`nsid`[?query] on the client's own transport and send. */
+static wf_status auth_client_call(wf_auth_client *auth_client, const char *nsid,
+                                  const char *query_string, wf_xrpc_call call,
+                                  const char *content_type, const void *body,
+                                  size_t body_len, wf_response *out) {
+    char *base_url = wf_xrpc_get_base_url(auth_client->client);
+    if (!base_url) return WF_ERR_ALLOC;
+
+    /* Callers pass the query with or without its '?'; join it with one. */
+    if (query_string && query_string[0] == '?') query_string++;
+    if (query_string && query_string[0] == '\0') query_string = NULL;
+
+    size_t url_cap = strlen(base_url) + strlen("/xrpc/") + strlen(nsid) + 1 +
+                     (query_string ? strlen(query_string) + 1 : 0);
+    char *url = malloc(url_cap);
+    if (!url) {
+        free(base_url);
+        return WF_ERR_ALLOC;
+    }
+    snprintf(url, url_cap, "%s/xrpc/%s%s%s", base_url, nsid,
+             query_string ? "?" : "", query_string ? query_string : "");
+    free(base_url);
+
+    wf_status status =
+        auth_client_perform(auth_client, auth_client->client, url, call,
+                            content_type, body, body_len, out);
+    free(url);
+    return status;
+}
+
+const wf_oauth_session_state *
+wf_auth_client_session(const wf_auth_client *auth_client) {
+    return auth_client ? auth_client->session : NULL;
+}
+
+wf_status wf_auth_client_authorize(void *userdata, wf_xrpc_client *client,
+                                   wf_xrpc_call call, const char *url,
+                                   const char *content_type, const void *body,
+                                   size_t body_len, wf_response *out) {
+    wf_auth_client *auth_client = userdata;
+    const char *audience = auth_client->session->audience;
+    size_t n = audience ? strlen(audience) : 0;
+
+    /* The token is for the account's own PDS and is never sent elsewhere. */
+    while (n > 0 && audience[n - 1] == '/') n--;
+    if (n == 0 || strncmp(url, audience, n) != 0 ||
+        strncmp(url + n, "/xrpc/", strlen("/xrpc/")) != 0) {
+        return WF_ERR_PERMISSION;
+    }
+
+    wf_status status =
+        wf_auth_client_ensure_session(auth_client, wf_oauth_now());
+    if (status != WF_OK) return status;
+
+    return auth_client_perform(auth_client, client, url, call, content_type,
+                               body, body_len, out);
 }
 
 static wf_status wf_auth_client_ensure_session(wf_auth_client *auth_client,
@@ -268,14 +333,11 @@ wf_status wf_auth_client_ensure_valid(wf_auth_client *auth_client) {
  * If the token cannot be refreshed, the original 401 error is propagated.
  */
 static wf_status auth_client_perform(wf_auth_client *auth_client,
-                                     const char *nsid, const char *query_string,
-                                     const char *json_body, int is_procedure,
-                                     int is_upload, const void *blob,
-                                     size_t blob_len, const char *content_type,
-                                     wf_response *out) {
+                                     wf_xrpc_client *client,
+                                     const char *full_url, wf_xrpc_call call,
+                                     const char *content_type, const void *body,
+                                     size_t body_len, wf_response *out) {
     wf_status status = WF_OK;
-    char *base_url = NULL;
-    char *full_url = NULL;
     char *dpop_nonce = NULL;
     char *authorization = NULL;
     char *proof_jwt = NULL;
@@ -288,34 +350,12 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
     /* A request refused before it is sent leaves `out` as it found it. */
     memset(out, 0, sizeof(*out));
 
-    base_url = wf_xrpc_get_base_url(auth_client->client);
-    if (!base_url) return WF_ERR_ALLOC;
-
-    size_t url_cap = strlen(base_url) + strlen("/xrpc/") + strlen(nsid) + 1 +
-                     (query_string ? strlen(query_string) + 1 : 0);
-    full_url = malloc(url_cap);
-    if (!full_url) {
-        free(base_url);
-        return WF_ERR_ALLOC;
-    }
-
-    /* Callers pass the query with or without its '?'; join it with one. */
-    if (query_string && query_string[0] == '?') query_string++;
-
-    if (query_string && query_string[0] != '\0') {
-        snprintf(full_url, url_cap, "%s/xrpc/%s?%s", base_url, nsid,
-                 query_string);
-    } else {
-        snprintf(full_url, url_cap, "%s/xrpc/%s", base_url, nsid);
-    }
-
     authorization =
         auth_client_build_authorization(auth_client->session->access_token);
     if (auth_client->dpop_nonce) dpop_nonce = strdup(auth_client->dpop_nonce);
 
     for (int attempt = 0; attempt < 5; attempt++) {
-        proof_opts.http_method =
-            is_upload ? "POST" : (is_procedure ? "POST" : "GET");
+        proof_opts.http_method = call == WF_XRPC_CALL_QUERY ? "GET" : "POST";
         proof_opts.http_uri = full_url;
         proof_opts.nonce = dpop_nonce;
         /* A DPoP-bound access token must be named in the proof (`ath`). */
@@ -336,33 +376,28 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
         }
         headers[header_count++] = (wf_http_header){"DPoP", proof_jwt};
         /* A proxied service (chat.bsky.*) is reached through the PDS named by
-         * this client's base URL. The raw HTTP calls below do not read the
-         * client's proxy setting, so it is sent here. Uploads are left out
-         * because their path already applies it, so it would go out twice. */
-        if (!is_upload && wf_xrpc_client_get_proxy(auth_client->client)) {
+         * the client's base URL. The raw HTTP calls below do not read the
+         * client's proxy setting, so it is sent here. Uploads go to the PDS
+         * itself. */
+        if (call != WF_XRPC_CALL_UPLOAD && wf_xrpc_client_get_proxy(client)) {
             headers[header_count++] = (wf_http_header){
-                "atproto-proxy", wf_xrpc_client_get_proxy(auth_client->client)};
+                "atproto-proxy", wf_xrpc_client_get_proxy(client)};
         }
         /* atproto-accept-labelers likewise: without it the AppView applies
          * only its default labelers to the views an OAuth session reads. */
-        if (!is_upload &&
-            wf_xrpc_client_get_accept_labelers(auth_client->client)) {
-            headers[header_count++] = (wf_http_header){
-                "atproto-accept-labelers",
-                wf_xrpc_client_get_accept_labelers(auth_client->client)};
+        if (call != WF_XRPC_CALL_UPLOAD &&
+            wf_xrpc_client_get_accept_labelers(client)) {
+            headers[header_count++] =
+                (wf_http_header){"atproto-accept-labelers",
+                                 wf_xrpc_client_get_accept_labelers(client)};
         }
 
-        if (is_upload) {
-            status = wf_xrpc_upload_blob_with_headers(
-                auth_client->client, nsid, blob, blob_len, content_type,
-                headers, header_count, out);
-        } else if (is_procedure) {
-            status =
-                wf_http_post(auth_client->client, full_url, "application/json",
-                             json_body, headers, header_count, out);
+        if (call != WF_XRPC_CALL_QUERY) {
+            status = wf_http_post_bytes(client, full_url, content_type, body,
+                                        body_len, headers, header_count, out);
         } else {
-            status = wf_http_get_with_headers(auth_client->client, full_url,
-                                              headers, header_count, out);
+            status = wf_http_get_with_headers(client, full_url, headers,
+                                              header_count, out);
         }
 
         free(proof_jwt);
@@ -430,8 +465,6 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
 
     free(dpop_nonce);
     free(authorization);
-    free(full_url);
-    free(base_url);
 
     return status;
 }

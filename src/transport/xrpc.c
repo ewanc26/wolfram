@@ -7,6 +7,7 @@
  */
 
 #include "wolfram/xrpc.h"
+#include "authorizer.h"
 #include "accept_labelers.h"
 #include "proxy_id.h"
 
@@ -56,6 +57,8 @@ struct wf_xrpc_client {
     void *handler_userdata;
     wf_xrpc_refresh_fn refresh_cb; /* NULL unless auto-refresh is enabled */
     void *refresh_userdata;
+    wf_xrpc_authorizer_fn authorizer; /* NULL unless signed in with OAuth */
+    void *authorizer_userdata;
     int refreshing;        /* re-entrancy guard while a refresh is in flight */
     wf_tls_rng_fn tls_rng; /* NULL unless the application supplied one */
     void *tls_rng_userdata;
@@ -91,6 +94,8 @@ struct wf_client_config {
     long max_redirects;
     long total_timeout_ms;
     int capture_headers;
+    wf_xrpc_authorizer_fn authorizer;
+    void *authorizer_userdata;
     wf_xrpc_client *owner; /* borrowed; NULL in a synthetic config */
 };
 
@@ -152,6 +157,8 @@ static struct wf_client_config *wf_client_snapshot(wf_xrpc_client *client) {
     cfg->max_redirects = client->max_redirects;
     cfg->total_timeout_ms = client->total_timeout_ms;
     cfg->owner = client;
+    cfg->authorizer = client->authorizer;
+    cfg->authorizer_userdata = client->authorizer_userdata;
     int copy_failed = (!cfg->base_url && client->base_url) ||
                       (!cfg->auth_header && client->auth_header) ||
                       (!cfg->proxy_header && client->proxy_header) ||
@@ -1114,6 +1121,17 @@ static wf_status wf_xrpc_request(wf_xrpc_client *client, const char *nsid,
 
         WF_LOG_DEBUG("xrpc", "XRPC %s %s", is_post ? "POST" : "GET", url);
 
+        if (cfg->authorizer) {
+            memset(out, 0, sizeof(*out));
+            status = cfg->authorizer(cfg->authorizer_userdata, client,
+                                     is_post ? WF_XRPC_CALL_PROCEDURE
+                                             : WF_XRPC_CALL_QUERY,
+                                     url, content_type, body, body_len, out);
+            if (status == WF_ERR_HTTP && out->status == 401)
+                status = WF_ERR_AUTH;
+            break;
+        }
+
         struct curl_slist *headers = NULL;
         status = wf_xrpc_build_headers(cfg, is_post, content_type, &headers);
         if (status != WF_OK) {
@@ -1193,6 +1211,15 @@ static void wf_xrpc_update_last_error(wf_xrpc_client *client,
     if (status == WF_ERR_HTTP || status == WF_ERR_AUTH) {
         wf_xrpc_set_error_str(&client->last_error, out);
     }
+    pthread_mutex_unlock(&client->mutex);
+}
+
+void wf_xrpc_client_set_authorizer(wf_xrpc_client *client,
+                                   wf_xrpc_authorizer_fn fn, void *userdata) {
+    if (!client) return;
+    pthread_mutex_lock(&client->mutex);
+    client->authorizer = fn;
+    client->authorizer_userdata = userdata;
     pthread_mutex_unlock(&client->mutex);
 }
 
@@ -1368,6 +1395,21 @@ static wf_status wf_xrpc_upload_blob_query_with_headers(
     else
         snprintf(url, url_cap, "%s/xrpc/%s", cfg->base_url, nsid);
 
+    if (cfg->authorizer && !wf_has_authorization(headers, header_count)) {
+        /* Extra headers cannot be carried through, so refuse them rather than
+         * send the upload without them. */
+        status = header_count
+                     ? WF_ERR_STATE
+                     : cfg->authorizer(cfg->authorizer_userdata, client,
+                                       WF_XRPC_CALL_UPLOAD, url, content_type,
+                                       data, data_len, out);
+        if (status == WF_ERR_HTTP && out->status == 401) status = WF_ERR_AUTH;
+        wf_xrpc_update_last_error(client, out, status);
+        free(url);
+        wf_config_free(cfg);
+        return status;
+    }
+
     if (cfg->auth_header && !wf_has_authorization(headers, header_count)) {
         list = curl_slist_append(list, cfg->auth_header);
         if (!list) status = WF_ERR_ALLOC;
@@ -1486,14 +1528,14 @@ wf_status wf_xrpc_error(const wf_response *resp, char **out_error,
     return WF_OK;
 }
 
-wf_status wf_http_post(wf_xrpc_client *client, const char *url,
-                       const char *content_type, const char *body,
-                       const wf_http_header *extra, size_t extra_count,
-                       wf_response *out) {
+wf_status wf_http_post_bytes(wf_xrpc_client *client, const char *url,
+                             const char *content_type, const void *body,
+                             size_t body_len, const wf_http_header *extra,
+                             size_t extra_count, wf_response *out) {
     struct curl_slist *headers = NULL;
     wf_status status = WF_OK;
     size_t i;
-    if (!client || !url || !content_type || !body || !out ||
+    if (!client || !url || !content_type || (!body && body_len) || !out ||
         (extra_count && !extra))
         return WF_ERR_INVALID_ARG;
     memset(out, 0, sizeof(*out));
@@ -1553,13 +1595,22 @@ wf_status wf_http_post(wf_xrpc_client *client, const char *url,
     }
     if (status == WF_OK) {
         status = wf_xrpc_perform_cfg(cfg, "POST", url, content_type, body,
-                                     strlen(body), headers, out);
+                                     body_len, headers, out);
     } else {
         curl_slist_free_all(headers);
     }
     wf_xrpc_update_last_error(client, out, status);
     wf_config_free(cfg);
     return status;
+}
+
+wf_status wf_http_post(wf_xrpc_client *client, const char *url,
+                       const char *content_type, const char *body,
+                       const wf_http_header *extra, size_t extra_count,
+                       wf_response *out) {
+    if (!body) return WF_ERR_INVALID_ARG;
+    return wf_http_post_bytes(client, url, content_type, body, strlen(body),
+                              extra, extra_count, out);
 }
 
 /**
@@ -1792,6 +1843,12 @@ static wf_status wf_xrpc_async_submit(wf_xrpc_client *client, const char *nsid,
      * borrowed client pointer. The response still carries it; only the
      * client-level readback is limited to synchronous requests. */
     cfg->owner = NULL;
+
+    /* An OAuth session is single-threaded: no background requests on it. */
+    if (cfg->authorizer) {
+        wf_config_free(cfg);
+        return WF_ERR_STATE;
+    }
 
     char *nsid_copy = strdup(nsid);
     char *query_copy = query_string ? strdup(query_string) : NULL;

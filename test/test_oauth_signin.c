@@ -4,6 +4,8 @@
  */
 
 #include "test.h"
+#include "../src/agent/_agent_struct.h"
+#include "wolfram/agent.h"
 #include "wolfram/auth_client.h"
 #include "wolfram/crypto.h"
 #include "wolfram/identity.h"
@@ -36,6 +38,15 @@ typedef struct {
     char challenge[64];
     char par_scope[256];
     char revoked[64];
+    /* XRPC calls made on the signed-in session. */
+    int xrpc_calls;
+    int expire_next; /* refuse the next one as an expired token */
+    int persisted;
+    char xrpc_method[8];
+    char xrpc_url[256];
+    char xrpc_authorization[64];
+    char xrpc_proxy[64];
+    size_t xrpc_body_len;
 } world;
 
 /* One form field, percent-decoded. */
@@ -79,12 +90,33 @@ static wf_status handler(void *ud, const char *method, const char *url,
     world *w = ud;
     char value[512];
     int has_dpop = 0;
-    (void)method;
     (void)content_type;
     if (w->skew && (!w->date_on_posts_only || body_len))
         out->server_date = (unsigned long)(time(NULL) + w->skew);
     for (size_t i = 0; i < header_count; i++)
         if (strcmp(headers[i].name, "DPoP") == 0) has_dpop = 1;
+
+    if (strstr(url, "/xrpc/")) {
+        w->xrpc_calls++;
+        w->saw_dpop_on_all = w->saw_dpop_on_all && has_dpop;
+        w->xrpc_authorization[0] = w->xrpc_proxy[0] = '\0';
+        for (size_t i = 0; i < header_count; i++) {
+            if (strcmp(headers[i].name, "Authorization") == 0)
+                snprintf(w->xrpc_authorization, sizeof(w->xrpc_authorization),
+                         "%s", headers[i].value);
+            if (strcmp(headers[i].name, "atproto-proxy") == 0)
+                snprintf(w->xrpc_proxy, sizeof(w->xrpc_proxy), "%s",
+                         headers[i].value);
+        }
+        snprintf(w->xrpc_method, sizeof(w->xrpc_method), "%s", method);
+        snprintf(w->xrpc_url, sizeof(w->xrpc_url), "%s", url);
+        w->xrpc_body_len = body_len;
+        if (w->expire_next) {
+            w->expire_next = 0;
+            return reply(out, 401, "{\"error\":\"invalid_token\"}");
+        }
+        return reply(out, 200, "{}");
+    }
 
     if (strstr(url, "/.well-known/atproto-did"))
         return reply(out, 200, "did:plc:alice\n");
@@ -354,6 +386,122 @@ static void test_refused_before_any_authorization(void) {
     wf_xrpc_client_free(client);
 }
 
+static wf_status persist(void *userdata, const char *session_json) {
+    world *w = userdata;
+    (void)session_json;
+    w->persisted++;
+    return WF_OK;
+}
+
+static void test_agent_on_the_session(void) {
+    world w = {0};
+    wf_xrpc_client *client = start(&w);
+    wf_oauth_signin signin = {0};
+    wf_oauth_authorization_complete_result done = {0};
+    wf_oauth_server_metadata server = {0};
+    wf_oauth_client_auth client_auth = {CLIENT_ID, NULL, NULL, NULL};
+    wf_response res = {0};
+    wf_session_data data = {0};
+
+    WF_CHECK(begin(client, NULL, &signin) == WF_OK);
+    if (!signin.state_json ||
+        complete(client, &signin, NULL, "https://auth.example", &done) !=
+            WF_OK) {
+        wf_xrpc_client_free(client);
+        return;
+    }
+    WF_CHECK(wf_oauth_server_metadata_get(client, done.session.issuer,
+                                          &server) == WF_OK);
+    wf_auth_client *auth =
+        wf_auth_client_new(client, &done.session, &server, &client_auth);
+    wf_auth_client_set_persist(auth, persist, &w);
+    wf_agent *agent = wf_agent_new("https://entry.example");
+    wf_xrpc_client *data_client = wf_agent_get_xrpc_client(agent);
+    wf_xrpc_set_handler(data_client, handler, &w);
+
+    WF_CHECK(wf_agent_set_oauth(agent, auth, "alice.example") == WF_OK);
+    WF_CHECK(strcmp(wf_agent_get_did(agent), "did:plc:alice") == 0);
+    WF_CHECK(strcmp(wf_agent_get_handle(agent), "alice.example") == 0);
+    WF_CHECK(wf_agent_get_session_data(agent, &data) == WF_ERR_STATE);
+
+    WF_CHECK(wf_agent_query_via(agent, "did:web:api.example#bsky_appview",
+                                "app.bsky.actor.getProfile", NULL, 0,
+                                &res) == WF_OK);
+    wf_response_free(&res);
+    WF_CHECK(strcmp(w.xrpc_url,
+                    "https://pds.example/xrpc/app.bsky.actor.getProfile") == 0);
+    WF_CHECK(strcmp(w.xrpc_authorization, "DPoP ACCESS") == 0);
+    WF_CHECK(strcmp(w.xrpc_proxy, "did:web:api.example#bsky_appview") == 0);
+
+    WF_CHECK(wf_agent_procedure_via(agent, NULL, "com.example.ping", NULL,
+                                    &res) == WF_OK);
+    wf_response_free(&res);
+    WF_CHECK(strcmp(w.xrpc_method, "POST") == 0);
+    WF_CHECK(w.xrpc_body_len == 0);
+    WF_CHECK(w.xrpc_proxy[0] == '\0');
+
+    /* A blob with a NUL in it goes whole, and to the PDS even when the
+     * session's calls are proxied. */
+    wf_xrpc_client_set_proxy(data_client, "did:web:api.example#bsky_appview");
+    WF_CHECK(wf_agent_upload_blob(agent, "a\0b", 3, "image/png", &res) ==
+             WF_OK);
+    wf_response_free(&res);
+    WF_CHECK(w.xrpc_body_len == 3);
+    WF_CHECK(strcmp(w.xrpc_authorization, "DPoP ACCESS") == 0);
+    WF_CHECK(w.xrpc_proxy[0] == '\0');
+    wf_xrpc_client_set_proxy(data_client, NULL);
+
+    /* An expired token is refreshed, stored and the call repeated. */
+    int calls = w.xrpc_calls, tokens = w.token_calls;
+    w.expire_next = 1;
+    WF_CHECK(wf_xrpc_query(data_client, "com.example.get", "a=1", &res) ==
+             WF_OK);
+    wf_response_free(&res);
+    WF_CHECK(w.xrpc_calls == calls + 2);
+    WF_CHECK(w.token_calls == tokens + 1);
+    WF_CHECK(w.persisted == 1);
+
+    /* The chat client is made later and runs on the session too. */
+    WF_CHECK(wf_agent_chat_service_resolve(agent) == WF_OK);
+    if (agent->chat_client) {
+        wf_xrpc_set_handler(agent->chat_client, handler, &w);
+        WF_CHECK(wf_xrpc_query(agent->chat_client, "chat.bsky.convo.listConvos",
+                               NULL, &res) == WF_OK);
+        wf_response_free(&res);
+        WF_CHECK(strcmp(w.xrpc_authorization, "DPoP ACCESS") == 0);
+        WF_CHECK(strstr(w.xrpc_proxy, "#bsky_chat") != NULL);
+    }
+
+    wf_xrpc_pending *pending = NULL;
+    WF_CHECK(wf_xrpc_query_async(data_client, "com.example.get", NULL,
+                                 &pending) == WF_ERR_STATE);
+
+    /* The token goes to the account's PDS and nowhere else. */
+    calls = w.xrpc_calls;
+    wf_xrpc_client_set_base_url(data_client, "https://pds.example.evil");
+    WF_CHECK(wf_xrpc_query(data_client, "com.example.get", NULL, &res) ==
+             WF_ERR_PERMISSION);
+    wf_response_free(&res);
+    WF_CHECK(w.xrpc_calls == calls);
+    wf_xrpc_client_set_base_url(data_client, "https://pds.example");
+
+    /* Another sign-in takes over from the session. */
+    WF_CHECK(wf_agent_set_bearer(agent, "BEARER", "alice.example",
+                                 "did:plc:alice") == WF_OK);
+    wf_xrpc_client_set_base_url(data_client, "https://pds.example");
+    WF_CHECK(wf_xrpc_query(data_client, "com.example.get", NULL, &res) ==
+             WF_OK);
+    wf_response_free(&res);
+    WF_CHECK(strcmp(w.xrpc_authorization, "Bearer BEARER") == 0);
+
+    wf_agent_free(agent);
+    wf_auth_client_free(auth);
+    wf_oauth_server_metadata_free(&server);
+    wf_oauth_authorization_complete_result_free(&done);
+    wf_oauth_signin_free(&signin);
+    wf_xrpc_client_free(client);
+}
+
 int main(void) {
     wf_handle_set_dns_txt_resolver(no_dns, NULL);
     test_sign_in_refresh_and_out();
@@ -361,5 +509,6 @@ int main(void) {
     test_bad_callbacks_exchange_nothing();
     test_wrong_account_is_refused_and_revoked();
     test_refused_before_any_authorization();
+    test_agent_on_the_session();
     WF_TEST_SUMMARY();
 }

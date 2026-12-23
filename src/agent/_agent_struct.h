@@ -20,6 +20,11 @@ typedef struct wf_agent {
      * through this client. Lazily created via wf_agent_chat_service_resolve. */
     wf_xrpc_client *chat_client;
     wf_session *session;
+    /* Non-NULL while the agent runs on an OAuth session (borrowed). `route`
+     * installs or removes it on one client; it is a pointer so that agent.c
+     * links where the OAuth client is not built. */
+    struct wf_auth_client *oauth;
+    void (*oauth_route)(struct wf_agent *agent, wf_xrpc_client *client);
     char *service_url;
     char *mirror_did;
     char *mirror_signing_key;

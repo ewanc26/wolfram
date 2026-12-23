@@ -247,8 +247,10 @@ static int wf_agent_make_rfc3339_timestamp(char *buf, size_t buf_len) {
 }
 
 static int wf_agent_is_logged_in(const wf_agent *agent) {
-    return agent && agent->session && wf_session_has_session(agent->session) &&
-           agent->session->data.did && agent->session->data.access_jwt;
+    if (!agent || !agent->session || !agent->session->data.did) return 0;
+    if (agent->oauth) return 1;
+    return wf_session_has_session(agent->session) &&
+           agent->session->data.access_jwt;
 }
 
 static wf_status wf_agent_profile_from_response(const wf_response *res,
@@ -531,9 +533,21 @@ wf_agent *wf_agent_new(const char *service_url) {
     return agent;
 }
 
+/* Leave OAuth: another kind of sign-in is taking over. */
+static void wf_agent_drop_oauth(wf_agent *agent) {
+    if (!agent->oauth) return;
+    agent->oauth = NULL;
+    agent->oauth_route(agent, agent->client);
+    if (agent->chat_client) agent->oauth_route(agent, agent->chat_client);
+    wf_agent_session_data_reset(&agent->session->data);
+}
+
 void wf_agent_apply_tls(wf_agent *agent, wf_xrpc_client *client) {
     if (!agent || !client) {
         return;
+    }
+    if (agent->oauth) {
+        agent->oauth_route(agent, client);
     }
     if (agent->ca_bundle) {
         wf_xrpc_client_set_ca_bundle(client, agent->ca_bundle);
@@ -670,6 +684,7 @@ wf_status wf_agent_login(wf_agent *agent, const char *identifier,
         return WF_ERR_INVALID_ARG;
     }
 
+    wf_agent_drop_oauth(agent);
     wf_xrpc_client_set_auth(agent->client, NULL);
 
     wf_status status = wf_session_login(agent->session, identifier, password);
@@ -735,6 +750,7 @@ wf_status wf_agent_resume(wf_agent *agent, const wf_session_data *data) {
         return WF_ERR_INVALID_ARG;
     }
 
+    wf_agent_drop_oauth(agent);
     wf_status status = wf_session_resume(agent->session, data);
     wf_agent_sync_auth(agent);
     wf_agent_apply_session_pds(agent);
@@ -749,6 +765,7 @@ wf_status wf_agent_restore(wf_agent *agent, const wf_session_data *data) {
         return WF_ERR_INVALID_ARG;
     }
 
+    wf_agent_drop_oauth(agent);
     wf_status status = wf_session_restore(agent->session, data);
     wf_agent_sync_auth(agent);
     wf_agent_apply_session_pds(agent);
@@ -765,6 +782,7 @@ wf_status wf_agent_set_bearer(wf_agent *agent, const char *access_token,
         return WF_ERR_INVALID_ARG;
     }
 
+    wf_agent_drop_oauth(agent);
     wf_agent_session_data_reset(&agent->session->data);
 
     wf_status status =
@@ -810,6 +828,7 @@ wf_status wf_agent_get_session_data(wf_agent *agent, wf_session_data *out) {
     if (!agent || !out || !wf_agent_is_logged_in(agent)) {
         return WF_ERR_INVALID_ARG;
     }
+    if (agent->oauth) return WF_ERR_STATE;
 
     return wf_agent_session_data_copy(out, &agent->session->data);
 }

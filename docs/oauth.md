@@ -81,6 +81,22 @@ static wf_status save(void *path, const char *session_json) {
 wf_auth_client_set_persist(auth, save, path);
 ```
 
+To use the high-level `wf_agent` calls instead, hand the agent the same auth
+client. Give the agent's XRPC client the same TLS settings first
+(`wf_agent_set_tls_rng`, `wf_agent_set_ca_bundle`):
+
+```c
+wf_agent *agent = wf_agent_new(done.session.audience);
+/* ... TLS settings ... */
+wf_status st = wf_agent_set_oauth(agent, auth, handle);
+/* free the agent before auth */
+```
+
+Every XRPC call the agent makes, chat included, then carries a DPoP proof, and
+the token is sent only to `session.audience`. `wf_agent_logout`,
+`wf_agent_get_session`, `wf_agent_get_session_data`, asynchronous XRPC, the
+moderation WebSocket and push registration do not work on such an agent.
+
 Sign out with `wf_oauth_signout(transport, client_id, &session)`, then delete
 the stored session whatever it returned.
 
