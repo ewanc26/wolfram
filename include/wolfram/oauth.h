@@ -7,6 +7,7 @@
 #include "wolfram/oauth/par.h"
 #include "wolfram/oauth/state.h"
 #include "wolfram/oauth/callback.h"
+#include "wolfram/oauth/clock.h"
 #include "wolfram/oauth/flow.h"
 #include "wolfram/oauth/verify.h"
 

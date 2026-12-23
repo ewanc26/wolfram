@@ -7,7 +7,6 @@
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 wf_status wf_oauth_dpop_jwk_json(const wf_oauth_dpop_key *key, char **out_jwk) {
     cJSON *jwk = NULL;
@@ -214,8 +213,7 @@ wf_status wf_oauth_dpop_proof_create(const wf_oauth_dpop_key *key,
         status = WF_ERR_ALLOC;
         goto done;
     }
-    issued_at =
-        options->issued_at > 0 ? options->issued_at : (int64_t)time(NULL);
+    issued_at = options->issued_at > 0 ? options->issued_at : wf_oauth_now();
     if (!cJSON_AddNumberToObject(payload, "iat", (double)issued_at)) {
         status = WF_ERR_ALLOC;
         goto done;
@@ -305,8 +303,7 @@ wf_status wf_oauth_client_assertion_create(
         !options->key_id || !*options->key_id)
         return WF_ERR_INVALID_ARG;
     *jwt_out = NULL;
-    issued_at =
-        options->issued_at > 0 ? options->issued_at : (int64_t)time(NULL);
+    issued_at = options->issued_at > 0 ? options->issued_at : wf_oauth_now();
     if (issued_at <= 0 || issued_at > INT64_MAX - 60) return WF_ERR_INVALID_ARG;
     if (options->jti) {
         if (!*options->jti) return WF_ERR_INVALID_ARG;

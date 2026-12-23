@@ -757,6 +757,7 @@ void wf_response_free(wf_response *res) {
     res->body = NULL;
     res->body_len = 0;
     res->dpop_nonce = NULL;
+    res->server_date = 0;
     res->status = 0;
 }
 

@@ -12,6 +12,7 @@
 
 #include <cJSON.h>
 #include <curl/curl.h>
+#include <time.h>
 #include "tls_floor.h"
 #include <ctype.h>
 #include <pthread.h>
@@ -288,6 +289,7 @@ struct wf_header_capture {
     int in_headers;      /* between a status line and its blank line */
     int dropped;         /* a header could not be kept, so none are */
     wf_response headers; /* only header_block is used */
+    unsigned long server_date;
 };
 
 /*
@@ -384,6 +386,25 @@ static void wf_capture_any_header(const char *ptr, size_t len,
     capture->headers.header_block = NULL;
 }
 
+/* The server's clock, which the OAuth client uses to correct its own. */
+static void wf_capture_date(const char *ptr, size_t len, unsigned long *out) {
+    static const char name[] = "date:";
+    char value[64];
+    size_t start = sizeof(name) - 1, end = len, i;
+    time_t parsed;
+    if (len < start) return;
+    for (i = 0; i < start; i++) {
+        if (tolower((unsigned char)ptr[i]) != name[i]) return;
+    }
+    while (start < end && (ptr[start] == ' ' || ptr[start] == '\t')) start++;
+    while (end > start && (ptr[end - 1] == '\r' || ptr[end - 1] == '\n')) end--;
+    if (end - start >= sizeof(value)) return;
+    memcpy(value, ptr + start, end - start);
+    value[end - start] = '\0';
+    parsed = curl_getdate(value, NULL);
+    if (parsed > 0) *out = (unsigned long)parsed;
+}
+
 static size_t wf_curl_header_cb(char *ptr, size_t size, size_t nmemb,
                                 void *userdata) {
     struct wf_header_capture *capture = userdata;
@@ -396,9 +417,11 @@ static size_t wf_curl_header_cb(char *ptr, size_t size, size_t nmemb,
         capture->headers.header_block = NULL;
         capture->dropped = 0;
         capture->in_headers = 1;
+        capture->server_date = 0;
     } else if (capture->keep_all && capture->in_headers) {
         wf_capture_any_header(ptr, len, capture);
     }
+    wf_capture_date(ptr, len, &capture->server_date);
     wf_capture_header(ptr, len, "DPoP-Nonce:", sizeof("DPoP-Nonce:") - 1,
                       &capture->dpop_nonce);
     wf_capture_header(ptr, len, "Set-Cookie:", sizeof("Set-Cookie:") - 1,
@@ -956,6 +979,7 @@ static wf_status wf_xrpc_perform_cfg(const struct wf_client_config *cfg,
         out->location = capture.location;
         capture.location = NULL;
         out->rate_limit = capture.rate_limit;
+        out->server_date = capture.server_date;
         out->header_block = capture.headers.header_block;
         capture.headers.header_block = NULL;
 
@@ -1429,6 +1453,7 @@ void wf_response_free(wf_response *res) {
     res->set_cookie = NULL;
     res->location = NULL;
     memset(&res->rate_limit, 0, sizeof(res->rate_limit));
+    res->server_date = 0;
     res->status = 0;
 }
 

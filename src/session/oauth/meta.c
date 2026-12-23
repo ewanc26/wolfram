@@ -58,6 +58,7 @@ static wf_status wf_oauth_metadata_get(wf_xrpc_client *transport,
     if (!transport || !url || !expected || !parse || !out)
         return WF_ERR_INVALID_ARG;
     status = wf_http_get(transport, url, &response);
+    wf_oauth_clock_observe(response.server_date);
     if (status == WF_OK && response.status != 200) status = WF_ERR_HTTP;
     if (status == WF_OK)
         status = parse(response.body, response.body_len, expected, out);

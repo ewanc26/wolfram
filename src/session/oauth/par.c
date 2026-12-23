@@ -110,32 +110,34 @@ static wf_status wf_oauth_form_encode(const wf_xrpc_param *params, size_t count,
     return *out ? WF_OK : WF_ERR_ALLOC;
 }
 
-static int wf_oauth_use_nonce(const wf_response *r) {
+static int wf_oauth_error_is(const wf_response *r, const char *code) {
     cJSON *root;
     const cJSON *error;
     int yes = 0;
-    if (!r->dpop_nonce || !r->body) return 0;
+    if (!r->body) return 0;
     root = cJSON_ParseWithLength(r->body, r->body_len);
     error = root ? cJSON_GetObjectItemCaseSensitive(root, "error") : NULL;
-    yes = cJSON_IsString(error) &&
-          strcmp(error->valuestring, "use_dpop_nonce") == 0;
+    yes = cJSON_IsString(error) && strcmp(error->valuestring, code) == 0;
     cJSON_Delete(root);
     return yes;
 }
 
+/* A request is sent again at most once for a server-chosen nonce and once for
+ * a proof the server refused while this clock was wrong. Both are refusals
+ * made before the grant is looked at, so no code or token has been spent. */
 static wf_status wf_oauth_post(wf_xrpc_client *transport, const char *endpoint,
                                const wf_oauth_dpop_key *key, const char *form,
                                wf_response *out) {
-    char *proof = NULL;
+    char *proof = NULL, *nonce = NULL;
     wf_http_header header;
-    wf_status s;
-    int attempt;
-    char *nonce = NULL;
-    for (attempt = 0; attempt < 2; attempt++) {
+    wf_status s = WF_ERR_HTTP;
+    int nonce_retried = 0, clock_retried = 0;
+    for (;;) {
+        long offset = wf_oauth_clock_offset();
         wf_oauth_dpop_proof_options opts = {"POST", endpoint, nonce,
                                             NULL,   NULL,     0};
         s = wf_oauth_dpop_proof_create(key, &opts, &proof);
-        if (s != WF_OK) return s;
+        if (s != WF_OK) break;
         header.name = "DPoP";
         header.value = proof;
         s = wf_http_post(transport, endpoint,
@@ -143,13 +145,26 @@ static wf_status wf_oauth_post(wf_xrpc_client *transport, const char *endpoint,
                          out);
         free(proof);
         proof = NULL;
-        if (s != WF_ERR_HTTP || attempt || !wf_oauth_use_nonce(out)) {
-            free(nonce);
-            return s;
+        wf_oauth_clock_observe(out->server_date);
+        if (s != WF_ERR_HTTP) break;
+        if (!nonce_retried && out->dpop_nonce &&
+            wf_oauth_error_is(out, "use_dpop_nonce")) {
+            nonce_retried = 1;
+        } else if (!clock_retried && wf_oauth_clock_offset() != offset &&
+                   wf_oauth_error_is(out, "invalid_dpop_proof")) {
+            clock_retried = 1;
+        } else {
+            break;
         }
-        nonce = wf_oauth_strdup(out->dpop_nonce);
+        if (out->dpop_nonce) {
+            free(nonce);
+            nonce = wf_oauth_strdup(out->dpop_nonce);
+            if (!nonce) {
+                s = WF_ERR_ALLOC;
+                break;
+            }
+        }
         wf_response_free(out);
-        if (!nonce) return WF_ERR_ALLOC;
     }
     free(nonce);
     return s;

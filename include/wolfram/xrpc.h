@@ -85,6 +85,9 @@ typedef struct wf_response {
      * unless the client captures headers (see
      * wf_xrpc_client_set_capture_headers). */
     char *header_block;
+    /* The Date response header as Unix seconds, or 0 when there was none or
+     * this transport does not parse it. Only the libcurl transport does. */
+    unsigned long server_date;
 } wf_response;
 
 typedef struct wf_http_header {

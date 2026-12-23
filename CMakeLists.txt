@@ -430,6 +430,7 @@ add_library(
   src/session/oauth/meta.c
   src/session/oauth/pkce.c
   src/session/oauth/dpop.c
+  src/session/oauth/clock.c
   src/session/oauth/par.c
   src/session/oauth/state.c
   src/session/oauth/callback.c
