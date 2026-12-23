@@ -18,6 +18,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 ### Fixed
 
 - An OAuth session refresh no longer loses the session when the network fails part way: the issuer is checked before the single-use refresh token is spent. A reply that omits a new refresh token keeps the old one ([#404](https://github.com/ewanc26/wolfram/issues/404)).
+- The Wii and Wii U random generators no longer stop working after 10,000 draws: the periodic reseed could not succeed because the provisioned seed is used once ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 
 ## [0.60.0] - 2026-12-21
 
