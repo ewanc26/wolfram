@@ -512,6 +512,24 @@ static void test_clock_skew_on_refresh(void) {
     wf_oauth_clock_reset();
 }
 
+/* The clock is learnt during the refresh itself, on the lookups before the
+ * token request: the new lifetime must still be in server time. */
+static void test_clock_learnt_during_refresh(void) {
+    fake_state st = {0};
+    st.skew = 86400 * 365;
+    scenario sc;
+    scenario_init(&sc, &st);
+    sc.session.expires_at = 1000000000;
+
+    WF_CHECK(wf_auth_client_ensure_valid(sc.ac) == WF_OK);
+    WF_CHECK(sc.session.expires_at >=
+             (int64_t)time(NULL) + st.skew + 3600 - 30);
+    WF_CHECK(wf_auth_client_ensure_valid(sc.ac) == WF_OK);
+    WF_CHECK(st.token_calls == 1);
+    scenario_free(&sc);
+    wf_oauth_clock_reset();
+}
+
 static void test_clock_small_difference_is_ignored(void) {
     wf_oauth_clock_reset();
     wf_oauth_clock_observe((unsigned long)time(NULL) + 3);
@@ -691,6 +709,7 @@ int main(void) {
     test_clock_skew_on_resource();
     test_clock_skew_on_refresh();
     test_clock_small_difference_is_ignored();
+    test_clock_learnt_during_refresh();
     test_rotation_is_persisted();
     test_persist_failure();
     WF_TEST_SUMMARY();
