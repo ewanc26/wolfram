@@ -193,7 +193,7 @@ wf_status wf_oauth_authorization_complete(
     wf_oauth_callback_result callback = {0};
     wf_oauth_token_response token = {0};
     char *audience = NULL;
-    long offset = 0;
+    long offset = wf_oauth_clock_offset();
     wf_status status;
     if (!transport || !server || !client || !client_auth || !params ||
         !expected_state || !*expected_state || !state_json || !state_json_len ||
@@ -237,7 +237,6 @@ wf_status wf_oauth_authorization_complete(
         status = WF_ERR_HTTP;
         goto done;
     }
-    offset = wf_oauth_clock_offset();
     status = wf_oauth_exchange_code_with_auth(
         transport, server->token_endpoint, pending.dpop_key, client_auth,
         callback.code, redirect_uri, pending.code_verifier, &token);

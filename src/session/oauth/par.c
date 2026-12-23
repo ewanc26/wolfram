@@ -411,6 +411,9 @@ wf_status wf_oauth_session_refresh(wf_xrpc_client *transport,
                                    wf_oauth_session_state *session,
                                    int64_t now) {
     wf_oauth_token_response token = {0};
+    /* Read before any request: discovery, below, is what usually shows this
+     * clock to be wrong, and `now` was read before that. */
+    long offset = wf_oauth_clock_offset();
     char *audience = NULL;
     wf_status status;
     if (!transport || !server || !client_auth || !session ||
@@ -423,7 +426,6 @@ wf_status wf_oauth_session_refresh(wf_xrpc_client *transport,
     status = wf_oauth_verify_token_subject(transport, session->subject,
                                            server->issuer, &audience);
     if (status != WF_OK) return status;
-    long offset = wf_oauth_clock_offset();
     status = wf_oauth_refresh_with_auth(
         transport, server->token_endpoint, session->dpop_key, client_auth,
         session->refresh_token, session->subject, &token);
