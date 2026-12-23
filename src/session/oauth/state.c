@@ -1,9 +1,8 @@
 #include "internal.h"
+#include "wolfram/crypto.h"
 
 #include <openssl/crypto.h>
-#include <openssl/evp.h>
 
-#include <ctype.h>
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
@@ -129,27 +128,20 @@ wf_status wf_oauth_authorization_state_serialize(
 
 static wf_status wf_oauth_base64url_32_decode(const char *encoded,
                                               unsigned char out[32]) {
-    char padded[45];
-    unsigned char decoded[33];
-    int result, i;
+    unsigned char *decoded = NULL;
+    size_t decoded_len = 0;
+    wf_status status;
     if (!encoded || strlen(encoded) != 43) return WF_ERR_PARSE;
-    memcpy(padded, encoded, 43);
-    padded[43] = '=';
-    padded[44] = '\0';
-    for (i = 0; i < 43; i++) {
-        if (padded[i] == '-')
-            padded[i] = '+';
-        else if (padded[i] == '_')
-            padded[i] = '/';
-        else if (!isalnum((unsigned char)padded[i]) && padded[i] != '+' &&
-                 padded[i] != '/')
-            return WF_ERR_PARSE;
-    }
-    result = EVP_DecodeBlock(decoded, (const unsigned char *)padded, 44);
-    if (result != 33) return WF_ERR_PARSE;
-    memcpy(out, decoded, 32);
-    OPENSSL_cleanse(decoded, sizeof(decoded));
-    return WF_OK;
+    status =
+        wf_crypto_base64url_decode_strict(encoded, 43, &decoded, &decoded_len);
+    if (status != WF_OK) return status;
+    if (decoded_len == 32)
+        memcpy(out, decoded, 32);
+    else
+        status = WF_ERR_PARSE;
+    OPENSSL_cleanse(decoded, decoded_len);
+    free(decoded);
+    return status;
 }
 
 static wf_status wf_oauth_private_jwk_parse(const cJSON *jwk,

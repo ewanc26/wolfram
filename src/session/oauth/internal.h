@@ -1,11 +1,10 @@
 #ifndef WOLFRAM_SESSION_OAUTH_INTERNAL_H
 #define WOLFRAM_SESSION_OAUTH_INTERNAL_H
 
-#include <openssl/ec.h>
-
 #include <cJSON.h>
 
 #include "wolfram/oauth.h"
+#include "keys.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -38,8 +37,6 @@ int wf_oauth_scope_has(const char *scope, const char *wanted);
 wf_status wf_oauth_base64url(const unsigned char *input, size_t input_len,
                              char **out);
 wf_status wf_oauth_random_jti(char **out);
-wf_status wf_oauth_dpop_coordinates(const wf_oauth_dpop_key *key,
-                                    unsigned char x[32], unsigned char y[32]);
 wf_status wf_oauth_dpop_jwk(const wf_oauth_dpop_key *key, cJSON **out,
                             char **x_out, char **y_out);
 wf_status wf_oauth_verify_token_subject(wf_xrpc_client *transport,

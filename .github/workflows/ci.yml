@@ -43,7 +43,7 @@ jobs:
 
       - name: Install system dependencies
         run: |
-          sudo bash tools/apt-install.sh gcc g++ make cmake pkg-config libcurl4-openssl-dev libssl-dev libsecp256k1-dev
+          sudo bash tools/apt-install.sh gcc g++ make cmake pkg-config libcurl4-openssl-dev libssl-dev libsecp256k1-dev libmbedtls-dev
 
       - name: Clean build directory
         run: rm -rf build
@@ -120,7 +120,7 @@ jobs:
 
       - name: Install system dependencies
         run: |
-          sudo bash tools/apt-install.sh gcc g++ make cmake pkg-config libcurl4-openssl-dev libssl-dev libsecp256k1-dev libsodium-dev libsqlite3-dev libmicrohttpd-dev libzstd-dev libc-ares-dev
+          sudo bash tools/apt-install.sh gcc g++ make cmake pkg-config libcurl4-openssl-dev libssl-dev libsecp256k1-dev libsodium-dev libsqlite3-dev libmicrohttpd-dev libzstd-dev libc-ares-dev libmbedtls-dev
 
       - name: Clean build directory
         run: rm -rf build

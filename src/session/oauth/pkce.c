@@ -1,7 +1,6 @@
 #include "internal.h"
 
 #include <ctype.h>
-#include <openssl/rand.h>
 #include <openssl/sha.h>
 
 #include <stdlib.h>
@@ -44,7 +43,8 @@ wf_status wf_oauth_pkce_generate(wf_oauth_pkce *out) {
     char *verifier = NULL;
     wf_status status;
     if (!out) return WF_ERR_INVALID_ARG;
-    if (RAND_bytes(random, sizeof(random)) != 1) return WF_ERR_PARSE;
+    status = wf_oauth_random_bytes(random, sizeof(random));
+    if (status != WF_OK) return status;
     status = wf_oauth_base64url(random, sizeof(random), &verifier);
     if (status == WF_OK) status = wf_oauth_pkce_from_verifier(verifier, out);
     free(verifier);

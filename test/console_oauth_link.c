@@ -1,0 +1,35 @@
+/*
+ * console_oauth_link.c -- proves the OAuth client links on a console.
+ *
+ * A static archive hides an undefined symbol until something links against it,
+ * and console builds have no test runner. This program is only ever linked:
+ * it takes the address of each entry point and is not meant to be run.
+ */
+
+#include "wolfram/auth_client.h"
+#include "wolfram/oauth.h"
+
+#include <stdio.h>
+
+int main(void) {
+    static const void *const volatile entry_points[] = {
+        (const void *)&wf_oauth_discover,
+        (const void *)&wf_oauth_client_metadata_get,
+        (const void *)&wf_oauth_authorization_begin,
+        (const void *)&wf_oauth_authorization_complete,
+        (const void *)&wf_oauth_callback_validate,
+        (const void *)&wf_oauth_session_refresh,
+        (const void *)&wf_oauth_session_state_serialize,
+        (const void *)&wf_oauth_session_state_parse,
+        (const void *)&wf_oauth_revoke,
+        (const void *)&wf_oauth_dpop_key_generate,
+        (const void *)&wf_oauth_dpop_proof_create,
+        (const void *)&wf_auth_client_new,
+        (const void *)&wf_auth_client_query,
+        (const void *)&wf_auth_client_procedure,
+    };
+    /* Each entry is read, or the linker drops the table and checks nothing. */
+    for (size_t i = 0; i < sizeof(entry_points) / sizeof(entry_points[0]); i++)
+        printf("%p\n", entry_points[i]);
+    return 0;
+}
