@@ -35,6 +35,7 @@
 #include <mbedtls/entropy.h>
 #include <mbedtls/error.h>
 
+#include <limits.h>
 #include <string.h>
 
 #define SEED_SIZE WF_WIIU_ENTROPY_SEED_SIZE
@@ -88,8 +89,11 @@ static wf_status wiiu_drbg_init(void) {
 
     /* Reseeding would re-enter the poll, which has already wiped the seed and
      * would then fail closed mid-operation. The seed is good for this boot;
-     * rotation across boots is the application's job. */
+     * rotation across boots is the application's job. Prediction resistance
+     * being off does not stop the periodic reseed (every 10000 calls by
+     * default), so the interval is raised past anything one boot can reach. */
     mbedtls_ctr_drbg_set_prediction_resistance(&g_ctr, MBEDTLS_CTR_DRBG_PR_OFF);
+    mbedtls_ctr_drbg_set_reseed_interval(&g_ctr, INT_MAX);
 
     g_init = 1;
     return WF_OK;

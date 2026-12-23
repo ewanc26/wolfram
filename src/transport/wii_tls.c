@@ -15,6 +15,7 @@
 #include "wii_ca_bundle.h"
 #include "wolfram/wii.h"
 
+#include <limits.h>
 #include <string.h>
 #include <stdlib.h>
 #include <errno.h>
@@ -141,6 +142,9 @@ wf_status wii_tls_global_init(void) {
     rc = mbedtls_ctr_drbg_seed(&g_ctr, mbedtls_entropy_func, &g_entropy, pers,
                                sizeof(pers) - 1);
     if (rc != 0) return WF_ERR_CRYPTO;
+    /* The seed above is consumed once, so the periodic reseed (every 10000
+     * calls by default) would fail every later draw. */
+    mbedtls_ctr_drbg_set_reseed_interval(&g_ctr, INT_MAX);
 
     /* Parse the bundled root CAs into the trust store. */
     rc = mbedtls_x509_crt_parse(&g_ca, (const unsigned char *)WII_TLS_CA_BUNDLE,
