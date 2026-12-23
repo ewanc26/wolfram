@@ -69,8 +69,8 @@ verification, and the XRPC client up to the point where it needs a connection.
   it through `wf_xrpc_set_handler()` with its own HTTP stack, or with canned
   replies in tests.
 - **No OAuth client, XRPC server, CLI, stores or examples.** They are excluded
-  for every embedded target. Their headers still install; calling into them
-  fails at link time.
+  for this target (the Wii U and 3DS do build the OAuth client). Their headers
+  still install; calling into them fails at link time.
 - **No `pattern` in `wf_json_validate`.** There is no POSIX `<regex.h>` in
   MinGW-w64. A string checked against a schema that uses `pattern` fails
   validation with an error that says so, rather than passing unchecked.

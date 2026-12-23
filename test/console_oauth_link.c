@@ -13,6 +13,10 @@
 
 int main(void) {
     static const void *const volatile entry_points[] = {
+        (const void *)&wf_oauth_signin_begin,
+        (const void *)&wf_oauth_signin_complete,
+        (const void *)&wf_oauth_signout,
+        (const void *)&wf_auth_client_set_persist,
         (const void *)&wf_oauth_discover,
         (const void *)&wf_oauth_client_metadata_get,
         (const void *)&wf_oauth_authorization_begin,

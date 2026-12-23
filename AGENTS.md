@@ -106,6 +106,15 @@ test(xrpc-server): cover AppView-forwarding request headers
 - The public macTLS surface lives in `include/wolfram/macos9_tls.h`; keep `<wolfram/xrpc.h>` free of Mac-specific types.
 - Test the transport offline via `wf_xrpc_set_handler()` and the stubs in `test/macos9_mactls_stub.c`. The suite asserts no macTLS entry point is ever called, so a test cannot pass by reaching the network.
 
+## OAuth client
+
+- The client is built on hosted targets, the Wii U and the 3DS (`WOLFRAM_BUILD_OAUTH_CLIENT`); `docs/oauth.md` is its specification for consumers. Keep `test/console_oauth_link.c` referring to every console entry point, and reading each one, or `--gc-sections` drops the check.
+- Keys and randomness go through `src/session/oauth/keys.h`. Change both backends together, and keep `test_oauth_keys_mbedtls` passing. Never add an OpenSSL call elsewhere under `src/session/oauth/`: consoles have no OpenSSL.
+- Never fall back to `rand()`, a timer or an address when the console CSPRNG is unavailable; fail.
+- A refresh token is single use. Do every check that can fail for a passing reason before sending it, allocate nothing that can fail after the reply, and hand rotated sessions to the persist callback before use.
+- Pass `wf_oauth_now()`, not `time()`, as `now` to OAuth functions.
+- Console sign-in never asks for `transition:generic`.
+
 ## OAuth pairing
 
 - The console sign-in contract (`uk.ewancroft.oauth.begin` / `.poll`) is specified once in `docs/oauth-pairing.md` and implemented client-side in `include/wolfram/oauth_pairing.h`. Clients must call it; do not hand-roll the cJSON walk or the poll loop in a consumer.

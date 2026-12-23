@@ -78,7 +78,7 @@ option(WOLFRAM_BUILD_SPACES
 option(WOLFRAM_BUILD_OAUTH_NODE "Build the hosted Wolfram OAuth pairing node" OFF)
 
 # The OAuth node is a hosted web service. It deliberately never enters an
-# embedded build, where the OAuth client itself is not part of Wolfram.
+# embedded build.
 # Enabling it also enables the existing HTTP/XRPC server module.
 # Derived: true for any target that builds the console subset of the library.
 # That is every console, and for now Windows too: like them it has no libcurl
@@ -435,6 +435,7 @@ add_library(
   src/session/oauth/state.c
   src/session/oauth/callback.c
   src/session/oauth/flow.c
+  src/session/oauth/signin.c
   >
   $<$<BOOL:${WOLFRAM_BUILD_OAUTH_CLIENT}>:src/session/oauth/$<IF:$<BOOL:${WOLFRAM_BUILD_EMBEDDED}>,keys_mbedtls.c,keys_openssl.c>>
   # OAuth resource-server verification (Bearer + DPoP)
@@ -1872,6 +1873,11 @@ if(WOLFRAM_BUILD_TESTS)
   else()
     message(STATUS "Host mbedTLS not found; skipping test_oauth_keys_mbedtls")
   endif()
+
+  add_executable(test_oauth_signin test/test_oauth_signin.c)
+  target_link_libraries(test_oauth_signin PRIVATE wolfram)
+  target_include_directories(test_oauth_signin PRIVATE test)
+  add_test(NAME oauth_signin COMMAND test_oauth_signin)
 
   add_executable(test_oauth_verify test/test_oauth_verify.c)
   target_link_libraries(test_oauth_verify PRIVATE wolfram)

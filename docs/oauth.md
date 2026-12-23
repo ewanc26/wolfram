@@ -14,15 +14,132 @@ surface is split across focused headers under `wolfram/oauth/`:
 | `state.h` | Owned, serializable session + authorization state. |
 | `callback.h` | Validate the redirect callback (state + issuer). |
 | `flow.h` | High-level `authorization_begin` / `authorization_complete` orchestration. |
+| `signin.h` | Handle-first sign-in and sign-out for a client with no browser. |
+| `clock.h` | Correct for a wrong local clock. |
 
 `oauth.h` includes all of the above.
 
-For console clients that cannot host the browser flow locally, see [Hosted OAuth node](oauth-node.md).
+A console has two choices: run the flow on the device with [`signin.h`](#console-sign-in), or leave the tokens with a [hosted OAuth node](oauth-node.md).
 
 > Every networking call is marked `// needs network`. The DPoP key for the
 > public-client flow is generated for you and round-tripped through the
 > serialized authorization state, so you never handle the raw key directly in
 > the high-level flow.
+
+## Console sign-in
+
+For a public client on a device with no usable browser. AT Protocol OAuth has
+only the authorization-code and refresh grants, and servers do not offer the
+RFC 8628 device grant, so the user approves on another device and the code is
+carried back. Built on hosted targets, the Wii U and the 3DS; not the Wii,
+Windows or Mac OS 9. Console builds are cross-compiled and linked in CI; none
+of this has been run on console hardware.
+
+Wolfram does the protocol. The client supplies four things:
+
+| Client's job | Notes |
+|---|---|
+| Ask for a handle | Never a DID. |
+| Show `authorization_url` | QR code plus a fallback, within `url_expires_in` seconds. |
+| Receive `code`, `state` and `iss` | From a relay or typed in. All three are required. |
+| Store `state_json` and the session | Both hold private keys; see below. |
+
+```c
+wf_xrpc_client *transport = wf_xrpc_client_new("https://plc.directory");
+/* No bearer token on this transport. */
+
+wf_oauth_signin_options options = {
+    .handle    = typed_handle,
+    .client_id = "https://app.example/client.json",
+    /* .redirect_uri and .scope default to the client metadata's */
+};
+wf_oauth_signin signin = {0};
+wf_status st = wf_oauth_signin_begin(transport, &options, &signin);
+/* store signin.state_json, show signin.authorization_url, wait */
+
+wf_oauth_callback_params params = {
+    .state = state, .code = code, .issuer = iss,
+};
+wf_oauth_authorization_complete_result done = {0};
+st = wf_oauth_signin_complete(transport, options.client_id, NULL, &params,
+                              signin.state, signin.state_json,
+                              strlen(signin.state_json), &done);
+/* WF_OK: store done.session_json atomically, then delete state_json */
+```
+
+Then use the session with [`wf_auth_client`](#5-authenticated-xrpc-client-wf_auth_client),
+with the transport's base URL set to `done.session.audience`, and give it a
+persist callback before the first request:
+
+```c
+static wf_status save(void *path, const char *session_json) {
+    /* write path.tmp, flush it, rename over path; WF_OK only then */
+}
+wf_auth_client_set_persist(auth, save, path);
+```
+
+Sign out with `wf_oauth_signout(transport, client_id, &session)`, then delete
+the stored session whatever it returned.
+
+### Client metadata
+
+The `client_id` is the URL this is served from:
+
+```json
+{
+  "client_id": "https://app.example/client.json",
+  "application_type": "native",
+  "client_name": "Example",
+  "scope": "atproto repo:app.bsky.feed.post",
+  "redirect_uris": ["https://app.example/callback"],
+  "response_types": ["code"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "token_endpoint_auth_method": "none",
+  "dpop_bound_access_tokens": true
+}
+```
+
+Scopes are passed through as written. Ask for the fewest granular scopes or
+permission sets that work; `wf_oauth_signin_begin` refuses
+`transition:generic`. The server may grant less, so check `session.scope`.
+
+### What must be stored, and how
+
+- `state_json` and `session_json` contain the PKCE verifier, tokens and DPoP
+  private key. Keep one per user profile. Never log or send them.
+- Replace a session atomically. A refresh token works once; losing the rotated
+  one means signing in again, and using a spent one revokes the session.
+- One thread, one auth client, per stored session.
+- A relay sees only `code`, `state` and `iss`. The code is useless without the
+  verifier, which never leaves the device.
+
+### Clock
+
+Proofs carry a timestamp and servers refuse stale ones. The library learns the
+offset from the `Date` header and retries, without changing the system clock.
+Pass `wf_oauth_now()` wherever a function takes `now`.
+
+### Handles on consoles
+
+There is no DNS TXT lookup, so a handle resolves only through
+`https://<handle>/.well-known/atproto-did`. Handles on the large hosts do; a
+custom domain set up with DNS alone does not, unless the client installs a
+resolver with `wf_handle_set_dns_txt_resolver`.
+
+### Randomness
+
+PKCE verifiers, `state`, `jti`, DPoP keys and signature nonces all come from
+one place per platform, and each fails rather than use anything weaker:
+
+| Target | Source |
+|---|---|
+| Hosted | OpenSSL `RAND_bytes`. |
+| 3DS | mbedTLS CTR_DRBG seeded from the hardware RNG (`ps:ps`). |
+| Wii U | mbedTLS CTR_DRBG seeded from a secret the application provisions with `wf_wiiu_set_entropy_seed` and rotates each boot. Without it, sign-in fails with `WF_ERR_CRYPTO`. |
+
+On the Wii U the quality of every key is the quality of that seed, which must
+come from a real random source, and the generator is not locked: make OAuth and
+network calls from one thread.
 
 ## 1. Metadata discovery
 
@@ -76,7 +193,7 @@ wf_oauth_client_auth client_auth = {
 
 wf_oauth_authorization_begin_options opts = {
     .redirect_uri = "https://my-app.example.com/callback",
-    .scope        = "atproto transition:generic",
+    .scope        = "atproto repo:app.bsky.feed.post",
     .login_hint   = NULL,   // e.g. a handle or DID to pre-fill
     .app_state    = NULL,
     .now          = time(NULL),   // Unix seconds; must be > 0
@@ -164,7 +281,7 @@ wf_oauth_dpop_key_generate(&dpop);
 wf_oauth_par_request req = {
     .client_id      = client.client_id,
     .redirect_uri   = "https://my-app.example.com/callback",
-    .scope          = "atproto transition:generic",
+    .scope          = "atproto repo:app.bsky.feed.post",
     .state          = "<random-state>",
     .code_challenge = pkce.challenge,
     .login_hint     = NULL,
@@ -325,7 +442,7 @@ wf_oauth_client_auth client_auth = {
 };
 wf_oauth_authorization_begin_options opts = {
     .redirect_uri = "https://my-app.example.com/callback",
-    .scope        = "atproto transition:generic",
+    .scope        = "atproto repo:app.bsky.feed.post",
     .login_hint   = NULL,
     .app_state    = NULL,
     .now          = time(NULL),

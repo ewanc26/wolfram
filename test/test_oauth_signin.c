@@ -1,0 +1,325 @@
+/*
+ * test_oauth_signin.c -- console sign-in end to end against a mock identity,
+ * data and authorization server. No network is used.
+ */
+
+#include "test.h"
+#include "wolfram/auth_client.h"
+#include "wolfram/crypto.h"
+#include "wolfram/identity.h"
+#include "wolfram/oauth.h"
+#include "wolfram/xrpc.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+#define CLIENT_ID "https://app.example/client.json"
+#define REDIRECT "https://app.example/callback"
+
+typedef struct {
+    /* How the fake world misbehaves. */
+    int handle_unclaimed;
+    const char *token_sub; /* NULL: the account that was asked for */
+    long skew;
+    /* What it saw. */
+    int par_calls;
+    int token_calls;
+    int revoke_calls;
+    int saw_login_hint;
+    int saw_dpop_on_all;
+    int verifier_matched;
+    char challenge[64];
+    char par_scope[256];
+    char revoked[64];
+} world;
+
+/* One form field, percent-decoded. */
+static int form_get(const char *body, size_t len, const char *name, char *out,
+                    size_t cap) {
+    size_t name_len = strlen(name), i = 0, n = 0;
+    while (i < len) {
+        size_t end = i;
+        while (end < len && body[end] != '&') end++;
+        if (end - i > name_len && memcmp(body + i, name, name_len) == 0 &&
+            body[i + name_len] == '=') {
+            for (size_t j = i + name_len + 1; j < end && n + 1 < cap; j++) {
+                if (body[j] == '%' && j + 2 < end) {
+                    char hex[3] = {body[j + 1], body[j + 2], 0};
+                    out[n++] = (char)strtol(hex, NULL, 16);
+                    j += 2;
+                } else {
+                    out[n++] = body[j];
+                }
+            }
+            out[n] = '\0';
+            return 1;
+        }
+        i = end + 1;
+    }
+    out[0] = '\0';
+    return 0;
+}
+
+static wf_status reply(wf_response *out, long status, const char *body) {
+    out->status = status;
+    out->body = strdup(body);
+    out->body_len = strlen(body);
+    return status < 300 ? WF_OK : WF_ERR_HTTP;
+}
+
+static wf_status handler(void *ud, const char *method, const char *url,
+                         const char *content_type, const char *body,
+                         size_t body_len, const wf_http_header *headers,
+                         size_t header_count, wf_response *out) {
+    world *w = ud;
+    char value[512];
+    int has_dpop = 0;
+    (void)method;
+    (void)content_type;
+    if (w->skew) out->server_date = (unsigned long)(time(NULL) + w->skew);
+    for (size_t i = 0; i < header_count; i++)
+        if (strcmp(headers[i].name, "DPoP") == 0) has_dpop = 1;
+
+    if (strstr(url, "/.well-known/atproto-did"))
+        return reply(out, 200, "did:plc:alice\n");
+    if (strstr(url, "plc.directory"))
+        return reply(
+            out, 200,
+            w->handle_unclaimed
+                ? "{\"id\":\"did:plc:alice\",\"alsoKnownAs\":[\"at://"
+                  "mallory.example\"],\"service\":[{\"id\":\"#atproto_pds\","
+                  "\"type\":\"AtprotoPersonalDataServer\",\"serviceEndpoint\":"
+                  "\"https://pds.example\"}]}"
+                : "{\"id\":\"did:plc:alice\",\"alsoKnownAs\":[\"at://"
+                  "alice.example\"],\"service\":[{\"id\":\"#atproto_pds\","
+                  "\"type\":\"AtprotoPersonalDataServer\",\"serviceEndpoint\":"
+                  "\"https://pds.example\"}]}");
+    if (strstr(url, "oauth-protected-resource"))
+        return reply(out, 200,
+                     "{\"resource\":\"https://pds.example\","
+                     "\"authorization_servers\":[\"https://auth.example\"]}");
+    if (strstr(url, "oauth-authorization-server"))
+        return reply(
+            out, 200,
+            "{\"issuer\":\"https://auth.example\","
+            "\"authorization_endpoint\":\"https://auth.example/authorize\","
+            "\"token_endpoint\":\"https://auth.example/token\","
+            "\"revocation_endpoint\":\"https://auth.example/revoke\","
+            "\"pushed_authorization_request_endpoint\":\"https://auth.example/"
+            "par\",\"response_types_supported\":[\"code\"],"
+            "\"grant_types_supported\":[\"authorization_code\",\"refresh_"
+            "token\"],\"code_challenge_methods_supported\":[\"S256\"],"
+            "\"token_endpoint_auth_methods_supported\":[\"none\","
+            "\"private_key_jwt\"],"
+            "\"token_endpoint_auth_signing_alg_values_supported\":[\"ES256\"],"
+            "\"scopes_supported\":[\"atproto\"],"
+            "\"dpop_signing_alg_values_supported\":[\"ES256\"],"
+            "\"authorization_response_iss_parameter_supported\":true,"
+            "\"require_pushed_authorization_requests\":true,"
+            "\"client_id_metadata_document_supported\":true}");
+    if (strcmp(url, CLIENT_ID) == 0)
+        return reply(out, 200,
+                     "{\"client_id\":\"" CLIENT_ID "\","
+                     "\"application_type\":\"native\","
+                     "\"scope\":\"atproto repo:app.bsky.feed.post\","
+                     "\"redirect_uris\":[\"" REDIRECT "\"],"
+                     "\"response_types\":[\"code\"],"
+                     "\"grant_types\":[\"authorization_code\","
+                     "\"refresh_token\"],"
+                     "\"token_endpoint_auth_method\":\"none\","
+                     "\"dpop_bound_access_tokens\":true}");
+    w->saw_dpop_on_all = w->saw_dpop_on_all && has_dpop;
+    if (strstr(url, "/par")) {
+        if (++w->par_calls == 1) {
+            out->dpop_nonce = strdup("nonce-1");
+            return reply(out, 400, "{\"error\":\"use_dpop_nonce\"}");
+        }
+        form_get(body, body_len, "code_challenge", w->challenge,
+                 sizeof(w->challenge));
+        form_get(body, body_len, "scope", w->par_scope, sizeof(w->par_scope));
+        form_get(body, body_len, "login_hint", value, sizeof(value));
+        w->saw_login_hint = strcmp(value, "alice.example") == 0;
+        return reply(out, 201,
+                     "{\"request_uri\":\"urn:ietf:params:oauth:request_uri:x\","
+                     "\"expires_in\":90}");
+    }
+    if (strstr(url, "/token")) {
+        unsigned char digest[32];
+        char *challenge = NULL;
+        char token[512];
+        w->token_calls++;
+        form_get(body, body_len, "code_verifier", value, sizeof(value));
+        if (wf_crypto_sha256((const unsigned char *)value, strlen(value),
+                             digest) == WF_OK &&
+            wf_crypto_base64url_encode(digest, sizeof(digest), &challenge) ==
+                WF_OK)
+            w->verifier_matched = strcmp(challenge, w->challenge) == 0;
+        free(challenge);
+        snprintf(token, sizeof(token),
+                 "{\"access_token\":\"ACCESS\",\"token_type\":\"DPoP\","
+                 "\"sub\":\"%s\",\"scope\":\"atproto\","
+                 "\"refresh_token\":\"REFRESH\",\"expires_in\":3600}",
+                 w->token_sub ? w->token_sub : "did:plc:alice");
+        return reply(out, 200, token);
+    }
+    if (strstr(url, "/revoke")) {
+        w->revoke_calls++;
+        form_get(body, body_len, "token", w->revoked, sizeof(w->revoked));
+        return reply(out, 200, "{}");
+    }
+    return reply(out, 404, "{}");
+}
+
+static wf_status no_dns(void *userdata, const char *qname, char **out_did) {
+    (void)userdata;
+    (void)qname;
+    (void)out_did;
+    return WF_ERR_NOT_FOUND;
+}
+
+static wf_xrpc_client *start(world *w) {
+    wf_xrpc_client *client = wf_xrpc_client_new("https://pds.example");
+    wf_xrpc_set_handler(client, handler, w);
+    w->saw_dpop_on_all = 1;
+    wf_did_cache_clear();
+    wf_oauth_clock_reset();
+    return client;
+}
+
+static wf_status begin(wf_xrpc_client *client, const char *scope,
+                       wf_oauth_signin *signin) {
+    wf_oauth_signin_options options = {0};
+    options.handle = "@Alice.Example";
+    options.client_id = CLIENT_ID;
+    options.scope = scope;
+    return wf_oauth_signin_begin(client, &options, signin);
+}
+
+static wf_status complete(wf_xrpc_client *client, const wf_oauth_signin *signin,
+                          const char *state, const char *issuer,
+                          wf_oauth_authorization_complete_result *done) {
+    wf_oauth_callback_params params = {0};
+    params.state = state ? state : signin->state;
+    params.code = "CODE";
+    params.issuer = issuer;
+    return wf_oauth_signin_complete(client, CLIENT_ID, NULL, &params,
+                                    signin->state, signin->state_json,
+                                    strlen(signin->state_json), done);
+}
+
+static void test_sign_in_refresh_and_out(void) {
+    world w = {0};
+    w.skew = 3600;
+    wf_xrpc_client *client = start(&w);
+    wf_oauth_signin signin = {0};
+    wf_oauth_authorization_complete_result done = {0};
+
+    WF_CHECK(begin(client, NULL, &signin) == WF_OK);
+    if (!signin.state_json) {
+        wf_xrpc_client_free(client);
+        return;
+    }
+    WF_CHECK(strcmp(signin.handle, "alice.example") == 0);
+    WF_CHECK(strcmp(signin.did, "did:plc:alice") == 0);
+    WF_CHECK(w.par_calls == 2); /* the nonce retry */
+    WF_CHECK(w.saw_login_hint);
+    WF_CHECK(strcmp(w.par_scope, "atproto repo:app.bsky.feed.post") == 0);
+    WF_CHECK(signin.url_expires_in == 90);
+    WF_CHECK(strncmp(signin.authorization_url,
+                     "https://auth.example/authorize?client_id=", 41) == 0);
+    WF_CHECK(wf_oauth_clock_offset() > 3500);
+
+    WF_CHECK(complete(client, &signin, NULL, "https://auth.example", &done) ==
+             WF_OK);
+    WF_CHECK(w.verifier_matched);
+    WF_CHECK(w.saw_dpop_on_all);
+    WF_CHECK(done.session.subject &&
+             strcmp(done.session.subject, "did:plc:alice") == 0);
+    WF_CHECK(done.session.expires_at > (int64_t)time(NULL) + 3600 + 3500);
+    WF_CHECK(done.session_json != NULL);
+
+    WF_CHECK(wf_oauth_signout(client, CLIENT_ID, &done.session) == WF_OK);
+    WF_CHECK(w.revoke_calls == 1);
+    WF_CHECK(strcmp(w.revoked, "REFRESH") == 0);
+
+    wf_oauth_authorization_complete_result_free(&done);
+    wf_oauth_signin_free(&signin);
+    wf_xrpc_client_free(client);
+    wf_oauth_clock_reset();
+}
+
+static void test_bad_callbacks_exchange_nothing(void) {
+    world w = {0};
+    wf_xrpc_client *client = start(&w);
+    wf_oauth_signin signin = {0};
+    wf_oauth_authorization_complete_result done = {0};
+
+    WF_CHECK(begin(client, NULL, &signin) == WF_OK);
+    if (!signin.state_json) {
+        wf_xrpc_client_free(client);
+        return;
+    }
+    WF_CHECK(complete(client, &signin, "forged", "https://auth.example",
+                      &done) == WF_ERR_PARSE);
+    wf_oauth_authorization_complete_result_free(&done);
+    WF_CHECK(complete(client, &signin, NULL, "https://evil.example", &done) ==
+             WF_ERR_PARSE);
+    wf_oauth_authorization_complete_result_free(&done);
+    WF_CHECK(complete(client, &signin, NULL, NULL, &done) == WF_ERR_PARSE);
+    wf_oauth_authorization_complete_result_free(&done);
+    WF_CHECK(w.token_calls == 0);
+    wf_oauth_signin_free(&signin);
+    wf_xrpc_client_free(client);
+}
+
+/* The person approving on the phone was signed in as someone else. */
+static void test_wrong_account_is_refused_and_revoked(void) {
+    world w = {0};
+    w.token_sub = "did:plc:bob";
+    wf_xrpc_client *client = start(&w);
+    wf_oauth_signin signin = {0};
+    wf_oauth_authorization_complete_result done = {0};
+
+    WF_CHECK(begin(client, NULL, &signin) == WF_OK);
+    if (!signin.state_json) {
+        wf_xrpc_client_free(client);
+        return;
+    }
+    WF_CHECK(complete(client, &signin, NULL, "https://auth.example", &done) ==
+             WF_ERR_PERMISSION);
+    WF_CHECK(done.session_json == NULL);
+    WF_CHECK(w.revoke_calls == 1);
+    wf_oauth_authorization_complete_result_free(&done);
+    wf_oauth_signin_free(&signin);
+    wf_xrpc_client_free(client);
+}
+
+static void test_refused_before_any_authorization(void) {
+    world w = {0};
+    wf_xrpc_client *client = start(&w);
+    wf_oauth_signin signin = {0};
+    wf_oauth_signin_options options = {0};
+
+    WF_CHECK(begin(client, "atproto transition:generic", &signin) ==
+             WF_ERR_INVALID_ARG);
+    options.client_id = CLIENT_ID;
+    options.handle = "did:plc:alice";
+    WF_CHECK(wf_oauth_signin_begin(client, &options, &signin) ==
+             WF_ERR_INVALID_ARG);
+    w.handle_unclaimed = 1;
+    WF_CHECK(begin(client, NULL, &signin) == WF_ERR_HANDLE_RESOLVE);
+    WF_CHECK(w.par_calls == 0);
+    WF_CHECK(signin.authorization_url == NULL);
+    wf_xrpc_client_free(client);
+}
+
+int main(void) {
+    wf_handle_set_dns_txt_resolver(no_dns, NULL);
+    test_sign_in_refresh_and_out();
+    test_bad_callbacks_exchange_nothing();
+    test_wrong_account_is_refused_and_revoked();
+    test_refused_before_any_authorization();
+    WF_TEST_SUMMARY();
+}
