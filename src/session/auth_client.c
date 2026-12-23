@@ -144,7 +144,7 @@ wf_status wf_auth_client_query_params(wf_auth_client *auth_client,
         curl_easy_cleanup(curl);
         return WF_ERR_ALLOC;
     }
-    size_t query_len = 1;
+    size_t query_len = 2; /* the '?' and the terminating NUL */
     wf_status status = WF_OK;
     for (size_t i = 0; i < param_count; i++) {
         if (!params[i].name || !params[i].value) {
