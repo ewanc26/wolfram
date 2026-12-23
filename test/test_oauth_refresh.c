@@ -655,7 +655,7 @@ static void test_ensure_valid(void) {
         free(sc.session.refresh_token);
         sc.session.refresh_token = NULL;
         wf_status s = wf_auth_client_ensure_valid(sc.ac);
-        WF_CHECK(s == WF_ERR_NOT_FOUND);
+        WF_CHECK(s == WF_ERR_AUTH);
         scenario_free(&sc);
     }
 }

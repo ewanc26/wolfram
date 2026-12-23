@@ -737,6 +737,18 @@ void wf_did_cache_configure(time_t stale_ttl_seconds, time_t max_ttl_seconds) {
     pthread_mutex_unlock(&wf_did_cache_lock);
 }
 
+void wf_did_cache_forget(const char *did) {
+    pthread_mutex_lock(&wf_did_cache_lock);
+    for (size_t i = 0; i < sizeof(wf_did_cache) / sizeof(wf_did_cache[0]);
+         i++) {
+        if (wf_did_cache[i].json && strcmp(wf_did_cache[i].did, did) == 0) {
+            free(wf_did_cache[i].json);
+            wf_did_cache[i].json = NULL;
+        }
+    }
+    pthread_mutex_unlock(&wf_did_cache_lock);
+}
+
 void wf_did_cache_clear(void) {
     pthread_mutex_lock(&wf_did_cache_lock);
     for (size_t i = 0; i < WF_DID_CACHE_SLOTS; i++) {

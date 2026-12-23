@@ -424,12 +424,14 @@ wf_status wf_oauth_session_refresh(wf_xrpc_client *transport,
     char *audience = NULL;
     wf_status status;
     if (!transport || !server || !client_auth || !session ||
-        !session->refresh_token || !server->token_endpoint || !server->issuer ||
-        !client_auth->client_id || !session->subject || now <= 0) {
+        !server->token_endpoint || !server->issuer || !client_auth->client_id ||
+        !session->subject || now <= 0) {
         return WF_ERR_INVALID_ARG;
     }
     /* Refresh tokens are single use. Every check that can fail for a passing
      * reason (the network) happens before this one is spent. */
+    /* A cached document could still name the server the account has left. */
+    wf_did_cache_forget(session->subject);
     status = wf_oauth_verify_token_subject(transport, session->subject,
                                            server->issuer, &audience);
     if (status != WF_OK) return status;
