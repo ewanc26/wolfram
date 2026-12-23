@@ -16,6 +16,10 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    # Dependabot's default "Bump X from a to b" fails flow / conventions.
+    commit-message:
+      prefix: build
+      include: scope
     # Explicit labels stop Dependabot from creating its own defaults
     # (.NET, dependencies), which are not in .github/labels.yml and fail
     # flow / labels and metadata. Keep these in the canonical taxonomy.
