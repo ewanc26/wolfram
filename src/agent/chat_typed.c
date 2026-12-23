@@ -701,6 +701,9 @@ wf_status wf_agent_chat_service_resolve(wf_agent *agent) {
     /* The proxied calls still ride the same transport as the data plane, so
      * they need the same CA bundle and handshake RNG. */
     wf_agent_apply_tls(agent, agent->chat_client);
+    if (agent->oauth) {
+        agent->oauth_route(agent, agent->chat_client);
+    }
     if (wf_xrpc_client_set_proxy(agent->chat_client, proxy) != WF_OK) {
         wf_xrpc_client_free(agent->chat_client);
         agent->chat_client = NULL;

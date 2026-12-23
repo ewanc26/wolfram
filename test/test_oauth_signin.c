@@ -10,6 +10,7 @@
 #include "wolfram/crypto.h"
 #include "wolfram/identity.h"
 #include "wolfram/oauth.h"
+#include "wolfram/server_typed.h"
 #include "wolfram/xrpc.h"
 
 #include <stdio.h>
@@ -42,6 +43,7 @@ typedef struct {
     int xrpc_calls;
     int expire_next; /* refuse the next one as an expired token */
     int persisted;
+    int refuse_refresh;
     char xrpc_method[8];
     char xrpc_url[256];
     char xrpc_authorization[64];
@@ -111,6 +113,8 @@ static wf_status handler(void *ud, const char *method, const char *url,
         snprintf(w->xrpc_method, sizeof(w->xrpc_method), "%s", method);
         snprintf(w->xrpc_url, sizeof(w->xrpc_url), "%s", url);
         w->xrpc_body_len = body_len;
+        if (strstr(url, "getServiceAuth"))
+            return reply(out, 200, "{\"token\":\"SERVICE\"}");
         if (w->expire_next) {
             w->expire_next = 0;
             return reply(out, 401, "{\"error\":\"invalid_token\"}");
@@ -193,6 +197,8 @@ static wf_status handler(void *ud, const char *method, const char *url,
         char *challenge = NULL;
         char token[512];
         w->token_calls++;
+        if (w->refuse_refresh)
+            return reply(out, 400, "{\"error\":\"invalid_grant\"}");
         form_get(body, body_len, "code_verifier", value, sizeof(value));
         if (wf_crypto_sha256((const unsigned char *)value, strlen(value),
                              digest) == WF_OK &&
@@ -485,10 +491,36 @@ static void test_agent_on_the_session(void) {
     WF_CHECK(w.xrpc_calls == calls);
     wf_xrpc_client_set_base_url(data_client, "https://pds.example");
 
+    /* A service client keeps its own token, not the session. */
+    wf_xrpc_client *service = NULL;
+    WF_CHECK(wf_agent_service_client_new(agent, "did:web:other.example",
+                                         "https://other.example", NULL, 0,
+                                         &service) != WF_ERR_PERMISSION);
+    if (service) {
+        wf_xrpc_set_handler(service, handler, &w);
+        WF_CHECK(wf_xrpc_query(service, "com.example.get", NULL, &res) ==
+                 WF_OK);
+        wf_response_free(&res);
+        WF_CHECK(strcmp(w.xrpc_authorization, "Bearer SERVICE") == 0);
+        wf_xrpc_client_free(service);
+    }
+
+    /* A rejected session is reported as one. */
+    w.expire_next = 1;
+    w.refuse_refresh = 1;
+    WF_CHECK(wf_xrpc_query(data_client, "com.example.get", NULL, &res) ==
+             WF_ERR_AUTH);
+    WF_CHECK(res.status == 401);
+    wf_response_free(&res);
+    w.refuse_refresh = 0;
+
     /* Another sign-in takes over from the session. */
     WF_CHECK(wf_agent_set_bearer(agent, "BEARER", "alice.example",
                                  "did:plc:alice") == WF_OK);
-    wf_xrpc_client_set_base_url(data_client, "https://pds.example");
+    char *base = wf_xrpc_get_base_url(data_client);
+    WF_CHECK(base && strcmp(base, "https://entry.example") == 0);
+    free(base);
+    WF_CHECK(agent->chat_client == NULL);
     WF_CHECK(wf_xrpc_query(data_client, "com.example.get", NULL, &res) ==
              WF_OK);
     wf_response_free(&res);

@@ -339,6 +339,10 @@ wf_status wf_session_login_with_opts(wf_session *session,
     free(session->last_xrpc_error);
     session->last_xrpc_error = NULL;
 
+    /* `identifier` may be the session's own handle or DID: copy it first. */
+    cJSON *name = cJSON_CreateString(identifier);
+    if (!name) return WF_ERR_ALLOC;
+
     /* Clear any existing session */
     wf_session_data_free(&session->data);
     wf_session_data_init(&session->data);
@@ -348,10 +352,13 @@ wf_status wf_session_login_with_opts(wf_session *session,
     /* Build JSON body: {"identifier":"...","password":"...",
      * ["authFactorToken":"...", "allowTakendown":true]} */
     cJSON *body = cJSON_CreateObject();
-    if (!body) return WF_ERR_ALLOC;
+    if (!body || !cJSON_AddItemToObject(body, "identifier", name)) {
+        cJSON_Delete(name);
+        cJSON_Delete(body);
+        return WF_ERR_ALLOC;
+    }
 
-    if (!cJSON_AddStringToObject(body, "identifier", identifier) ||
-        !cJSON_AddStringToObject(body, "password", password)) {
+    if (!cJSON_AddStringToObject(body, "password", password)) {
         cJSON_Delete(body);
         return WF_ERR_ALLOC;
     }

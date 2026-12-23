@@ -538,16 +538,16 @@ static void wf_agent_drop_oauth(wf_agent *agent) {
     if (!agent->oauth) return;
     agent->oauth = NULL;
     agent->oauth_route(agent, agent->client);
-    if (agent->chat_client) agent->oauth_route(agent, agent->chat_client);
+    /* The next account's token must not go to this account's PDS. */
+    wf_xrpc_client_set_base_url(agent->client, agent->service_url);
+    wf_xrpc_client_free(agent->chat_client);
+    agent->chat_client = NULL;
     wf_agent_session_data_reset(&agent->session->data);
 }
 
 void wf_agent_apply_tls(wf_agent *agent, wf_xrpc_client *client) {
     if (!agent || !client) {
         return;
-    }
-    if (agent->oauth) {
-        agent->oauth_route(agent, client);
     }
     if (agent->ca_bundle) {
         wf_xrpc_client_set_ca_bundle(client, agent->ca_bundle);
@@ -684,10 +684,14 @@ wf_status wf_agent_login(wf_agent *agent, const char *identifier,
         return WF_ERR_INVALID_ARG;
     }
 
+    /* `identifier` may point into the session that is about to be dropped. */
+    char *name = wf_str_dup(identifier);
+    if (!name) return WF_ERR_ALLOC;
     wf_agent_drop_oauth(agent);
     wf_xrpc_client_set_auth(agent->client, NULL);
 
-    wf_status status = wf_session_login(agent->session, identifier, password);
+    wf_status status = wf_session_login(agent->session, name, password);
+    free(name);
     if (status != WF_OK) {
         return status;
     }
@@ -710,6 +714,11 @@ wf_status wf_agent_login_discovered(wf_agent *agent, const char *identifier,
     char *did = NULL;
     char *pds = NULL;
     wf_status status;
+    /* `identifier` may point into the session that is about to be dropped. */
+    char *name = wf_str_dup(identifier);
+    if (!name) return WF_ERR_ALLOC;
+    identifier = name;
+    wf_agent_drop_oauth(agent);
     if (wf_did_method_of(identifier) != WF_DID_METHOD_UNKNOWN) {
         did = wf_str_dup(identifier);
         status = did ? WF_OK : WF_ERR_ALLOC;
@@ -727,6 +736,7 @@ wf_status wf_agent_login_discovered(wf_agent *agent, const char *identifier,
         free(did);
         free(pds);
         status = wf_agent_login(agent, identifier, password);
+        free(name);
         return status;
     }
 
@@ -737,6 +747,7 @@ wf_status wf_agent_login_discovered(wf_agent *agent, const char *identifier,
     wf_xrpc_client_set_base_url(agent->session->client, pds);
     status = wf_agent_login(agent, identifier, password);
     free(did);
+    free(name);
     if (status != WF_OK) {
         free(pds);
         return status;
@@ -861,7 +872,7 @@ const char *wf_agent_last_error(const wf_agent *agent) {
      * createSession leaves its envelope there rather than on the data-plane
      * client. */
     const char *err = wf_xrpc_last_error(agent->client);
-    if (!err && agent->session && agent->session->client) {
+    if (!err && !agent->oauth && agent->session && agent->session->client) {
         err = wf_xrpc_last_error(agent->session->client);
     }
     return err;
