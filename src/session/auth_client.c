@@ -20,6 +20,9 @@ struct wf_auth_client {
     /* The newest DPoP nonce the resource server sent. Kept between calls so a
      * request starts with it instead of costing a 401 and a retry. */
     char *dpop_nonce;
+    wf_auth_client_persist_fn persist;
+    void *persist_userdata;
+    int persist_pending; /* rotated tokens not yet stored */
 };
 
 wf_auth_client *wf_auth_client_new(wf_xrpc_client *client,
@@ -42,6 +45,33 @@ void wf_auth_client_free(wf_auth_client *auth_client) {
     free(auth_client);
 }
 
+void wf_auth_client_set_persist(wf_auth_client *auth_client,
+                                wf_auth_client_persist_fn persist,
+                                void *userdata) {
+    if (!auth_client) return;
+    auth_client->persist = persist;
+    auth_client->persist_userdata = userdata;
+}
+
+/* Store rotated tokens that have not been stored yet. */
+static wf_status auth_client_flush(wf_auth_client *auth_client) {
+    char *json = NULL;
+    wf_status status;
+    if (!auth_client->persist_pending) return WF_OK;
+    status = wf_oauth_session_state_serialize(auth_client->session, &json);
+    if (status == WF_OK)
+        status = auth_client->persist
+                     ? auth_client->persist(auth_client->persist_userdata, json)
+                     : WF_OK;
+    if (json) {
+        volatile char *wipe = json;
+        while (*wipe) *wipe++ = '\0';
+        free(json);
+    }
+    if (status == WF_OK) auth_client->persist_pending = 0;
+    return status;
+}
+
 /* Build the credential value ("DPoP <token>") for an Authorization header
  * for the current token, or NULL when no token is available. Caller owns the
  * result. The header name ("Authorization") is supplied by the caller. */
@@ -62,9 +92,12 @@ static wf_status auth_client_refresh(wf_auth_client *auth_client) {
         !auth_client->session->refresh_token) {
         return WF_ERR_NOT_FOUND;
     }
-    return wf_oauth_session_refresh(auth_client->client, auth_client->server,
-                                    auth_client->client_auth,
-                                    auth_client->session, wf_oauth_now());
+    wf_status status = wf_oauth_session_refresh(
+        auth_client->client, auth_client->server, auth_client->client_auth,
+        auth_client->session, wf_oauth_now());
+    if (status != WF_OK) return status;
+    auth_client->persist_pending = auth_client->persist != NULL;
+    return auth_client_flush(auth_client);
 }
 
 /* Forward declarations of internal helpers */
@@ -204,6 +237,8 @@ wf_status wf_auth_client_upload_blob(wf_auth_client *auth_client,
 
 static wf_status wf_auth_client_ensure_session(wf_auth_client *auth_client,
                                                int64_t now) {
+    wf_status flushed = auth_client_flush(auth_client);
+    if (flushed != WF_OK) return flushed;
     if (auth_client->session->expires_at <= 0 ||
         now < auth_client->session->expires_at) {
         return WF_OK;
@@ -216,6 +251,8 @@ static wf_status wf_auth_client_ensure_session(wf_auth_client *auth_client,
 
 wf_status wf_auth_client_ensure_valid(wf_auth_client *auth_client) {
     if (!auth_client || !auth_client->session) return WF_ERR_INVALID_ARG;
+    wf_status flushed = auth_client_flush(auth_client);
+    if (flushed != WF_OK) return flushed;
     int64_t now = wf_oauth_now();
     /* A present, unexpired token is still valid: no network needed. */
     if (auth_client->session->access_token &&
@@ -380,9 +417,10 @@ static wf_status auth_client_perform(wf_auth_client *auth_client,
             wf_response_free(out);
             wf_status refresh = auth_client_refresh(auth_client);
             if (refresh != WF_OK) {
-                /* No refresh token, or the refresh was rejected: propagate the
-                 * original 401 error unchanged. */
-                status = WF_ERR_HTTP;
+                /* The tokens rotated but could not be stored: say that. Else
+                 * there was no refresh token, or the refresh was rejected, and
+                 * the original 401 error is propagated unchanged. */
+                status = auth_client->persist_pending ? refresh : WF_ERR_HTTP;
                 break;
             }
             refreshed = 1;

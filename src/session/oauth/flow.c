@@ -135,6 +135,10 @@ wf_status wf_oauth_authorization_begin(
         status = wf_oauth_authorization_state_create(
             server->issuer, &pkce, dpop_key, options->app_state,
             client_auth->key_id, options->now, ttl, &stored);
+    if (status == WF_OK && options->expected_subject) {
+        stored.expected_subject = wf_oauth_strdup(options->expected_subject);
+        if (!stored.expected_subject) status = WF_ERR_ALLOC;
+    }
     if (status == WF_OK)
         status = wf_oauth_authorization_state_serialize(&stored, &state_json);
     request = (wf_oauth_par_request){
@@ -155,6 +159,7 @@ wf_status wf_oauth_authorization_begin(
         state = NULL;
         out->state_json = state_json;
         state_json = NULL;
+        out->url_expires_in = par.expires_in;
     }
     free(authorization_url);
     free(state);
@@ -234,8 +239,12 @@ wf_status wf_oauth_authorization_complete(
         transport, server->token_endpoint, pending.dpop_key, client_auth,
         callback.code, redirect_uri, pending.code_verifier, &token);
     if (status != WF_OK) goto done;
-    status = wf_oauth_verify_token_subject(transport, token.sub, pending.issuer,
-                                           &audience);
+    if (pending.expected_subject &&
+        strcmp(token.sub, pending.expected_subject) != 0)
+        status = WF_ERR_PERMISSION;
+    else
+        status = wf_oauth_verify_token_subject(transport, token.sub,
+                                               pending.issuer, &audience);
     if (status != WF_OK) {
         wf_oauth_revoke_issued_token(transport, server, pending.dpop_key,
                                      client_auth, &token, 0);

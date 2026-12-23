@@ -34,6 +34,40 @@ wf_auth_client *wf_auth_client_new(wf_xrpc_client *client,
                                    const wf_oauth_client_auth *client_auth);
 
 /**
+ * Store a rotated session. `session_json` is wf_oauth_session_state_serialize
+ * output: it holds the tokens and the DPoP private key, so treat it as a
+ * secret and never log it. It is only valid during the call.
+ *
+ * Return WF_OK only once the new data is durable.
+ */
+typedef wf_status (*wf_auth_client_persist_fn)(void *userdata,
+                                               const char *session_json);
+
+/**
+ * Persist the session every time a refresh rotates it. A refresh token is
+ * single use: if the rotated one is lost, the user has to sign in again.
+ *
+ * The contract for the callback:
+ *  - Replace the stored session atomically: write a temporary file, flush it,
+ *    then rename it over the old one. A power cut must leave one whole session,
+ *    old or new.
+ *  - It runs after the server has rotated the tokens and before any request
+ *    uses the new access token.
+ *  - If it fails, the request returns its status and nothing is sent. The new
+ *    tokens stay in memory (the old refresh token is spent, so there is no
+ *    going back), and every later call tries to store them again first.
+ *
+ * Only one auth client, in one thread, may use a stored session at a time:
+ * two refreshes of the same token revoke the session.
+ *
+ * Power lost between the server's reply and the rename still loses the
+ * session; no client can close that window.
+ */
+void wf_auth_client_set_persist(wf_auth_client *auth_client,
+                                wf_auth_client_persist_fn persist,
+                                void *userdata);
+
+/**
  * Free the authenticated client.
  * Does not free the `xrpc_client` or the `session_state`.
  * Safe to call with NULL.
