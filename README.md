@@ -148,7 +148,7 @@ Cross-compilation targets for Nintendo platforms and other architectures are sup
 ### Wii
 
 A cross-compilation target for the Nintendo Wii (devkitPPC/libogc) is
-supported. The Wii build is **client-only** — server modules, OAuth flows,
+supported. The Wii build is **client-only** — server modules, the OAuth client,
 and desktop dependencies (libcurl, OpenSSL, pthreads) are excluded.
 
 ```sh
@@ -294,10 +294,11 @@ crypto. The Windows platform layer (mutexes, clock, random source) is written
 against the Win32 API; the Windows build has no network transport yet, see
 [docs/windows.md](docs/windows.md).
 
-The Wii and 3DS builds are client-only: server modules, OAuth flows, and the
-desktop dependencies (libcurl, OpenSSL, pthreads) are excluded. The Wii U can
-build the server as well — see above — but only as far as compiling, which is
-not the same as working.
+The Wii and 3DS builds are client-only: server modules are excluded. The Wii U
+can build the server as well — see above — but only as far as compiling, which
+is not the same as working. The [OAuth client](docs/oauth.md) builds on the
+Wii U and 3DS, not on the Wii; it is cross-compiled in CI and has not yet been
+run on either console.
 
 ## Contributing
 

@@ -9,6 +9,7 @@
 #include "wolfram/oauth/callback.h"
 #include "wolfram/oauth/clock.h"
 #include "wolfram/oauth/flow.h"
+#include "wolfram/oauth/signin.h"
 #include "wolfram/oauth/verify.h"
 
 #endif /* WOLFRAM_OAUTH_H */
