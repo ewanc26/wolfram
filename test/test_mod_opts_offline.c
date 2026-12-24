@@ -30,7 +30,7 @@ static wf_status handler(void *ud, const char *method, const char *url,
                          const char *content_type, const char *body,
                          size_t body_len, const wf_http_header *headers,
                          size_t header_count, wf_response *out) {
-    (void)ud;
+    const int *offline = ud;
     (void)method;
     (void)content_type;
     (void)body;
@@ -38,7 +38,9 @@ static wf_status handler(void *ud, const char *method, const char *url,
     (void)headers;
     (void)header_count;
     const char *reply = NULL;
-    if (strstr(url, "getPreferences"))
+    if (offline && *offline)
+        reply = NULL;
+    else if (strstr(url, "getPreferences"))
         reply = PREFS;
     else if (strstr(url, "labeler1"))
         reply = RECORD;
@@ -98,6 +100,30 @@ static void test_matches_online(void) {
     wf_agent_free(agent);
 }
 
+/* The online path does not report a failed fetch; a client that wants to fall
+ * back to its cache has to notice by itself. */
+static void test_online_failure_is_silent(void) {
+    wf_agent *agent = wf_agent_new("https://pds.invalid");
+    WF_CHECK(agent != NULL);
+    if (!agent) return;
+    WF_CHECK(wf_agent_set_bearer(agent, "token", "me.example.com", ME) ==
+             WF_OK);
+    int offline = 1;
+    wf_xrpc_set_handler(wf_agent_get_xrpc_client(agent), handler, &offline);
+
+    wf_mod_label_def *global = NULL;
+    size_t global_count = 0;
+    WF_CHECK(wf_mod_global_label_defs(&global, &global_count) == WF_OK);
+    wf_mod_label_defs_free(global, global_count);
+
+    wf_mod_opts opts;
+    WF_CHECK(wf_agent_moderate_init_opts(agent, &opts) == WF_OK);
+    WF_CHECK(opts.prefs.labeler_count == 0);
+    WF_CHECK(opts.label_def_count == global_count);
+    wf_mod_opts_free(&opts);
+    wf_agent_free(agent);
+}
+
 static void test_partial_and_bad_input(void) {
     wf_mod_opts opts;
     wf_mod_label_def *global = NULL;
@@ -137,6 +163,7 @@ static void test_partial_and_bad_input(void) {
 
 int main(void) {
     test_matches_online();
+    test_online_failure_is_silent();
     test_partial_and_bad_input();
     WF_TEST_SUMMARY();
 }

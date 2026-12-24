@@ -500,8 +500,10 @@ typedef struct wf_mod_labeler_record {
 } wf_mod_labeler_record;
 
 /**
- * Build a wf_mod_opts from cached JSON, with no network: the counterpart of
- * wf_agent_moderate_init_opts for when it cannot reach the server.
+ * Build a wf_mod_opts from JSON you hold, with no network: the counterpart of
+ * wf_agent_moderate_init_opts for when the server cannot be reached. That
+ * function does not report an unreachable server (it returns WF_OK with the
+ * defaults), so decide from your own fetch whether to use saved replies.
  *
  * `preferences_json` is a successful app.bsky.actor.getPreferences reply (or
  * any shape wf_mod_prefs_from_json reads). `records` holds the labeler records
