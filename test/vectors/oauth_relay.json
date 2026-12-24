@@ -1,0 +1,8 @@
+{
+  "comment": "From docs/oauth.md in ewanc26/murmur, shared by every console client. Do not regenerate from Wolfram's output.",
+  "state": "c29tZS1yYW5kb20tc3RhdGUtdmFsdWUtZm9yLXRlc3Rz",
+  "code": "cod-0123456789abcdef",
+  "iss": "https://pds.example.com",
+  "match": "D21F-0EDF",
+  "typed": "cod-0123456789abcdef.47943552"
+}

@@ -6,6 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
+- `wolfram/oauth/relay.h`: the shared console side of the croft.click OAuth relay, so clients no longer write their own. It gives the match code, checks a typed `<code>.<check>`, polls `takeCallback` and waits for whichever arrives first. The relay is not deployed yet, so this has only run against a stand-in on the host ([#417](https://github.com/ewanc26/wolfram/issues/417)).
 - `wf_oauth_scope_allows` (`wolfram/oauth/scope.h`) says whether a granted OAuth scope allows what a client needs, comparing permissions by meaning rather than as strings ([#413](https://github.com/ewanc26/wolfram/issues/413)).
 - The Rust binding gains the network OAuth steps (`oauth_net`): discovery of the protected resource and authorization server, the PAR push, the authorization-code exchange, and the refresh grant. PAR, the code exchange and the refresh grant each take a `private_key_jwt` client assertion (`ClientAuth`), so confidential clients can use them. Tokens are redacted in `Debug` ([#386](https://github.com/ewanc26/wolfram/issues/386)).
 - The Rust binding gains DPoP keys and proofs (`DpopKey`): ES256 key generate and import, the RFC 7638 thumbprint, the public JWK, and the signed proof JWT. The thumbprint is checked against the RFC 7638 definition. The network OAuth steps are still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).

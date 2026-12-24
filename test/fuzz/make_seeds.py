@@ -282,6 +282,17 @@ def seeds():
     }
     for fixture, decoder in lex.items():
         add("fuzz_lex_decode", fixture[:-5], decoder.encode() + b"\n" + load(fixture))
+    relay = {
+        "pending": {"status": "pending"},
+        "consumed": {"status": "consumed"},
+        "complete": {"status": "complete", "iss": "https://pds.example.com",
+                     "code": "cod-0123456789abcdef"},
+        "denied": {"status": "complete", "iss": "https://pds.example.com",
+                   "error": "access_denied", "error_description": "no"},
+    }
+    for name, reply in relay.items():
+        add("fuzz_oauth_relay", name, json.dumps(reply).encode())
+    add("fuzz_oauth_relay", "typed", b"cod-0123456789abcdef.47943552")
     return out
 
 
