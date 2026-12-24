@@ -30,7 +30,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Fixed
 
-- The Wii and Wii U random generators now serialise draws from their CTR_DRBG, so TLS handshakes and DPoP signing can run on different threads. Neither was locked before, unlike the 3DS one. Tested on the host and cross-built only, not on a console ([#408](https://github.com/ewanc26/wolfram/issues/408)).
+- The Wii and Wii U random generators now serialise draws from their CTR_DRBG, so TLS handshakes and DPoP signing can run on different threads. Neither was locked before, unlike the 3DS one. The Wii U lock is tested on the host; the Wii one has only been compiled and linked. Neither has run on a console ([#408](https://github.com/ewanc26/wolfram/issues/408)).
 - An account moved to a data server with another authorization server now fails to refresh with `WF_ERR_AUTH`, not `WF_ERR_PARSE`, so a client can ask the person to sign in again ([#407](https://github.com/ewanc26/wolfram/issues/407)).
 - A token reply that cannot be used but carries the new refresh token no longer loses it: `wf_oauth_session_refresh` keeps it, and `wf_auth_client` stores it. Callers that store sessions themselves must do so whenever `refresh_token` changes, even on failure ([#407](https://github.com/ewanc26/wolfram/issues/407)).
 - A retried OAuth request now signs a new `private_key_jwt` client assertion instead of sending the same one again ([#407](https://github.com/ewanc26/wolfram/issues/407)).
