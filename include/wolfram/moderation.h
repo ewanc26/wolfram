@@ -444,9 +444,13 @@ wf_mod_action wf_mod_behavior_get(const wf_mod_behavior *beh,
  *  - adultContentPref / moderationPrefs.adultContentEnabled ->
  * adult_content_enabled
  *  - labelersPref / moderationPrefs.labelers -> prefs.labelers (DID list)
- *  - contentLabelPrefs / moderationPrefs.labels -> global per-label preferences
- *  - hiddenPostsPref / moderationPrefs.hiddenPosts -> prefs.hidden_posts
- *  - mutedWordsPref / moderationPrefs.mutedWords -> prefs.muted_words
+ *  - contentLabelPref (one per label) -> global per-label preferences, or the
+ *    named labeler's when it has a labelerDid; one naming a labeler that is not
+ *    subscribed is ignored. "show" reads as "ignore", and the old names gore,
+ *    nsfw and suggestive also set graphic-media, porn and sexual.
+ *  - moderationPrefs.labels -> global per-label preferences
+ *  - hiddenPostsPref.items / moderationPrefs.hiddenPosts -> prefs.hidden_posts
+ *  - mutedWordsPref.items / moderationPrefs.mutedWords -> prefs.muted_words
  *
  * On success, `out` owns all pointed-to memory; free it with
  * wf_mod_prefs_free. On failure, `out` is left zeroed.
