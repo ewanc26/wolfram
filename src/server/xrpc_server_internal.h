@@ -59,6 +59,7 @@ typedef struct wf_route {
 
 struct wf_xrpc_server {
     struct MHD_Daemon *daemon;
+    int gzip; /* wf_xrpc_server_set_gzip */
     uint16_t port;
     wf_route *routes;
     wf_static_route *static_routes;
