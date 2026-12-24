@@ -11,6 +11,7 @@
  */
 
 #include "wolfram/agent.h"
+#include "_internal.h"
 
 #include <cJSON.h>
 #include <stdio.h>
@@ -321,10 +322,19 @@ wf_status wf_agent_moderate_init_opts(wf_agent *agent, wf_mod_opts *out) {
         const char *did = out->prefs.labelers[i].did;
         if (!did) continue;
 
+        /* The record lives in the labeler's own repo, under "self". The PDS
+         * answers for repos it does not host by asking upstream. */
+        wf_xrpc_param params[] = {{"repo", did},
+                                  {"collection", "app.bsky.labeler.service"},
+                                  {"rkey", "self"}};
         wf_response res = {0};
-        wf_status rs =
-            wf_agent_get_record(agent, "app.bsky.labeler.service", did, &res);
-        if (rs != WF_OK) continue;
+        wf_agent_sync_auth(agent);
+        wf_status rs = wf_agent_query_unproxied(
+            agent, "com.atproto.repo.getRecord", params, 3, &res);
+        if (rs != WF_OK) {
+            wf_response_free(&res);
+            continue;
+        }
 
         wf_mod_label_def *batch = NULL;
         size_t bcount = 0;

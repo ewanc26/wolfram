@@ -594,31 +594,9 @@ wf_status wf_agent_get_service_auth_typed(wf_agent *agent, const char *aud,
 
     wf_agent_sync_auth(agent);
     wf_response res = {0};
-    /* The PDS mints the token itself, so the request must not be forwarded:
-     * clear the client's proxy for this call even when it proxies by default
-     * (wf_xrpc_client_set_proxy on wf_agent_get_xrpc_client), then put it back.
-     * wf_xrpc_query_params_via's NULL leaves the client's own proxy in place.
-     */
-    const char *current = wf_xrpc_client_get_proxy(agent->client);
-    char *saved = NULL;
-    if (current) {
-        size_t n = strlen(current) + 1;
-        saved = (char *)malloc(n);
-        if (!saved) {
-            return WF_ERR_ALLOC;
-        }
-        memcpy(saved, current, n);
-    }
-    wf_status status = wf_xrpc_client_set_proxy(agent->client, NULL);
-    if (status == WF_OK) {
-        status = wf_xrpc_query_params(agent->client,
-                                      "com.atproto.server.getServiceAuth",
-                                      params, count, &res);
-    }
-    if (saved) {
-        (void)wf_xrpc_client_set_proxy(agent->client, saved);
-        free(saved);
-    }
+    /* The PDS mints the token itself, so the request must not be forwarded. */
+    wf_status status = wf_agent_query_unproxied(
+        agent, "com.atproto.server.getServiceAuth", params, count, &res);
     if (status != WF_OK) {
         wf_response_free(&res);
         return status;

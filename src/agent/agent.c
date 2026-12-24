@@ -902,25 +902,12 @@ wf_status wf_agent_get_record(wf_agent *agent, const char *collection,
         return WF_ERR_INVALID_ARG;
     }
 
-    cJSON *root = cJSON_CreateObject();
-    if (!root) return WF_ERR_ALLOC;
-
-    if (!cJSON_AddStringToObject(root, "repo", agent->session->data.did) ||
-        !cJSON_AddStringToObject(root, "collection", collection) ||
-        !cJSON_AddStringToObject(root, "rkey", rkey)) {
-        cJSON_Delete(root);
-        return WF_ERR_ALLOC;
-    }
-
-    char *json = cJSON_PrintUnformatted(root);
-    cJSON_Delete(root);
-    if (!json) return WF_ERR_ALLOC;
-
+    wf_xrpc_param params[] = {{"repo", agent->session->data.did},
+                              {"collection", collection},
+                              {"rkey", rkey}};
     wf_agent_sync_auth(agent);
-    wf_status status = wf_xrpc_procedure(
-        agent->client, "com.atproto.repo.getRecord", json, out);
-    free(json);
-    return status;
+    return wf_xrpc_query_params(agent->client, "com.atproto.repo.getRecord",
+                                params, 3, out);
 }
 
 /* ── putRecord ──────────────────────────────────────────────────────── */

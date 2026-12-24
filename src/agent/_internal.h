@@ -3,6 +3,8 @@
 
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "wolfram/xrpc.h"
 #include "wolfram/session.h"
@@ -54,6 +56,32 @@ static inline void wf_agent_sync_chat_auth(wf_agent *agent) {
     wf_xrpc_client_set_auth(
         agent->chat_client,
         wf_agent_is_logged_in(agent) ? agent->session->data.access_jwt : NULL);
+}
+
+/* A query the PDS itself must answer: cleared of the client's proxy for this
+ * call, even when the client proxies by default, which
+ * wf_xrpc_query_params_via's NULL would not do. */
+static inline wf_status wf_agent_query_unproxied(wf_agent *agent,
+                                                 const char *nsid,
+                                                 const wf_xrpc_param *params,
+                                                 size_t count,
+                                                 wf_response *out) {
+    const char *current = wf_xrpc_client_get_proxy(agent->client);
+    char *saved = NULL;
+    if (current) {
+        size_t n = strlen(current) + 1;
+        saved = (char *)malloc(n);
+        if (!saved) return WF_ERR_ALLOC;
+        memcpy(saved, current, n);
+    }
+    wf_status status = wf_xrpc_client_set_proxy(agent->client, NULL);
+    if (status == WF_OK)
+        status = wf_xrpc_query_params(agent->client, nsid, params, count, out);
+    if (saved) {
+        (void)wf_xrpc_client_set_proxy(agent->client, saved);
+        free(saved);
+    }
+    return status;
 }
 
 #endif /* WOLFRAM_AGENT_INTERNAL_H */
