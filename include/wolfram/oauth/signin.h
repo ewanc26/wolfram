@@ -65,11 +65,12 @@ wf_status wf_oauth_signin_begin(wf_xrpc_client *transport,
 void wf_oauth_signin_free(wf_oauth_signin *signin);
 
 /**
- * Finish with the callback's `state`, `code` and `iss` (all three; a manual
- * entry screen must ask for each), checked against the stored state. On WF_OK,
- * persist out->session_json atomically before using the session, then delete
- * the pending state. WF_ERR_PERMISSION means another account approved.
- * WF_ERR_HTTP with out->error set means the request was denied.
+ * Finish with the callback's `state`, `code` and `iss` (all three;
+ * relay.h gets them from the relay or a typed code), checked against the stored
+ * state. On WF_OK, persist out->session_json atomically before using the
+ * session, then delete the pending state. WF_ERR_PERMISSION means another
+ * account approved. WF_ERR_HTTP with out->error set means the request was
+ * denied.
  *
  * The server may grant less than was asked: check out->session.scope. Free
  * with wf_oauth_authorization_complete_result_free.
