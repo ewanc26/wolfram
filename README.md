@@ -141,6 +141,14 @@ only if its `CI gate` check is green, and never re-tags an existing version. The
 `release` workflow runs it after a merged release PR. The rest of the
 working flow is in [docs/flow.md](docs/flow.md).
 
+## TLS versions
+
+Every HTTPS and secure WebSocket connection Wolfram makes through libcurl needs
+TLS 1.2 or newer. TLS 1.3 is used only when the TLS library behind libcurl has
+it. The console builds use mbedTLS 2.28, which does not, so they stop at TLS
+1.2; the Wii's own mbedTLS build allows nothing older either. The Classic Mac OS
+9 transport takes its versions from macTLS.
+
 ## Cross-compilation Support
 
 Cross-compilation targets for Nintendo platforms and other architectures are supported:
