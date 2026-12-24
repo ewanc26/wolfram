@@ -152,7 +152,19 @@ if (st == WF_OK) {
 
 It polls every 3 seconds, doubles the wait after a 429 up to 30 seconds, and
 accepts a typed `<code>.<check>` throughout. A relay that cannot be reached or
-read does not end the wait. When the relay says its one reply was already read,
+read does not end the wait.
+
+`on_event` says when the relay is in trouble, so that you can point the person
+at the typed code:
+
+| Event | When |
+|---|---|
+| `WF_OAUTH_RELAY_EVENT_RATE_LIMITED` | Polls start getting a 429. |
+| `WF_OAUTH_RELAY_EVENT_UNREACHABLE` | Polls start failing: no connection, an HTTP error or an unreadable reply. |
+
+Each is reported once, not on every poll, and again only if polling recovers
+and fails again, or changes from one to the other. Recovery itself is not
+reported, so word the message as an offer ("you can type the code instead"). When the relay says its one reply was already read,
 it stops polling and reports `WF_OAUTH_RELAY_EVENT_CONSUMED`: ask for the typed
 code. Pass a NULL client to use the typed code alone.
 
