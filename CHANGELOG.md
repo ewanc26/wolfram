@@ -30,6 +30,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Fixed
 
+- The hosted OAuth node could not finish a sign-in or refresh a session: it gave the request builder an authorization-server issuer with no signing key, which is refused. A refresh that is refused before anything is sent upstream now answers 401 instead of 502, so the client knows to sign in again. The `oauth_session` example now stores rotated tokens. Tested against a stand-in on the host only, not a real server or console ([#414](https://github.com/ewanc26/wolfram/issues/414)).
 - An account moved to a data server with another authorization server now fails to refresh with `WF_ERR_AUTH`, not `WF_ERR_PARSE`, so a client can ask the person to sign in again ([#407](https://github.com/ewanc26/wolfram/issues/407)).
 - A token reply that cannot be used but carries the new refresh token no longer loses it: `wf_oauth_session_refresh` keeps it, and `wf_auth_client` stores it. Callers that store sessions themselves must do so whenever `refresh_token` changes, even on failure ([#407](https://github.com/ewanc26/wolfram/issues/407)).
 - A retried OAuth request now signs a new `private_key_jwt` client assertion instead of sending the same one again ([#407](https://github.com/ewanc26/wolfram/issues/407)).

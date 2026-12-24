@@ -113,6 +113,8 @@ test(xrpc-server): cover AppView-forwarding request headers
 - Never fall back to `rand()`, a timer or an address when the console CSPRNG is unavailable; fail.
 - A refresh token is single use. Do every check that can fail for a passing reason before sending it, allocate nothing that can fail after the reply, and hand rotated sessions to the persist callback before use.
 - Pass `wf_oauth_now()`, not `time()`, as `now` to OAuth functions.
+- A public client's `wf_oauth_client_auth` sets no `authorization_server_issuer`: without a signing key the pair is refused.
+- The hosted node's `test/test_oauth_node.c` runs only in the `Hosted OAuth node` CI job (`WOLFRAM_BUILD_OAUTH_NODE=ON`). Its transport seam in `src/node/oauth_node_internal.h` is for tests alone.
 - Console sign-in never asks for `transition:generic`.
 - Never call `curl_easy_escape` in code a console builds; the Wii U libcurl returns NULL for some short input. Use `src/transport/percent.h`.
 
