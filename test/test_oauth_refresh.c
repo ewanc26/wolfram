@@ -76,6 +76,14 @@ static long proof_iat(const char *jwt) {
     return at ? strtol(at + 6, NULL, 10) : 0;
 }
 
+static void form_assertion(const char *form, char *out, size_t cap) {
+    const char *at = strstr(form, "client_assertion=");
+    out[0] = '\0';
+    if (!at) return;
+    at += strlen("client_assertion=");
+    snprintf(out, cap, "%.*s", (int)strcspn(at, "&"), at);
+}
+
 typedef struct {
     int resource_calls;
     int token_calls;
@@ -90,6 +98,20 @@ typedef struct {
     int stale_refusals;
     int refresh_fail;
     int nonce_on_401;
+    /* The account's data server now names another authorization server. */
+    int moved;
+    /* The data server's resource metadata is not usable. */
+    int bad_metadata;
+    /* Answer the next refresh with this instead. */
+    const char *odd_reply;
+    char last_form[2048];
+    /* Every token request's form, whether or not it was accepted. */
+    char forms[2][2048];
+    int form_count;
+    /* Refuse the first token request with a nonce. */
+    int token_wants_nonce;
+    /* Refuse a client assertion not dated by the server's clock. */
+    int check_assertion_iat;
     /* Reject OLDTOKEN with a 401 that always carries the same nonce, as a
      * resource server that sends its nonce on every response does. */
     int reject_old_token;
@@ -110,11 +132,33 @@ static wf_status fake_handler(void *ud, const char *method, const char *url,
                               size_t header_count, wf_response *out) {
     (void)method;
     (void)content_type;
-    (void)body;
-    (void)body_len;
     fake_state *st = ud;
 
     if (st->skew) out->server_date = (unsigned long)(time(NULL) + st->skew);
+    if (strstr(url, "/token") && st->form_count < 2) {
+        snprintf(st->forms[st->form_count++], sizeof(st->forms[0]), "%.*s",
+                 (int)body_len, body);
+    }
+    if (strstr(url, "/token") && st->token_wants_nonce) {
+        static const char err[] = "{\"error\":\"use_dpop_nonce\"}";
+        st->token_wants_nonce = 0;
+        out->status = 400;
+        out->dpop_nonce = strdup("server-nonce-123");
+        out->body = strdup(err);
+        out->body_len = strlen(err);
+        return WF_ERR_HTTP;
+    }
+    if (strstr(url, "/token") && st->check_assertion_iat) {
+        char jwt[1024];
+        form_assertion(st->forms[st->form_count - 1], jwt, sizeof(jwt));
+        if (labs(proof_iat(jwt) - (long)(time(NULL) + st->skew)) > 30) {
+            static const char err[] = "{\"error\":\"invalid_client\"}";
+            out->status = 401;
+            out->body = strdup(err);
+            out->body_len = strlen(err);
+            return WF_ERR_HTTP;
+        }
+    }
     if (st->check_iat) {
         for (size_t i = 0; i < header_count; i++) {
             if (strcmp(headers[i].name, "DPoP") == 0 &&
@@ -133,6 +177,15 @@ static wf_status fake_handler(void *ud, const char *method, const char *url,
     /* OAuth token endpoint: return a freshly minted token (or fail). */
     if (strstr(url, "/token")) {
         st->token_calls++;
+        snprintf(st->last_form, sizeof(st->last_form), "%.*s", (int)body_len,
+                 body);
+        if (st->odd_reply) {
+            out->status = 200;
+            out->body = strdup(st->odd_reply);
+            out->body_len = strlen(st->odd_reply);
+            st->odd_reply = NULL;
+            return WF_OK;
+        }
         if (st->refresh_fail) {
             static const char err[] = "{\"error\":\"invalid_grant\"}";
             out->status = 400;
@@ -169,6 +222,16 @@ static wf_status fake_handler(void *ud, const char *method, const char *url,
 
     /* Protected-resource metadata. */
     if (strstr(url, "oauth-protected-resource")) {
+        static const char moved_rm[] =
+            "{\"resource\":\"https://pds.example\","
+            "\"authorization_servers\":[\"https://auth2.example\"]}";
+        if (st->moved || st->bad_metadata) {
+            const char *reply = st->moved ? moved_rm : "[]";
+            out->status = 200;
+            out->body = strdup(reply);
+            out->body_len = strlen(reply);
+            return WF_OK;
+        }
         static const char rm[] =
             "{\"resource\":\"https://pds.example\","
             "\"authorization_servers\":[\"https://auth.example\"]}";
@@ -200,7 +263,20 @@ static wf_status fake_handler(void *ud, const char *method, const char *url,
             "\"client_id_metadata_document_supported\":true}";
         out->status = 200;
         out->body = strdup(sm);
-        out->body_len = strlen(sm);
+        /* The same document, issued by the other server. */
+        char *host = out->body;
+        while (st->moved && (host = strstr(host, "//auth.example")) != NULL) {
+            size_t rest = strlen(host + strlen("//auth"));
+            char *grown = realloc(out->body, strlen(out->body) + 2);
+            size_t at = (size_t)(host - out->body);
+            out->body = grown;
+            host = out->body + at;
+            memmove(host + strlen("//auth2"), host + strlen("//auth"),
+                    rest + 1);
+            host[strlen("//auth")] = '2';
+            host += strlen("//auth2");
+        }
+        out->body_len = strlen(out->body);
         return WF_OK;
     }
 
@@ -276,6 +352,7 @@ static void scenario_init(scenario *sc, fake_state *st) {
     sc->session.subject = strdup("did:plc:alice");
     sc->session.audience = strdup("https://pds.example");
     sc->session.access_token = strdup("OLDTOKEN");
+    sc->session.scope = strdup("atproto");
     sc->session.refresh_token = strdup("refresh");
     sc->session.expires_at =
         2000000000; /* far future: not preemptively refreshed */
@@ -694,6 +771,171 @@ static void test_proxy_header_on_chat_query(void) {
     }
 }
 
+static void test_moved_account_is_signed_out(void) {
+    for (int by_401 = 0; by_401 < 2; by_401++) {
+        fake_state st = {0};
+        st.moved = 1;
+        scenario sc;
+        scenario_init(&sc, &st);
+        if (by_401) {
+            wf_response out = {0};
+            WF_CHECK(wf_auth_client_query(sc.ac,
+                                          "com.atproto.repo.describeRepo", NULL,
+                                          &out) == WF_ERR_AUTH);
+            WF_CHECK(out.status == 401);
+            wf_response_free(&out);
+        } else {
+            sc.session.expires_at = 1000000000;
+            WF_CHECK(wf_auth_client_ensure_valid(sc.ac) == WF_ERR_AUTH);
+        }
+        WF_CHECK(st.token_calls == 0);
+        WF_CHECK(strcmp(sc.session.refresh_token, "refresh") == 0);
+        scenario_free(&sc);
+    }
+}
+
+static void test_bad_metadata_is_not_signed_out(void) {
+    fake_state st = {0};
+    st.bad_metadata = 1;
+    scenario sc;
+    scenario_init(&sc, &st);
+    sc.session.expires_at = 1000000000;
+    wf_status s = wf_auth_client_ensure_valid(sc.ac);
+    WF_CHECK(s != WF_OK && s != WF_ERR_AUTH);
+    WF_CHECK(st.token_calls == 0);
+    scenario_free(&sc);
+}
+
+#define GRANT "\"sub\":\"did:plc:alice\",\"refresh_token\":\"rotated\""
+
+/* A reply that cannot be used may still hold the only live refresh token. */
+static void test_unusable_reply_keeps_rotated_token(void) {
+    static const char *const replies[] = {
+        "{\"access_token\":\"A\",\"token_type\":\"DPoP\"," GRANT "}",
+        "{\"access_token\":\"A\",\"token_type\":\"Bearer\","
+        "\"scope\":\"atproto\"," GRANT "}",
+        "{\"access_token\":\"A\",\"token_type\":\"DPoP\","
+        "\"scope\":\"atproto\",\"expires_in\":-1," GRANT "}",
+        "{\"scope\":\"atproto\",\"refresh_token\":\"rotated\"}",
+    };
+    for (size_t i = 0; i < sizeof(replies) / sizeof(replies[0]); i++) {
+        fake_state st = {0};
+        store saved = {0};
+        st.odd_reply = replies[i];
+        scenario sc;
+        scenario_init(&sc, &st);
+        wf_auth_client_set_persist(sc.ac, store_session, &saved);
+        sc.session.expires_at = 1000000000;
+
+        WF_CHECK(wf_auth_client_ensure_valid(sc.ac) == WF_ERR_PARSE);
+        WF_CHECK(strcmp(sc.session.refresh_token, "rotated") == 0);
+        WF_CHECK(strcmp(sc.session.access_token, "OLDTOKEN") == 0);
+        WF_CHECK(sc.session.expires_at == 1000000000);
+        WF_CHECK(saved.calls == 1);
+        WF_CHECK(strstr(saved.stored, "rotated") != NULL);
+
+        WF_CHECK(wf_auth_client_ensure_valid(sc.ac) == WF_OK);
+        WF_CHECK(strstr(st.last_form, "refresh_token=rotated") != NULL);
+        scenario_free(&sc);
+    }
+}
+
+static void test_refused_reply_keeps_nothing(void) {
+    static const char *const replies[] = {
+        "{\"access_token\":\"A\",\"token_type\":\"DPoP\","
+        "\"scope\":\"atproto\",\"sub\":\"did:plc:bob\","
+        "\"refresh_token\":\"rotated\"}",
+        "{\"sub\":7,\"refresh_token\":\"rotated\"}",
+        "{\"access_token\":\"A\",\"token_type\":\"DPoP\","
+        "\"scope\":\"email\"," GRANT "}",
+        "{\"sub\":\"did:plc:alice\",\"refresh_token\":\"\"}",
+        "{\"refresh_token\":\"rotated\"",
+    };
+    for (size_t i = 0; i < sizeof(replies) / sizeof(replies[0]); i++) {
+        fake_state st = {0};
+        store saved = {0};
+        st.odd_reply = replies[i];
+        scenario sc;
+        scenario_init(&sc, &st);
+        wf_auth_client_set_persist(sc.ac, store_session, &saved);
+        sc.session.expires_at = 1000000000;
+
+        WF_CHECK(wf_auth_client_ensure_valid(sc.ac) == WF_ERR_PARSE);
+        WF_CHECK(strcmp(sc.session.refresh_token, "refresh") == 0);
+        WF_CHECK(saved.calls == 0);
+        scenario_free(&sc);
+    }
+}
+
+static void test_rotated_token_store_is_retried(void) {
+    fake_state st = {0};
+    store saved = {0};
+    saved.fail = 1;
+    st.odd_reply = "{" GRANT "}";
+    scenario sc;
+    scenario_init(&sc, &st);
+    wf_auth_client_set_persist(sc.ac, store_session, &saved);
+    sc.session.expires_at = 1000000000;
+
+    WF_CHECK(wf_auth_client_ensure_valid(sc.ac) == WF_ERR_PARSE);
+    WF_CHECK(wf_auth_client_ensure_valid(sc.ac) == WF_ERR_STATE);
+    WF_CHECK(st.token_calls == 1);
+    saved.fail = 0;
+    WF_CHECK(wf_auth_client_ensure_valid(sc.ac) == WF_OK);
+    WF_CHECK(st.token_calls == 2);
+    scenario_free(&sc);
+}
+
+static void assertion_claims(const char *form, char *jti, size_t cap,
+                             long *iat) {
+    char jwt[1024], payload[PAYLOAD_MAX];
+    const char *at;
+    form_assertion(form, jwt, sizeof(jwt));
+    proof_payload(jwt, payload);
+    at = strstr(payload, "\"jti\":\"");
+    jti[0] = '\0';
+    if (at) {
+        at += strlen("\"jti\":\"");
+        snprintf(jti, cap, "%.*s", (int)strcspn(at, "\""), at);
+    }
+    *iat = proof_iat(jwt);
+}
+
+/* A private_key_jwt assertion is dated and single use, so each attempt needs
+ * its own: after a nonce, and after a refusal for a wrong clock. */
+static void test_each_attempt_has_a_fresh_assertion(void) {
+    for (int wrong_clock = 0; wrong_clock < 2; wrong_clock++) {
+        fake_state st = {0};
+        scenario sc;
+        scenario_init(&sc, &st);
+        if (wrong_clock) {
+            st.skew = 3600;
+            st.check_assertion_iat = 1;
+        } else {
+            st.token_wants_nonce = 1;
+        }
+        wf_oauth_client_auth auth = {
+            .client_id = "https://app.example/client.json",
+            .authorization_server_issuer = "https://auth.example",
+            .signing_key = sc.key,
+            .key_id = "k1",
+        };
+        wf_oauth_token_response token = {0};
+        WF_CHECK(wf_oauth_refresh_with_auth(
+                     sc.client, "https://auth.example/token", sc.key, &auth,
+                     "refresh", "did:plc:alice", &token) == WF_OK);
+        WF_CHECK(st.form_count == 2);
+        char first[128], second[128];
+        long first_iat, second_iat;
+        assertion_claims(st.forms[0], first, sizeof(first), &first_iat);
+        assertion_claims(st.forms[1], second, sizeof(second), &second_iat);
+        WF_CHECK(first[0] && second[0] && strcmp(first, second) != 0);
+        if (wrong_clock) WF_CHECK(second_iat - first_iat > 3500);
+        wf_oauth_token_response_free(&token);
+        scenario_free(&sc);
+    }
+}
+
 int main(void) {
     test_proxy_header_on_chat_query();
     test_refresh_on_401();
@@ -713,5 +955,11 @@ int main(void) {
     test_clock_learnt_during_refresh();
     test_rotation_is_persisted();
     test_persist_failure();
+    test_moved_account_is_signed_out();
+    test_bad_metadata_is_not_signed_out();
+    test_unusable_reply_keeps_rotated_token();
+    test_refused_reply_keeps_nothing();
+    test_rotated_token_store_is_retried();
+    test_each_attempt_has_a_fresh_assertion();
     WF_TEST_SUMMARY();
 }

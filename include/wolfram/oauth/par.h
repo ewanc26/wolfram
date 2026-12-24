@@ -105,6 +105,13 @@ wf_status wf_oauth_refresh_with_auth(wf_xrpc_client *transport,
 /**
  * Refresh an existing session using its refresh token.
  * Updates `session` in-place if successful.
+ *
+ * WF_ERR_AUTH means the person has to sign in again: the refresh token was
+ * refused, or the account is now served by another authorization server.
+ *
+ * A failed call can still have changed `session->refresh_token`: when the
+ * server's reply was unusable but carried the new token, it is kept, since the
+ * old one is spent. Store the session whenever that string has changed.
  */
 wf_status wf_oauth_session_refresh(wf_xrpc_client *transport,
                                    const wf_oauth_server_metadata *server,

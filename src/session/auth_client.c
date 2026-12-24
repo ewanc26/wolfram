@@ -131,10 +131,24 @@ static wf_status auth_client_refresh(wf_auth_client *auth_client) {
                        ? strdup(auth_client->session->audience)
                        : NULL;
     if (auth_client->session->audience && !before) return WF_ERR_ALLOC;
+    const char *held = auth_client->session->refresh_token;
+    char *spent = strdup(held);
+    if (!spent) {
+        free(before);
+        return WF_ERR_ALLOC;
+    }
     wf_status status = wf_oauth_session_refresh(
         auth_client->client, auth_client->server, auth_client->client_auth,
         auth_client->session, wf_oauth_now());
+    int rotated = strcmp(spent, auth_client->session->refresh_token) != 0;
+    free(spent);
     if (status != WF_OK) {
+        /* A failed refresh can still have rotated the token. A failed store
+         * stays pending and is retried by the next call. */
+        if (rotated) {
+            auth_client->persist_pending = auth_client->persist != NULL;
+            (void)auth_client_flush(auth_client);
+        }
         free(before);
         return status;
     }

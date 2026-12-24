@@ -50,7 +50,7 @@ wf_status wf_oauth_authorization_url_create(const char *endpoint,
 
 wf_status wf_oauth_verify_token_subject(wf_xrpc_client *transport,
                                         const char *subject, const char *issuer,
-                                        char **audience_out) {
+                                        char **audience_out, int *moved_out) {
     wf_did_document document = {0};
     wf_oauth_resource_metadata resource = {0};
     wf_oauth_server_metadata discovered = {0};
@@ -66,8 +66,10 @@ wf_status wf_oauth_verify_token_subject(wf_xrpc_client *transport,
         status = wf_oauth_discover(transport, document.pds_endpoint, &resource,
                                    &discovered);
     if (status == WF_ERR_INVALID_ARG) status = WF_ERR_PARSE;
-    if (status == WF_OK && strcmp(discovered.issuer, issuer) != 0)
+    if (status == WF_OK && strcmp(discovered.issuer, issuer) != 0) {
         status = WF_ERR_PARSE;
+        if (moved_out) *moved_out = 1;
+    }
     if (status == WF_OK) {
         *audience_out = wf_oauth_strdup(resource.resource);
         if (!*audience_out) status = WF_ERR_ALLOC;
@@ -249,7 +251,7 @@ wf_status wf_oauth_authorization_complete(
         status = WF_ERR_PERMISSION;
     else
         status = wf_oauth_verify_token_subject(transport, token.sub,
-                                               pending.issuer, &audience);
+                                               pending.issuer, &audience, NULL);
     if (status != WF_OK) {
         wf_oauth_revoke_issued_token(transport, server, pending.dpop_key,
                                      client_auth, &token, 1);

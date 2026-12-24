@@ -47,6 +47,8 @@ typedef struct {
     int refuse_refresh;
     int break_refresh;
     int moved; /* the DID document now names another PDS */
+    /* The PDS now names another authorization server. */
+    int auth_moved;
     char xrpc_method[8];
     char xrpc_url[256];
     char xrpc_authorization[64];
@@ -153,6 +155,11 @@ static wf_status handler(void *ud, const char *method, const char *url,
                   "alice.example\"],\"service\":[{\"id\":\"#atproto_pds\","
                   "\"type\":\"AtprotoPersonalDataServer\",\"serviceEndpoint\":"
                   "\"https://pds.example\"}]}");
+    if (strstr(url, "oauth-protected-resource") && w->auth_moved)
+        return reply(out, 200,
+                     "{\"resource\":\"https://pds.example\","
+                     "\"authorization_servers\":"
+                     "[\"https://auth2.example\"]}");
     if (strstr(url, "oauth-protected-resource"))
         return reply(out, 200,
                      strstr(url, "new-pds.example")
@@ -162,6 +169,25 @@ static wf_status handler(void *ud, const char *method, const char *url,
                          : "{\"resource\":\"https://pds.example\","
                            "\"authorization_servers\":"
                            "[\"https://auth.example\"]}");
+    if (strstr(url, "oauth-authorization-server") && w->auth_moved &&
+        strstr(url, "auth2.example"))
+        return reply(
+            out, 200,
+            "{\"issuer\":\"https://auth2.example\","
+            "\"authorization_endpoint\":\"https://auth2.example/authorize\","
+            "\"token_endpoint\":\"https://auth2.example/token\","
+            "\"pushed_authorization_request_endpoint\":\"https://auth2.example/"
+            "par\",\"response_types_supported\":[\"code\"],"
+            "\"grant_types_supported\":[\"authorization_code\",\"refresh_"
+            "token\"],\"code_challenge_methods_supported\":[\"S256\"],"
+            "\"token_endpoint_auth_methods_supported\":[\"none\","
+            "\"private_key_jwt\"],"
+            "\"token_endpoint_auth_signing_alg_values_supported\":[\"ES256\"],"
+            "\"scopes_supported\":[\"atproto\"],"
+            "\"dpop_signing_alg_values_supported\":[\"ES256\"],"
+            "\"authorization_response_iss_parameter_supported\":true,"
+            "\"require_pushed_authorization_requests\":true,"
+            "\"client_id_metadata_document_supported\":true}");
     if (strstr(url, "oauth-authorization-server"))
         return reply(
             out, 200,
@@ -405,6 +431,29 @@ static void test_wrong_account_is_refused_and_revoked(void) {
     wf_xrpc_client_free(client);
 }
 
+/* At sign-in a second authorization server is a failed check, not a dead
+ * session: there is none yet. */
+static void test_server_changed_during_sign_in(void) {
+    world w = {0};
+    wf_xrpc_client *client = start(&w);
+    wf_oauth_signin signin = {0};
+    wf_oauth_authorization_complete_result done = {0};
+
+    WF_CHECK(begin(client, NULL, &signin) == WF_OK);
+    if (!signin.state_json) {
+        wf_xrpc_client_free(client);
+        return;
+    }
+    w.auth_moved = 1;
+    WF_CHECK(complete(client, &signin, NULL, "https://auth.example", &done) ==
+             WF_ERR_PARSE);
+    WF_CHECK(done.session_json == NULL);
+    WF_CHECK(w.revoke_calls == 1);
+    wf_oauth_authorization_complete_result_free(&done);
+    wf_oauth_signin_free(&signin);
+    wf_xrpc_client_free(client);
+}
+
 static void test_refused_before_any_authorization(void) {
     world w = {0};
     wf_xrpc_client *client = start(&w);
@@ -600,6 +649,7 @@ int main(void) {
     test_fragment_callback_on_request();
     test_bad_callbacks_exchange_nothing();
     test_wrong_account_is_refused_and_revoked();
+    test_server_changed_during_sign_in();
     test_refused_before_any_authorization();
     test_agent_on_the_session();
     WF_TEST_SUMMARY();
