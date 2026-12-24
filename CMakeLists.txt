@@ -1874,8 +1874,20 @@ if(WOLFRAM_BUILD_TESTS)
       test_oauth_keys_mbedtls PRIVATE ${WOLFRAM_HOST_MBEDCRYPTO}
                                       OpenSSL::Crypto)
     add_test(NAME oauth_keys_mbedtls COMMAND test_oauth_keys_mbedtls)
+
+    # The Wii U DRBG under concurrent draws, compiled against host mbedTLS.
+    add_executable(test_wiiu_random_mt test/test_wiiu_random_mt.c
+                                       src/crypto/wiiu_random.c)
+    target_include_directories(
+      test_wiiu_random_mt
+      PRIVATE test include src ${cjson_SOURCE_DIR}
+              ${WOLFRAM_HOST_MBEDTLS_INCLUDE})
+    target_link_libraries(test_wiiu_random_mt PRIVATE wolfram
+                                                      ${WOLFRAM_HOST_MBEDCRYPTO})
+    add_test(NAME wiiu_random_mt COMMAND test_wiiu_random_mt)
   else()
     message(STATUS "Host mbedTLS not found; skipping test_oauth_keys_mbedtls")
+    message(STATUS "Host mbedTLS not found; skipping test_wiiu_random_mt")
   endif()
 
   add_executable(test_oauth_signin test/test_oauth_signin.c)
