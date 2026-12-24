@@ -45,6 +45,7 @@
 #include <wolfram/oauth/flow.h>
 #include <wolfram/oauth/metadata.h>
 #include <wolfram/oauth/par.h>
+#include <wolfram/oauth/signin.h>
 #include <wolfram/oauth/state.h>
 #include <wolfram/oauth/verify.h>
 #include <wolfram/oauth_node.h>
@@ -1981,6 +1982,7 @@ using wf_mod_label_def_handle =
     unique_handle<wf_mod_label_def, wf_mod_label_def_free>;
 using wf_mod_list_view_result_handle =
     unique_handle<wf_mod_list_view_result, wf_mod_list_view_result_free>;
+using wf_mod_opts_handle = unique_handle<wf_mod_opts, wf_mod_opts_free>;
 using wf_mod_prefs_handle = unique_handle<wf_mod_prefs, wf_mod_prefs_free>;
 using wf_mod_ui_handle = unique_handle<wf_mod_ui, wf_mod_ui_free>;
 using wf_moderation_report_handle =
@@ -2033,6 +2035,8 @@ using wf_oauth_server_metadata_handle =
     unique_handle<wf_oauth_server_metadata, wf_oauth_server_metadata_free>;
 using wf_oauth_session_state_handle =
     unique_handle<wf_oauth_session_state, wf_oauth_session_state_free>;
+using wf_oauth_signin_handle =
+    unique_handle<wf_oauth_signin, wf_oauth_signin_free>;
 using wf_oauth_token_response_handle =
     unique_handle<wf_oauth_token_response, wf_oauth_token_response_free>;
 using wf_oauth_trusted_keys_handle =

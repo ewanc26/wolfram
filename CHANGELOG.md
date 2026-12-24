@@ -6,6 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
+- `wf_mod_opts_from_json` builds moderation options from saved `getPreferences` and labeler record replies, so a client can keep moderating offline, and `wf_mod_opts_free` frees them ([#381](https://github.com/ewanc26/wolfram/issues/381)).
 - `wf_oauth_relay_wait` now reports a rate-limited or unreachable relay as an event, so a client can offer the typed code. The relay is still not deployed, so this has only run against a stand-in on the host ([#419](https://github.com/ewanc26/wolfram/issues/419)).
 - `wolfram/oauth/relay.h`: the shared console side of the croft.click OAuth relay, so clients no longer write their own. It gives the match code, checks a typed `<code>.<check>`, polls `takeCallback` and waits for whichever arrives first. The relay is not deployed yet, so this has only run against a stand-in on the host ([#417](https://github.com/ewanc26/wolfram/issues/417)).
 - `wf_oauth_scope_allows` (`wolfram/oauth/scope.h`) says whether a granted OAuth scope allows what a client needs, comparing permissions by meaning rather than as strings ([#413](https://github.com/ewanc26/wolfram/issues/413)).

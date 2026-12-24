@@ -493,6 +493,37 @@ wf_status wf_mod_label_defs_from_labeler(const char *labeler_did,
  */
 wf_status wf_mod_global_label_defs(wf_mod_label_def **out, size_t *out_count);
 
+/** One labeler's cached `app.bsky.labeler.service` record. */
+typedef struct wf_mod_labeler_record {
+    const char *did;  /* the labeler; the record does not name it */
+    const char *json; /* the getRecord reply, or its `value` */
+} wf_mod_labeler_record;
+
+/**
+ * Build a wf_mod_opts from cached JSON, with no network: the counterpart of
+ * wf_agent_moderate_init_opts for when it cannot reach the server.
+ *
+ * `preferences_json` is a successful app.bsky.actor.getPreferences reply (or
+ * any shape wf_mod_prefs_from_json reads). `records` holds the labeler records
+ * you have. As online, the global label definitions are always added, only
+ * labelers named in the preferences count, and a labeler whose record is
+ * missing or unreadable is skipped. Unlike online, preferences that cannot be
+ * parsed are an error (WF_ERR_INVALID_ARG), not silently the defaults.
+ *
+ * `user_did` is borrowed into `out->user_did` and may be NULL, which the engine
+ * treats as logged out. On success free `out` with wf_mod_opts_free; on
+ * failure `out` is left zeroed.
+ */
+wf_status wf_mod_opts_from_json(wf_mod_opts *out, const char *user_did,
+                                const char *preferences_json,
+                                const wf_mod_labeler_record *records,
+                                size_t record_count);
+
+/** Free what a wf_mod_opts holds (preferences and label definitions), from
+ * wf_mod_opts_from_json or wf_agent_moderate_init_opts, and zero it. Does not
+ * free the struct or `user_did`. */
+void wf_mod_opts_free(wf_mod_opts *opts);
+
 /**
  * As wf_mod_labels_from_json, from an already-parsed array (or an object with
  * a `labels` array), such as wf_agent_post_view.labels. Items without a `val`

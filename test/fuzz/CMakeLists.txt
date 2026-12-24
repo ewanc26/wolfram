@@ -18,6 +18,7 @@ set(WOLFRAM_FUZZ_HARNESSES
     fuzz_jetstream
     fuzz_oauth_scope
     fuzz_oauth_relay
+    fuzz_mod_opts
     fuzz_lex_decode)
 
 # fuzz_lex_decode drives every generated *_decode_json function. The list is

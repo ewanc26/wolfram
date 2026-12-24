@@ -22,6 +22,7 @@ Each harness is one `LLVMFuzzerTestOneInput` over a public function.
 | `fuzz_oauth_scope` | `wf_oauth_scope_allows` | the `scope` of a token reply |
 | `fuzz_oauth_relay` | `wf_oauth_relay_parse_take`, `wf_oauth_typed_code_check` | `takeCallback` replies and typed codes |
 | `fuzz_jetstream` | `wf_jetstream_event_parse`, `_parse_v2`, `_parse_typed` | Jetstream messages |
+| `fuzz_mod_opts` | `wf_mod_opts_from_json` | cached `getPreferences` and labeler record replies |
 | `fuzz_lex_decode` | every generated `wf_lex_*_decode_json` | XRPC response bodies |
 
 `fuzz_lex_decode` covers all of the generated output decoders. CMake reads their names from `include/wolfram/atproto_lex.h` when it configures, so a regenerated header is picked up without a table to edit by hand. An input to that harness is `<decoder>\n<json>`, where `<decoder>` is the name between `wf_lex_` and `_decode_json`, for example `app_bsky_feed_get_timeline_main_output`. A name that matches no decoder picks one by hash, so every input still reaches a decoder.

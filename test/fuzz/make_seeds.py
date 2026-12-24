@@ -222,6 +222,22 @@ def seeds():
     add("fuzz_chat_mod_event", "first-message", json.dumps(
         dict(mod, **{"$type": "chat.bsky.moderation.subscribeModEvents#eventConvoFirstMessage"})).encode())
 
+    # fuzz_mod_opts: preferences, a NUL, then one labeler's record.
+    prefs = {"preferences": [
+        {"$type": "app.bsky.actor.defs#labelersPref",
+         "labelers": [{"did": "did:plc:lab"}]},
+        {"$type": "app.bsky.actor.defs#contentLabelPref", "label": "rude",
+         "labelerDid": "did:plc:lab", "visibility": "hide"},
+        {"$type": "app.bsky.actor.defs#mutedWordsPref",
+         "items": [{"value": "spoiler", "targets": ["tag"]}]},
+        {"$type": "app.bsky.actor.defs#hiddenPostsPref",
+         "items": ["at://did:plc:a/app.bsky.feed.post/1"]}]}
+    record = {"value": {"policies": {"labelValueDefinitions": [
+        {"identifier": "rude", "blurs": "content", "severity": "alert",
+         "defaultSetting": "warn"}]}}}
+    add("fuzz_mod_opts", "prefs-and-record",
+        json.dumps(prefs).encode() + b"\0" + json.dumps(record).encode())
+
     # fuzz_jetstream: legacy, info and v2 shapes.
     js = {"did": "did:plc:abcdefghijklmnopqrstuvwx", "time_us": 1725911162329308}
     add("fuzz_jetstream", "commit-create", json.dumps(dict(js, kind="commit", commit={

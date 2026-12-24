@@ -36,9 +36,32 @@ if (st != WF_OK) { /* handle error */ }
 wf_mod_prefs_free(&prefs);
 ```
 
-Recognized shapes: `adultContentPref`, `labelersPref`, `contentLabelPrefs`,
+Recognized shapes: `adultContentPref`, `labelersPref`, `contentLabelPref`,
 `hiddenPostsPref`, and `mutedWordsPref` (plus their `moderationPrefs.*`
 wrappers).
+
+## Building options offline
+
+`wf_agent_moderate_init_opts` fetches the preferences and each labeler's record.
+To keep moderating when the server is unreachable, save those replies and build
+the same options from them:
+
+- `app.bsky.actor.getPreferences`, the whole reply;
+- for each labeler it names, `com.atproto.repo.getRecord` with `repo` set to the
+  labeler's DID, `collection=app.bsky.labeler.service` and `rkey=self`.
+
+```c
+wf_mod_labeler_record records[] = {{labeler_did, cached_record_json}};
+wf_mod_opts opts;
+if (wf_mod_opts_from_json(&opts, user_did, cached_prefs_json, records, 1) ==
+    WF_OK) {
+    /* decide as usual */
+    wf_mod_opts_free(&opts);
+}
+```
+
+A labeler with no record is skipped, so its custom labels have no effect; the
+global labels still do. Save only successful replies.
 
 ## Interpreting a labeler's definitions
 

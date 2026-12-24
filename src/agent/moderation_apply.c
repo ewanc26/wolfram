@@ -4,7 +4,7 @@
  * These helpers consume the self-contained decision engine (moderation.h) and
  * the existing agent network calls. No new transport is added: all network
  * I/O goes through wf_agent_get_profile_raw / wf_agent_get_preferences /
- * wf_agent_get_post_thread / wf_agent_get_record.
+ * wf_agent_get_post_thread, and com.atproto.repo.getRecord for labelers.
  *
  * The two `wf_agent_mod_*_subject_from_json` shims are offline-testable: they
  * turn API-shaped cJSON into engine subjects without touching the network.
@@ -12,6 +12,7 @@
 
 #include "wolfram/agent.h"
 #include "_internal.h"
+#include "moderation_internal.h"
 
 #include <cJSON.h>
 #include <stdio.h>
@@ -259,29 +260,6 @@ wf_status wf_agent_mod_post_subject_from_json(
     return st;
 }
 
-/* Append `bcount` label defs owned by `batch` into `out->label_defs`, taking
- * over ownership of the batch's internal allocations and freeing only the
- * batch's outer array. */
-static wf_status append_label_defs(wf_mod_opts *out, wf_mod_label_def *batch,
-                                   size_t bcount) {
-    if (bcount == 0) return WF_OK;
-
-    wf_mod_label_def *grown =
-        realloc(out->label_defs,
-                (out->label_def_count + bcount) * sizeof(wf_mod_label_def));
-    if (!grown) {
-        return WF_ERR_ALLOC;
-    }
-    memcpy(grown + out->label_def_count, batch,
-           bcount * sizeof(wf_mod_label_def));
-    out->label_def_count += bcount;
-    out->label_defs = grown;
-    /* Defs' internals (identifier/defined_by) are now owned by `grown`; only
-     * free the now-empty outer array of the batch. */
-    free(batch);
-    return WF_OK;
-}
-
 wf_status wf_agent_moderate_init_opts(wf_agent *agent, wf_mod_opts *out) {
     if (!agent || !out) {
         return WF_ERR_INVALID_ARG;
@@ -299,26 +277,14 @@ wf_status wf_agent_moderate_init_opts(wf_agent *agent, wf_mod_opts *out) {
 
     /* The protocol's global definitions (!hide, graphic-media, ...): every
      * client knows them, and wf_mod_add_label ignores a label without one, so
-     * they are always present, whatever the labelers declare. Owned by the
-     * array after append. */
-    {
-        wf_mod_label_def *global = NULL;
-        size_t global_count = 0;
-
-        if (wf_mod_global_label_defs(&global, &global_count) == WF_OK) {
-            wf_status gs = append_label_defs(out, global, global_count);
-            if (gs != WF_OK) {
-                wf_mod_prefs_free(&out->prefs);
-                return gs;
-            }
-        }
-    }
+     * they are always present, whatever the labelers declare. */
+    status = wf_mod_opts_add_global_defs(out);
 
     /* Resolve label value definitions for each configured labeler. This is
      * best-effort: a labeler record we cannot fetch is simply skipped, leaving
      * its labels without a definition (the engine ignores unrecognised ones).
      */
-    for (size_t i = 0; i < out->prefs.labeler_count; i++) {
+    for (size_t i = 0; status == WF_OK && i < out->prefs.labeler_count; i++) {
         const char *did = out->prefs.labelers[i].did;
         if (!did) continue;
 
@@ -329,58 +295,15 @@ wf_status wf_agent_moderate_init_opts(wf_agent *agent, wf_mod_opts *out) {
                                   {"rkey", "self"}};
         wf_response res = {0};
         wf_agent_sync_auth(agent);
-        wf_status rs = wf_agent_query_unproxied(
-            agent, "com.atproto.repo.getRecord", params, 3, &res);
-        if (rs != WF_OK) {
-            wf_response_free(&res);
-            continue;
-        }
-
-        wf_mod_label_def *batch = NULL;
-        size_t bcount = 0;
-        cJSON *root = cJSON_ParseWithLength(res.body, res.body_len);
-        if (root) {
-            cJSON *value = cJSON_GetObjectItemCaseSensitive(root, "value");
-            cJSON *policies =
-                value ? cJSON_GetObjectItemCaseSensitive(value, "policies")
-                      : NULL;
-            cJSON *defs = policies ? cJSON_GetObjectItemCaseSensitive(
-                                         policies, "labelValueDefinitions")
-                                   : NULL;
-            if (cJSON_IsArray(defs)) {
-                char *defs_json = cJSON_PrintUnformatted(defs);
-                if (defs_json) {
-                    /* wf_mod_label_defs_from_labeler expects an object wrapping
-                     * the array (labelValueDefinitions or policies.*). */
-                    size_t need = strlen(defs_json) + 64;
-                    char *wrapped = (char *)malloc(need);
-                    if (wrapped) {
-                        snprintf(wrapped, need,
-                                 "{\"labelValueDefinitions\":%s}", defs_json);
-                        wf_mod_label_defs_from_labeler(did, wrapped, &batch,
-                                                       &bcount);
-                        free(wrapped);
-                    }
-                    free(defs_json);
-                }
-            }
-            cJSON_Delete(root);
-        }
+        if (wf_agent_query_unproxied(agent, "com.atproto.repo.getRecord",
+                                     params, 3, &res) == WF_OK)
+            status = wf_mod_opts_add_labeler_record(out, did, res.body,
+                                                    res.body_len);
         wf_response_free(&res);
-
-        if (batch) {
-            wf_status as = append_label_defs(out, batch, bcount);
-            if (as != WF_OK) {
-                wf_mod_label_defs_free(out->label_defs, out->label_def_count);
-                out->label_defs = NULL;
-                out->label_def_count = 0;
-                wf_mod_prefs_free(&out->prefs);
-                return as;
-            }
-        }
     }
 
-    return WF_OK;
+    if (status != WF_OK) wf_mod_opts_free(out);
+    return status;
 }
 
 wf_status wf_agent_moderate_profile(wf_agent *agent, const char *actor,
