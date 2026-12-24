@@ -27,7 +27,7 @@ static const char *PREFS_JSON =
     "  {\"$type\":\"app.bsky.actor.defs#labelersPref\","
     "     \"labelers\":[{\"did\":\"" LABELER "\"}]},"
     "  {\"$type\":\"app.bsky.actor.defs#mutedWordsPref\","
-    "     \"words\":[{\"value\":\"spam\",\"targets\":[\"content\"]}]}"
+    "     \"items\":[{\"value\":\"spam\",\"targets\":[\"content\"]}]}"
     "]";
 
 /* Label value definitions as labeler1 would advertise them. The engine's
@@ -194,7 +194,59 @@ static int test_post_subject(void) {
     return 0;
 }
 
+/* A getPreferences reply in the shapes of app.bsky.actor.defs. */
+static void test_lexicon_preferences(void) {
+#define LP "{\"$type\":\"app.bsky.actor.defs#contentLabelPref\","
+    static const char *json =
+        "{\"preferences\":["
+        /* before the labelersPref that names the labeler */
+        LP "\"labelerDid\":\"" LABELER "\",\"label\":\"spam\","
+        "\"visibility\":\"hide\"}," LP
+        "\"labelerDid\":\"did:plc:notsubscribed\",\"label\":\"rude\","
+        "\"visibility\":\"hide\"},"
+        "{\"$type\":\"app.bsky.actor.defs#labelersPref\","
+        "\"labelers\":[{\"did\":\"" LABELER "\"}]}," LP
+        "\"label\":\"nudity\",\"visibility\":\"show\"}," LP
+        "\"label\":\"nsfw\",\"visibility\":\"hide\"},"
+        "{\"$type\":\"app.bsky.actor.defs#mutedWordsPref\","
+        "\"items\":[{\"value\":\"spoiler\",\"targets\":[\"tag\"]}]},"
+        "{\"$type\":\"app.bsky.actor.defs#hiddenPostsPref\","
+        "\"items\":[\"at://did:plc:a/app.bsky.feed.post/1\"]}]}";
+#undef LP
+    wf_mod_prefs p;
+    WF_CHECK(wf_mod_prefs_from_json(&p, json) == WF_OK);
+
+    WF_CHECK(p.labeler_count == 1);
+    if (p.labeler_count == 1) {
+        WF_CHECK(p.labelers[0].label_count == 1);
+        if (p.labelers[0].label_count == 1) {
+            WF_CHECK(strcmp(p.labelers[0].label_identifiers[0], "spam") == 0);
+            WF_CHECK(p.labelers[0].label_prefs[0] == WF_MOD_PREF_HIDE);
+        }
+    }
+
+    /* nudity, nsfw and the porn it maps to; neither labeler's label. */
+    WF_CHECK(p.global_label_count == 3);
+    for (size_t i = 0; i < p.global_label_count; i++) {
+        const char *id = p.global_label_identifiers[i];
+        if (strcmp(id, "nudity") == 0)
+            WF_CHECK(p.global_label_prefs[i] == WF_MOD_PREF_IGNORE);
+        else
+            WF_CHECK((strcmp(id, "porn") == 0 || strcmp(id, "nsfw") == 0) &&
+                     p.global_label_prefs[i] == WF_MOD_PREF_HIDE);
+    }
+
+    WF_CHECK(p.muted_word_count == 1 &&
+             strcmp(p.muted_words[0].value, "spoiler") == 0 &&
+             p.muted_words[0].targets_tag);
+    WF_CHECK(p.hidden_post_count == 1 &&
+             strcmp(p.hidden_posts[0], "at://did:plc:a/app.bsky.feed.post/1") ==
+                 0);
+    wf_mod_prefs_free(&p);
+}
+
 int main(void) {
+    test_lexicon_preferences();
     test_profile_subject();
     test_post_subject();
     WF_TEST_SUMMARY();

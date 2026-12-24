@@ -1510,7 +1510,9 @@ static const char *json_str(const cJSON *item) {
 static wf_mod_label_pref json_visibility_to_pref(const char *vis) {
     if (!vis) return WF_MOD_PREF_WARN;
     if (strcmp(vis, "hide") == 0) return WF_MOD_PREF_HIDE;
-    if (strcmp(vis, "ignore") == 0) return WF_MOD_PREF_IGNORE;
+    /* "show" is the old spelling of "ignore". */
+    if (strcmp(vis, "ignore") == 0 || strcmp(vis, "show") == 0)
+        return WF_MOD_PREF_IGNORE;
     return WF_MOD_PREF_WARN;
 }
 
@@ -1545,6 +1547,68 @@ static wf_status apply_global_label(wf_mod_prefs *p, const char *label,
     if (!p->global_label_identifiers[p->global_label_count])
         return WF_ERR_ALLOC;
     p->global_label_count++;
+    return WF_OK;
+}
+
+/* Set one label's preference for one subscribed labeler. */
+static wf_status apply_labeler_label(wf_mod_labeler_pref *lp, const char *label,
+                                     const char *vis) {
+    wf_mod_label_pref pref = json_visibility_to_pref(vis);
+    for (size_t i = 0; i < lp->label_count; i++) {
+        if (str_eq(lp->label_identifiers[i], label)) {
+            lp->label_prefs[i] = pref;
+            return WF_OK;
+        }
+    }
+    size_t n = lp->label_count + 1;
+    char **ids = realloc(lp->label_identifiers, n * sizeof(char *));
+    if (!ids) return WF_ERR_ALLOC;
+    lp->label_identifiers = ids;
+    wf_mod_label_pref *prefs =
+        realloc(lp->label_prefs, n * sizeof(wf_mod_label_pref));
+    if (!prefs) return WF_ERR_ALLOC;
+    lp->label_prefs = prefs;
+    ids[lp->label_count] = wf_str_dup(label);
+    if (!ids[lp->label_count]) return WF_ERR_ALLOC;
+    prefs[lp->label_count] = pref;
+    lp->label_count++;
+    return WF_OK;
+}
+
+/* Apply an app.bsky.actor.defs#contentLabelPref. One that names a labeler the
+ * user does not subscribe to is ignored, as upstream does. */
+static wf_status apply_content_label_pref(wf_mod_prefs *p, const cJSON *item) {
+    const char *label =
+        json_str(cJSON_GetObjectItemCaseSensitive(item, "label"));
+    const char *vis =
+        json_str(cJSON_GetObjectItemCaseSensitive(item, "visibility"));
+    const char *did =
+        json_str(cJSON_GetObjectItemCaseSensitive(item, "labelerDid"));
+    if (!label) return WF_OK;
+    if (!did) return apply_global_label(p, label, vis);
+    for (size_t i = 0; i < p->labeler_count; i++) {
+        if (str_eq(p->labelers[i].did, did))
+            return apply_labeler_label(&p->labelers[i], label, vis);
+    }
+    return WF_OK;
+}
+
+/* Carry a preference saved under an old label name over to the new one. */
+static wf_status remap_legacy_labels(wf_mod_prefs *p) {
+    static const char *const names[][2] = {
+        {"gore", "graphic-media"}, {"nsfw", "porn"}, {"suggestive", "sexual"}};
+    for (size_t n = 0; n < sizeof(names) / sizeof(names[0]); n++) {
+        for (size_t i = 0; i < p->global_label_count; i++) {
+            if (!str_eq(p->global_label_identifiers[i], names[n][0])) continue;
+            wf_mod_label_pref old = p->global_label_prefs[i];
+            const char *vis = old == WF_MOD_PREF_HIDE     ? "hide"
+                              : old == WF_MOD_PREF_IGNORE ? "ignore"
+                                                          : "warn";
+            wf_status st = apply_global_label(p, names[n][1], vis);
+            if (st != WF_OK) return st;
+            break;
+        }
+    }
     return WF_OK;
 }
 
@@ -1619,7 +1683,8 @@ static wf_status parse_pref_item(wf_mod_prefs *p, const cJSON *item) {
         return WF_OK;
     }
     if (str_ends_with(type, "#hiddenPostsPref")) {
-        cJSON *posts = cJSON_GetObjectItemCaseSensitive(item, "posts");
+        cJSON *posts = cJSON_GetObjectItemCaseSensitive(item, "items");
+        if (!posts) posts = cJSON_GetObjectItemCaseSensitive(item, "posts");
         if (cJSON_IsArray(posts)) {
             cJSON *pp;
             cJSON_ArrayForEach(pp, posts) {
@@ -1632,7 +1697,8 @@ static wf_status parse_pref_item(wf_mod_prefs *p, const cJSON *item) {
         return WF_OK;
     }
     if (str_ends_with(type, "#mutedWordsPref")) {
-        cJSON *words = cJSON_GetObjectItemCaseSensitive(item, "words");
+        cJSON *words = cJSON_GetObjectItemCaseSensitive(item, "items");
+        if (!words) words = cJSON_GetObjectItemCaseSensitive(item, "words");
         if (cJSON_IsArray(words)) {
             cJSON *w;
             cJSON_ArrayForEach(w, words) {
@@ -1723,6 +1789,16 @@ wf_status wf_mod_prefs_from_json(wf_mod_prefs *out, const char *json) {
             st = parse_pref_item(out, item);
             if (st != WF_OK) goto done;
         }
+        /* Second pass: a per-labeler preference may come before the
+         * labelersPref that names its labeler. */
+        cJSON_ArrayForEach(item, items) {
+            const char *type =
+                json_str(cJSON_GetObjectItemCaseSensitive(item, "$type"));
+            if (!type || !str_ends_with(type, "#contentLabelPref")) continue;
+            st = apply_content_label_pref(out, item);
+            if (st != WF_OK) goto done;
+        }
+        st = remap_legacy_labels(out);
     } else if (cJSON_IsObject(items)) {
         /* Could be a flat moderationPrefs object. */
         st = parse_moderation_prefs(out, items);
