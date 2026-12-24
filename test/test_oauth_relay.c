@@ -128,6 +128,15 @@ static void test_replies(void) {
     CHECK_STR(p.error, "access_denied");
     CHECK_STR(p.error_description, "no");
 
+    WF_CHECK(parse("{\"status\":\"complete\",\"iss\":\"i\",\"code\":\"c\","
+                   "\"error\":null}",
+                   &a) == WF_OK);
+    CHECK_STR(a.code, "c");
+    WF_CHECK(parse("{\"status\":\"complete\",\"iss\":\"i\",\"code\":null,"
+                   "\"error\":\"e\"}",
+                   &a) == WF_OK);
+    CHECK_STR(a.error, "e");
+
     /* An oversized description is dropped, not a lost reply. */
     memset(filler, 'x', sizeof(filler) - 1);
     filler[sizeof(filler) - 1] = '\0';
