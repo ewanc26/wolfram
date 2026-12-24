@@ -485,6 +485,9 @@ wf_status wf_oauth_session_refresh(wf_xrpc_client *transport,
     /* The account is now served elsewhere: these tokens can never be
      * refreshed, so the person has to sign in again. */
     if (moved) return WF_ERR_AUTH;
+    /* Only the answers above and below end a session. A 401 while looking the
+     * account up is a passing failure. */
+    if (status == WF_ERR_AUTH) return WF_ERR_HTTP;
     if (status != WF_OK) return status;
     status = wf_oauth_refresh_request(
         transport, server->token_endpoint, session->dpop_key, client_auth,
