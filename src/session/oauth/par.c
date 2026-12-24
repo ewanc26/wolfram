@@ -472,6 +472,10 @@ wf_status wf_oauth_session_refresh(wf_xrpc_client *transport,
         !session->subject || now <= 0) {
         return WF_ERR_INVALID_ARG;
     }
+    /* Metadata for some other server is the caller's mistake. It must neither
+     * receive this token nor make the session look dead. */
+    if (session->issuer && strcmp(session->issuer, server->issuer) != 0)
+        return WF_ERR_INVALID_ARG;
     /* Refresh tokens are single use. Every check that can fail for a passing
      * reason (the network) happens before this one is spent. */
     /* A cached document could still name the server the account has left. */

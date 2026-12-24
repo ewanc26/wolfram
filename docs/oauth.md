@@ -133,6 +133,12 @@ permission sets that work; `wf_oauth_signin_begin` refuses
   private key. Keep one per user profile. Never log or send them.
 - Replace a session atomically. A refresh token works once; losing the rotated
   one means signing in again, and using a spent one revokes the session.
+- A refresh can fail and still have rotated the token, when the reply is
+  unusable but carries the new one. If you call `wf_oauth_session_refresh`
+  yourself, store the session whenever `refresh_token` has changed.
+  `wf_auth_client` does this through its persist callback.
+- `WF_ERR_AUTH` means delete the session and sign in again: the refresh token
+  was refused, or the account moved to another authorization server.
 - One thread, one auth client, per stored session.
 - A relay sees only `code`, `state` and `iss`. The code is useless without the
   verifier, which never leaves the device.
