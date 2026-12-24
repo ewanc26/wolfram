@@ -723,29 +723,18 @@ wf_status wf_agent_get_feed_generators(wf_agent *agent,
         return WF_ERR_INVALID_ARG;
     if (!wf_agent_is_logged_in(agent)) return WF_ERR_INVALID_ARG;
 
-    cJSON *root = cJSON_CreateObject();
-    if (!root) return WF_ERR_ALLOC;
-    cJSON *feeds_arr = cJSON_AddArrayToObject(root, "feeds");
-    if (!feeds_arr) {
-        cJSON_Delete(root);
-        return WF_ERR_ALLOC;
-    }
+    wf_xrpc_param *params = calloc(feed_count, sizeof(*params));
+    if (!params) return WF_ERR_ALLOC;
     for (size_t i = 0; i < feed_count; i++) {
-        cJSON *item = cJSON_CreateString(feed_uris[i]);
-        if (!item || !cJSON_AddItemToArray(feeds_arr, item)) {
-            cJSON_Delete(item);
-            cJSON_Delete(root);
-            return WF_ERR_ALLOC;
-        }
+        params[i].name = "feeds";
+        params[i].value = feed_uris[i];
     }
-    char *json = cJSON_PrintUnformatted(root);
-    cJSON_Delete(root);
-    if (!json) return WF_ERR_ALLOC;
 
     wf_agent_sync_auth(agent);
-    wf_status status = wf_xrpc_procedure(
-        agent->client, "app.bsky.feed.getFeedGenerators", json, out);
-    free(json);
+    wf_status status =
+        wf_xrpc_query_params(agent->client, "app.bsky.feed.getFeedGenerators",
+                             params, feed_count, out);
+    free(params);
     return status;
 }
 
