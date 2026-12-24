@@ -24,6 +24,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
 
 #include "wolfram/wolfram.h"
 #include "wolfram/auth_client.h"
@@ -49,12 +51,32 @@ static char *read_file(const char *path) {
     return data;
 }
 
+/* Replace `path` atomically, readable by its owner only: it holds tokens and
+ * a private key. Returns 0 once the new data is on disk under `path`. */
 static int write_file(const char *path, const char *data) {
-    FILE *f = fopen(path, "wb");
-    if (!f) return -1;
-    size_t n = fwrite(data, 1, strlen(data), f);
-    fclose(f);
-    return (int)n;
+    char tmp[4096];
+    int len = snprintf(tmp, sizeof(tmp), "%s.tmp", path);
+    if (len < 0 || (size_t)len >= sizeof(tmp)) return -1;
+    remove(tmp); /* a leftover could have looser permissions */
+    int fd = open(tmp, O_WRONLY | O_CREAT | O_EXCL, 0600);
+    if (fd < 0) return -1;
+    FILE *f = fdopen(fd, "wb");
+    if (!f) {
+        close(fd);
+        remove(tmp);
+        return -1;
+    }
+    int ok = fputs(data, f) >= 0 && fflush(f) == 0 && fsync(fd) == 0;
+    ok = (fclose(f) == 0) && ok;
+    if (ok && rename(tmp, path) == 0) return 0;
+    remove(tmp);
+    return -1;
+}
+
+/* Called whenever a refresh rotates the session, a failed one included. A
+ * refresh token works once, so the new one has to be stored at once. */
+static wf_status persist_session(void *userdata, const char *session_json) {
+    return write_file(userdata, session_json) == 0 ? WF_OK : WF_ERR_INTERNAL;
 }
 
 static void parse_callback_url(const char *url,
@@ -158,28 +180,6 @@ int main(int argc, char **argv) {
                 .signing_key = NULL,
             };
 
-            int64_t now = time(NULL);
-            if (session.expires_at > 0 && now >= session.expires_at) {
-                printf("Token expired, refreshing...\n");
-                s = wf_oauth_session_refresh(transport, &server, &client_auth,
-                                             &session, now);
-                if (s != WF_OK) {
-                    fprintf(stderr, "session refresh failed: %d\n", s);
-                    wf_oauth_session_state_free(&session);
-                    wf_oauth_resource_metadata_free(&resource);
-                    wf_oauth_server_metadata_free(&server);
-                    wf_oauth_client_metadata_free(&client);
-                    goto done;
-                }
-                char *fresh_json = NULL;
-                wf_oauth_session_state_serialize(&session, &fresh_json);
-                if (fresh_json) {
-                    write_file(session_path, fresh_json);
-                    free(fresh_json);
-                }
-                printf("Session refreshed.\n");
-            }
-
             wf_auth_client *auth =
                 wf_auth_client_new(transport, &session, &server, &client_auth);
             if (!auth) {
@@ -190,14 +190,22 @@ int main(int argc, char **argv) {
                 wf_oauth_client_metadata_free(&client);
                 goto done;
             }
+            /* The auth client refreshes an expired token itself. */
+            wf_auth_client_set_persist(auth, persist_session,
+                                       (void *)session_path);
 
             wf_response res = {0};
             s = wf_auth_client_query(auth, "com.atproto.repo.describeRepo",
                                      "repo=did:plc:test", &res);
-            if (s == WF_OK || s == WF_ERR_HTTP)
+            if (s == WF_OK || s == WF_ERR_HTTP) {
                 printf("HTTP %ld\n%s\n", res.status, res.body ? res.body : "");
-            else
+            } else if (s == WF_ERR_AUTH) {
+                /* The session is over: drop it and sign in next time. */
+                remove(session_path);
+                fprintf(stderr, "session expired; run again to sign in\n");
+            } else {
                 fprintf(stderr, "query failed: %d\n", s);
+            }
             wf_response_free(&res);
             wf_auth_client_free(auth);
             wf_oauth_session_state_free(&session);
@@ -285,8 +293,10 @@ int main(int argc, char **argv) {
     }
 
     if (complete.session_json) {
-        write_file(session_path, complete.session_json);
-        printf("Session saved to %s\n", session_path);
+        if (write_file(session_path, complete.session_json) == 0)
+            printf("Session saved to %s\n", session_path);
+        else
+            fprintf(stderr, "could not save the session to %s\n", session_path);
     }
 
     wf_auth_client *auth =
@@ -296,6 +306,7 @@ int main(int argc, char **argv) {
         wf_oauth_authorization_complete_result_free(&complete);
         goto done;
     }
+    wf_auth_client_set_persist(auth, persist_session, (void *)session_path);
 
     /* Resolve the handle/DID first */
     char did_buf[256];

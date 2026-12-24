@@ -28,12 +28,14 @@ jobs:
         run: |
           cmake -S . -B build-oauth \
             -DWOLFRAM_BUILD_OAUTH_NODE=ON \
-            -DWOLFRAM_BUILD_TESTS=OFF \
+            -DWOLFRAM_BUILD_TESTS=ON \
             -DWOLFRAM_BUILD_EXAMPLES=OFF \
             -DWOLFRAM_BUILD_TEST_HTTPD=ON \
             -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - name: Build OAuth node
-        run: cmake --build build-oauth -j2 --target wolfram-oauth-node
+        run: cmake --build build-oauth -j2 --target wolfram-oauth-node test_oauth_node
+      - name: Test OAuth node
+        run: ctest --test-dir build-oauth --output-on-failure -R '^oauth_node$' --no-tests=error
   # Default build: core C23 library + CLI + unit tests. No optional modules.
   default:
     name: default build + ctest
