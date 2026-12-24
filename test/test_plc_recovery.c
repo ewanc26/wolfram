@@ -502,7 +502,8 @@ static void test_recovery_key(wf_key_type type) {
     size_t n = strlen(secret), accepted = 0, tried = 0;
     char *copy = malloc(n + 1);
     for (size_t i = 0; copy && i < n; i++) {
-        for (const char *a = B58; *a; a += 7) {
+        for (size_t k = 0; k < strlen(B58); k += 7) {
+            const char *a = B58 + k;
             memcpy(copy, secret, n + 1);
             if (copy[i] == *a) continue;
             copy[i] = *a;
