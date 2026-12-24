@@ -346,12 +346,12 @@ static void test_wait(void) {
         CHECK_STR(s.events, "uu");
         CHECK_STR(a.code, CODE);
     }
-    { /* Changing from one failure to the other is said. */
+    { /* Each kind of failure is said once, however they alternate. */
         const step steps[] = {
-            LIMITED, {500, ""}, {500, ""}, LIMITED, {200, complete}};
+            LIMITED, {500, ""}, LIMITED, {500, ""}, {200, complete}};
         sim s = {.steps = steps, .step_count = 5};
         WF_CHECK(drive(&s, 1, 0, &a) == WF_OK);
-        CHECK_STR(s.events, "lul");
+        CHECK_STR(s.events, "lu");
     }
     { /* A failing relay with nobody listening is harmless. */
         const step steps[] = {{500, ""}, LIMITED, {200, complete}};
