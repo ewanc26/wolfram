@@ -131,6 +131,7 @@ wf_status wf_oauth_relay_build_take(const char *state, char *out, size_t cap) {
         return WF_ERR_ALLOC;
     }
     text = cJSON_PrintUnformatted(body);
+    relay_wipe(body->child->valuestring, strlen(body->child->valuestring));
     cJSON_Delete(body);
     if (!text) return WF_ERR_ALLOC;
     n = strlen(text);
@@ -138,6 +139,7 @@ wf_status wf_oauth_relay_build_take(const char *state, char *out, size_t cap) {
         memcpy(out, text, n + 1);
         status = WF_OK;
     }
+    relay_wipe(text, n);
     free(text);
     return status;
 }
