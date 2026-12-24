@@ -106,6 +106,10 @@ wf_status wf_oauth_refresh_with_auth(wf_xrpc_client *transport,
  * Refresh an existing session using its refresh token.
  * Updates `session` in-place if successful.
  *
+ * `server` must be the metadata of `session->issuer`; any other is
+ * WF_ERR_INVALID_ARG. wf_oauth_refresh and wf_oauth_refresh_with_auth do not
+ * keep a new token from an unusable reply; this function does.
+ *
  * WF_ERR_AUTH means the person has to sign in again: the refresh token was
  * refused, or the account is now served by another authorization server.
  *

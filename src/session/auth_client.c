@@ -141,6 +141,7 @@ static wf_status auth_client_refresh(wf_auth_client *auth_client) {
         auth_client->client, auth_client->server, auth_client->client_auth,
         auth_client->session, wf_oauth_now());
     int rotated = strcmp(spent, auth_client->session->refresh_token) != 0;
+    for (volatile char *p = spent; *p; p++) *p = '\0';
     free(spent);
     if (status != WF_OK) {
         /* A failed refresh can still have rotated the token. A failed store

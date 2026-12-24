@@ -794,6 +794,17 @@ static void test_moved_account_is_signed_out(void) {
     }
 }
 
+static void test_another_servers_metadata_is_refused(void) {
+    fake_state st = {0};
+    scenario sc;
+    scenario_init(&sc, &st);
+    sc.server.issuer = "https://other.example";
+    sc.session.expires_at = 1000000000;
+    WF_CHECK(wf_auth_client_ensure_valid(sc.ac) == WF_ERR_INVALID_ARG);
+    WF_CHECK(st.token_calls == 0);
+    scenario_free(&sc);
+}
+
 static void test_bad_metadata_is_not_signed_out(void) {
     fake_state st = {0};
     st.bad_metadata = 1;
@@ -957,6 +968,7 @@ int main(void) {
     test_persist_failure();
     test_moved_account_is_signed_out();
     test_bad_metadata_is_not_signed_out();
+    test_another_servers_metadata_is_refused();
     test_unusable_reply_keeps_rotated_token();
     test_refused_reply_keeps_nothing();
     test_rotated_token_store_is_retried();
