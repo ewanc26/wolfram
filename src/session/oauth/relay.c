@@ -252,6 +252,8 @@ wf_status wf_oauth_relay_wait(wf_xrpc_client *client,
     uint32_t interval = WF_OAUTH_RELAY_POLL_INTERVAL_MS;
     uint32_t start, last_poll, now;
     int polling = client != NULL;
+    /* The last poll's failure event, or -1 if it was read. */
+    int trouble = -1;
     wf_status status;
     if (!out) return WF_ERR_INVALID_ARG;
     wf_oauth_relay_answer_wipe(out);
@@ -310,6 +312,16 @@ wf_status wf_oauth_relay_wait(wf_xrpc_client *client,
             if (status == WF_OK && out->state == WF_OAUTH_RELAY_CONSUMED) {
                 polling = 0;
                 relay_event(hooks, WF_OAUTH_RELAY_EVENT_CONSUMED);
+            }
+            {
+                int now_trouble = -1;
+                if (status != WF_OK)
+                    now_trouble = WF_OAUTH_RELAY_EVENT_UNREACHABLE;
+                else if (out->state == WF_OAUTH_RELAY_RATE_LIMITED)
+                    now_trouble = WF_OAUTH_RELAY_EVENT_RATE_LIMITED;
+                if (now_trouble >= 0 && now_trouble != trouble)
+                    relay_event(hooks, (wf_oauth_relay_event)now_trouble);
+                trouble = now_trouble;
             }
             if (status == WF_OK && out->state == WF_OAUTH_RELAY_RATE_LIMITED) {
                 interval *= 2u;

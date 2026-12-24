@@ -191,6 +191,7 @@ typedef struct sim {
     const char *typed, *typed_again;
     int cancel_during_poll, cancelled;
     int consumed, rejected;
+    char events[32]; /* one letter for each event, in order */
 } sim;
 
 static wf_status relay(void *ud, const char *method, const char *url,
@@ -248,6 +249,13 @@ static void sim_event(wf_oauth_relay_event event, void *ud) {
     sim *s = ud;
     if (event == WF_OAUTH_RELAY_EVENT_CONSUMED) s->consumed++;
     if (event == WF_OAUTH_RELAY_EVENT_TYPED_REJECTED) s->rejected++;
+    size_t n = strlen(s->events);
+    if (n + 1 < sizeof(s->events))
+        s->events[n] = event == WF_OAUTH_RELAY_EVENT_CONSUMED         ? 'c'
+                       : event == WF_OAUTH_RELAY_EVENT_TYPED_REJECTED ? 't'
+                       : event == WF_OAUTH_RELAY_EVENT_RATE_LIMITED   ? 'l'
+                       : event == WF_OAUTH_RELAY_EVENT_UNREACHABLE    ? 'u'
+                                                                      : '?';
 }
 
 static wf_status drive(sim *s, int with_relay, int64_t expires,
@@ -304,6 +312,7 @@ static void test_wait(void) {
         sim s = {.steps = steps, .step_count = 6};
         WF_CHECK(drive(&s, 1, 0, &a) == WF_OK);
         WF_CHECK(s.polls == 6);
+        CHECK_STR(s.events, "l");
         WF_CHECK(s.poll_at[0] == 3000 && s.poll_at[1] == 9000 &&
                  s.poll_at[2] == 21000 && s.poll_at[3] == 45000 &&
                  s.poll_at[4] == 75000 && s.poll_at[5] == 105000);
@@ -315,6 +324,7 @@ static void test_wait(void) {
             .steps = steps, .step_count = 5, .typed = TYPED, .typed_at = 20000};
         WF_CHECK(drive(&s, 1, 0, &a) == WF_OK);
         WF_CHECK(s.polls == 6 && s.rejected == 0);
+        CHECK_STR(s.events, "u");
         CHECK_STR(a.code, CODE);
         CHECK_STR(a.issuer, ISS);
     }
@@ -325,7 +335,35 @@ static void test_wait(void) {
                  .typed_again_at = 1000};
         WF_CHECK(drive(&s, 0, 0, &a) == WF_OK);
         WF_CHECK(s.rejected == 1 && s.polls == 0);
+        CHECK_STR(s.events, "t");
         CHECK_STR(a.code, CODE);
+    }
+    { /* A read poll arms the event again, and the relay can still answer. */
+        const step steps[] = {
+            {500, ""}, {500, ""}, PENDING, {0, NULL}, {200, complete}};
+        sim s = {.steps = steps, .step_count = 5};
+        WF_CHECK(drive(&s, 1, 0, &a) == WF_OK);
+        CHECK_STR(s.events, "uu");
+        CHECK_STR(a.code, CODE);
+    }
+    { /* Changing from one failure to the other is said. */
+        const step steps[] = {
+            LIMITED, {500, ""}, {500, ""}, LIMITED, {200, complete}};
+        sim s = {.steps = steps, .step_count = 5};
+        WF_CHECK(drive(&s, 1, 0, &a) == WF_OK);
+        CHECK_STR(s.events, "lul");
+    }
+    { /* A failing relay with nobody listening is harmless. */
+        const step steps[] = {{500, ""}, LIMITED, {200, complete}};
+        sim s = {.steps = steps, .step_count = 3};
+        wf_oauth_relay_hooks hooks = {
+            .now_ms = sim_now, .sleep_ms = sim_sleep, .userdata = &s};
+        wf_oauth_relay_request request = {STATE, ISS, 0};
+        wf_xrpc_client *client = wf_xrpc_client_new(WF_OAUTH_RELAY_SERVICE);
+        wf_xrpc_set_handler(client, relay, &s);
+        WF_CHECK(wf_oauth_relay_wait(client, &request, &hooks, &a) == WF_OK);
+        WF_CHECK(s.polls == 3);
+        wf_xrpc_client_free(client);
     }
     { /* A lost reply is said once, and the relay is not asked again. */
         const step steps[] = {{200, "{\"status\":\"consumed\"}"}};
@@ -363,6 +401,11 @@ static void test_wait(void) {
         WF_CHECK(s.polls == 2 && wiped(&a));
         WF_CHECK(drive(&t, 1, 0, &a) == WF_ERR_STATE);
         WF_CHECK(t.polls == 1 && wiped(&a));
+        /* A cancel during a failing call reports nothing. */
+        const step down[] = {{500, ""}};
+        sim u = {.steps = down, .step_count = 1, .cancel_during_poll = 1};
+        WF_CHECK(drive(&u, 1, 0, &a) == WF_ERR_STATE);
+        CHECK_STR(u.events, "");
     }
     { /* The window is the shorter of 5 minutes and the request's life. */
         const step steps[] = {PENDING};

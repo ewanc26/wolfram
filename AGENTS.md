@@ -120,6 +120,7 @@ test(xrpc-server): cover AppView-forwarding request headers
 
 - `include/wolfram/oauth/relay.h` owns the console side of the callback relay: the match code, the typed `<code>.<check>`, `takeCallback` and the wait. Clients call it and keep only UI and storage.
 - The contract is `docs/oauth.md` in ewanc26/murmur. Change `test/vectors/oauth_relay.json`, this client and that page together; never take an expected value from Wolfram's own output.
+- The wait reports `RATE_LIMITED` and `UNREACHABLE` when polls start failing that way, never on every poll, and neither ends it. Append new events; never renumber them.
 - `takeCallback` reads once. Keep a failing or unreadable relay non-terminal, so the typed code still works, and never fail a `complete` reply over its `error_description`.
 - Never log a state, a code, a typed string or a reply. Keep the stderr-capture test passing.
 - Do not claim the relay works: it has not been deployed. Say what was run against.

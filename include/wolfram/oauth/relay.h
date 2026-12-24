@@ -120,7 +120,17 @@ typedef enum wf_oauth_relay_event {
     WF_OAUTH_RELAY_EVENT_CONSUMED = 0,
     /* A typed code did not check. Ask for it again. */
     WF_OAUTH_RELAY_EVENT_TYPED_REJECTED,
+    /* The relay answered 429; polling slows down. */
+    WF_OAUTH_RELAY_EVENT_RATE_LIMITED,
+    /* A poll failed: no connection, an HTTP error, a reply that cannot be read
+     * or no memory for it. Polling goes on. */
+    WF_OAUTH_RELAY_EVENT_UNREACHABLE,
 } wf_oauth_relay_event;
+
+/* RATE_LIMITED and UNREACHABLE are reported when polls start failing that way,
+ * not on every poll: again only after a poll of the other kind, or one that was
+ * read. Recovery is not reported, so offer the typed code rather than saying
+ * the relay is gone. Neither ends the wait. */
 
 /* Hooks are called on the thread that calls wf_oauth_relay_wait. `now_ms` and
  * `sleep_ms` are required; the rest may be NULL. */
