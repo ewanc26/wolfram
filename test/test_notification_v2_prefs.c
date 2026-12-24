@@ -222,12 +222,15 @@ int main(void) {
     wf_notification_v2_preferences_free(&bad_parse);
 
     /* ---- Agent wrapper rejects NULL arguments without network access. ---- */
-    static int sentinel;
-    wf_agent *fake = (wf_agent *)&sentinel;
+    /* A real agent, never signed in: the call is refused on its arguments. */
+    wf_agent *fake = wf_agent_new("https://pds.invalid");
+    WF_CHECK(fake != NULL);
     WF_CHECK(wf_agent_put_notification_preferences_v2_typed(
                  NULL, &prefs, NULL) == WF_ERR_INVALID_ARG);
     WF_CHECK(wf_agent_put_notification_preferences_v2_typed(fake, NULL, NULL) ==
              WF_ERR_INVALID_ARG);
+
+    wf_agent_free(fake);
 
     printf("notification_v2_prefs_typed: all checks passed\n");
     WF_TEST_SUMMARY();

@@ -169,8 +169,10 @@ int main(void) {
         WF_CHECK(wf_agent_fetch_labels_query(NULL, 0, 0, 50, &labels) ==
                  WF_ERR_INVALID_ARG);
 
-        static int sentinel;
-        wf_agent *fake = (wf_agent *)&sentinel;
+        /* A real agent, never signed in: each call below is refused on its
+         * arguments, before any network use. */
+        wf_agent *fake = wf_agent_new("https://pds.invalid");
+        WF_CHECK(fake != NULL);
         const char *dids[] = {"did:plc:alice"};
         WF_CHECK(wf_agent_fetch_labels(fake, dids, 1, &labels) ==
                  WF_ERR_INVALID_ARG);
@@ -198,6 +200,7 @@ int main(void) {
                  WF_ERR_INVALID_ARG);
         WF_CHECK(wf_agent_dereference_scope(NULL, "", &did) ==
                  WF_ERR_INVALID_ARG);
+        wf_agent_free(fake);
     }
 
     /* ---- revokeAccountCredentials argument validation ---- */
