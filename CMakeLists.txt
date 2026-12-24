@@ -2633,6 +2633,11 @@ if(WOLFRAM_BUILD_TESTS)
   target_include_directories(test_agent_query_methods PRIVATE test
                                                              ${cjson_SOURCE_DIR})
   add_test(NAME agent_query_methods COMMAND test_agent_query_methods)
+  add_executable(test_mod_opts_offline test/test_mod_opts_offline.c)
+  target_link_libraries(test_mod_opts_offline PRIVATE wolfram)
+  target_include_directories(test_mod_opts_offline PRIVATE test
+                                                           ${cjson_SOURCE_DIR})
+  add_test(NAME mod_opts_offline COMMAND test_mod_opts_offline)
 
   add_executable(test_agent_tls test/test_agent_tls.c)
   target_link_libraries(test_agent_tls PRIVATE wolfram)

@@ -8,6 +8,7 @@
  */
 
 #include "wolfram/moderation.h"
+#include "moderation_internal.h"
 #include "wolfram/util.h"
 #include <stdlib.h>
 #include <string.h>
@@ -2117,4 +2118,89 @@ void wf_mod_labels_free(wf_mod_label *labels, size_t count) {
         free(labels[i].exp);
     }
     free(labels);
+}
+
+/* ------------------------------------------------------------------ */
+/* Building wf_mod_opts                                                 */
+/* ------------------------------------------------------------------ */
+
+/* Move `count` definitions from `batch` to the end of `out->label_defs`. Takes
+ * the batch either way. */
+static wf_status append_label_defs(wf_mod_opts *out, wf_mod_label_def *batch,
+                                   size_t count) {
+    if (count == 0) {
+        free(batch);
+        return WF_OK;
+    }
+    wf_mod_label_def *grown =
+        realloc(out->label_defs,
+                (out->label_def_count + count) * sizeof(wf_mod_label_def));
+    if (!grown) {
+        wf_mod_label_defs_free(batch, count);
+        return WF_ERR_ALLOC;
+    }
+    memcpy(grown + out->label_def_count, batch,
+           count * sizeof(wf_mod_label_def));
+    out->label_defs = grown;
+    out->label_def_count += count;
+    free(batch);
+    return WF_OK;
+}
+
+wf_status wf_mod_opts_add_global_defs(wf_mod_opts *out) {
+    wf_mod_label_def *defs = NULL;
+    size_t count = 0;
+    wf_status st = wf_mod_global_label_defs(&defs, &count);
+    return st == WF_OK ? append_label_defs(out, defs, count) : st;
+}
+
+wf_status wf_mod_opts_add_labeler_record(wf_mod_opts *out, const char *did,
+                                         const char *record, size_t len) {
+    cJSON *root = cJSON_ParseWithLength(record, len);
+    if (!root) return WF_OK;
+    const cJSON *value = cJSON_GetObjectItemCaseSensitive(root, "value");
+    char *json = cJSON_PrintUnformatted(value ? value : root);
+    cJSON_Delete(root);
+    if (!json) return WF_ERR_ALLOC;
+
+    wf_mod_label_def *defs = NULL;
+    size_t count = 0;
+    wf_status st = wf_mod_label_defs_from_labeler(did, json, &defs, &count);
+    free(json);
+    if (st == WF_ERR_ALLOC) return st;
+    return st == WF_OK ? append_label_defs(out, defs, count) : WF_OK;
+}
+
+wf_status wf_mod_opts_from_json(wf_mod_opts *out, const char *user_did,
+                                const char *preferences_json,
+                                const wf_mod_labeler_record *records,
+                                size_t record_count) {
+    if (!out) return WF_ERR_INVALID_ARG;
+    memset(out, 0, sizeof(*out));
+    if (!preferences_json || (!records && record_count))
+        return WF_ERR_INVALID_ARG;
+
+    out->user_did = user_did;
+    wf_status st = wf_mod_prefs_from_json(&out->prefs, preferences_json);
+    if (st == WF_OK) st = wf_mod_opts_add_global_defs(out);
+
+    for (size_t i = 0; st == WF_OK && i < out->prefs.labeler_count; i++) {
+        const char *did = out->prefs.labelers[i].did;
+        for (size_t j = 0; j < record_count; j++) {
+            if (!records[j].json || !str_eq(records[j].did, did)) continue;
+            st = wf_mod_opts_add_labeler_record(out, did, records[j].json,
+                                                strlen(records[j].json));
+            break;
+        }
+    }
+
+    if (st != WF_OK) wf_mod_opts_free(out);
+    return st;
+}
+
+void wf_mod_opts_free(wf_mod_opts *opts) {
+    if (!opts) return;
+    wf_mod_label_defs_free(opts->label_defs, opts->label_def_count);
+    wf_mod_prefs_free(&opts->prefs);
+    memset(opts, 0, sizeof(*opts));
 }

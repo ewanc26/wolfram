@@ -880,10 +880,10 @@ wf_status wf_agent_get_preferences(wf_agent *agent, char **out_json);
  *   - opts->label_defs : interpreted label value definitions for each
  *                      configured labeler (free with wf_mod_label_defs_free)
  *
- * Performs network I/O (preferences + one record fetch per labeler). On
- * failure, returns an error and leaves `out` only partially populated; the
- * caller should still release any prefs/label_defs that were assigned. NULL
- * agent/out -> WF_ERR_INVALID_ARG.
+ * Performs network I/O (preferences + one record fetch per labeler). Free the
+ * result with wf_mod_opts_free. On failure, returns an error and leaves `out`
+ * zeroed. NULL agent/out -> WF_ERR_INVALID_ARG. To build the same options
+ * from cached replies, use wf_mod_opts_from_json.
  */
 wf_status wf_agent_moderate_init_opts(wf_agent *agent, wf_mod_opts *out);
 
