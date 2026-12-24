@@ -154,19 +154,21 @@ It polls every 3 seconds, doubles the wait after a 429 up to 30 seconds, and
 accepts a typed `<code>.<check>` throughout. A relay that cannot be reached or
 read does not end the wait.
 
-`on_event` says when the relay is in trouble, so that you can point the person
-at the typed code:
+`on_event` says what happened while waiting. None of these ends the wait, and
+the typed code still works after each.
 
-| Event | When |
-|---|---|
-| `WF_OAUTH_RELAY_EVENT_RATE_LIMITED` | Polls start getting a 429. |
-| `WF_OAUTH_RELAY_EVENT_UNREACHABLE` | Polls start failing: no connection, an HTTP error or an unreadable reply. |
+| Event | When | What to tell the person |
+|---|---|---|
+| `WF_OAUTH_RELAY_EVENT_RATE_LIMITED` | The relay answered 429. | That they can type the code. |
+| `WF_OAUTH_RELAY_EVENT_UNREACHABLE` | A poll failed: no connection, an HTTP error, an unreadable reply or no memory. | That they can type the code. |
+| `WF_OAUTH_RELAY_EVENT_CONSUMED` | The relay's one reply was already read. Polling stops. | To type the code. |
+| `WF_OAUTH_RELAY_EVENT_TYPED_REJECTED` | A typed code did not check. | To type it again. |
 
-Each is reported once, not on every poll, and again only if polling recovers
-and fails again, or changes from one to the other. Recovery itself is not
-reported, so word the message as an offer ("you can type the code instead"). When the relay says its one reply was already read,
-it stops polling and reports `WF_OAUTH_RELAY_EVENT_CONSUMED`: ask for the typed
-code. Pass a NULL client to use the typed code alone.
+The first two are each reported once, not on every poll, and again only after a
+poll that was read. Recovery itself is not reported, so word the message as an
+offer rather than saying the relay is gone.
+
+Pass a NULL client to use the typed code alone.
 
 To run a different loop, call `wf_oauth_relay_take` for each poll and
 `wf_oauth_typed_code_check` for each typed string. `test/vectors/oauth_relay.json`
