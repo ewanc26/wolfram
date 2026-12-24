@@ -437,6 +437,7 @@ add_library(
   src/session/oauth/callback.c
   src/session/oauth/flow.c
   src/session/oauth/signin.c
+  src/session/oauth/scope.c
   >
   $<$<BOOL:${WOLFRAM_BUILD_OAUTH_CLIENT}>:src/session/oauth/$<IF:$<BOOL:${WOLFRAM_BUILD_EMBEDDED}>,keys_mbedtls.c,keys_openssl.c>>
   # OAuth resource-server verification (Bearer + DPoP)
@@ -1885,6 +1886,11 @@ if(WOLFRAM_BUILD_TESTS)
   target_link_libraries(test_oauth_verify PRIVATE wolfram)
   target_include_directories(test_oauth_verify PRIVATE test ${cjson_SOURCE_DIR})
   add_test(NAME oauth_verify COMMAND test_oauth_verify)
+
+  add_executable(test_oauth_scope test/test_oauth_scope.c)
+  target_link_libraries(test_oauth_scope PRIVATE wolfram)
+  target_include_directories(test_oauth_scope PRIVATE test)
+  add_test(NAME oauth_scope COMMAND test_oauth_scope)
 
   add_executable(test_syntax test/test_syntax.c)
   target_link_libraries(test_syntax PRIVATE wolfram)

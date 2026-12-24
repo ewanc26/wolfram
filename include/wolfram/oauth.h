@@ -10,6 +10,7 @@
 #include "wolfram/oauth/clock.h"
 #include "wolfram/oauth/flow.h"
 #include "wolfram/oauth/signin.h"
+#include "wolfram/oauth/scope.h"
 #include "wolfram/oauth/verify.h"
 
 #endif /* WOLFRAM_OAUTH_H */

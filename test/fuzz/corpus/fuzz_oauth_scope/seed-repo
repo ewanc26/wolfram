@@ -1,0 +1,2 @@
+atproto repo:app.example.post
+repo:app.example.post?action=create

@@ -22,6 +22,7 @@ int main(void) {
         (const void *)&wf_wiiu_apply_xrpc_tls_rng,
 #endif
         (const void *)&wf_oauth_signin_begin,
+        (const void *)&wf_oauth_scope_allows,
         (const void *)&wf_oauth_signin_complete,
         (const void *)&wf_oauth_signout,
         (const void *)&wf_auth_client_set_persist,

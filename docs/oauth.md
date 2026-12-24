@@ -10,6 +10,7 @@ surface is split across focused headers under `wolfram/oauth/`:
 | `metadata.h` | Discover & parse protected-resource / authorization-server / client metadata. |
 | `pkce.h` | Generate PKCE S256 verifier + challenge. |
 | `dpop.h` | Generate ES256 DPoP keys, create DPoP proofs and `private_key_jwt` client assertions. |
+| `scope.h` | Does the granted scope allow what the client needs? |
 | `par.h` | PAR submit, authorization-code exchange, refresh, revoke (all with DPoP nonce retry). |
 | `state.h` | Owned, serializable session + authorization state. |
 | `callback.h` | Validate the redirect callback (state + issuer). |
@@ -125,7 +126,18 @@ It takes effect when the authorization server lists `fragment` in
 
 Scopes are passed through as written. Ask for the fewest granular scopes or
 permission sets that work; `wf_oauth_signin_begin` refuses
-`transition:generic`. The server may grant less, so check `session.scope`.
+`transition:generic`. The server may grant less, so check what you need with
+`wf_oauth_scope_allows` rather than comparing strings:
+
+```c
+int allowed = 0;
+wf_oauth_scope_allows(session.scope,
+                      "repo:app.bsky.feed.post?action=create blob:image/png",
+                      session.subject, &allowed);
+```
+
+Name the permissions you need. Servers expand `include:` sets before issuing a
+token, so the granted string never matches the one you sent.
 
 ### What must be stored, and how
 

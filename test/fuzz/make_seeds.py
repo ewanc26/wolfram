@@ -205,6 +205,14 @@ def seeds():
         {"$type": "com.atproto.label.subscribeLabels#info", "name": "OutdatedCursor",
          "message": "old"}).encode())
 
+    # fuzz_oauth_scope: granted, newline, required
+    add("fuzz_oauth_scope", "repo", b"atproto repo:app.example.post\nrepo:app.example.post?action=create")
+    add("fuzz_oauth_scope", "rpc", b"atproto rpc?aud=did:web:api.example.com%23appview&lxm=app.example.get\n"
+        b"rpc:app.example.get?aud=did:web:api.example.com#appview")
+    add("fuzz_oauth_scope", "space", b"atproto space:app.example.forum?authority=*&collection=app.example.post\n"
+        b"space:app.example.forum?collection=app.example.post&action=create")
+    add("fuzz_oauth_scope", "blob", b"atproto blob?accept=video/*&accept=text/html\nblob:video/mp4")
+
     # fuzz_chat_mod_frame (CBOR) and fuzz_chat_mod_event (JSON)
     mod = {"convoId": "convo-1", "rev": "rev-1", "createdAt": "2024-01-01T00:00:00.000Z",
            "actorDid": "did:plc:alice", "subjectDid": "did:plc:bob", "seq": 9}
