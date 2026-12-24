@@ -293,7 +293,6 @@ wf_status wf_oauth_relay_wait(wf_xrpc_client *client,
                 wf_oauth_relay_answer_wipe(out);
                 return WF_ERR_STATE;
             }
-            if (status == WF_ERR_ALLOC) return status;
             if (status == WF_OK && out->state == WF_OAUTH_RELAY_COMPLETE) {
                 if (strcmp(out->issuer, request->issuer) != 0) {
                     wf_oauth_relay_answer_wipe(out);

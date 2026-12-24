@@ -202,6 +202,7 @@ static wf_status relay(void *ud, const char *method, const char *url,
     if (s->polls < 128) s->poll_at[s->polls] = s->now - s->start;
     s->polls++;
     if (s->cancel_during_poll) s->cancelled = 1;
+    if (st->http < 0) return WF_ERR_ALLOC;
     if (!st->http) return WF_ERR_NETWORK;
     out->status = st->http;
     out->body = strdup(st->body);
@@ -300,9 +301,9 @@ static void test_wait(void) {
     }
     { /* A relay that is not there never ends the wait: typing works. */
         const step steps[] = {
-            {404, "<html>"}, {500, ""}, {0, NULL}, {200, "<html>"}};
+            {404, "<html>"}, {500, ""}, {0, NULL}, {-1, NULL}, {200, "<html>"}};
         sim s = {
-            .steps = steps, .step_count = 4, .typed = TYPED, .typed_at = 20000};
+            .steps = steps, .step_count = 5, .typed = TYPED, .typed_at = 20000};
         WF_CHECK(drive(&s, 1, 0, &a) == WF_OK);
         WF_CHECK(s.polls == 6 && s.rejected == 0);
         CHECK_STR(a.code, CODE);
