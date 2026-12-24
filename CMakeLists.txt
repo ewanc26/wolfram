@@ -1860,6 +1860,14 @@ if(WOLFRAM_BUILD_TESTS)
                                                         ${cjson_SOURCE_DIR})
   add_test(NAME oauth_refresh COMMAND test_oauth_refresh)
 
+  if(WOLFRAM_BUILD_OAUTH_NODE)
+    add_executable(test_oauth_node test/test_oauth_node.c)
+    target_link_libraries(test_oauth_node PRIVATE wolfram Threads::Threads)
+    target_include_directories(test_oauth_node PRIVATE test src/node
+                                                       ${cjson_SOURCE_DIR})
+    add_test(NAME oauth_node COMMAND test_oauth_node)
+  endif()
+
   # The console OAuth key backend, checked against OpenSSL on the host. It needs
   # the host's mbedTLS 2 or 3 and is left out when there is none.
   find_path(WOLFRAM_HOST_MBEDTLS_INCLUDE mbedtls/ecdsa.h)
