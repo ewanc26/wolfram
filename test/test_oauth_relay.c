@@ -399,6 +399,8 @@ int main(void) {
     size_t n;
 
     load_vectors();
+    /* Before the first log call, so that a debug line would be caught. */
+    setenv("WOLFRAM_LOG_LEVEL", "debug", 1);
 
     /* wf_log writes to stderr; so do failed checks, which are replayed. */
     fd = mkstemp(log_path);

@@ -26,8 +26,9 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     if (!text) return 0;
     if (size) memcpy(text, data, size);
     text[size] = '\0';
-    if (wf_oauth_typed_code_check(text, "state", "https://pds.example.com",
-                                  code, sizeof(code)) != WF_OK)
+    if (wf_oauth_typed_code_check(
+            text, "c29tZS1yYW5kb20tc3RhdGUtdmFsdWUtZm9yLXRlc3Rz",
+            "https://pds.example.com", code, sizeof(code)) != WF_OK)
         wf_fuzz_check(!code[0]);
     free(text);
     return 0;
