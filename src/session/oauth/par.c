@@ -115,54 +115,6 @@ static int wf_oauth_error_is(const wf_response *r, const char *code) {
     return yes;
 }
 
-/* A request is sent again at most once for a server-chosen nonce and once for
- * a proof the server refused while this clock was wrong. Both are refusals
- * made before the grant is looked at, so no code or token has been spent. */
-static wf_status wf_oauth_post(wf_xrpc_client *transport, const char *endpoint,
-                               const wf_oauth_dpop_key *key, const char *form,
-                               wf_response *out) {
-    char *proof = NULL, *nonce = NULL;
-    wf_http_header header;
-    wf_status s = WF_ERR_HTTP;
-    int nonce_retried = 0, clock_retried = 0;
-    for (;;) {
-        long offset = wf_oauth_clock_offset();
-        wf_oauth_dpop_proof_options opts = {"POST", endpoint, nonce,
-                                            NULL,   NULL,     0};
-        s = wf_oauth_dpop_proof_create(key, &opts, &proof);
-        if (s != WF_OK) break;
-        header.name = "DPoP";
-        header.value = proof;
-        s = wf_http_post(transport, endpoint,
-                         "application/x-www-form-urlencoded", form, &header, 1,
-                         out);
-        free(proof);
-        proof = NULL;
-        wf_oauth_clock_observe(out->server_date);
-        if (s != WF_ERR_HTTP) break;
-        if (!nonce_retried && out->dpop_nonce &&
-            wf_oauth_error_is(out, "use_dpop_nonce")) {
-            nonce_retried = 1;
-        } else if (!clock_retried && wf_oauth_clock_offset() != offset &&
-                   wf_oauth_error_is(out, "invalid_dpop_proof")) {
-            clock_retried = 1;
-        } else {
-            break;
-        }
-        if (out->dpop_nonce) {
-            free(nonce);
-            nonce = wf_oauth_strdup(out->dpop_nonce);
-            if (!nonce) {
-                s = WF_ERR_ALLOC;
-                break;
-            }
-        }
-        wf_response_free(out);
-    }
-    free(nonce);
-    return s;
-}
-
 static int wf_oauth_jwks_has_signing_key(const char *jwks_json,
                                          const char *key_id) {
     cJSON *root = NULL;
@@ -275,6 +227,69 @@ static wf_status wf_oauth_add_client_auth(wf_xrpc_param *params, size_t *count,
     return WF_OK;
 }
 
+/* A request is sent again at most once for a server-chosen nonce and once for
+ * a proof the server refused while this clock was wrong. Both are refusals
+ * made before the grant is looked at, so no code or token has been spent.
+ * `params` needs room for three client authentication parameters. */
+static wf_status wf_oauth_post(wf_xrpc_client *transport, const char *endpoint,
+                               const wf_oauth_dpop_key *key,
+                               const wf_oauth_client_auth *auth,
+                               wf_xrpc_param *params, size_t count,
+                               wf_response *out) {
+    char *proof = NULL, *nonce = NULL, *assertion = NULL, *form = NULL;
+    wf_http_header header;
+    wf_status s = WF_ERR_HTTP;
+    int nonce_retried = 0, clock_retried = 0;
+    for (;;) {
+        long offset = wf_oauth_clock_offset();
+        wf_oauth_dpop_proof_options opts = {"POST", endpoint, nonce,
+                                            NULL,   NULL,     0};
+        size_t n = count;
+        /* Built each time: a client assertion is dated and single use. */
+        free(assertion);
+        free(form);
+        assertion = form = NULL;
+        s = wf_oauth_add_client_auth(params, &n, auth, &assertion);
+        if (s == WF_OK) s = wf_oauth_form_encode(params, n, &form);
+        if (s != WF_OK) break;
+        s = wf_oauth_dpop_proof_create(key, &opts, &proof);
+        if (s != WF_OK) break;
+        header.name = "DPoP";
+        header.value = proof;
+        s = wf_http_post(transport, endpoint,
+                         "application/x-www-form-urlencoded", form, &header, 1,
+                         out);
+        free(proof);
+        proof = NULL;
+        wf_oauth_clock_observe(out->server_date);
+        if (s != WF_ERR_HTTP) break;
+        if (!nonce_retried && out->dpop_nonce &&
+            wf_oauth_error_is(out, "use_dpop_nonce")) {
+            nonce_retried = 1;
+        } else if (!clock_retried && wf_oauth_clock_offset() != offset &&
+                   (wf_oauth_error_is(out, "invalid_dpop_proof") ||
+                    (auth->signing_key &&
+                     wf_oauth_error_is(out, "invalid_client")))) {
+            clock_retried = 1;
+        } else {
+            break;
+        }
+        if (out->dpop_nonce) {
+            free(nonce);
+            nonce = wf_oauth_strdup(out->dpop_nonce);
+            if (!nonce) {
+                s = WF_ERR_ALLOC;
+                break;
+            }
+        }
+        wf_response_free(out);
+    }
+    free(nonce);
+    free(assertion);
+    free(form);
+    return s;
+}
+
 wf_status wf_oauth_par(wf_xrpc_client *t, const char *endpoint,
                        const wf_oauth_dpop_key *key,
                        const wf_oauth_par_request *r,
@@ -292,7 +307,6 @@ wf_status wf_oauth_par_with_auth(wf_xrpc_client *t, const char *endpoint,
                                  wf_oauth_par_response *out) {
     wf_xrpc_param p[11];
     size_t n = 0;
-    char *form = NULL, *assertion = NULL;
     wf_response res = {0};
     wf_status s;
     if (!t || !endpoint || !key || !auth || !auth->client_id || !r || !out ||
@@ -303,7 +317,6 @@ wf_status wf_oauth_par_with_auth(wf_xrpc_client *t, const char *endpoint,
     do {                                                                       \
         p[n++] = (wf_xrpc_param){k, v};                                        \
     } while (0)
-    s = wf_oauth_add_client_auth(p, &n, auth, &assertion);
     ADD("redirect_uri", r->redirect_uri);
     ADD("scope", r->scope);
     ADD("state", r->state);
@@ -312,16 +325,13 @@ wf_status wf_oauth_par_with_auth(wf_xrpc_client *t, const char *endpoint,
     ADD("response_type", "code");
     ADD("response_mode", r->response_mode ? r->response_mode : "query");
     if (r->login_hint) ADD("login_hint", r->login_hint);
-    if (s == WF_OK) s = wf_oauth_form_encode(p, n, &form);
-    if (s == WF_OK) s = wf_oauth_post(t, endpoint, key, form, &res);
+    s = wf_oauth_post(t, endpoint, key, auth, p, n, &res);
     if (s == WF_OK)
         s = wf_oauth_par_response_parse(res.body, res.body_len, out);
     if (s != WF_OK)
         WF_LOG_DEBUG("oauth", "PAR failed: status %d, HTTP %ld", (int)s,
                      res.status);
     wf_response_free(&res);
-    free(assertion);
-    free(form);
     return s;
 #undef ADD
 }
@@ -343,24 +353,19 @@ wf_status wf_oauth_exchange_code_with_auth(
     wf_oauth_token_response *out) {
     wf_xrpc_param p[7];
     size_t n = 0;
-    char *form = NULL, *assertion = NULL;
     wf_response res = {0};
     wf_status s;
     if (!t || !endpoint || !key || !auth || !code || !redirect_uri ||
         !verifier || !out)
         return WF_ERR_INVALID_ARG;
     p[n++] = (wf_xrpc_param){"grant_type", "authorization_code"};
-    s = wf_oauth_add_client_auth(p, &n, auth, &assertion);
     p[n++] = (wf_xrpc_param){"code", code};
     p[n++] = (wf_xrpc_param){"redirect_uri", redirect_uri};
     p[n++] = (wf_xrpc_param){"code_verifier", verifier};
-    if (s == WF_OK) s = wf_oauth_form_encode(p, n, &form);
-    if (s == WF_OK) s = wf_oauth_post(t, endpoint, key, form, &res);
+    s = wf_oauth_post(t, endpoint, key, auth, p, n, &res);
     if (s == WF_OK)
         s = wf_oauth_token_response_parse(res.body, res.body_len, out);
     wf_response_free(&res);
-    free(assertion);
-    free(form);
     return s;
 }
 
@@ -373,25 +378,62 @@ wf_status wf_oauth_refresh(wf_xrpc_client *t, const char *endpoint,
                                       expected_sub, out);
 }
 
+/* The new refresh token in a 200 reply that is unusable in some other way, or
+ * NULL. Nothing is taken from a reply that names another account or that is a
+ * well-formed grant without the atproto scope. */
+static char *wf_oauth_salvage_refresh_token(const wf_response *r,
+                                            const char *expected_sub) {
+    cJSON *root;
+    const cJSON *token, *sub, *scope;
+    char *out = NULL;
+    if (!r->body) return NULL;
+    root = cJSON_ParseWithLength(r->body, r->body_len);
+    if (cJSON_IsObject(root)) {
+        token = cJSON_GetObjectItemCaseSensitive(root, "refresh_token");
+        sub = cJSON_GetObjectItemCaseSensitive(root, "sub");
+        scope = cJSON_GetObjectItemCaseSensitive(root, "scope");
+        if (cJSON_IsString(token) && *token->valuestring &&
+            (!sub || (cJSON_IsString(sub) &&
+                      strcmp(sub->valuestring, expected_sub) == 0)) &&
+            (!cJSON_IsString(scope) ||
+             wf_oauth_scope_has(scope->valuestring, "atproto")))
+            out = wf_oauth_strdup(token->valuestring);
+    }
+    cJSON_Delete(root);
+    return out;
+}
+
+static wf_status wf_oauth_refresh_request(
+    wf_xrpc_client *t, const char *endpoint, const wf_oauth_dpop_key *key,
+    const wf_oauth_client_auth *auth, const char *refresh_token,
+    const char *expected_sub, wf_oauth_token_response *out, char **rotated_out);
+
 wf_status wf_oauth_refresh_with_auth(wf_xrpc_client *t, const char *endpoint,
                                      const wf_oauth_dpop_key *key,
                                      const wf_oauth_client_auth *auth,
                                      const char *refresh_token,
                                      const char *expected_sub,
                                      wf_oauth_token_response *out) {
+    return wf_oauth_refresh_request(t, endpoint, key, auth, refresh_token,
+                                    expected_sub, out, NULL);
+}
+
+static wf_status
+wf_oauth_refresh_request(wf_xrpc_client *t, const char *endpoint,
+                         const wf_oauth_dpop_key *key,
+                         const wf_oauth_client_auth *auth,
+                         const char *refresh_token, const char *expected_sub,
+                         wf_oauth_token_response *out, char **rotated_out) {
     wf_xrpc_param p[5];
     size_t n = 0;
-    char *form = NULL, *assertion = NULL;
     wf_response res = {0};
     wf_status s;
     if (!t || !endpoint || !key || !auth || !refresh_token || !expected_sub ||
         !out || strncmp(expected_sub, "did:", 4) != 0)
         return WF_ERR_INVALID_ARG;
     p[n++] = (wf_xrpc_param){"grant_type", "refresh_token"};
-    s = wf_oauth_add_client_auth(p, &n, auth, &assertion);
     p[n++] = (wf_xrpc_param){"refresh_token", refresh_token};
-    if (s == WF_OK) s = wf_oauth_form_encode(p, n, &form);
-    if (s == WF_OK) s = wf_oauth_post(t, endpoint, key, form, &res);
+    s = wf_oauth_post(t, endpoint, key, auth, p, n, &res);
     if (s == WF_ERR_HTTP && res.status == 400) {
         char *error = NULL;
         if (wf_xrpc_error(&res, &error, NULL) == WF_OK && error &&
@@ -399,16 +441,17 @@ wf_status wf_oauth_refresh_with_auth(wf_xrpc_client *t, const char *endpoint,
             s = WF_ERR_AUTH;
         free(error);
     }
-    if (s == WF_OK)
+    if (s == WF_OK) {
         s = wf_oauth_token_response_parse(res.body, res.body_len, out);
-    if (s == WF_OK &&
-        wf_oauth_token_response_validate_subject(out, expected_sub) != WF_OK) {
-        wf_oauth_token_response_free(out);
-        s = WF_ERR_PARSE;
+        if (s == WF_OK && wf_oauth_token_response_validate_subject(
+                              out, expected_sub) != WF_OK) {
+            wf_oauth_token_response_free(out);
+            s = WF_ERR_PARSE;
+        } else if (s != WF_OK && rotated_out) {
+            *rotated_out = wf_oauth_salvage_refresh_token(&res, expected_sub);
+        }
     }
     wf_response_free(&res);
-    free(assertion);
-    free(form);
     return s;
 }
 
@@ -421,7 +464,8 @@ wf_status wf_oauth_session_refresh(wf_xrpc_client *transport,
     /* Read before any request: discovery, below, is what usually shows this
      * clock to be wrong, and `now` was read before that. */
     long offset = wf_oauth_clock_offset();
-    char *audience = NULL;
+    char *audience = NULL, *rotated = NULL;
+    int moved = 0;
     wf_status status;
     if (!transport || !server || !client_auth || !session ||
         !server->token_endpoint || !server->issuer || !client_auth->client_id ||
@@ -433,12 +477,20 @@ wf_status wf_oauth_session_refresh(wf_xrpc_client *transport,
     /* A cached document could still name the server the account has left. */
     wf_did_cache_forget(session->subject);
     status = wf_oauth_verify_token_subject(transport, session->subject,
-                                           server->issuer, &audience);
+                                           server->issuer, &audience, &moved);
+    /* The account is now served elsewhere: these tokens can never be
+     * refreshed, so the person has to sign in again. */
+    if (moved) return WF_ERR_AUTH;
     if (status != WF_OK) return status;
-    status = wf_oauth_refresh_with_auth(
+    status = wf_oauth_refresh_request(
         transport, server->token_endpoint, session->dpop_key, client_auth,
-        session->refresh_token, session->subject, &token);
+        session->refresh_token, session->subject, &token, &rotated);
     if (status != WF_OK) {
+        /* The server has already spent the old refresh token. */
+        if (rotated) {
+            free(session->refresh_token);
+            session->refresh_token = rotated;
+        }
         free(audience);
         return status;
     }
@@ -472,18 +524,13 @@ wf_status wf_oauth_revoke(wf_xrpc_client *transport, const char *endpoint,
                           const wf_oauth_client_auth *auth, const char *token) {
     wf_xrpc_param params[4];
     size_t count = 0;
-    char *assertion = NULL, *form = NULL;
     wf_response response = {0};
     wf_status status;
     if (!transport || !endpoint || !dpop_key || !auth || !token || !*token)
         return WF_ERR_INVALID_ARG;
     params[count++] = (wf_xrpc_param){"token", token};
-    status = wf_oauth_add_client_auth(params, &count, auth, &assertion);
-    if (status == WF_OK) status = wf_oauth_form_encode(params, count, &form);
-    if (status == WF_OK)
-        status = wf_oauth_post(transport, endpoint, dpop_key, form, &response);
+    status = wf_oauth_post(transport, endpoint, dpop_key, auth, params, count,
+                           &response);
     wf_response_free(&response);
-    free(assertion);
-    free(form);
     return status;
 }

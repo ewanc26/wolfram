@@ -53,6 +53,8 @@ typedef wf_status (*wf_auth_client_persist_fn)(void *userdata,
  *    old or new.
  *  - It runs after the server has rotated the tokens and before any request
  *    uses the new access token.
+ *  - It also runs when a refresh fails but the server's unusable reply carried
+ *    the new refresh token. The request still returns the refresh's error.
  *  - If it fails, the request returns its status and nothing is sent. The new
  *    tokens stay in memory (the old refresh token is spent, so there is no
  *    going back), and every later call tries to store them again first.
@@ -69,8 +71,9 @@ void wf_auth_client_set_persist(wf_auth_client *auth_client,
 
 /*
  * On every request made through an auth client, WF_ERR_AUTH means the session
- * is over (its refresh token was refused, or it has none): delete it and sign
- * in again. Keep the session on any other failure.
+ * is over (its refresh token was refused, it has none, or the account moved to
+ * another authorization server): delete it and sign in again. Keep the session
+ * on any other failure.
  */
 
 /**

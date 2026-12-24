@@ -42,9 +42,11 @@ wf_status wf_oauth_base64url(const unsigned char *input, size_t input_len,
 wf_status wf_oauth_random_jti(char **out);
 wf_status wf_oauth_dpop_jwk(const wf_oauth_dpop_key *key, cJSON **out,
                             char **x_out, char **y_out);
+/* `moved_out`, if not NULL, is set when the account's data server is now
+ * served by another authorization server than `issuer`. */
 wf_status wf_oauth_verify_token_subject(wf_xrpc_client *transport,
                                         const char *subject, const char *issuer,
-                                        char **audience_out);
+                                        char **audience_out, int *moved_out);
 
 #ifdef __cplusplus
 }
