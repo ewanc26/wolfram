@@ -245,7 +245,7 @@ if(NOT WOLFRAM_BUILD_EMBEDDED)
   endif()
 endif()
 
-# cJSON v1.7.18 and libcbor v0.13.0 declare old cmake_minimum_required versions
+# cJSON v1.7.19 and libcbor v0.13.0 declare old cmake_minimum_required versions
 # which CMake 4.x rejects. Configure them with 3.10 policies.
 set(CMAKE_POLICY_VERSION_MINIMUM 3.10 CACHE STRING "" FORCE)
 
@@ -264,7 +264,7 @@ elseif(WOLFRAM_BUILD_FUZZ)
   set(ENABLE_CUSTOM_COMPILER_FLAGS OFF CACHE BOOL "" FORCE)
 endif()
 FetchContent_Declare(
-  cjson GIT_REPOSITORY https://github.com/DaveGamble/cJSON.git GIT_TAG v1.7.18)
+  cjson GIT_REPOSITORY https://github.com/DaveGamble/cJSON.git GIT_TAG v1.7.19)
 set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
 FetchContent_MakeAvailable(cjson)
 target_compile_options(cjson PRIVATE -Wno-keyword-macro)

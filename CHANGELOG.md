@@ -25,6 +25,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Changed
 
+- cJSON is now v1.7.19, from v1.7.18. It reads numbers of any length where it stopped at 63 characters, and refuses to copy an overlapping string or a circular tree. It also drops the test that made the AddressSanitizer run fail ([#409](https://github.com/ewanc26/wolfram/issues/409)).
 - A refused refresh token (`invalid_grant`) is now `WF_ERR_AUTH` from `wf_oauth_session_refresh` and `wf_auth_client`, as is a `wf_auth_client` session with no refresh token, so a client can tell a dead session from a passing failure ([#407](https://github.com/ewanc26/wolfram/issues/407)).
 - The 3DS build vendors libcurl 8.12.1 instead of using devkitPro's `3ds-curl`, which is 8.4.0. One patch (`tools/patches/`) gives libctru's missing `SO_KEEPALIVE` a no-op fallback. Checked by cross-building the 3DS libwolfram and libcurl with the devkitARM toolchain; not run on hardware. The Wii U still uses devkitPro's 8.7.1 ([#398](https://github.com/ewanc26/wolfram/pull/398)).
 
