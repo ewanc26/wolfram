@@ -9,6 +9,11 @@
  * Requires libmicrohttpd (built only when WOLFRAM_BUILD_SERVER=ON).
  */
 
+#ifdef HAVE_ZLIB
+#include <limits.h>
+#include <strings.h>
+#include <zlib.h>
+#endif
 #include "xrpc_server_internal.h"
 #include "mhd_port.h"
 
@@ -1201,6 +1206,101 @@ static void wf_server_finalize(wf_xrpc_server *server, const char *nsid,
                                "Response finalizer failed");
 }
 
+/* Response gzip (wf_xrpc_server_set_gzip). */
+#ifdef HAVE_ZLIB
+
+#define WF_GZIP_MIN_BYTES 1024
+
+/* Whether an Accept-Encoding value takes gzip: gzip or x-gzip by name, or "*",
+ * in each case with a q above zero. A named entry overrides "*". */
+static bool wf_server_accepts_gzip(const char *header) {
+    int named = -1, any = -1;
+    while (header && *header) {
+        header += strspn(header, " \t,");
+        size_t len = strcspn(header, ",");
+        size_t token = strcspn(header, " \t;,");
+        int ok = 1;
+        const char *q = memchr(header, ';', len);
+        if (q) {
+            q += 1 + strspn(q + 1, " \t");
+            if ((*q == 'q' || *q == 'Q') && q[1] == '=')
+                ok = strtod(q + 2, NULL) > 0.0;
+        }
+        if ((token == 4 && strncasecmp(header, "gzip", 4) == 0) ||
+            (token == 6 && strncasecmp(header, "x-gzip", 6) == 0))
+            named = ok;
+        else if (token == 1 && *header == '*')
+            any = ok;
+        header += len;
+    }
+    return named >= 0 ? named == 1 : any == 1;
+}
+
+/* Gzip `response->body` in place when it should be. Any failure leaves the
+ * identity body, which is always a valid answer. */
+static void wf_server_gzip(const wf_xrpc_server *server,
+                           struct MHD_Connection *conn,
+                           wf_xrpc_response *response) {
+    if (!server->gzip || response->http_status != 200 || !response->body ||
+        response->body_len == 0 || response->body_len > UINT_MAX / 2)
+        return;
+
+    const char *type =
+        response->content_type ? response->content_type : "application/json";
+    bool car = strncasecmp(type, "application/vnd.ipld.car", 24) == 0;
+    bool text = strncasecmp(type, "application/json", 16) == 0 ||
+                strncasecmp(type, "text/", 5) == 0;
+    if (!car && !text) return;
+
+    for (const wf_xrpc_response_header *h = response->headers; h; h = h->next)
+        if (strcasecmp(h->name, "Content-Encoding") == 0 ||
+            strcasecmp(h->name, "Content-Range") == 0 ||
+            strcasecmp(h->name, "Content-Digest") == 0)
+            return;
+
+    if (!car && response->body_len < WF_GZIP_MIN_BYTES) return;
+    if (wf_xrpc_response_add_header(response, "Vary", "Accept-Encoding") !=
+        WF_OK)
+        return;
+    if (!wf_server_accepts_gzip(MHD_lookup_connection_value(
+            conn, MHD_HEADER_KIND, "Accept-Encoding")))
+        return;
+
+    z_stream z = {0};
+    /* 15 window bits, plus 16 for a gzip wrapper. */
+    if (deflateInit2(&z, Z_DEFAULT_COMPRESSION, Z_DEFLATED, 15 + 16, 8,
+                     Z_DEFAULT_STRATEGY) != Z_OK)
+        return;
+    uLong bound = deflateBound(&z, (uLong)response->body_len);
+    unsigned char *packed = malloc(bound);
+    if (packed) {
+        z.next_in = (unsigned char *)response->body;
+        z.avail_in = (uInt)response->body_len;
+        z.next_out = packed;
+        z.avail_out = (uInt)bound;
+        if (deflate(&z, Z_FINISH) == Z_STREAM_END &&
+            wf_xrpc_response_add_header(response, "Content-Encoding", "gzip") ==
+                WF_OK) {
+            free(response->body);
+            response->body = (char *)packed;
+            response->body_len = z.total_out;
+            packed = NULL;
+        }
+        free(packed);
+    }
+    deflateEnd(&z);
+}
+#endif
+
+wf_status wf_xrpc_server_set_gzip(wf_xrpc_server *server, int enabled) {
+    if (!server) return WF_ERR_INVALID_ARG;
+#ifndef HAVE_ZLIB
+    if (enabled) return WF_ERR_UNSUPPORTED;
+#endif
+    server->gzip = enabled != 0;
+    return WF_OK;
+}
+
 /* Extract the client's address into `out` ("unknown" if it cannot be
  * determined). Shared by the built-in rate limiter and wf_xrpc_request's
  * client_ip, which previously duplicated this dance independently.
@@ -1402,6 +1502,9 @@ static enum MHD_Result wf_stream_request_respond(wf_stream_request_ctx *stream,
     wf_xrpc_response *response = &stream->response;
     wf_server_finalize(stream->server, stream->nsid, stream->path, "POST",
                        response);
+#ifdef HAVE_ZLIB
+    wf_server_gzip(stream->server, conn, response);
+#endif
     if (!response->body) {
         response->body = strdup("");
         response->body_len = 0;
@@ -1804,6 +1907,9 @@ process:
 
 send:
     wf_server_finalize(server, nsid, url, method, &resp);
+#ifdef HAVE_ZLIB
+    if (!(route && route->is_sse)) wf_server_gzip(server, conn, &resp);
+#endif
     /* Build MHD response */
     if (!resp.body) {
         resp.body = strdup("");
