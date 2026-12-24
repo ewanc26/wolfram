@@ -142,6 +142,12 @@ wf_status wf_oauth_relay_build_take(const char *state, char *out, size_t cap) {
     return status;
 }
 
+/* A member of `root`, with a JSON null read as absent. */
+static const cJSON *relay_field(const cJSON *root, const char *key) {
+    const cJSON *item = cJSON_GetObjectItemCaseSensitive(root, key);
+    return cJSON_IsNull(item) ? NULL : item;
+}
+
 /* Copy a required non-empty string that fits; 0 otherwise. */
 static int relay_take_string(const cJSON *item, char *out, size_t cap) {
     size_t n;
@@ -173,10 +179,9 @@ wf_status wf_oauth_relay_parse_take(const char *body, size_t len,
         out->state = WF_OAUTH_RELAY_CONSUMED;
         status = WF_OK;
     } else if (strcmp(state->valuestring, "complete") == 0) {
-        code = cJSON_GetObjectItemCaseSensitive(root, "code");
-        error = cJSON_GetObjectItemCaseSensitive(root, "error");
-        description =
-            cJSON_GetObjectItemCaseSensitive(root, "error_description");
+        code = relay_field(root, "code");
+        error = relay_field(root, "error");
+        description = relay_field(root, "error_description");
         /* Exactly one of code and error, as a callback has. */
         if (!relay_take_string(cJSON_GetObjectItemCaseSensitive(root, "iss"),
                                out->issuer, sizeof(out->issuer)) ||
