@@ -67,6 +67,8 @@ The node validates the OAuth state, exchanges the authorization code, and requir
 
 The wire contract, reply rules and test vectors are in [oauth-pairing.md](oauth-pairing.md). The console polls the pairing code and receives an opaque node session token. It uses that token for subsequent XRPC calls to the node. The node performs those calls against the real PDS using the in-memory OAuth session and DPoP key.
 
+The node refreshes an expired access token itself and keeps the rotated tokens in memory. If the refresh is refused, or there is no refresh token, a proxied call answers `401`: pair again. A passing failure, such as an unreachable token server, answers `502` and keeps the session.
+
 ## Security and data protection
 
 The pairing code is generated from 100 bits of cryptographically secure random data and expires.

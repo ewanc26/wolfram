@@ -1,5 +1,6 @@
 #include "wolfram/oauth_node.h"
 #include "wolfram/oauth.h"
+#include "oauth_node_internal.h"
 #include "oauth_node_privacy.h"
 #include "wolfram/auth_client.h"
 #include "wolfram/chat_typed.h"
@@ -57,8 +58,20 @@ struct wf_oauth_node {
     char *metadata_json;
     wf_oauth_client_metadata client;
 
+    /* Offline-test seam; NULL in production. */
+    wf_xrpc_handler_fn test_handler;
+    void *test_userdata;
+
     node_pair pairs[NODE_MAX_PAIRS];
 };
+
+static wf_xrpc_client *node_transport_new(wf_oauth_node *node,
+                                          const char *base_url) {
+    wf_xrpc_client *client = wf_xrpc_client_new(base_url);
+    if (client && node->test_handler)
+        wf_xrpc_set_handler(client, node->test_handler, node->test_userdata);
+    return client;
+}
 
 static char *dupstr(const char *s) {
     if (!s) return NULL;
@@ -232,7 +245,7 @@ static char *path_code(const char *path) {
 static wf_status slingshot_query(wf_oauth_node *node, const char *nsid,
                                  const wf_xrpc_param *params, size_t count,
                                  wf_response *out) {
-    wf_xrpc_client *client = wf_xrpc_client_new(node->slingshot_url);
+    wf_xrpc_client *client = node_transport_new(node, node->slingshot_url);
     if (!client) return WF_ERR_ALLOC;
     wf_status st = wf_xrpc_query_params(client, nsid, params, count, out);
     wf_xrpc_client_free(client);
@@ -252,7 +265,7 @@ static wf_status resolve_handle(wf_oauth_node *node, const char *handle,
          * resolver is unreachable or retired. */
         wf_xrpc_client *client;
         wf_response_free(&res);
-        client = wf_xrpc_client_new("https://bsky.social");
+        client = node_transport_new(node, "https://bsky.social");
         if (!client) return WF_ERR_ALLOC;
         st = wf_handle_resolve(client, handle, did_out);
         wf_xrpc_client_free(client);
@@ -283,7 +296,7 @@ static wf_status resolve_pds(wf_oauth_node *node, const char *did,
          * itself. */
         wf_xrpc_client *client;
         wf_response_free(&res);
-        client = wf_xrpc_client_new("https://bsky.social");
+        client = node_transport_new(node, "https://bsky.social");
         if (!client) return WF_ERR_ALLOC;
         st = wf_did_resolve_service_by_id(client, did, "#atproto_pds",
                                           "AtprotoPersonalDataServer", pds_out);
@@ -317,7 +330,7 @@ static wf_status start_pair(wf_oauth_node *node, node_pair *pair,
     if (st == WF_OK) st = resolve_pds(node, did, &pds);
     if (st != WF_OK) goto done;
 
-    transport = wf_xrpc_client_new(pds);
+    transport = node_transport_new(node, pds);
     if (!transport) {
         st = WF_ERR_ALLOC;
         goto done;
@@ -614,7 +627,7 @@ static wf_status callback_handler(void *ctx, const wf_xrpc_request *req,
         return WF_OK;
     }
 
-    wf_xrpc_client *transport = wf_xrpc_client_new(pds);
+    wf_xrpc_client *transport = node_transport_new(node, pds);
     free(pds);
     if (!transport) {
         free(state_json);
@@ -634,11 +647,8 @@ static wf_status callback_handler(void *ctx, const wf_xrpc_request *req,
         .issuer = param_string(req, "iss"),
         .error = param_string(req, "error"),
         .error_description = param_string(req, "error_description")};
-    wf_oauth_client_auth auth = {.client_id = node->client_id,
-                                 .authorization_server_issuer =
-                                     pair->server.issuer,
-                                 .signing_key = NULL,
-                                 .key_id = NULL};
+    wf_oauth_client_auth auth = {
+        .client_id = node->client_id, .signing_key = NULL, .key_id = NULL};
     wf_oauth_authorization_complete_result result = {0};
     wf_status st = wf_oauth_authorization_complete(
         transport, &pair->server, &node->client, &auth, &params, expected_state,
@@ -742,7 +752,7 @@ static wf_status proxy_handler(void *ctx, const wf_xrpc_request *req,
     wf_oauth_server_metadata *server = &pair->server;
     const char *pds_url = pair->pds_url;
 
-    wf_xrpc_client *transport = wf_xrpc_client_new(pds_url);
+    wf_xrpc_client *transport = node_transport_new(node, pds_url);
     if (!transport) {
         pthread_mutex_unlock(&node->lock);
         wf_xrpc_response_set_error(resp, 502, "UpstreamUnavailable",
@@ -769,11 +779,10 @@ static wf_status proxy_handler(void *ctx, const wf_xrpc_request *req,
         }
     }
 
-    wf_oauth_client_auth client_auth = {.client_id = node->client_id,
-                                        .authorization_server_issuer =
-                                            server->issuer,
-                                        .signing_key = NULL,
-                                        .key_id = NULL};
+    /* Public client, matching start_pair: a signing key and issuer belong to
+     * private_key_jwt only. */
+    wf_oauth_client_auth client_auth = {
+        .client_id = node->client_id, .signing_key = NULL, .key_id = NULL};
     wf_auth_client *auth_client =
         wf_auth_client_new(transport, session, server, &client_auth);
     if (!auth_client) {
@@ -804,11 +813,17 @@ static wf_status proxy_handler(void *ctx, const wf_xrpc_request *req,
         st = WF_ERR_INVALID_ARG;
     }
 
-    resp->http_status =
-        upstream.status > 0 ? (int)upstream.status : (st == WF_OK ? 200 : 502);
-    wf_xrpc_response_set_content_type(resp, "application/json");
-    if (upstream.body)
-        wf_xrpc_response_set_body(resp, upstream.body, upstream.body_len);
+    if (st == WF_ERR_AUTH && upstream.status == 0) {
+        /* Refresh was refused before anything was sent upstream: the console
+         * must sign in again, not see a gateway error. */
+        wf_xrpc_response_set_error(resp, 401, "AuthRequired", "Sign in again.");
+    } else {
+        resp->http_status = upstream.status > 0 ? (int)upstream.status
+                                                : (st == WF_OK ? 200 : 502);
+        wf_xrpc_response_set_content_type(resp, "application/json");
+        if (upstream.body)
+            wf_xrpc_response_set_body(resp, upstream.body, upstream.body_len);
+    }
     wf_response_free(&upstream);
     wf_auth_client_free(auth_client);
     wf_xrpc_client_free(transport);
@@ -976,6 +991,15 @@ void wf_oauth_node_free(wf_oauth_node *node) {
     free(node->slingshot_url);
     pthread_mutex_destroy(&node->lock);
     free(node);
+}
+
+void wf_oauth_node_test_handler(wf_oauth_node *node, wf_xrpc_handler_fn fn,
+                                void *userdata) {
+    if (!node) return;
+    pthread_mutex_lock(&node->lock);
+    node->test_handler = fn;
+    node->test_userdata = userdata;
+    pthread_mutex_unlock(&node->lock);
 }
 
 uint16_t wf_oauth_node_port(const wf_oauth_node *node) {
