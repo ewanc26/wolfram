@@ -1,0 +1,2 @@
+atproto space:app.example.forum?authority=*&collection=app.example.post
+space:app.example.forum?collection=app.example.post&action=create

@@ -1,0 +1,2 @@
+atproto rpc?aud=did:web:api.example.com%23appview&lxm=app.example.get
+rpc:app.example.get?aud=did:web:api.example.com#appview

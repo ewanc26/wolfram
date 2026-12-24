@@ -6,6 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
+- `wf_oauth_scope_allows` (`wolfram/oauth/scope.h`) says whether a granted OAuth scope allows what a client needs, comparing permissions by meaning rather than as strings ([#413](https://github.com/ewanc26/wolfram/issues/413)).
 - The Rust binding gains the network OAuth steps (`oauth_net`): discovery of the protected resource and authorization server, the PAR push, the authorization-code exchange, and the refresh grant. PAR, the code exchange and the refresh grant each take a `private_key_jwt` client assertion (`ClientAuth`), so confidential clients can use them. Tokens are redacted in `Debug` ([#386](https://github.com/ewanc26/wolfram/issues/386)).
 - The Rust binding gains DPoP keys and proofs (`DpopKey`): ES256 key generate and import, the RFC 7638 thumbprint, the public JWK, and the signed proof JWT. The thumbprint is checked against the RFC 7638 definition. The network OAuth steps are still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
 - The Rust binding gains the offline OAuth pieces: PKCE (`Pkce::generate`, `Pkce::from_verifier`, checked against RFC 7636's own example) and callback validation (`validate_callback`), which checks the one-time state and the issuer. The network OAuth steps are still to come ([#386](https://github.com/ewanc26/wolfram/issues/386)).
