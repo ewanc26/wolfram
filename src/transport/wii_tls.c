@@ -24,6 +24,8 @@
 
 #include <network.h>
 
+#include <pthread.h>
+
 #include <mbedtls/platform.h>
 #include <mbedtls/platform_time.h>
 #include <mbedtls/error.h>
@@ -34,6 +36,12 @@
 #include <mbedtls/net_sockets.h>
 
 /* ── Global TLS state ───────────────────────────────────────────────── */
+
+/* Guards the global TLS and DRBG state below. mbedTLS's CTR_DRBG is not
+ * reentrant, and TLS handshakes and crypto signing can draw from it on
+ * different threads, so the RNG passed to mbedtls_ssl_conf_rng() and
+ * wii_tls_random() both go through the same locked wrapper. */
+static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
 
 static int g_init = 0;
 static mbedtls_entropy_context g_entropy;
@@ -48,31 +56,71 @@ static unsigned char g_seed[WII_ENTROPY_SEED_SIZE];
 static int g_seed_ready;
 static int g_rotation_pending;
 
+static wf_status wii_tls_global_init_locked(void);
+
+/* mbedTLS f_rng for TLS handshakes. Takes g_lock so a handshake on one thread
+ * cannot race a DPoP signature or another handshake drawing from the same
+ * non-reentrant CTR_DRBG. */
+static int wii_drbg_random_locked(void *p, unsigned char *out, size_t len) {
+    (void)p;
+    pthread_mutex_lock(&g_lock);
+    int ret;
+    if (g_rotation_pending) {
+        ret = MBEDTLS_ERR_ENTROPY_SOURCE_FAILED;
+    } else if (!g_init && wii_tls_global_init_locked() != WF_OK) {
+        ret = MBEDTLS_ERR_ENTROPY_SOURCE_FAILED;
+    } else {
+        ret = mbedtls_ctr_drbg_random(&g_ctr, out, len);
+    }
+    pthread_mutex_unlock(&g_lock);
+    return ret;
+}
+
 wf_status wf_wii_set_entropy_seed(const unsigned char *seed, size_t seed_len) {
-    if (!seed || seed_len != WII_ENTROPY_SEED_SIZE || g_init)
-        return WF_ERR_INVALID_ARG;
-    memcpy(g_seed, seed, sizeof(g_seed));
-    g_seed_ready = 1;
-    return WF_OK;
+    pthread_mutex_lock(&g_lock);
+    wf_status status;
+    if (!seed || seed_len != WII_ENTROPY_SEED_SIZE || g_init) {
+        status = WF_ERR_INVALID_ARG;
+    } else {
+        memcpy(g_seed, seed, sizeof(g_seed));
+        g_seed_ready = 1;
+        status = WF_OK;
+    }
+    pthread_mutex_unlock(&g_lock);
+    return status;
 }
 
 wf_status wf_wii_rotate_entropy_seed(unsigned char *out, size_t out_len) {
-    if (!out || out_len != WII_ENTROPY_SEED_SIZE || g_rotation_pending)
-        return WF_ERR_INVALID_ARG;
-    wf_status status = wii_tls_global_init();
-    if (status != WF_OK) return status;
-    if (mbedtls_ctr_drbg_random(&g_ctr, out, out_len) != 0)
-        return WF_ERR_CRYPTO;
-    g_rotation_pending = 1;
-    return WF_OK;
+    pthread_mutex_lock(&g_lock);
+    wf_status status;
+    if (!out || out_len != WII_ENTROPY_SEED_SIZE || g_rotation_pending) {
+        status = WF_ERR_INVALID_ARG;
+    } else {
+        status = wii_tls_global_init_locked();
+        if (status == WF_OK &&
+            mbedtls_ctr_drbg_random(&g_ctr, out, out_len) != 0) {
+            status = WF_ERR_CRYPTO;
+        }
+        if (status == WF_OK) g_rotation_pending = 1;
+    }
+    pthread_mutex_unlock(&g_lock);
+    return status;
 }
 
 wf_status wf_wii_commit_entropy_rotation(void) {
-    if (!g_init || !g_rotation_pending) return WF_ERR_INVALID_ARG;
-    g_rotation_pending = 0;
-    return WF_OK;
+    pthread_mutex_lock(&g_lock);
+    wf_status status;
+    if (!g_init || !g_rotation_pending) {
+        status = WF_ERR_INVALID_ARG;
+    } else {
+        g_rotation_pending = 0;
+        status = WF_OK;
+    }
+    pthread_mutex_unlock(&g_lock);
+    return status;
 }
 
+/* Called only from wii_tls_global_init_locked() with g_lock held. */
 static int wii_entropy_poll(void *p, unsigned char *out, size_t len,
                             size_t *olen) {
     (void)p;
@@ -124,7 +172,8 @@ static int wii_tls_net_recv(void *ctx, unsigned char *buf, size_t len) {
 
 /* ── BIO helpers ─────────────────────────────────────────────────────── */
 
-wf_status wii_tls_global_init(void) {
+/* Caller holds g_lock. */
+static wf_status wii_tls_global_init_locked(void) {
     if (g_init) return WF_OK;
     if (!g_seed_ready) return WF_ERR_CRYPTO;
 
@@ -161,7 +210,7 @@ wf_status wii_tls_global_init(void) {
                                      MBEDTLS_SSL_PRESET_DEFAULT);
     if (rc != 0) return WF_ERR_CRYPTO;
 
-    mbedtls_ssl_conf_rng(&g_conf, mbedtls_ctr_drbg_random, &g_ctr);
+    mbedtls_ssl_conf_rng(&g_conf, wii_drbg_random_locked, NULL);
     mbedtls_ssl_conf_ca_chain(&g_conf, &g_ca, NULL);
     mbedtls_ssl_conf_authmode(&g_conf, MBEDTLS_SSL_VERIFY_REQUIRED);
 
@@ -169,27 +218,49 @@ wf_status wii_tls_global_init(void) {
     return WF_OK;
 }
 
+wf_status wii_tls_global_init(void) {
+    pthread_mutex_lock(&g_lock);
+    wf_status status = wii_tls_global_init_locked();
+    pthread_mutex_unlock(&g_lock);
+    return status;
+}
+
 wf_status wii_tls_add_ca_pem(const char *pem) {
+    pthread_mutex_lock(&g_lock);
+    wf_status status;
     if (!g_init) {
-        wf_status rc = wii_tls_global_init();
-        if (rc != WF_OK) return rc;
+        status = wii_tls_global_init_locked();
+        if (status != WF_OK) {
+            pthread_mutex_unlock(&g_lock);
+            return status;
+        }
     }
-    if (!pem) return WF_ERR_INVALID_ARG;
-    int rc = mbedtls_x509_crt_parse(&g_ca, (const unsigned char *)pem,
-                                    strlen(pem) + 1);
-    if (rc != 0) return WF_ERR_PARSE;
-    return WF_OK;
+    if (!pem) {
+        status = WF_ERR_INVALID_ARG;
+    } else {
+        int rc = mbedtls_x509_crt_parse(&g_ca, (const unsigned char *)pem,
+                                        strlen(pem) + 1);
+        status = (rc != 0) ? WF_ERR_PARSE : WF_OK;
+    }
+    pthread_mutex_unlock(&g_lock);
+    return status;
 }
 
 wii_tls_conn *wii_tls_connect(const char *host, uint16_t port) {
-    if (!host || g_rotation_pending) return NULL;
-    if (!g_init) {
-        if (wii_tls_global_init() != WF_OK) return NULL;
-    }
+    if (!host) return NULL;
 
+    pthread_mutex_lock(&g_lock);
+    if (g_rotation_pending || wii_tls_global_init_locked() != WF_OK) {
+        pthread_mutex_unlock(&g_lock);
+        return NULL;
+    }
     wii_tls_conn *c = (wii_tls_conn *)calloc(1, sizeof(*c));
-    if (!c) return NULL;
+    if (!c) {
+        pthread_mutex_unlock(&g_lock);
+        return NULL;
+    }
     c->fd = -1;
+    pthread_mutex_unlock(&g_lock);
 
     /* DNS resolution via lwIP. */
     struct hostent *he = net_gethostbyname(host);
@@ -226,6 +297,8 @@ wii_tls_conn *wii_tls_connect(const char *host, uint16_t port) {
     }
 
     mbedtls_ssl_init(&c->ssl);
+    /* g_conf does not change after global init, and the handshake's draws take
+     * the lock themselves, so the setup needs none. */
     if (mbedtls_ssl_setup(&c->ssl, &g_conf) != 0) {
         net_close(c->fd);
         mbedtls_ssl_free(&c->ssl);
@@ -310,15 +383,10 @@ void wii_tls_close(wii_tls_conn *c) {
     free(c);
 }
 
-/* mbedTLS f_rng callback backed by the global DRBG (used by crypto signing). */
+/* mbedTLS f_rng callback backed by the global DRBG (used by crypto signing).
+ * The TLS handshake config uses the same locked wrapper. */
 int wii_tls_random(void *p, unsigned char *out, size_t len) {
-    (void)p;
-    if (g_rotation_pending) return MBEDTLS_ERR_ENTROPY_SOURCE_FAILED;
-    if (!g_init) {
-        if (wii_tls_global_init() != WF_OK)
-            return MBEDTLS_ERR_ENTROPY_SOURCE_FAILED;
-    }
-    return mbedtls_ctr_drbg_random(&g_ctr, out, len);
+    return wii_drbg_random_locked(p, out, len);
 }
 
 int wii_tls_pending(wii_tls_conn *c) {

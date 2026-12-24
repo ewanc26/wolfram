@@ -38,8 +38,14 @@
 #include <limits.h>
 #include <string.h>
 
+#include <pthread.h>
+
 #define SEED_SIZE WF_WIIU_ENTROPY_SEED_SIZE
 
+/* Guards every global below, including the mbedTLS DRBG and entropy contexts,
+ * which are not reentrant. Callers reach wii_tls_random() from TLS handshakes
+ * and DPoP signing on different threads. */
+static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
 static mbedtls_entropy_context g_entropy;
 static mbedtls_ctr_drbg_context g_ctr;
 static int g_init;
@@ -51,7 +57,8 @@ static int g_rotation_pending;
 /*
  * The only entropy source registered with mbedTLS. It hands over the
  * provisioned seed exactly once and then wipes it, so a DRBG reseed cannot
- * silently fall back to anything weaker.
+ * silently fall back to anything weaker. Called only from wiiu_drbg_init()
+ * with g_lock held.
  */
 static int wiiu_entropy_poll(void *p, unsigned char *out, size_t len,
                              size_t *olen) {
@@ -67,6 +74,7 @@ static int wiiu_entropy_poll(void *p, unsigned char *out, size_t len,
     return 0;
 }
 
+/* Caller holds g_lock. */
 static wf_status wiiu_drbg_init(void) {
     if (g_init) return WF_OK;
     if (!g_seed_ready) return WF_ERR_CRYPTO;
@@ -107,36 +115,60 @@ fail:
 }
 
 wf_status wf_wiiu_set_entropy_seed(const unsigned char *seed, size_t seed_len) {
-    if (!seed || seed_len != SEED_SIZE || g_init) return WF_ERR_INVALID_ARG;
-    memcpy(g_seed, seed, sizeof(g_seed));
-    g_seed_ready = 1;
-    return WF_OK;
+    pthread_mutex_lock(&g_lock);
+    wf_status status;
+    if (!seed || seed_len != SEED_SIZE || g_init) {
+        status = WF_ERR_INVALID_ARG;
+    } else {
+        memcpy(g_seed, seed, sizeof(g_seed));
+        g_seed_ready = 1;
+        status = WF_OK;
+    }
+    pthread_mutex_unlock(&g_lock);
+    return status;
 }
 
 wf_status wf_wiiu_rotate_entropy_seed(unsigned char *out, size_t out_len) {
+    pthread_mutex_lock(&g_lock);
+    wf_status status;
     if (!out || out_len != SEED_SIZE || g_rotation_pending) {
-        return WF_ERR_INVALID_ARG;
+        status = WF_ERR_INVALID_ARG;
+    } else {
+        status = wiiu_drbg_init();
+        if (status == WF_OK &&
+            mbedtls_ctr_drbg_random(&g_ctr, out, out_len) != 0) {
+            status = WF_ERR_CRYPTO;
+        }
+        if (status == WF_OK) {
+            /* Fail closed until the caller confirms the new seed reached
+             * storage. If the console loses power between here and the commit,
+             * the next boot must not come up on the old seed and regenerate
+             * identical key material. */
+            g_rotation_pending = 1;
+        }
     }
-    wf_status status = wiiu_drbg_init();
-    if (status != WF_OK) return status;
-    if (mbedtls_ctr_drbg_random(&g_ctr, out, out_len) != 0)
-        return WF_ERR_CRYPTO;
-
-    /* Fail closed until the caller confirms the new seed reached storage. If
-     * the console loses power between here and the commit, the next boot must
-     * not come up on the old seed and regenerate identical key material. */
-    g_rotation_pending = 1;
-    return WF_OK;
+    pthread_mutex_unlock(&g_lock);
+    return status;
 }
 
 wf_status wf_wiiu_commit_entropy_rotation(void) {
-    if (!g_init || !g_rotation_pending) return WF_ERR_INVALID_ARG;
-    g_rotation_pending = 0;
-    return WF_OK;
+    pthread_mutex_lock(&g_lock);
+    wf_status status;
+    if (!g_init || !g_rotation_pending) {
+        status = WF_ERR_INVALID_ARG;
+    } else {
+        g_rotation_pending = 0;
+        status = WF_OK;
+    }
+    pthread_mutex_unlock(&g_lock);
+    return status;
 }
 
 int wf_wiiu_entropy_ready(void) {
-    return !g_rotation_pending && (g_init || g_seed_ready);
+    pthread_mutex_lock(&g_lock);
+    int ready = !g_rotation_pending && (g_init || g_seed_ready);
+    pthread_mutex_unlock(&g_lock);
+    return ready;
 }
 
 #include "wolfram/agent.h"
@@ -158,13 +190,21 @@ wf_status wf_wiiu_apply_xrpc_tls_rng(wf_xrpc_client *client) {
 
 /*
  * mbedTLS f_rng callback. Signature and semantics match wii_tls_random() in
- * src/transport/wii_tls.h so crypto_wii.c links unchanged against either.
+ * src/transport/wii_tls.h so crypto_wii.c links unchanged against either. The
+ * DRBG is not reentrant, so the whole generate call is serialised, matching
+ * src/crypto/3ds_random.c.
  */
 int wii_tls_random(void *p, unsigned char *out, size_t len) {
     (void)p;
-    if (g_rotation_pending) return MBEDTLS_ERR_ENTROPY_SOURCE_FAILED;
-    if (!g_init) {
-        if (wiiu_drbg_init() != WF_OK) return MBEDTLS_ERR_ENTROPY_SOURCE_FAILED;
+    pthread_mutex_lock(&g_lock);
+    int ret;
+    if (g_rotation_pending) {
+        ret = MBEDTLS_ERR_ENTROPY_SOURCE_FAILED;
+    } else if (!g_init && wiiu_drbg_init() != WF_OK) {
+        ret = MBEDTLS_ERR_ENTROPY_SOURCE_FAILED;
+    } else {
+        ret = mbedtls_ctr_drbg_random(&g_ctr, out, len);
     }
-    return mbedtls_ctr_drbg_random(&g_ctr, out, len);
+    pthread_mutex_unlock(&g_lock);
+    return ret;
 }

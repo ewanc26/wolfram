@@ -256,8 +256,9 @@ The Wii U portlib's own TLS entropy is a timer-seeded `rand()`, so every
 transport that carries OAuth traffic needs `wf_wiiu_apply_xrpc_tls_rng`.
 
 On the Wii U the quality of every key is the quality of that seed, which must
-come from a real random source, and the generator is not locked: make OAuth and
-network calls from one thread.
+come from a real random source. The generator is locked, so two threads may draw
+from it at once. That covers the generator only: it does not make a session or a
+client safe to share between threads.
 
 ## 1. Metadata discovery
 
