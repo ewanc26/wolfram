@@ -43,8 +43,10 @@ wrappers).
 ## Building options offline
 
 `wf_agent_moderate_init_opts` fetches the preferences and each labeler's record.
-To keep moderating when the server is unreachable, save those replies and build
-the same options from them:
+It does not report a failed fetch: it returns `WF_OK` with the default
+preferences, so it cannot tell you when to fall back to a cache. To keep
+moderating when the server is unreachable, fetch and save these replies yourself
+and build the options from them, online and offline alike:
 
 - `app.bsky.actor.getPreferences`, the whole reply;
 - for each labeler it names, `com.atproto.repo.getRecord` with `repo` set to the

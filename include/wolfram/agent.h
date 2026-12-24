@@ -881,9 +881,13 @@ wf_status wf_agent_get_preferences(wf_agent *agent, char **out_json);
  *                      configured labeler (free with wf_mod_label_defs_free)
  *
  * Performs network I/O (preferences + one record fetch per labeler). Free the
- * result with wf_mod_opts_free. On failure, returns an error and leaves `out`
- * zeroed. NULL agent/out -> WF_ERR_INVALID_ARG. To build the same options
- * from cached replies, use wf_mod_opts_from_json.
+ * result with wf_mod_opts_free. NULL agent/out -> WF_ERR_INVALID_ARG.
+ *
+ * A failed fetch is NOT an error: if the preferences cannot be fetched or read,
+ * this returns WF_OK with the default preferences (no labelers, no muted
+ * words), and a labeler whose record cannot be fetched is skipped. A client
+ * that wants to fall back to a cache must therefore fetch and save the replies
+ * itself and build with wf_mod_opts_from_json, online and offline alike.
  */
 wf_status wf_agent_moderate_init_opts(wf_agent *agent, wf_mod_opts *out);
 
