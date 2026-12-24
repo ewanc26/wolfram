@@ -599,6 +599,30 @@ typedef wf_status (*wf_xrpc_response_finalizer)(void *ctx, const char *nsid,
                                                 const char *method,
                                                 wf_xrpc_response *resp);
 
+/**
+ * Turn gzip of response bodies on or off. It is off by default.
+ *
+ * When on, a 200 response to a client whose Accept-Encoding takes gzip is sent
+ * compressed with `Content-Encoding: gzip`: an application/vnd.ipld.car body
+ * of any size, and a JSON or text body of 1 KiB or more. Every response that
+ * could be compressed, whether or not this client takes gzip, also carries
+ * `Vary: Accept-Encoding`. A response that already has Content-Encoding,
+ * Content-Range or Content-Digest is left alone.
+ *
+ * Compressing a response that mixes a secret with text an attacker chose can
+ * leak the secret through its length (BREACH); weigh that before turning it on
+ * for such routes.
+ *
+ * Compression happens after the response finalizer, so a finalizer and any
+ * size limit it applies see the uncompressed body. The compressed copy is made
+ * in memory, so allow for both at once. SSE and WebSocket messages are never
+ * compressed.
+ *
+ * Returns WF_ERR_UNSUPPORTED when turning it on in a build without zlib, and
+ * WF_ERR_INVALID_ARG for a NULL server. Call it before serving requests.
+ */
+wf_status wf_xrpc_server_set_gzip(wf_xrpc_server *server, int enabled);
+
 /** Install (or clear, with NULL) the response finalizer. `ctx` is not owned
  *  by the server. */
 void wf_xrpc_server_set_response_finalizer(wf_xrpc_server *server,

@@ -1171,6 +1171,18 @@ if(WOLFRAM_BUILD_SERVER)
               ${OPENSSL_INCLUDE_DIR})
     add_test(NAME xrpc_server_finalizer COMMAND test_xrpc_server_finalizer)
 
+    find_package(ZLIB)
+    if(ZLIB_FOUND)
+      add_executable(test_xrpc_server_gzip test/test_xrpc_server_gzip.c)
+      target_link_libraries(test_xrpc_server_gzip
+                            PRIVATE wolfram Threads::Threads ZLIB::ZLIB)
+      target_include_directories(
+        test_xrpc_server_gzip
+        PRIVATE test ${cjson_SOURCE_DIR} ${MICROHTTPD_INCLUDE_DIR}
+                ${OPENSSL_INCLUDE_DIR})
+      add_test(NAME xrpc_server_gzip COMMAND test_xrpc_server_gzip)
+    endif()
+
     add_executable(test_xrpc_server_auth test/test_xrpc_server_auth.c)
     target_link_libraries(test_xrpc_server_auth PRIVATE wolfram
                                                         Threads::Threads)
@@ -1297,6 +1309,15 @@ if(CARES_FOUND)
   target_link_libraries(wolfram PUBLIC ${CARES_LINK_LIBS})
   target_compile_definitions(wolfram PRIVATE HAVE_CARES)
   message(STATUS "c-ares found: ${CARES_VERSION} (${CARES_LINK_LIBS})")
+endif()
+
+# Optional gzip of server responses. Hosted builds only.
+if(NOT WOLFRAM_BUILD_EMBEDDED)
+  find_package(ZLIB)
+  if(ZLIB_FOUND)
+    target_link_libraries(wolfram PRIVATE ZLIB::ZLIB)
+    target_compile_definitions(wolfram PRIVATE HAVE_ZLIB)
+  endif()
 endif()
 
 if(ZSTD_FOUND)
