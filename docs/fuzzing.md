@@ -86,5 +86,6 @@ The `fuzz` job in `.github/workflows/ci.yml` is part of the `CI gate`. Its gcc l
 | --- | --- | --- |
 | `fuzz_jetstream` | `wf_jetstream_event_parse_typed` read `seq` and `time_us` through a NULL pointer on an `info` message, which carries neither | `fix(jetstream): bound seq and time_us in the typed parser` |
 | `fuzz_jetstream` | the same parser cast a `seq` of any size to `int64_t` (undefined behaviour), as did the sync-family payload `seq` | same commit |
+| `fuzz_mod_opts` | the harness itself dropped parsed preferences without freeing them; no fault in the library | `test(fuzz): free the preferences the moderation harness parses` |
 
 Bring-up run (2026-11-27, macOS arm64, Homebrew LLVM 23, ASan and UBSan): every harness ran for 5 minutes and then for 10 more after the fix, about 160 million executions in all. Apart from the two above, nothing was found.

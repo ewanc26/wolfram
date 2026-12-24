@@ -16,12 +16,11 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     copy[size] = copy[size + 1] = '\0';
     const char *record = copy + strlen(copy) + 1;
 
-    wf_mod_prefs prefs;
+    /* A failed parse leaves prefs zeroed, so the free below is always right. */
+    wf_mod_prefs prefs = {0};
     const char *did = NULL;
     if (wf_mod_prefs_from_json(&prefs, copy) == WF_OK && prefs.labeler_count)
         did = prefs.labelers[0].did;
-    else
-        memset(&prefs, 0, sizeof(prefs));
 
     wf_mod_labeler_record records[] = {{did, record}};
     wf_mod_opts opts;
