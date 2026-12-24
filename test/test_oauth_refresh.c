@@ -89,6 +89,8 @@ typedef struct {
     int token_calls;
     /* Fail DID resolution, as a flaky network would. */
     int did_fail;
+    /* Answer DID resolution as the transport does a 401. */
+    int did_unauthorised;
     /* Answer the refresh without a new refresh token. */
     int omit_refresh_token;
     /* Seconds the servers' clock is ahead of this one; 0 sends no Date. */
@@ -210,6 +212,7 @@ static wf_status fake_handler(void *ud, const char *method, const char *url,
     /* DID resolution (did:plc). */
     if (strstr(url, "plc.directory")) {
         if (st->did_fail) return WF_ERR_NETWORK;
+        if (st->did_unauthorised) return WF_ERR_AUTH;
         static const char did[] =
             "{\"id\":\"did:plc:alice\",\"service\":[{\"id\":\"#atproto_pds\","
             "\"type\":\"AtprotoPersonalDataServer\",\"serviceEndpoint\":"
@@ -805,6 +808,18 @@ static void test_another_servers_metadata_is_refused(void) {
     scenario_free(&sc);
 }
 
+static void test_refused_lookup_is_not_signed_out(void) {
+    fake_state st = {0};
+    st.did_unauthorised = 1;
+    scenario sc;
+    scenario_init(&sc, &st);
+    sc.session.expires_at = 1000000000;
+    wf_status s = wf_auth_client_ensure_valid(sc.ac);
+    WF_CHECK(s != WF_OK && s != WF_ERR_AUTH);
+    WF_CHECK(st.token_calls == 0);
+    scenario_free(&sc);
+}
+
 static void test_bad_metadata_is_not_signed_out(void) {
     fake_state st = {0};
     st.bad_metadata = 1;
@@ -968,6 +983,7 @@ int main(void) {
     test_persist_failure();
     test_moved_account_is_signed_out();
     test_bad_metadata_is_not_signed_out();
+    test_refused_lookup_is_not_signed_out();
     test_another_servers_metadata_is_refused();
     test_unusable_reply_keeps_rotated_token();
     test_refused_reply_keeps_nothing();
