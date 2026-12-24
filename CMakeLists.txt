@@ -438,6 +438,7 @@ add_library(
   src/session/oauth/flow.c
   src/session/oauth/signin.c
   src/session/oauth/scope.c
+  src/session/oauth/relay.c
   >
   $<$<BOOL:${WOLFRAM_BUILD_OAUTH_CLIENT}>:src/session/oauth/$<IF:$<BOOL:${WOLFRAM_BUILD_EMBEDDED}>,keys_mbedtls.c,keys_openssl.c>>
   # OAuth resource-server verification (Bearer + DPoP)
@@ -2148,6 +2149,15 @@ if(WOLFRAM_BUILD_TESTS)
     test_oauth_pairing
     PRIVATE WF_TEST_VECTOR_DIR="${CMAKE_CURRENT_SOURCE_DIR}/test/vectors")
   add_test(NAME oauth_pairing COMMAND test_oauth_pairing)
+  if(WOLFRAM_BUILD_OAUTH_CLIENT)
+    add_executable(test_oauth_relay test/test_oauth_relay.c)
+    target_link_libraries(test_oauth_relay PRIVATE wolfram)
+    target_include_directories(test_oauth_relay PRIVATE test ${cjson_SOURCE_DIR})
+    target_compile_definitions(
+      test_oauth_relay
+      PRIVATE WF_TEST_VECTOR_DIR="${CMAKE_CURRENT_SOURCE_DIR}/test/vectors")
+    add_test(NAME oauth_relay COMMAND test_oauth_relay)
+  endif()
   add_executable(test_update test/test_update.c)
   target_link_libraries(test_update PRIVATE wolfram)
   target_include_directories(test_update PRIVATE test ${cjson_SOURCE_DIR})

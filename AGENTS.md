@@ -116,6 +116,14 @@ test(xrpc-server): cover AppView-forwarding request headers
 - Console sign-in never asks for `transition:generic`.
 - Never call `curl_easy_escape` in code a console builds; the Wii U libcurl returns NULL for some short input. Use `src/transport/percent.h`.
 
+## OAuth relay
+
+- `include/wolfram/oauth/relay.h` owns the console side of the callback relay: the match code, the typed `<code>.<check>`, `takeCallback` and the wait. Clients call it and keep only UI and storage.
+- The contract is `docs/oauth.md` in ewanc26/murmur. Change `test/vectors/oauth_relay.json`, this client and that page together; never take an expected value from Wolfram's own output.
+- `takeCallback` reads once. Keep a failing or unreadable relay non-terminal, so the typed code still works, and never fail a `complete` reply over its `error_description`.
+- Never log a state, a code, a typed string or a reply. Keep the stderr-capture test passing.
+- Do not claim the relay works: it has not been deployed. Say what was run against.
+
 ## OAuth pairing
 
 - The console sign-in contract (`uk.ewancroft.oauth.begin` / `.poll`) is specified once in `docs/oauth-pairing.md` and implemented client-side in `include/wolfram/oauth_pairing.h`. Clients must call it; do not hand-roll the cJSON walk or the poll loop in a consumer.

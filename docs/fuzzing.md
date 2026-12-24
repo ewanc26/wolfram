@@ -20,6 +20,7 @@ Each harness is one `LLVMFuzzerTestOneInput` over a public function.
 | `fuzz_chat_mod_frame` | `wf_chat_mod_frame_parse_cbor` | `chat.bsky.moderation.subscribeModEvents` |
 | `fuzz_chat_mod_event` | `wf_agent_parse_mod_event` | JSON chat moderation events |
 | `fuzz_oauth_scope` | `wf_oauth_scope_allows` | the `scope` of a token reply |
+| `fuzz_oauth_relay` | `wf_oauth_relay_parse_take`, `wf_oauth_typed_code_check` | `takeCallback` replies and typed codes |
 | `fuzz_jetstream` | `wf_jetstream_event_parse`, `_parse_v2`, `_parse_typed` | Jetstream messages |
 | `fuzz_lex_decode` | every generated `wf_lex_*_decode_json` | XRPC response bodies |
 

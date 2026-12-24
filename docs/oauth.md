@@ -16,6 +16,7 @@ surface is split across focused headers under `wolfram/oauth/`:
 | `callback.h` | Validate the redirect callback (state + issuer). |
 | `flow.h` | High-level `authorization_begin` / `authorization_complete` orchestration. |
 | `signin.h` | Handle-first sign-in and sign-out for a client with no browser. |
+| `relay.h` | Get the callback to that client: relay poll, match code, typed code. |
 | `clock.h` | Correct for a wrong local clock. |
 
 `oauth.h` includes all of the above.
@@ -42,7 +43,7 @@ Wolfram does the protocol. The client supplies four things:
 |---|---|
 | Ask for a handle | Never a DID. |
 | Show `authorization_url` | QR code plus a fallback, within `url_expires_in` seconds. |
-| Receive `code`, `state` and `iss` | From a relay or typed in. All three are required. |
+| Show the match code and take a typed code | [`relay.h`](#getting-the-callback-back) checks both and polls the relay. |
 | Store `state_json` and the session | Both hold private keys; see below. |
 
 ```c
@@ -100,6 +101,64 @@ moderation WebSocket and push registration do not work on such an agent.
 
 Sign out with `wf_oauth_signout(transport, client_id, &session)`, then delete
 the stored session whatever it returned.
+
+### Getting the callback back
+
+`relay.h` is the console's side of the croft.click relay. The contract, with the
+callback page and the relay itself, is
+[`docs/oauth.md` in ewanc26/murmur](https://github.com/ewanc26/murmur/blob/main/docs/oauth.md).
+**The relay has not been deployed**, so none of this has been run against it;
+the typed code does not need it.
+
+While waiting, show the match code, which the callback page shows too:
+
+```c
+char match[WF_OAUTH_MATCH_CODE_SIZE];
+wf_oauth_match_code(signin.state, match); /* "D21F-0EDF" */
+```
+
+Then wait. `wf_oauth_relay_wait` blocks, so run it off the UI thread; hooks give
+it a millisecond clock and a sleep, and let it ask for a cancel or a typed code.
+
+```c
+wf_xrpc_client *relay = wf_xrpc_client_new(WF_OAUTH_RELAY_SERVICE);
+/* Its own client: no token, no proxy. On the Wii U, seed its TLS. */
+wf_xrpc_client_set_https_only(relay, 1);
+wf_xrpc_client_set_total_timeout_ms(relay, 8000);
+
+wf_oauth_relay_request request = {
+    signin.state, signin.issuer, signin.url_expires_in,
+};
+wf_oauth_relay_hooks hooks = {
+    .now_ms = now_ms, .sleep_ms = sleep_ms, .cancel = cancelled,
+    .take_typed = take_typed, .on_event = on_event, .userdata = app,
+};
+wf_oauth_relay_answer answer;
+wf_status st = wf_oauth_relay_wait(relay, &request, &hooks, &answer);
+if (st == WF_OK) {
+    wf_oauth_callback_params params;
+    wf_oauth_relay_answer_params(&answer, signin.state, &params);
+    /* pass &params to wf_oauth_signin_complete, as above */
+    wf_oauth_relay_answer_wipe(&answer);
+}
+```
+
+| Result | Meaning |
+|---|---|
+| `WF_OK` | A code from the relay or the person, or a refusal in `answer.error`. |
+| `WF_ERR_PARSE` | The reply named another authorization server. Stop. |
+| `WF_ERR_STATE` | Cancelled. |
+| `WF_ERR_TIMEOUT` | Five minutes, or the authorization request's life, ran out. |
+
+It polls every 3 seconds, doubles the wait after a 429 up to 30 seconds, and
+accepts a typed `<code>.<check>` throughout. A relay that cannot be reached or
+read does not end the wait. When the relay says its one reply was already read,
+it stops polling and reports `WF_OAUTH_RELAY_EVENT_CONSUMED`: ask for the typed
+code. Pass a NULL client to use the typed code alone.
+
+To run a different loop, call `wf_oauth_relay_take` for each poll and
+`wf_oauth_typed_code_check` for each typed string. `test/vectors/oauth_relay.json`
+holds the vectors every client shares.
 
 ### Client metadata
 
