@@ -34,6 +34,9 @@ extern "C" {
  * Do not pass the string the client asked for. A server replaces each
  * "include:" with the permissions in that set, so name those you need.
  *
+ * A space permission naming no action asks for every action, writes included,
+ * even if it also names "manage"; add "action=read" to ask about managing.
+ *
  * Returns WF_OK with the answer in `*allowed`; WF_ERR_INVALID_ARG for a
  * malformed `required` or `subject`; WF_ERR_UNSUPPORTED for what cannot be
  * decided here ("include:", or a space write naming no collection); or

@@ -71,6 +71,10 @@ static const row rows[] = {
      YES},
     {"blob:image/svg+xml", "blob:image/svg+xml", YES},
     {"blob?accept=image/svg%2Bxml", "blob:image/svg+xml", YES},
+    {"blob?accept=image/png&accept=image/svg+xml", "blob:image/png", NO},
+    {"blob?accept=image/png&accept=image/p*g", "blob:image/png", NO},
+    {"blob?accept=image/png&accept=im*/*", "blob:image/png", NO},
+    {"blob:image/*", "blob:image/p*g", BAD},
     /* account and identity */
     {"account:email", "account:email", YES},
     {"account:email", "account:email?action=manage", NO},
