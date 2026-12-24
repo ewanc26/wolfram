@@ -1530,15 +1530,14 @@ static wf_status apply_global_label(wf_mod_prefs *p, const char *label,
     }
     if (p->global_label_count >= p->global_label_cap) {
         size_t nc = (p->global_label_cap == 0) ? 4 : p->global_label_cap * 2;
+        /* Keep each array as soon as it has moved: realloc frees the old one.
+         */
         char **ids = realloc(p->global_label_identifiers, nc * sizeof(char *));
+        if (!ids) return WF_ERR_ALLOC;
+        p->global_label_identifiers = ids;
         wf_mod_label_pref *prefs =
             realloc(p->global_label_prefs, nc * sizeof(wf_mod_label_pref));
-        if (!ids || !prefs) {
-            free(ids);
-            free(prefs);
-            return WF_ERR_ALLOC;
-        }
-        p->global_label_identifiers = ids;
+        if (!prefs) return WF_ERR_ALLOC;
         p->global_label_prefs = prefs;
         p->global_label_cap = nc;
     }
