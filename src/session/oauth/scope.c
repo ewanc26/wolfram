@@ -123,11 +123,16 @@ static int audience_valid(const char *v) {
     return ok;
 }
 
+/* "type/subtype", "type/" followed by "*", or both halves "*". */
 static int mime_valid(const char *v) {
     const char *slash = strchr(v, '/');
+    const char *star = strchr(v, '*');
+    const char *c;
     if (!slash || slash == v || !slash[1] || strchr(slash + 1, '/')) return 0;
-    if (strncmp(v, "*/", 2) == 0) return strcmp(v, "*/*") == 0;
-    return 1;
+    for (c = v; *c; c++)
+        if (*c <= ' ' || *c > '~') return 0;
+    if (!star || strcmp(v, "*/*") == 0) return 1;
+    return star == slash + 1 && !star[1];
 }
 
 /* 1 if every parameter is known and valid, 0 if not, -1 on allocation. */
