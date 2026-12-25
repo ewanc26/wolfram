@@ -144,6 +144,14 @@ impl Session {
         check(unsafe { sys::wf_session_restore(self.raw.as_ptr(), &c) })
     }
 
+    /// Exchanges the refresh token for new credentials; save [`Session::data`]
+    /// again afterwards, because the old refresh token is spent. A refresh the
+    /// server refuses drops the session; a rate limit or other server error
+    /// keeps it, so the call can be retried.
+    pub fn refresh(&mut self) -> Result<(), Error> {
+        check(unsafe { sys::wf_session_refresh(self.raw.as_ptr()) })
+    }
+
     /// The session's credentials, or `None` when it has no session (before a
     /// successful login or restore).
     pub fn data(&self) -> Result<Option<SessionData>, Error> {
