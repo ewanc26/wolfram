@@ -201,3 +201,37 @@ fn decode_hex(s: &str) -> Vec<u8> {
 fn hex_lower(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
+
+#[test]
+fn verify_signature_runs_the_ed25519_vectors() {
+    let v = vectors("ed25519.json");
+    let case_of = |case: &Value| {
+        let public: [u8; update::PUBLIC_KEY_LEN] = decode_hex(case["public"].as_str().unwrap())
+            .try_into()
+            .unwrap();
+        let message = decode_hex(case["message_hex"].as_str().unwrap());
+        let signature = case["signature"].as_str().unwrap().to_owned();
+        let note = case["note"].as_str().unwrap().to_owned();
+        (public, message, signature, note)
+    };
+
+    for case in v["valid"].as_array().expect("valid") {
+        let (public, message, signature, note) = case_of(case);
+        for text in [signature.clone(), format!("{signature}\n")] {
+            update::verify_signature(&message, text.as_bytes(), &public).expect(&note);
+        }
+    }
+    for case in v["invalid"].as_array().expect("invalid") {
+        let (public, message, signature, note) = case_of(case);
+        let err =
+            update::verify_signature(&message, signature.as_bytes(), &public).expect_err(&note);
+        assert!(
+            matches!(err.code(), "WF_ERR_PARSE" | "WF_ERR_VALIDATION"),
+            "{note}: {err}"
+        );
+    }
+
+    let (public, message, signature, _) = case_of(&v["valid"][0]);
+    let short = update::verify_signature(&message, &signature.as_bytes()[1..], &public);
+    assert_status(short.unwrap_err(), "WF_ERR_PARSE", "short signature text");
+}

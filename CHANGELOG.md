@@ -6,6 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
+- The Rust binding gains `update::verify_signature`, the check of an update manifest against its detached Ed25519 signature. The caller supplies the public key ([#387](https://github.com/ewanc26/wolfram/issues/387)).
 - The Rust binding's `Session` gains `refresh`, and its XRPC client and sessions are now tested over a real socket as well as the test seam ([#386](https://github.com/ewanc26/wolfram/issues/386)).
 - `wf_xrpc_server_set_gzip` lets a server gzip CAR, JSON and text responses for clients that accept it. It is off by default and needs zlib at build time ([#283](https://github.com/ewanc26/wolfram/issues/283)).
 - `wf_mod_opts_from_json` builds moderation options from saved `getPreferences` and labeler record replies, so a client can keep moderating offline, and `wf_mod_opts_free` frees them ([#381](https://github.com/ewanc26/wolfram/issues/381)).

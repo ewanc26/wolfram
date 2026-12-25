@@ -1,9 +1,7 @@
 //! Client self-update contract (`include/wolfram/update.h`, specified in
-//! `docs/update.md`): semantic-version comparison, SHA-256, manifest parsing
-//! and streaming verification of the downloaded asset.
-//!
-//! Signature checking (`wf_update_verify_signature`) is not wrapped yet: the
-//! release key is the owner's to supply, so it is not bound until that exists.
+//! `docs/update.md`): semantic-version comparison, SHA-256, manifest parsing,
+//! streaming verification of the downloaded asset and the manifest's detached
+//! Ed25519 signature. Wolfram holds no release key: the caller supplies it.
 
 use std::cmp::Ordering;
 use std::ffi::{CStr, CString};
@@ -50,6 +48,31 @@ pub fn sha256_from_hex(hex: &str) -> Result<[u8; SHA256_LEN], Error> {
     let mut out = [0u8; SHA256_LEN];
     check(unsafe { sys::wf_sha256_from_hex(hex.as_ptr().cast(), hex.len(), out.as_mut_ptr()) })?;
     Ok(out)
+}
+
+/// Length of an Ed25519 public key in bytes.
+pub const PUBLIC_KEY_LEN: usize = sys::WF_UPDATE_PUBLIC_KEY_LEN as usize;
+
+/// Checks the exact bytes of `update.json` against its detached signature, the
+/// `update.json.sig` asset (128 hex characters, optionally one newline), with
+/// the public key compiled into the client. Call it on the downloaded bytes
+/// before parsing them, and refuse to update on any error: `WF_ERR_PARSE` for
+/// signature text of the wrong shape, `WF_ERR_VALIDATION` for a signature that
+/// does not verify.
+pub fn verify_signature(
+    manifest: &[u8],
+    sig_text: &[u8],
+    public_key: &[u8; PUBLIC_KEY_LEN],
+) -> Result<(), Error> {
+    check(unsafe {
+        sys::wf_update_verify_signature(
+            manifest.as_ptr().cast(),
+            manifest.len(),
+            sig_text.as_ptr().cast(),
+            sig_text.len(),
+            public_key.as_ptr(),
+        )
+    })
 }
 
 /// Caller-supplied constraints on a manifest. `None` leaves a field unchecked.
