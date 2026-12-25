@@ -147,7 +147,8 @@ Every HTTPS and secure WebSocket connection Wolfram makes through libcurl needs
 TLS 1.2 or newer. TLS 1.3 is used only when the TLS library behind libcurl has
 it. The console builds use mbedTLS 2.28, which does not, so they stop at TLS
 1.2; the Wii's own mbedTLS build allows nothing older either. The Classic Mac OS
-9 transport takes its versions from macTLS.
+9 transport takes its versions from macTLS. [TLS by platform](docs/tls.md) lists
+which certificate types and key exchanges each build can manage.
 
 ## Cross-compilation Support
 
@@ -297,7 +298,7 @@ mbedTLS HTTPS with CA validation, P-256/did:key crypto, and secp256k1
 (did:key) crypto via mbedTLS. It requires a unique externally provisioned
 entropy seed through `wf_wii_set_entropy_seed`. Wii WebSocket support remains
 an honest stub. The 3DS platform now has real libctru primitives (LightLock
-mutex, osGetTime clock, httpc transport) and mbedtls-based P-256/did:key
+mutex, osGetTime clock), the libcurl transport and mbedtls-based P-256/did:key
 crypto. The Windows platform layer (mutexes, clock, random source) is written
 against the Win32 API; the Windows build has no network transport yet, see
 [docs/windows.md](docs/windows.md).
