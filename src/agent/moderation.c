@@ -172,6 +172,23 @@ const wf_mod_label_def *wf_mod_find_label_def(const wf_mod_opts *opts,
     return NULL;
 }
 
+/* Whether `labelers` holds a preference of `did`'s for a label. */
+static int find_labeler_pref(wf_mod_label_pref *out,
+                             const wf_mod_labeler_pref *labelers, size_t count,
+                             const char *did, const char *label) {
+    for (size_t i = 0; i < count; i++) {
+        const wf_mod_labeler_pref *lp = &labelers[i];
+        if (!str_eq(lp->did, did)) continue;
+        for (size_t j = 0; j < lp->label_count; j++) {
+            if (str_eq(lp->label_identifiers[j], label)) {
+                *out = lp->label_prefs[j];
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 wf_mod_label_pref wf_mod_get_label_pref(const wf_mod_opts *opts,
                                         const wf_mod_label_def *def,
                                         const char *labeler_did) {
@@ -190,16 +207,14 @@ wf_mod_label_pref wf_mod_get_label_pref(const wf_mod_opts *opts,
 
     /* Check labeler-specific preference */
     if (labeler_did && !str_eq(labeler_did, opts->user_did)) {
-        for (size_t i = 0; i < opts->prefs.labeler_count; i++) {
-            const wf_mod_labeler_pref *lp = &opts->prefs.labelers[i];
-            if (str_eq(lp->did, labeler_did)) {
-                for (size_t j = 0; j < lp->label_count; j++) {
-                    if (str_eq(lp->label_identifiers[j], def->identifier)) {
-                        return lp->label_prefs[j];
-                    }
-                }
-            }
-        }
+        wf_mod_label_pref pref;
+        if (find_labeler_pref(&pref, opts->prefs.labelers,
+                              opts->prefs.labeler_count, labeler_did,
+                              def->identifier) ||
+            find_labeler_pref(&pref, opts->prefs.other_labelers,
+                              opts->prefs.other_labeler_count, labeler_did,
+                              def->identifier))
+            return pref;
     }
 
     /* Check global preference */
@@ -1576,7 +1591,7 @@ static wf_status apply_labeler_label(wf_mod_labeler_pref *lp, const char *label,
 }
 
 /* Apply an app.bsky.actor.defs#contentLabelPref. One that names a labeler the
- * user does not subscribe to is ignored, as upstream does. */
+ * user does not subscribe to is set aside, in case the client adds it. */
 static wf_status apply_content_label_pref(wf_mod_prefs *p, const cJSON *item) {
     const char *label =
         json_str(cJSON_GetObjectItemCaseSensitive(item, "label"));
@@ -1590,7 +1605,16 @@ static wf_status apply_content_label_pref(wf_mod_prefs *p, const cJSON *item) {
         if (str_eq(p->labelers[i].did, did))
             return apply_labeler_label(&p->labelers[i], label, vis);
     }
-    return WF_OK;
+    size_t i = 0;
+    while (i < p->other_labeler_count && !str_eq(p->other_labelers[i].did, did))
+        i++;
+    if (i == p->other_labeler_count) {
+        wf_status st =
+            json_labeler_push(&p->other_labelers, &p->other_labeler_count,
+                              &p->other_labeler_cap, did);
+        if (st != WF_OK) return st;
+    }
+    return apply_labeler_label(&p->other_labelers[i], label, vis);
 }
 
 /* Carry a preference saved under an old label name over to the new one. */
@@ -1810,6 +1834,18 @@ done:
     return st;
 }
 
+static void free_labeler_prefs(wf_mod_labeler_pref *labelers, size_t count) {
+    for (size_t i = 0; i < count; i++) {
+        free(labelers[i].did);
+        free(labelers[i].label_prefs);
+        for (size_t j = 0; j < labelers[i].label_count; j++) {
+            free(labelers[i].label_identifiers[j]);
+        }
+        free(labelers[i].label_identifiers);
+    }
+    free(labelers);
+}
+
 void wf_mod_prefs_free(wf_mod_prefs *prefs) {
     if (!prefs) return;
     for (size_t i = 0; i < prefs->global_label_count; i++) {
@@ -1818,15 +1854,8 @@ void wf_mod_prefs_free(wf_mod_prefs *prefs) {
     free(prefs->global_label_identifiers);
     free(prefs->global_label_prefs);
 
-    for (size_t i = 0; i < prefs->labeler_count; i++) {
-        free(prefs->labelers[i].did);
-        free(prefs->labelers[i].label_prefs);
-        for (size_t j = 0; j < prefs->labelers[i].label_count; j++) {
-            free(prefs->labelers[i].label_identifiers[j]);
-        }
-        free(prefs->labelers[i].label_identifiers);
-    }
-    free(prefs->labelers);
+    free_labeler_prefs(prefs->labelers, prefs->labeler_count);
+    free_labeler_prefs(prefs->other_labelers, prefs->other_labeler_count);
 
     for (size_t i = 0; i < prefs->muted_word_count; i++) {
         free(prefs->muted_words[i].value);

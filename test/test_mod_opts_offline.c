@@ -161,7 +161,63 @@ static void test_partial_and_bad_input(void) {
     wf_mod_opts_free(NULL);
 }
 
+/* A client may subscribe to a labeler after parsing, as it does for Bluesky's
+ * own. What the account saved about that labeler has to apply then. */
+static const char BSKY_PREFS[] =
+    "{\"preferences\":["
+    "{\"$type\":\"app.bsky.actor.defs#adultContentPref\",\"enabled\":true},"
+    "{\"$type\":\"app.bsky.actor.defs#contentLabelPref\",\"labelerDid\":"
+    "\"" WF_MOD_BSKY_LABELER_DID "\",\"label\":\"porn\",\"visibility\":"
+    "\"ignore\"},"
+    "{\"$type\":\"app.bsky.actor.defs#contentLabelPref\",\"labelerDid\":"
+    "\"" WF_MOD_BSKY_LABELER_DID "\",\"label\":\"nudity\",\"visibility\":"
+    "\"hide\"}]}";
+
+static size_t causes(const wf_mod_opts *opts, const char *val) {
+    wf_mod_label label = {0};
+    label.src = (char *)WF_MOD_BSKY_LABELER_DID;
+    label.uri = (char *)"at://did:plc:author/app.bsky.feed.post/1";
+    label.val = (char *)val;
+    wf_mod_subject_post post = {0};
+    post.uri = label.uri;
+    post.author.did = "did:plc:author";
+    post.labels = &label;
+    post.label_count = 1;
+
+    wf_mod_decision d = {0};
+    WF_CHECK(wf_mod_decide_post(&d, &post, opts) == WF_OK);
+    size_t n = d.cause_count;
+    wf_mod_decision_free(&d);
+    return n;
+}
+
+static void test_labeler_added_after_parsing(void) {
+    wf_mod_opts opts;
+    WF_CHECK(wf_mod_opts_from_json(&opts, ME, BSKY_PREFS, NULL, 0) == WF_OK);
+
+    /* The preferences alone subscribe to nothing. */
+    WF_CHECK(opts.prefs.labeler_count == 0);
+    WF_CHECK(causes(&opts, "porn") == 0);
+    WF_CHECK(causes(&opts, "nudity") == 0);
+
+    wf_mod_labeler_pref *grown =
+        realloc(opts.prefs.labelers, sizeof(wf_mod_labeler_pref));
+    WF_CHECK(grown != NULL);
+    if (grown) {
+        memset(grown, 0, sizeof(*grown));
+        grown->did = strdup(WF_MOD_BSKY_LABELER_DID);
+        opts.prefs.labelers = grown;
+        opts.prefs.labeler_count = opts.prefs.labeler_cap = 1;
+
+        /* porn defaults to hide and nudity to ignore: both were changed. */
+        WF_CHECK(causes(&opts, "porn") == 0);
+        WF_CHECK(causes(&opts, "nudity") == 1);
+    }
+    wf_mod_opts_free(&opts);
+}
+
 int main(void) {
+    test_labeler_added_after_parsing();
     test_matches_online();
     test_online_failure_is_silent();
     test_partial_and_bad_input();

@@ -168,6 +168,11 @@ typedef struct wf_mod_prefs {
     char **hidden_posts;
     size_t hidden_post_count;
     size_t hidden_post_cap; /* allocation capacity (internal) */
+    /* Preferences saved for labelers that are not in `labelers`. They subscribe
+     * to nothing, but apply if the labeler is added to `labelers` later. */
+    wf_mod_labeler_pref *other_labelers;
+    size_t other_labeler_count;
+    size_t other_labeler_cap; /* allocation capacity (internal) */
 } wf_mod_prefs;
 
 /** Moderation options passed to decision functions. */
@@ -446,8 +451,9 @@ wf_mod_action wf_mod_behavior_get(const wf_mod_behavior *beh,
  *  - labelersPref / moderationPrefs.labelers -> prefs.labelers (DID list)
  *  - contentLabelPref (one per label) -> global per-label preferences, or the
  *    named labeler's when it has a labelerDid; one naming a labeler that is not
- *    subscribed is ignored. "show" reads as "ignore", and the old names gore,
- *    nsfw and suggestive also set graphic-media, porn and sexual.
+ *    subscribed is kept in prefs.other_labelers. "show" reads as "ignore",
+ *    and the old names gore, nsfw and suggestive also set graphic-media, porn
+ *    and sexual.
  *  - moderationPrefs.labels -> global per-label preferences
  *  - hiddenPostsPref.items / moderationPrefs.hiddenPosts -> prefs.hidden_posts
  *  - mutedWordsPref.items / moderationPrefs.mutedWords -> prefs.muted_words
