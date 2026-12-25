@@ -620,9 +620,10 @@ typedef wf_status (*wf_xrpc_response_finalizer)(void *ctx, const char *nsid,
  * for such routes.
  *
  * Compression happens after the response finalizer, so a finalizer and any
- * size limit it applies see the uncompressed body. The compressed copy is made
- * in memory, so allow for both at once. SSE and WebSocket messages are never
- * compressed.
+ * size limit it applies see the uncompressed body. A body of up to 256 KiB is
+ * compressed in one go and sent with its Content-Length. A larger one is
+ * compressed as it is sent, so no second copy of it is made, and goes chunked
+ * with no Content-Length. SSE and WebSocket messages are never compressed.
  *
  * Returns WF_ERR_UNSUPPORTED when turning it on in a build without zlib, and
  * WF_ERR_INVALID_ARG for a NULL server. Call it before serving requests.

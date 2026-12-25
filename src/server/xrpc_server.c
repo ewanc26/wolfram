@@ -1210,6 +1210,43 @@ static void wf_server_finalize(wf_xrpc_server *server, const char *nsid,
 #ifdef HAVE_ZLIB
 
 #define WF_GZIP_MIN_BYTES 1024
+/* Above this a body is compressed as it is sent. zlib's state is about this
+ * size and lasts as long as the client takes to read, so a smaller body costs
+ * less to compress in one go. */
+#define WF_GZIP_STREAM_BYTES (256 * 1024)
+#define WF_GZIP_BLOCK_BYTES (32 * 1024)
+
+/* A response being compressed as MHD asks for it. */
+typedef struct wf_gzip_stream {
+    z_stream z;
+    char *body; /* owned; z reads from it */
+    int done;
+} wf_gzip_stream;
+
+static ssize_t wf_gzip_stream_read(void *cls, uint64_t pos, char *buf,
+                                   size_t max) {
+    wf_gzip_stream *s = cls;
+    (void)pos;
+    if (s->done) return MHD_CONTENT_READER_END_OF_STREAM;
+    if (max > UINT_MAX) max = UINT_MAX;
+    s->z.next_out = (unsigned char *)buf;
+    s->z.avail_out = (uInt)max;
+    int rc = deflate(&s->z, Z_FINISH);
+    if (rc == Z_STREAM_END)
+        s->done = 1;
+    else if (rc != Z_OK)
+        return MHD_CONTENT_READER_END_WITH_ERROR;
+    size_t n = max - s->z.avail_out;
+    /* deflate ends its stream with a trailer, so it never ends on nothing. */
+    return n ? (ssize_t)n : MHD_CONTENT_READER_END_WITH_ERROR;
+}
+
+static void wf_gzip_stream_free(void *cls) {
+    wf_gzip_stream *s = cls;
+    deflateEnd(&s->z);
+    free(s->body);
+    free(s);
+}
 
 /* Whether an Accept-Encoding value takes gzip: gzip or x-gzip by name, or "*",
  * in each case with a q above zero. A named entry overrides "*". */
@@ -1254,41 +1291,76 @@ static int wf_server_weaken_etag(wf_xrpc_response *response) {
     return 1;
 }
 
-/* Gzip `response->body` in place when it should be. Any failure leaves the
- * identity body, which is always a valid answer. */
-static void wf_server_gzip(const wf_xrpc_server *server,
-                           struct MHD_Connection *conn,
-                           wf_xrpc_response *response) {
+/* 15 window bits, plus 16 for a gzip wrapper. */
+static int wf_server_deflate_init(z_stream *z) {
+    return deflateInit2(z, Z_DEFAULT_COMPRESSION, Z_DEFLATED, 15 + 16, 8,
+                        Z_DEFAULT_STRATEGY) == Z_OK;
+}
+
+/* Say the body is gzipped, once nothing else can stop it being. */
+static int wf_server_mark_gzip(wf_xrpc_response *response) {
+    return wf_server_weaken_etag(response) &&
+           wf_xrpc_response_add_header(response, "Content-Encoding", "gzip") ==
+               WF_OK;
+}
+
+/* Take over a large body, to be compressed as it is sent. NULL, with the body
+ * left alone, if it cannot be set up. */
+static wf_gzip_stream *wf_server_gzip_stream(wf_xrpc_response *response) {
+    wf_gzip_stream *s = calloc(1, sizeof(*s));
+    if (!s) return NULL;
+    if (!wf_server_deflate_init(&s->z)) {
+        free(s);
+        return NULL;
+    }
+    if (!wf_server_mark_gzip(response)) {
+        wf_gzip_stream_free(s);
+        return NULL;
+    }
+    s->body = response->body;
+    s->z.next_in = (unsigned char *)s->body;
+    s->z.avail_in = (uInt)response->body_len;
+    response->body = NULL;
+    response->body_len = 0;
+    return s;
+}
+
+/* Gzip the body when it should be: a small one in place, a large one by
+ * returning a stream that now owns it. Any failure leaves the identity body,
+ * which is always a valid answer. */
+static wf_gzip_stream *wf_server_gzip(const wf_xrpc_server *server,
+                                      struct MHD_Connection *conn,
+                                      wf_xrpc_response *response) {
     if (!server->gzip || response->http_status != 200 || !response->body ||
         response->body_len == 0 || response->body_len > UINT_MAX / 2)
-        return;
+        return NULL;
 
     const char *type =
         response->content_type ? response->content_type : "application/json";
     bool car = strncasecmp(type, "application/vnd.ipld.car", 24) == 0;
     bool text = strncasecmp(type, "application/json", 16) == 0 ||
                 strncasecmp(type, "text/", 5) == 0;
-    if (!car && !text) return;
+    if (!car && !text) return NULL;
 
     for (const wf_xrpc_response_header *h = response->headers; h; h = h->next)
         if (strcasecmp(h->name, "Content-Encoding") == 0 ||
             strcasecmp(h->name, "Content-Range") == 0 ||
             strcasecmp(h->name, "Content-Digest") == 0)
-            return;
+            return NULL;
 
-    if (!car && response->body_len < WF_GZIP_MIN_BYTES) return;
+    if (!car && response->body_len < WF_GZIP_MIN_BYTES) return NULL;
     if (wf_xrpc_response_add_header(response, "Vary", "Accept-Encoding") !=
         WF_OK)
-        return;
+        return NULL;
     if (!wf_server_accepts_gzip(MHD_lookup_connection_value(
             conn, MHD_HEADER_KIND, "Accept-Encoding")))
-        return;
+        return NULL;
+
+    if (response->body_len > WF_GZIP_STREAM_BYTES)
+        return wf_server_gzip_stream(response);
 
     z_stream z = {0};
-    /* 15 window bits, plus 16 for a gzip wrapper. */
-    if (deflateInit2(&z, Z_DEFAULT_COMPRESSION, Z_DEFLATED, 15 + 16, 8,
-                     Z_DEFAULT_STRATEGY) != Z_OK)
-        return;
+    if (!wf_server_deflate_init(&z)) return NULL;
     uLong bound = deflateBound(&z, (uLong)response->body_len);
     unsigned char *packed = malloc(bound);
     if (packed) {
@@ -1297,9 +1369,7 @@ static void wf_server_gzip(const wf_xrpc_server *server,
         z.next_out = packed;
         z.avail_out = (uInt)bound;
         if (deflate(&z, Z_FINISH) == Z_STREAM_END &&
-            wf_server_weaken_etag(response) &&
-            wf_xrpc_response_add_header(response, "Content-Encoding", "gzip") ==
-                WF_OK) {
+            wf_server_mark_gzip(response)) {
             free(response->body);
             response->body = (char *)packed;
             response->body_len = z.total_out;
@@ -1308,8 +1378,42 @@ static void wf_server_gzip(const wf_xrpc_server *server,
         free(packed);
     }
     deflateEnd(&z);
+    return NULL;
 }
 #endif
+
+/* Turn a finished response into MHD's, gzipped where `gzip` allows it. Takes
+ * the body. NULL if MHD cannot make one. */
+static struct MHD_Response *wf_server_body(const wf_xrpc_server *server,
+                                           struct MHD_Connection *conn,
+                                           wf_xrpc_response *response,
+                                           bool gzip) {
+    struct MHD_Response *out;
+#ifdef HAVE_ZLIB
+    wf_gzip_stream *stream =
+        gzip ? wf_server_gzip(server, conn, response) : NULL;
+    if (stream) {
+        out = MHD_create_response_from_callback(
+            MHD_SIZE_UNKNOWN, WF_GZIP_BLOCK_BYTES, wf_gzip_stream_read, stream,
+            wf_gzip_stream_free);
+        if (!out) wf_gzip_stream_free(stream);
+        return out;
+    }
+#else
+    (void)server;
+    (void)conn;
+    (void)gzip;
+#endif
+    if (!response->body) {
+        response->body = strdup("");
+        response->body_len = 0;
+    }
+    out = MHD_create_response_from_buffer(response->body_len, response->body,
+                                          MHD_RESPMEM_MUST_FREE);
+    /* MHD owns it now; on failure it is still ours to clear. */
+    if (out) response->body = NULL;
+    return out;
+}
 
 wf_status wf_xrpc_server_set_gzip(wf_xrpc_server *server, int enabled) {
     if (!server) return WF_ERR_INVALID_ARG;
@@ -1521,16 +1625,8 @@ static enum MHD_Result wf_stream_request_respond(wf_stream_request_ctx *stream,
     wf_xrpc_response *response = &stream->response;
     wf_server_finalize(stream->server, stream->nsid, stream->path, "POST",
                        response);
-#ifdef HAVE_ZLIB
-    wf_server_gzip(stream->server, conn, response);
-#endif
-    if (!response->body) {
-        response->body = strdup("");
-        response->body_len = 0;
-    }
-    struct MHD_Response *mhd_response = MHD_create_response_from_buffer(
-        response->body_len, response->body, MHD_RESPMEM_MUST_FREE);
-    response->body = NULL;
+    struct MHD_Response *mhd_response =
+        wf_server_body(stream->server, conn, response, true);
     if (!mhd_response) return MHD_NO;
 
     MHD_add_response_header(mhd_response, "Content-Type",
@@ -1926,19 +2022,7 @@ process:
 
 send:
     wf_server_finalize(server, nsid, url, method, &resp);
-#ifdef HAVE_ZLIB
-    if (!(route && route->is_sse)) wf_server_gzip(server, conn, &resp);
-#endif
-    /* Build MHD response */
-    if (!resp.body) {
-        resp.body = strdup("");
-        resp.body_len = 0;
-    }
-    mhd_resp = MHD_create_response_from_buffer(resp.body_len, resp.body,
-                                               MHD_RESPMEM_MUST_FREE);
-    /* Body ownership transferred to MHD — prevent double-free */
-    resp.body = NULL;
-
+    mhd_resp = wf_server_body(server, conn, &resp, !(route && route->is_sse));
     if (!mhd_resp) {
         ret = MHD_NO;
         goto cleanup;
