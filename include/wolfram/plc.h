@@ -211,8 +211,9 @@ wf_status wf_plc_submit_operation_raw(const char *plc_directory_url,
  *
  * `client` is caller-owned (not freed here) so a test can supply one with
  * wf_xrpc_set_handler installed, and so a real caller can reuse a client
- * with whatever TLS/proxy config it already has rather than getting a
- * bare default one under the hood.
+ * with whatever TLS config it already has rather than getting a
+ * bare default one under the hood. The client's access token, atproto-proxy
+ * and labeler headers are not sent; wf_plc_get_audit_log is the same.
  *
  * On WF_OK, *out_cid and *out_op_json are heap-allocated and owned by the
  * caller; free both with plain free().

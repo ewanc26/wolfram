@@ -190,6 +190,12 @@ wf_status wf_handle_parse_dns_txt(const wf_dns_txt_chunk *chunks,
  * `https://<handle>/.well-known/atproto-did`.
  *
  * `*out_did` is heap-allocated on success; caller must free() it.
+ *
+ * Returns WF_ERR_INVALID_ARG, and looks nothing up, if `handle` is not one
+ * wf_syntax_handle_is_valid accepts (after IDNA conversion, where built in).
+ *
+ * This and DID document lookups carry no access token, proxy or labeler
+ * headers. An HTTPS lookup stays on HTTPS and follows at most 3 redirects.
  */
 wf_status wf_handle_resolve(wf_xrpc_client *client, const char *handle,
                             char **out_did);

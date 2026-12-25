@@ -43,7 +43,7 @@ wf_xrpc_client_free(client);
 
 - `wf_did_resolve` / `wf_did_resolve_service` — resolve a DID (did:plc /
   did:web) to its document or a specific service endpoint.
-- `wf_handle_resolve` / `wf_handle_parse_dns_txt` — resolve a handle to a DID.
+- `wf_handle_resolve` / `wf_handle_parse_dns_txt` — resolve a handle to a DID. Anything that is not a handle is refused before a lookup. Handle, DID document and PLC log lookups carry none of the client's access token, proxy or labeler headers. An HTTPS lookup follows at most 3 redirects and never leaves HTTPS; a plain HTTP one (a local PLC directory or `did:web:localhost`) follows none.
 - `wf_did_document_free` — free a resolved document.
 
 ## PLC signature flow (recommended credentials → sign → submit)

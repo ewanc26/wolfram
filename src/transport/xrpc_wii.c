@@ -9,6 +9,7 @@
  * (libcurl) transport semantics.
  */
 
+#include "lookup.h"
 #include "wolfram/xrpc.h"
 #include "wii_tls.h"
 
@@ -965,6 +966,27 @@ wf_status wf_xrpc_error(const wf_response *resp, char **out_error,
         free(m);
     cJSON_Delete(root);
     return WF_OK;
+}
+
+/* The Wii transport follows no redirects, so only the credentials need leaving
+ * behind. A stack copy leaves the caller's client untouched; its error text is
+ * moved back to it. */
+wf_status wf_http_get_lookup(wf_xrpc_client *client, const char *url,
+                             size_t max_bytes, wf_response *out) {
+    (void)max_bytes;
+    if (!client || !url || !out) return WF_ERR_INVALID_ARG;
+    struct wf_xrpc_client anon = *client;
+    anon.auth_header = NULL;
+    anon.proxy_header = NULL;
+    anon.labelers_header = NULL;
+    anon.refresh_cb = NULL;
+    anon.last_error = NULL;
+    wf_status status =
+        wf_xrpc_perform(&anon, "GET", url, NULL, NULL, 0, NULL, 0, out);
+    free(client->last_error);
+    client->last_error = anon.last_error;
+    client->last_rate_limit = anon.last_rate_limit;
+    return status;
 }
 
 /* Same contract as the curl transport's wf_http_get_public. This transport has

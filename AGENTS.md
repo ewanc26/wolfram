@@ -74,6 +74,10 @@ test(xrpc-server): cover AppView-forwarding request headers
 - Vectors in `test/vectors/spaces/` come from the field guide or the reference `@atproto/space` package. Never regenerate an expected value from Wolfram's own output.
 - `wf_syntax_aturi_parse` is for public `at://` URIs. Do not teach it `at:space/`: the first DID means something else there.
 
+## Identity lookups
+
+- Handle, DID document and PLC log reads go through `wf_http_get_lookup` (`src/transport/lookup.h`), which sends none of the client's credentials. Keep it that way.
+
 ## Recovery rotation keys
 
 - `plc_recovery.h` owns recovery rotation keys: the secret encoding, the registration check and the rotationKeys update. Consumers (MetalBear first) call it; do not rebuild the rotationKeys array or the update op in a consumer.

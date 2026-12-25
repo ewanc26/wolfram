@@ -54,6 +54,11 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 - A 3DS program linking the vendored libcurl no longer fails on an undefined `basename` ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 - `wf_auth_client_query_params` no longer writes one byte past the end of the query string it builds ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 
+### Security
+
+- `wf_handle_resolve` refuses anything that is not a handle, returning `WF_ERR_INVALID_ARG` before any lookup.
+- Handle, DID document and PLC log lookups send none of the client's access token, proxy or labeler headers. An HTTPS lookup stays on HTTPS through at most 3 redirects, and a plain HTTP lookup follows none. A PLC directory that requires a token on reads will no longer receive one.
+
 ## [0.60.0] - 2026-12-21
 
 ### Added

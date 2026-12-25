@@ -4,6 +4,7 @@
  * See include/wolfram/plc.h for the public contract and protocol notes.
  */
 
+#include "../transport/lookup.h"
 #include "wolfram/plc.h"
 #include "wolfram/util.h"
 
@@ -1039,7 +1040,7 @@ wf_status wf_plc_get_last_op(wf_xrpc_client *client,
     memcpy(url + base_len + 1 + did_len, suffix, sizeof(suffix));
 
     status =
-        wf_http_get_limited(client, url, WF_PLC_LAST_OP_MAX_BYTES, &response);
+        wf_http_get_lookup(client, url, WF_PLC_LAST_OP_MAX_BYTES, &response);
     if (status != WF_OK) {
         /* WF_ERR_HTTP still transfers the body into `response` (see
          * xrpc.c's transfer contract), so free it on every non-WF_OK
@@ -1116,7 +1117,7 @@ wf_status wf_plc_get_audit_log(wf_xrpc_client *client,
     memcpy(url + base_len + 1 + did_len, suffix, sizeof(suffix));
 
     status =
-        wf_http_get_limited(client, url, WF_PLC_AUDIT_LOG_MAX_BYTES, &response);
+        wf_http_get_lookup(client, url, WF_PLC_AUDIT_LOG_MAX_BYTES, &response);
     if (status != WF_OK) {
         free(response.body);
         return status;
