@@ -225,23 +225,34 @@ wf_status wii_tls_global_init(void) {
     return status;
 }
 
+/* A handshake walks g_ca without g_lock (it cannot hold it: the RNG takes it),
+ * and mbedtls_x509_crt_parse() links a certificate into its chain before
+ * filling it in, then frees it if it cannot. So parse into a chain of our own
+ * and only link it on the end once it is complete. That is one aligned pointer
+ * store on the Wii's single core, and nothing linked is ever changed or freed,
+ * so a handshake sees either the old store or the new one. */
 wf_status wii_tls_add_ca_pem(const char *pem) {
+    wf_status status = wii_tls_global_init();
+    if (status != WF_OK) return status;
+    if (!pem) return WF_ERR_INVALID_ARG;
+
+    mbedtls_x509_crt *added = mbedtls_calloc(1, sizeof(*added));
+    if (!added) return WF_ERR_ALLOC;
+    mbedtls_x509_crt_init(added);
+    int rc = mbedtls_x509_crt_parse(added, (const unsigned char *)pem,
+                                    strlen(pem) + 1);
+    status = (rc != 0) ? WF_ERR_PARSE : WF_OK;
+    /* rc > 0 means only some certificates were bad; keep the rest. */
+    if (rc < 0 || !added->raw.p) {
+        mbedtls_x509_crt_free(added);
+        mbedtls_free(added);
+        return status;
+    }
+
     pthread_mutex_lock(&g_lock);
-    wf_status status;
-    if (!g_init) {
-        status = wii_tls_global_init_locked();
-        if (status != WF_OK) {
-            pthread_mutex_unlock(&g_lock);
-            return status;
-        }
-    }
-    if (!pem) {
-        status = WF_ERR_INVALID_ARG;
-    } else {
-        int rc = mbedtls_x509_crt_parse(&g_ca, (const unsigned char *)pem,
-                                        strlen(pem) + 1);
-        status = (rc != 0) ? WF_ERR_PARSE : WF_OK;
-    }
+    mbedtls_x509_crt *tail = &g_ca;
+    while (tail->next) tail = tail->next;
+    __atomic_store_n(&tail->next, added, __ATOMIC_RELEASE);
     pthread_mutex_unlock(&g_lock);
     return status;
 }
