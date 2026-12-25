@@ -1236,6 +1236,24 @@ static bool wf_server_accepts_gzip(const char *header) {
     return named >= 0 ? named == 1 : any == 1;
 }
 
+/* A strong ETag names one exact sequence of bytes, which the gzipped body is
+ * not, so mark the handler's tag weak. A weak tag is still true of the identity
+ * body, should compressing fail after this. */
+static int wf_server_weaken_etag(wf_xrpc_response *response) {
+    for (wf_xrpc_response_header *h = response->headers; h; h = h->next) {
+        if (strcasecmp(h->name, "ETag") != 0 || strncmp(h->value, "W/", 2) == 0)
+            continue;
+        size_t len = strlen(h->value);
+        char *weak = malloc(len + 3);
+        if (!weak) return 0;
+        memcpy(weak, "W/", 2);
+        memcpy(weak + 2, h->value, len + 1);
+        free(h->value);
+        h->value = weak;
+    }
+    return 1;
+}
+
 /* Gzip `response->body` in place when it should be. Any failure leaves the
  * identity body, which is always a valid answer. */
 static void wf_server_gzip(const wf_xrpc_server *server,
@@ -1279,6 +1297,7 @@ static void wf_server_gzip(const wf_xrpc_server *server,
         z.next_out = packed;
         z.avail_out = (uInt)bound;
         if (deflate(&z, Z_FINISH) == Z_STREAM_END &&
+            wf_server_weaken_etag(response) &&
             wf_xrpc_response_add_header(response, "Content-Encoding", "gzip") ==
                 WF_OK) {
             free(response->body);
