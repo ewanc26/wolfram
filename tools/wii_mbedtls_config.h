@@ -9,7 +9,7 @@
  *   - P-256/P-384/P-521 (and secp256k1) curve support for future use
  *
  * Deliberately excluded: PSA crypto, networking (we use lwIP directly),
- * timing (DTLS/server only), filesystem IO, and threading. Entropy and the
+ * timing (DTLS/server only) and filesystem IO. Entropy and the
  * system clock are provided by wolfram's Wii platform layer
  * (src/transport/wii_tls.c) rather than by mbedTLS defaults.
  */
@@ -19,6 +19,11 @@
 
 /* Platform abstraction: mbedtls_calloc/free via newlib stdlib. */
 #define MBEDTLS_PLATFORM_C
+
+/* Connections on different threads share the trusted roots, and mbedTLS fills
+ * in a cached value in an RSA key the first time the key is used. */
+#define MBEDTLS_THREADING_C
+#define MBEDTLS_THREADING_PTHREAD
 
 /* Entropy + deterministic RNG. wolfram registers an installation-unique,
  * externally provisioned seed in wii_tls.c; no timing, MAC-address, or
@@ -98,7 +103,6 @@
 #define MBEDTLS_NO_PLATFORM_ENTROPY
 #undef MBEDTLS_ENTROPY_HARDWARE_ALT
 #undef MBEDTLS_HAVE_TIME_DATE
-#undef MBEDTLS_THREADING_C
 #undef MBEDTLS_PSA_INJECT_ENTROPY
 #undef MBEDTLS_TEST_HOOKS
 

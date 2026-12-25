@@ -35,6 +35,12 @@
 #include <mbedtls/ssl.h>
 #include <mbedtls/net_sockets.h>
 
+/* The library is built with tools/wii_mbedtls_config.h. Compiled against any
+ * other config, its structures would not be the sizes this file allocates. */
+#if defined(WOLFRAM_WII) && !defined(MBEDTLS_THREADING_C)
+#error "Rebuild the Wii mbedTLS with tools/build_wii_mbedtls.sh"
+#endif
+
 /* ── Global TLS state ───────────────────────────────────────────────── */
 
 /* Guards the global TLS and DRBG state below. mbedTLS's CTR_DRBG is not
