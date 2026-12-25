@@ -56,8 +56,8 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Security
 
-- `wf_handle_resolve` refuses anything that is not a handle, returning `WF_ERR_INVALID_ARG` before any lookup.
-- Handle, DID document and PLC log lookups send none of the client's access token, proxy or labeler headers. An HTTPS lookup stays on HTTPS through at most 3 redirects, and a plain HTTP lookup follows none. A PLC directory that requires a token on reads will no longer receive one.
+- `wf_handle_resolve` refuses anything that is not a handle, returning `WF_ERR_INVALID_ARG` before any lookup ([#446](https://github.com/ewanc26/wolfram/pull/446)).
+- Handle, DID document and PLC log lookups send none of the client's access token, proxy or labeler headers. An HTTPS lookup stays on HTTPS through at most 3 redirects, and a plain HTTP lookup follows none. A PLC directory that requires a token on reads will no longer receive one ([#446](https://github.com/ewanc26/wolfram/pull/446)).
 
 ## [0.60.0] - 2026-12-21
 
