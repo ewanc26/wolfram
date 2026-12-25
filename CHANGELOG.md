@@ -36,7 +36,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 ### Fixed
 
 - The Wii build can verify certificates signed with SHA-384, as P-384 issuers usually are. Its mbedTLS had SHA-384 off, so TLS to such a server failed; rebuild the library with `tools/build_wii_mbedtls.sh` ([#438](https://github.com/ewanc26/wolfram/issues/438)).
-- Moderation now reads content-label preferences, muted words and hidden posts in the shapes `getPreferences` really sends. `wf_mod_prefs_from_json` returned `WF_OK` and dropped all three, so `wf_agent_moderate_*` decided with default settings ([#429](https://github.com/ewanc26/wolfram/issues/429)).
+- Moderation now reads content-label preferences, muted words and hidden posts in the shapes `getPreferences` really sends. `wf_mod_prefs_from_json` returned `WF_OK` and dropped all three, so `wf_agent_moderate_*` decided with default settings A preference for a labeler you do not subscribe to is kept in `wf_mod_prefs.other_labelers` and applies if the client adds that labeler, such as Bluesky's own. The struct has grown, so rebuild against the new header ([#429](https://github.com/ewanc26/wolfram/issues/429)).
 - Running out of memory while reading global label preferences no longer frees the same block twice ([#429](https://github.com/ewanc26/wolfram/issues/429)).
 - `wf_agent_get_record` and `wf_agent_get_feed_generators` are sent as queries; as POSTs a server refused them ([#431](https://github.com/ewanc26/wolfram/issues/431)).
 - `wf_agent_moderate_*` fetches each labeler's definitions from the labeler's own repo. It asked for them in the signed-in user's, so custom labels had none ([#431](https://github.com/ewanc26/wolfram/issues/431)).
