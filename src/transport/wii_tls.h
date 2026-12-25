@@ -59,7 +59,9 @@ void wii_tls_close(wii_tls_conn *c);
 /**
  * Append a NUL-terminated PEM certificate to the trusted CA store. Call before
  * connecting when a PDS presents a certificate chain rooted at an authority not
- * in the bundle. Returns WF_OK or WF_ERR_PARSE if the PEM fails to parse.
+ * in the bundle. Returns WF_OK, or WF_ERR_PARSE if any certificate in the PEM
+ * fails to parse; those that did parse are still trusted. Safe to call while
+ * other threads are connecting.
  */
 wf_status wii_tls_add_ca_pem(const char *pem);
 

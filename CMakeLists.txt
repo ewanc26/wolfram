@@ -1914,6 +1914,28 @@ if(WOLFRAM_BUILD_TESTS)
     target_link_libraries(test_wiiu_random_mt PRIVATE wolfram
                                                       ${WOLFRAM_HOST_MBEDCRYPTO})
     add_test(NAME wiiu_random_mt COMMAND test_wiiu_random_mt)
+
+    # The Wii's trust store, compiled against host mbedTLS with a stubbed
+    # libogc network layer.
+    find_library(WOLFRAM_HOST_MBEDTLS mbedtls)
+    find_library(WOLFRAM_HOST_MBEDX509 mbedx509)
+    if(WOLFRAM_HOST_MBEDTLS AND WOLFRAM_HOST_MBEDX509)
+      add_executable(test_wii_tls_ca test/test_wii_tls_ca.c
+                                     src/transport/wii_tls.c)
+      target_include_directories(
+        test_wii_tls_ca
+        PRIVATE test/stubs/wii test include src src/transport
+                ${WOLFRAM_HOST_MBEDTLS_INCLUDE})
+      set_source_files_properties(
+        src/transport/wii_tls.c
+        PROPERTIES COMPILE_DEFINITIONS
+                   "mbedtls_x509_crt_parse=wf_test_crt_parse;mbedtls_ssl_conf_ca_chain=wf_test_conf_ca_chain")
+      target_link_libraries(
+        test_wii_tls_ca
+        PRIVATE ${WOLFRAM_HOST_MBEDTLS} ${WOLFRAM_HOST_MBEDX509}
+                ${WOLFRAM_HOST_MBEDCRYPTO} Threads::Threads)
+      add_test(NAME wii_tls_ca COMMAND test_wii_tls_ca)
+    endif()
   else()
     message(STATUS "Host mbedTLS not found; skipping test_oauth_keys_mbedtls")
     message(STATUS "Host mbedTLS not found; skipping test_wiiu_random_mt")
