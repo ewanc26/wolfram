@@ -1,4 +1,5 @@
 #include "wolfram/xrpc.h"
+#include "transport/lookup.h"
 #include "transport/wii_tls.h"
 
 #include <assert.h>
@@ -201,7 +202,44 @@ static void test_short_content_length_fails(void) {
     wf_xrpc_client_free(client);
 }
 
+static int refreshes;
+
+static wf_status counting_refresh(void *userdata) {
+    (void)userdata;
+    refreshes++;
+    return WF_OK;
+}
+
+/* A handle or DID lookup leaves the client's credentials behind, and a reply
+ * claiming they expired does not refresh them. */
+static void test_lookup_sends_no_credentials(void) {
+    wf_xrpc_client *client = wf_xrpc_client_new("https://pds.example.test");
+    assert(client != NULL);
+    wf_xrpc_client_set_auth(client, "secret-token");
+    assert(wf_xrpc_client_set_proxy(
+               client, "did:web:api.example.test#bsky_appview") == WF_OK);
+    wf_xrpc_client_set_refresh_handler(client, counting_refresh, NULL);
+    wf_response response = {0};
+    fake_response("HTTP/1.1 401 Unauthorized\r\nContent-Length: 24\r\n\r\n"
+                  "{\"error\":\"ExpiredToken\"}");
+    assert(wf_http_get_lookup(client, "https://other.example.test/", 0,
+                              &response) != WF_OK);
+    assert(strstr(request_bytes, "secret-token") == NULL);
+    assert(strstr(request_bytes, "Authorization") == NULL);
+    assert(strstr(request_bytes, "atproto-proxy") == NULL);
+    assert(refreshes == 0);
+    wf_response_free(&response);
+    /* The client keeps them for its own calls. */
+    fake_response("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}");
+    assert(wf_xrpc_query(client, "com.atproto.server.getSession", NULL,
+                         &response) == WF_OK);
+    assert(strstr(request_bytes, "Authorization: Bearer secret-token") != NULL);
+    wf_response_free(&response);
+    wf_xrpc_client_free(client);
+}
+
 int main(void) {
+    test_lookup_sends_no_credentials();
     test_authenticated_query();
     test_json_procedure_headers();
     test_proxy_header();

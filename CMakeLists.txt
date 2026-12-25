@@ -1717,6 +1717,17 @@ if(WOLFRAM_BUILD_TESTS)
     add_test(NAME xrpc_wii_host COMMAND test_xrpc_wii_host)
   endif()
 
+  # Real loopback servers: hosted builds with OpenSSL only.
+  if(NOT WOLFRAM_BUILD_EMBEDDED)
+    add_executable(test_identity_lookup test/test_identity_lookup.c)
+    target_link_libraries(test_identity_lookup PRIVATE wolfram OpenSSL::SSL
+                                                       OpenSSL::Crypto
+                                                       Threads::Threads)
+    target_include_directories(test_identity_lookup
+                               PRIVATE test src ${cjson_SOURCE_DIR})
+    add_test(NAME identity_lookup COMMAND test_identity_lookup)
+  endif()
+
   add_executable(test_identity test/test_identity.c)
   target_link_libraries(test_identity PRIVATE wolfram)
   target_include_directories(test_identity PRIVATE test)

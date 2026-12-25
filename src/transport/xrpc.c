@@ -6,6 +6,7 @@
  * Everything else (identity, crypto, repo) builds on top of this.
  */
 
+#include "lookup.h"
 #include "wolfram/xrpc.h"
 #include "authorizer.h"
 #include "accept_labelers.h"
@@ -1736,6 +1737,36 @@ wf_status wf_http_get_public(wf_xrpc_client *client, const char *url,
     cfg->max_redirects = WF_PUBLIC_MAX_REDIRECTS;
     wf_status status =
         wf_xrpc_perform_cfg(cfg, "GET", url, NULL, NULL, 0, NULL, out);
+    wf_config_free(cfg);
+    return status;
+}
+
+wf_status wf_http_get_lookup(wf_xrpc_client *client, const char *url,
+                             size_t max_bytes, wf_response *out) {
+    if (!client || !url || !out) return WF_ERR_INVALID_ARG;
+    memset(out, 0, sizeof(*out));
+    struct wf_client_config *cfg = wf_client_snapshot(client);
+    if (!cfg) return WF_ERR_ALLOC;
+    if (max_bytes) cfg->max_response_bytes = max_bytes;
+    free(cfg->auth_header);
+    cfg->auth_header = NULL;
+    free(cfg->proxy_header);
+    cfg->proxy_header = NULL;
+    free(cfg->labelers_header);
+    cfg->labelers_header = NULL;
+    cfg->authorizer = NULL;
+    cfg->authorizer_userdata = NULL;
+    if (!wf_url_is_https(url))
+        cfg->max_redirects = 0;
+    else {
+        cfg->https_only = 1;
+        if (cfg->max_redirects < 0 ||
+            cfg->max_redirects > WF_PUBLIC_MAX_REDIRECTS)
+            cfg->max_redirects = WF_PUBLIC_MAX_REDIRECTS;
+    }
+    wf_status status =
+        wf_xrpc_perform_cfg(cfg, "GET", url, NULL, NULL, 0, NULL, out);
+    wf_xrpc_update_last_error(client, out, status);
     wf_config_free(cfg);
     return status;
 }

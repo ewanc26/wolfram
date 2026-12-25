@@ -330,6 +330,75 @@ static void test_both_lookups_mocked(wf_xrpc_client *client) {
     wf_xrpc_set_handler(client, NULL, NULL);
 }
 
+/* Anything that is not a handle is refused before a lookup. */
+static int g_lookups;
+
+static wf_status counting_dns(void *userdata, const char *qname,
+                              char **out_did) {
+    (void)userdata;
+    (void)qname;
+    (void)out_did;
+    g_lookups++;
+    return WF_ERR_NOT_FOUND;
+}
+
+static wf_status counting_well_known(void *userdata, const char *method,
+                                     const char *url, const char *content_type,
+                                     const char *body, size_t body_len,
+                                     const wf_http_header *headers,
+                                     size_t header_count, wf_response *out) {
+    (void)userdata;
+    (void)method;
+    (void)url;
+    (void)content_type;
+    (void)body;
+    (void)body_len;
+    (void)headers;
+    (void)header_count;
+    g_lookups++;
+    out->status = 404;
+    return WF_ERR_HTTP;
+}
+
+static void test_bad_handle_is_not_looked_up(wf_xrpc_client *client) {
+    static const char *const bad[] = {
+        "example.com:8443/a?b=",
+        "user@example.com/path#",
+        "example.com/path",
+        "example.com:8443",
+        "example.com?q=1",
+        "example.com#f",
+        "user@example.com",
+        "exa%2Fmple.com",
+        "example.com\r\nX: y",
+        "exa mple.com",
+        "127.0.0.1",
+        "[::1]",
+        "localhost",
+        ".example.com",
+        "example..com",
+        "@example.com",
+    };
+    wf_xrpc_set_handler(client, counting_well_known, NULL);
+    wf_handle_set_dns_txt_resolver(counting_dns, NULL);
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; i++) {
+        char *did = NULL;
+        g_lookups = 0;
+        WF_CHECK(wf_handle_resolve(client, bad[i], &did) == WF_ERR_INVALID_ARG);
+        WF_CHECK(g_lookups == 0);
+        WF_CHECK(did == NULL);
+        free(did);
+    }
+    /* A handle is still looked up both ways. */
+    char *did = NULL;
+    g_lookups = 0;
+    WF_CHECK(wf_handle_resolve(client, "Alice.Example.com", &did) ==
+             WF_ERR_HTTP);
+    WF_CHECK(g_lookups == 2);
+    wf_handle_set_dns_txt_resolver(NULL, NULL);
+    wf_xrpc_set_handler(client, NULL, NULL);
+}
+
 int main(void) {
     /* This file resolves the same DID strings (e.g. "did:plc:chatdid")
      * repeatedly against many different hand-crafted documents via the
@@ -387,6 +456,7 @@ int main(void) {
     wf_xrpc_set_handler(client, NULL, NULL);
 
     test_both_lookups_mocked(client);
+    test_bad_handle_is_not_looked_up(client);
 
     /* TXT chunks are joined per record; unrelated records are ignored. */
     const wf_dns_txt_chunk chunked[] = {

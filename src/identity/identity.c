@@ -11,6 +11,7 @@
  * DNS TXT lookups prefer c-ares, with the POSIX resolver as a fallback.
  */
 
+#include "../transport/lookup.h"
 #include "wolfram/identity.h"
 #include "wolfram/util.h"
 #include "wolfram/atproto_lex.h"
@@ -680,7 +681,7 @@ static wf_status did_fetch_document_uncached(wf_xrpc_client *client,
 
     wf_response res = {0};
     wf_status status =
-        wf_http_get_limited(client, url, WF_DID_DOC_MAX_BYTES, &res);
+        wf_http_get_lookup(client, url, WF_DID_DOC_MAX_BYTES, &res);
     free(url);
     if (status != WF_OK) {
         /* WF_ERR_HTTP still transfers the body into `res` per wf_http_get's
@@ -1362,7 +1363,7 @@ static wf_status wf_handle_resolve_well_known(wf_xrpc_client *client,
 
     wf_response res = {0};
     wf_status status =
-        wf_http_get_limited(client, url, WF_HANDLE_WELL_KNOWN_MAX_BYTES, &res);
+        wf_http_get_lookup(client, url, WF_HANDLE_WELL_KNOWN_MAX_BYTES, &res);
     free(url);
 
     if (status != WF_OK) {
@@ -1592,6 +1593,14 @@ wf_status wf_handle_resolve(wf_xrpc_client *client, const char *handle,
     /* If IDNA conversion fails (e.g. a disallowed label), fall through to the
      * unchanged handle so behavior matches the non-IDN build. */
 #endif
+
+    /* Only a handle is looked up. Checked in its ASCII form. */
+    if (!wf_syntax_handle_is_valid(lookup_handle)) {
+#ifdef WOLFRAM_BUILD_IDN
+        if (ascii_handle) idn2_free(ascii_handle);
+#endif
+        return WF_ERR_INVALID_ARG;
+    }
 
     handle_race_state *state = calloc(1, sizeof(*state));
     wf_status result_status;
