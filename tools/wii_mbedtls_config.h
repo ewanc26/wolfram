@@ -28,6 +28,8 @@
 
 /* Hashing. */
 #define MBEDTLS_SHA256_C
+/* SHA-384 certificate signatures need this. */
+#define MBEDTLS_SHA512_C
 #define MBEDTLS_SHA1_C
 #define MBEDTLS_MD_C
 

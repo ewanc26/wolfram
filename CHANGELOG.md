@@ -35,6 +35,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Fixed
 
+- The Wii build can verify certificates signed with SHA-384, as P-384 issuers usually are. Its mbedTLS had SHA-384 off, so TLS to such a server failed; rebuild the library with `tools/build_wii_mbedtls.sh` ([#438](https://github.com/ewanc26/wolfram/issues/438)).
 - Moderation now reads content-label preferences, muted words and hidden posts in the shapes `getPreferences` really sends. `wf_mod_prefs_from_json` returned `WF_OK` and dropped all three, so `wf_agent_moderate_*` decided with default settings ([#429](https://github.com/ewanc26/wolfram/issues/429)).
 - Running out of memory while reading global label preferences no longer frees the same block twice ([#429](https://github.com/ewanc26/wolfram/issues/429)).
 - `wf_agent_get_record` and `wf_agent_get_feed_generators` are sent as queries; as POSTs a server refused them ([#431](https://github.com/ewanc26/wolfram/issues/431)).
