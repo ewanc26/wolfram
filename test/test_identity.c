@@ -259,6 +259,77 @@ refuse_well_known_handler(void *userdata, const char *method, const char *url,
     return WF_ERR_HTTP;
 }
 
+/* Both lookups answered by the caller: DNS by the resolver, .well-known by the
+ * client's handler, with whatever each is told to say. */
+typedef struct {
+    wf_status dns;
+    wf_status well_known;
+    char url[256];
+} seam_answers;
+
+static wf_status answering_dns(void *userdata, const char *qname,
+                               char **out_did) {
+    (void)qname;
+    (void)out_did;
+    return ((const seam_answers *)userdata)->dns;
+}
+
+static wf_status answering_well_known(void *userdata, const char *method,
+                                      const char *url, const char *content_type,
+                                      const char *body, size_t body_len,
+                                      const wf_http_header *headers,
+                                      size_t header_count, wf_response *out) {
+    (void)method;
+    (void)content_type;
+    (void)body;
+    (void)body_len;
+    (void)headers;
+    (void)header_count;
+    seam_answers *answers = userdata;
+    snprintf(answers->url, sizeof answers->url, "%s", url);
+    if (answers->well_known == WF_OK) {
+        out->status = 200;
+        out->body = strdup("did:plc:wellknown\n");
+        out->body_len = out->body ? strlen(out->body) : 0;
+    } else if (answers->well_known == WF_ERR_HTTP) {
+        out->status = 404;
+    }
+    return answers->well_known;
+}
+
+static void test_both_lookups_mocked(wf_xrpc_client *client) {
+    static const struct {
+        wf_status dns, well_known, expected;
+    } cases[] = {
+        /* No DNS answer: the .well-known file decides. */
+        {WF_ERR_NOT_FOUND, WF_OK, WF_OK},
+        {WF_ERR_NETWORK, WF_OK, WF_OK},
+        /* Offline, or partly: the caller hears it was the network. */
+        {WF_ERR_NETWORK, WF_ERR_NETWORK, WF_ERR_NETWORK},
+        {WF_ERR_NOT_FOUND, WF_ERR_NETWORK, WF_ERR_NETWORK},
+        {WF_ERR_NETWORK, WF_ERR_HTTP, WF_ERR_NETWORK},
+        /* No record, and the host answered that it has no file. */
+        {WF_ERR_NOT_FOUND, WF_ERR_HTTP, WF_ERR_HTTP},
+    };
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        seam_answers answers = {cases[i].dns, cases[i].well_known, ""};
+        wf_xrpc_set_handler(client, answering_well_known, &answers);
+        wf_handle_set_dns_txt_resolver(answering_dns, &answers);
+        char *did = NULL;
+        WF_CHECK(wf_handle_resolve(client, "seam.test", &did) ==
+                 cases[i].expected);
+        WF_CHECK(strcmp(answers.url,
+                        "https://seam.test/.well-known/atproto-did") == 0);
+        if (cases[i].expected == WF_OK)
+            WF_CHECK(did != NULL && strcmp(did, "did:plc:wellknown") == 0);
+        else
+            WF_CHECK(did == NULL);
+        free(did);
+    }
+    wf_handle_set_dns_txt_resolver(NULL, NULL);
+    wf_xrpc_set_handler(client, NULL, NULL);
+}
+
 int main(void) {
     /* This file resolves the same DID strings (e.g. "did:plc:chatdid")
      * repeatedly against many different hand-crafted documents via the
@@ -314,6 +385,8 @@ int main(void) {
     }
     wf_handle_set_dns_txt_resolver(NULL, NULL);
     wf_xrpc_set_handler(client, NULL, NULL);
+
+    test_both_lookups_mocked(client);
 
     /* TXT chunks are joined per record; unrelated records are ignored. */
     const wf_dns_txt_chunk chunked[] = {
