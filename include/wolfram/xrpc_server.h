@@ -609,6 +609,12 @@ typedef wf_status (*wf_xrpc_response_finalizer)(void *ctx, const char *nsid,
  * `Vary: Accept-Encoding`. A response that already has Content-Encoding,
  * Content-Range or Content-Digest is left alone.
  *
+ * A handler's strong ETag is sent weak (W/ added) on a compressed response,
+ * whose bytes differ from the identity ones. Compare If-None-Match weakly, as
+ * RFC 9110 requires, or a client that sends the weak tag back never matches.
+ * If-Match needs a strong tag, so it fails for one taken from a compressed
+ * response.
+ *
  * Compressing a response that mixes a secret with text an attacker chose can
  * leak the secret through its length (BREACH); weigh that before turning it on
  * for such routes.
