@@ -200,7 +200,10 @@ wf_status wf_handle_resolve(wf_xrpc_client *client, const char *handle,
  * `*out_did` to a heap-allocated DID, as wf_handle_resolve does. Any other
  * status means the DNS answer is unavailable, and the .well-known lookup
  * decides as usual. The .well-known lookup still runs alongside it, so a test
- * must mock that path too.
+ * must mock that path too: it is made on the client passed to
+ * wf_handle_resolve, so wf_xrpc_set_handler on that client answers it, and
+ * nothing then reaches the network. When neither finds a DID, the DNS status is
+ * returned, unless it is WF_ERR_NOT_FOUND, when the .well-known one is.
  *
  * Pass NULL to restore the built-in resolver. The setting is process-wide: set
  * it before any resolution starts, and make the callee safe to call from the
