@@ -35,6 +35,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Fixed
 
+- On the Wii, mbedTLS is built with its own locking, so connections on several threads no longer fill a shared key cache unguarded. Wolfram now also compiles against the same mbedTLS config as the library. Rebuild it with `tools/build_wii_mbedtls.sh`, and define `MBEDTLS_CONFIG_FILE` to `"mbedtls/wii_config.h"` if your own code uses it. Cross-compiled only; not run on a console.
 - On the Wii, `wii_tls_add_ca_pem` can be called while other threads are connecting. It added the certificate to the trust store in place, where a handshake could read it half built ([#442](https://github.com/ewanc26/wolfram/pull/442)).
 - The Wii build can verify certificates signed with SHA-384, as P-384 issuers usually are. Its mbedTLS had SHA-384 off, so TLS to such a server failed; rebuild the library with `tools/build_wii_mbedtls.sh` ([#438](https://github.com/ewanc26/wolfram/issues/438)).
 - Moderation now reads content-label preferences, muted words and hidden posts in the shapes `getPreferences` really sends. `wf_mod_prefs_from_json` returned `WF_OK` and dropped all three, so `wf_agent_moderate_*` decided with default settings. A preference for a labeler you do not subscribe to is kept in `wf_mod_prefs.other_labelers` and applies if the client adds that labeler, such as Bluesky's own. The struct has grown, so rebuild against the new header ([#429](https://github.com/ewanc26/wolfram/issues/429)).

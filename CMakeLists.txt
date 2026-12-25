@@ -686,6 +686,10 @@ if(WOLFRAM_BUILD_WII)
         "(network + devkitPro toolchain required).")
   endif()
   target_include_directories(wolfram PRIVATE ${WII_PORTLIBS}/include)
+  # Compile against the config the library was built with: the sizes of
+  # mbedTLS structures depend on it.
+  target_compile_definitions(
+    wolfram PRIVATE "MBEDTLS_CONFIG_FILE=\"mbedtls/wii_config.h\"")
   target_link_libraries(
     wolfram
     PUBLIC ogc ${WII_PORTLIBS}/lib/libmbedtls.a

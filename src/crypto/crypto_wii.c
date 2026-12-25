@@ -15,6 +15,7 @@
 #include "base58.h"
 #include "p256_low_s.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
