@@ -6,6 +6,7 @@
  * large one costs the test no memory.
  */
 #include "test.h"
+#include "repo/blob_replace.h"
 #include "wolfram/repo/cid.h"
 #include "wolfram/sync.h"
 #include "wolfram/update.h"
@@ -668,6 +669,79 @@ static void test_file(const char *ca) {
     wf_xrpc_client_free(client);
 }
 
+/* rename() as Windows and the consoles have it: never onto something. */
+static int g_moves, g_fail_move; /* which call fails for its own reason */
+
+static int strict_move(const char *from, const char *to) {
+    if (++g_moves == g_fail_move || exists(to)) return -1;
+    return rename(from, to);
+}
+
+static void put(const char *path, const char *text) {
+    FILE *file = fopen(path, "wb");
+    if (!file) return;
+    fputs(text, file);
+    fclose(file);
+}
+
+static int reads(const char *path, const char *text) {
+    char got[16] = "";
+    FILE *file = fopen(path, "rb");
+    if (!file) return 0;
+    size_t n = fread(got, 1, sizeof got - 1, file);
+    fclose(file);
+    return n == strlen(text) && memcmp(got, text, n) == 0;
+}
+
+static wf_status replace(const char *part, const char *path, int fail,
+                         int *keep) {
+    g_moves = 0;
+    g_fail_move = fail;
+    *keep = 0;
+    return wf_blob_replace(part, path, strict_move, keep);
+}
+
+/* The fallback behind wf_sync_get_blob_to_file on those platforms. */
+static void test_replace(void) {
+    char dir[] = "/tmp/wf-replace-XXXXXX";
+    char path[64], part[80];
+    int keep;
+    WF_CHECK(mkdtemp(dir) != NULL);
+    snprintf(path, sizeof path, "%s/blob", dir);
+    snprintf(part, sizeof part, "%s.part", path);
+
+    /* Nothing in the way: one rename. */
+    put(part, "new");
+    WF_CHECK(replace(part, path, 0, &keep) == WF_OK);
+    WF_CHECK(reads(path, "new") && !exists(part) && g_moves == 1 && !keep);
+
+    /* An old file is removed and the new one takes its place. */
+    put(path, "old");
+    put(part, "new");
+    WF_CHECK(replace(part, path, 0, &keep) == WF_OK);
+    WF_CHECK(reads(path, "new") && !exists(part) && g_moves == 2 && !keep);
+
+    /* The second rename fails: the download is the only copy, so keep it. */
+    put(path, "old");
+    put(part, "new");
+    WF_CHECK(replace(part, path, 2, &keep) == WF_ERR_STATE);
+    WF_CHECK(!exists(path) && reads(part, "new") && keep);
+    unlink(part);
+
+    /* A directory in the way stays, and so does nothing else. */
+    WF_CHECK(mkdir(path, 0700) == 0);
+    put(part, "new");
+    WF_CHECK(replace(part, path, 0, &keep) == WF_ERR_STATE);
+    WF_CHECK(exists(path) && g_moves == 1 && !keep);
+    rmdir(path);
+
+    /* No old file and the rename fails: nothing to remove or keep. */
+    WF_CHECK(replace(part, path, 1, &keep) == WF_ERR_STATE);
+    WF_CHECK(!exists(path) && !keep);
+    unlink(part);
+    rmdir(dir);
+}
+
 static size_t peak_memory(void) {
     struct rusage usage;
     getrusage(RUSAGE_SELF, &usage);
@@ -770,6 +844,7 @@ int main(void) {
     test_rejections(ca);
     test_redirects(ca);
     test_file(ca);
+    test_replace();
     test_handler(ca);
     unlink(ca);
     WF_TEST_SUMMARY();

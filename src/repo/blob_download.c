@@ -10,6 +10,7 @@
 
 #include "../transport/percent.h"
 #include "../transport/stream.h"
+#include "blob_replace.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -229,27 +230,6 @@ static wf_status blob_to_file(void *userdata, const unsigned char *data,
     return fwrite(data, 1, len, userdata) == len ? WF_OK : WF_ERR_STATE;
 }
 
-/* Move the verified download into place. `keep` is set when `part` holds the
- * only copy left. */
-static wf_status blob_replace(const char *part, const char *path, int *keep) {
-    if (rename(part, path) == 0) return WF_OK;
-#if defined(_WIN32) || defined(__3DS__) || defined(__WIIU__) || defined(GEKKO)
-    /* These will not rename onto a file. "r+b" opens only a file, so a
-     * directory is never removed. */
-    FILE *old = fopen(path, "r+b");
-    if (old) {
-        fclose(old);
-        if (remove(path) == 0) {
-            if (rename(part, path) == 0) return WF_OK;
-            *keep = 1;
-        }
-    }
-#else
-    (void)keep;
-#endif
-    return WF_ERR_STATE;
-}
-
 wf_status wf_sync_get_blob_to_file(wf_xrpc_client *client, const char *did,
                                    const char *cid, uint64_t expected_size,
                                    uint64_t max_size, const char *path) {
@@ -274,7 +254,13 @@ wf_status wf_sync_get_blob_to_file(wf_xrpc_client *client, const char *did,
     if (file) {
         if (fclose(file) != 0 && status == WF_OK) status = WF_ERR_STATE;
         int keep = 0;
-        if (status == WF_OK) status = blob_replace(part, path, &keep);
+#if defined(_WIN32) || defined(__3DS__) || defined(__WIIU__) || defined(GEKKO)
+        /* These will not rename onto a file. */
+        if (status == WF_OK)
+            status = wf_blob_replace(part, path, rename, &keep);
+#else
+        if (status == WF_OK && rename(part, path) != 0) status = WF_ERR_STATE;
+#endif
         if (status != WF_OK && !keep) remove(part);
     }
     free(part);

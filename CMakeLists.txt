@@ -1733,7 +1733,7 @@ if(WOLFRAM_BUILD_TESTS)
     target_link_libraries(test_blob_download PRIVATE wolfram OpenSSL::SSL
                                                      OpenSSL::Crypto
                                                      Threads::Threads)
-    target_include_directories(test_blob_download PRIVATE test)
+    target_include_directories(test_blob_download PRIVATE test src)
     add_test(NAME blob_download COMMAND test_blob_download)
   endif()
 
