@@ -1,5 +1,6 @@
 #include "wolfram/xrpc.h"
 #include "transport/lookup.h"
+#include "transport/stream.h"
 #include "transport/wii_tls.h"
 
 #include <assert.h>
@@ -238,7 +239,40 @@ static void test_lookup_sends_no_credentials(void) {
     wf_xrpc_client_free(client);
 }
 
+static wf_status never_begin(void *ctx, long status, const char *content_range,
+                             long long content_length) {
+    (void)ctx;
+    (void)status;
+    (void)content_range;
+    (void)content_length;
+    assert(0);
+    return WF_ERR_STATE;
+}
+
+static wf_status never_write(void *ctx, const unsigned char *data, size_t len) {
+    (void)ctx;
+    (void)data;
+    (void)len;
+    assert(0);
+    return WF_ERR_STATE;
+}
+
+/* This transport cannot stream, and says so before connecting. */
+static void test_stream_is_unsupported(void) {
+    wf_xrpc_client *client = wf_xrpc_client_new("https://example.test");
+    assert(client != NULL);
+    wf_stream_sink sink = {never_begin, never_write, NULL};
+    wf_response response = {0};
+    fake_response("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhi");
+    request_bytes[0] = '\0';
+    assert(wf_http_get_stream(client, "/xrpc/x", NULL, &sink, &response) ==
+           WF_ERR_UNSUPPORTED);
+    wf_response_free(&response);
+    wf_xrpc_client_free(client);
+}
+
 int main(void) {
+    test_stream_is_unsupported();
     test_lookup_sends_no_credentials();
     test_authenticated_query();
     test_json_procedure_headers();

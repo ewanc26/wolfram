@@ -8,6 +8,8 @@
 #include "wolfram/repo.h"
 #include "wolfram/xrpc.h"
 
+#include <stdint.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -49,6 +51,77 @@ typedef struct wf_sync_repo_list {
 wf_status wf_sync_get_blob(wf_xrpc_client *client, const char *did,
                            const char *cid, unsigned char **out_data,
                            size_t *out_len);
+
+/*
+ * Streaming blob download: com.atproto.sync.getBlob handed to a callback as it
+ * arrives, checked against the CID once complete, and resumable with Range.
+ *
+ *     wf_blob_download *dl = NULL;
+ *     wf_status s = wf_blob_download_new(did, cid, 0, 0, &dl);
+ *     if (s == WF_OK) s = wf_blob_download_run(dl, client, write_fn, file);
+ *     // WF_ERR_NETWORK: call run again to continue from where it stopped.
+ *     wf_blob_download_free(dl);
+ *
+ * NOTHING THE CALLBACK RECEIVES IS VERIFIED UNTIL run() RETURNS WF_OK. Do not
+ * show, parse or publish the bytes before then.
+ *
+ * The request goes to the client's service without its credentials, proxy or
+ * labeler headers (getBlob needs no auth). The client's response size cap does
+ * not apply; its CA bundle and timeouts do, including any total timeout.
+ *
+ * The Wii and Windows transports cannot stream: run() returns
+ * WF_ERR_UNSUPPORTED there unless a handler is installed.
+ */
+
+/** Size limit used when neither size is given. */
+#define WF_BLOB_DOWNLOAD_DEFAULT_MAX_BYTES ((uint64_t)1 << 30)
+
+/** Take one chunk. Anything but WF_OK stops the download and is returned. */
+typedef wf_status (*wf_blob_write_fn)(void *userdata, const unsigned char *data,
+                                      size_t len);
+
+typedef struct wf_blob_download wf_blob_download;
+
+/**
+ * `cid` must be a raw (blob) CID. `expected_size` is the size the record
+ * declared, or 0 when unknown. `max_size` refuses anything larger; 0 means
+ * expected_size, or WF_BLOB_DOWNLOAD_DEFAULT_MAX_BYTES without one.
+ */
+wf_status wf_blob_download_new(const char *did, const char *cid,
+                               uint64_t expected_size, uint64_t max_size,
+                               wf_blob_download **out);
+
+/**
+ * Fetch what is still missing and pass it to `write`, each byte once.
+ *
+ * WF_OK: all of it arrived and matches the CID and size.
+ * WF_ERR_NETWORK, WF_ERR_TLS, WF_ERR_HTTP (see wf_xrpc_last_error) or
+ * WF_ERR_PARSE (a reply that does not fit the request): what arrived is kept,
+ * and calling again continues after it.
+ * WF_ERR_VALIDATION (wrong size or content) or the callback's own status:
+ * final. Discard what was written; later calls return WF_ERR_STATE.
+ */
+wf_status wf_blob_download_run(wf_blob_download *download,
+                               wf_xrpc_client *client, wf_blob_write_fn write,
+                               void *userdata);
+
+/** Bytes handed to the callback so far. */
+uint64_t wf_blob_download_received(const wf_blob_download *download);
+
+void wf_blob_download_free(wf_blob_download *download);
+
+/**
+ * Download a blob to `path` in one attempt, through "<path>.part", which is
+ * renamed over `path` only once verified and removed on any failure. Sizes are
+ * as for wf_blob_download_new. A file that cannot be written is WF_ERR_STATE.
+ *
+ * Windows and the consoles cannot rename onto a file, so there an existing
+ * `path` is removed first. If the rename then fails, the verified download is
+ * left in "<path>.part".
+ */
+wf_status wf_sync_get_blob_to_file(wf_xrpc_client *client, const char *did,
+                                   const char *cid, uint64_t expected_size,
+                                   uint64_t max_size, const char *path);
 
 /** Download blocks by CID and parse the response CAR. */
 wf_status wf_sync_get_blocks(wf_xrpc_client *client, const char *did,

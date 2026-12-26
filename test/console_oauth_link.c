@@ -1,5 +1,6 @@
 /*
- * console_oauth_link.c -- proves the OAuth client links on a console.
+ * console_oauth_link.c -- proves the OAuth client and the streaming blob
+ * download link on a console.
  *
  * A static archive hides an undefined symbol until something links against it,
  * and console builds have no test runner. This program is only ever linked:
@@ -9,6 +10,7 @@
 #include "wolfram/agent.h"
 #include "wolfram/auth_client.h"
 #include "wolfram/oauth.h"
+#include "wolfram/sync.h"
 
 #ifdef __WIIU__
 #include "wolfram/wiiu.h"
@@ -49,6 +51,10 @@ int main(void) {
         (const void *)&wf_agent_set_oauth,
         (const void *)&wf_auth_client_query,
         (const void *)&wf_auth_client_procedure,
+        (const void *)&wf_blob_download_new,
+        (const void *)&wf_blob_download_run,
+        (const void *)&wf_blob_download_free,
+        (const void *)&wf_sync_get_blob_to_file,
     };
     /* Each entry is read, or the linker drops the table and checks nothing. */
     for (size_t i = 0; i < sizeof(entry_points) / sizeof(entry_points[0]); i++)

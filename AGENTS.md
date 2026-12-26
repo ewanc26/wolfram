@@ -78,6 +78,14 @@ test(xrpc-server): cover AppView-forwarding request headers
 
 - Handle, DID document and PLC log reads go through `wf_http_get_lookup` (`src/transport/lookup.h`), which sends none of the client's credentials. Keep it that way.
 
+## Blob downloads
+
+- Bytes handed to a `wf_blob_download_run` callback are unverified until it returns `WF_OK`. Never treat them as the blob earlier.
+- The request carries no credentials, proxy or labeler header: getBlob needs no auth.
+- `wf_http_get_stream` (`src/transport/stream.h`) is the only streaming path. Do not add a second curl setup for one.
+- The Wii and Windows transports return `WF_ERR_UNSUPPORTED` for it. Never fake streaming there by buffering the blob.
+- Keep the loopback tests in `test/test_blob_download.c` generating the blob as they send it; the memory check depends on it.
+
 ## Recovery rotation keys
 
 - `plc_recovery.h` owns recovery rotation keys: the secret encoding, the registration check and the rotationKeys update. Consumers (MetalBear first) call it; do not rebuild the rotationKeys array or the update op in a consumer.
