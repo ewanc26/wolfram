@@ -2117,29 +2117,6 @@ wf_status wf_agent_reserve_signing_key(wf_agent *agent, const char *did,
     return status;
 }
 
-wf_status wf_agent_get_service_auth(wf_agent *agent, const char *aud,
-                                    const char *lhf, wf_response *out) {
-    if (!agent || !aud || !out) return WF_ERR_INVALID_ARG;
-
-    cJSON *body = cJSON_CreateObject();
-    if (!body) return WF_ERR_ALLOC;
-    if (!cJSON_AddStringToObject(body, "aud", aud)) {
-        cJSON_Delete(body);
-        return WF_ERR_ALLOC;
-    }
-    if (lhf && lhf[0]) cJSON_AddStringToObject(body, "lhf", lhf);
-
-    char *json = cJSON_PrintUnformatted(body);
-    cJSON_Delete(body);
-    if (!json) return WF_ERR_ALLOC;
-
-    wf_agent_sync_auth(agent);
-    wf_status status = wf_xrpc_procedure(
-        agent->client, "com.atproto.server.getServiceAuth", json, out);
-    free(json);
-    return status;
-}
-
 /* ── identity wrappers ───────────────────────────────────────────────── */
 
 wf_status wf_agent_resolve_did(wf_agent *agent, const char *did,
