@@ -6,7 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
-- `wf_agent_post_view` carries `author_following`, the URI of your follow of the post's author, so feed and search results can honour muted words that exclude followed accounts. The struct has grown, so rebuild against the new header.
+- `wf_agent_post_view` carries `author_following`, the URI of your follow of the post's author, so feed and search results can honour muted words that exclude followed accounts. The struct has grown, so rebuild against the new header ([#448](https://github.com/ewanc26/wolfram/pull/448)).
 - The Rust binding gains `update::verify_signature`, the check of an update manifest against its detached Ed25519 signature. The caller supplies the public key ([#387](https://github.com/ewanc26/wolfram/issues/387)).
 - The Rust binding's `Session` gains `refresh`, and its XRPC client and sessions are now tested over a real socket as well as the test seam ([#386](https://github.com/ewanc26/wolfram/issues/386)).
 - `wf_xrpc_server_set_gzip` lets a server gzip CAR, JSON and text responses for clients that accept it. It is off by default, needs zlib at build time and weakens a handler's strong `ETag` on the responses it compresses. Bodies over 256 KiB are compressed as they are sent ([#283](https://github.com/ewanc26/wolfram/issues/283)).
