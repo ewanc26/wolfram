@@ -509,7 +509,7 @@ mod tests {
         "code_challenge_methods_supported": ["S256"],
         "token_endpoint_auth_methods_supported": ["none", "private_key_jwt"],
         "token_endpoint_auth_signing_alg_values_supported": ["ES256"],
-        "scopes_supported": ["atproto", "transition:generic"],
+        "scopes_supported": ["atproto"],
         "dpop_signing_alg_values_supported": ["ES256"],
         "protected_resources": ["https://pds.example"],
         "authorization_response_iss_parameter_supported": true,
@@ -524,7 +524,7 @@ mod tests {
         "access_token": "secret-access",
         "token_type": "DPoP",
         "sub": "did:plc:abc234",
-        "scope": "atproto transition:generic",
+        "scope": "atproto repo:app.bsky.feed.post",
         "refresh_token": "secret-refresh",
         "expires_in": 300
     }"#;
@@ -537,7 +537,7 @@ mod tests {
         ParRequest {
             client_id: "https://app.example/client-metadata.json",
             redirect_uri: "https://app.example/callback",
-            scope: "atproto transition:generic",
+            scope: "atproto repo:app.bsky.feed.post",
             state: "state-1",
             code_challenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
             login_hint: None,

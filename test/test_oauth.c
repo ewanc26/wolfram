@@ -75,7 +75,7 @@ static const char server_json[] =
     "\"code_challenge_methods_supported\":[\"S256\"],"
     "\"token_endpoint_auth_methods_supported\":[\"none\",\"private_key_jwt\"],"
     "\"token_endpoint_auth_signing_alg_values_supported\":[\"ES256\"],"
-    "\"scopes_supported\":[\"atproto\",\"transition:generic\"],"
+    "\"scopes_supported\":[\"atproto\"],"
     "\"dpop_signing_alg_values_supported\":[\"ES256\"],"
     "\"protected_resources\":[\"https://pds.example\"],"
     "\"authorization_response_iss_parameter_supported\":true,"
@@ -97,7 +97,7 @@ static void test_metadata(void) {
         "\"redirect_uris\":[\"https://app.example/callback\"],"
         "\"response_types\":[\"code\"],"
         "\"grant_types\":[\"authorization_code\",\"refresh_token\"],"
-        "\"scope\":\"atproto transition:generic\","
+        "\"scope\":\"atproto repo:app.bsky.feed.post\","
         "\"token_endpoint_auth_method\":\"none\","
         "\"application_type\":\"web\","
         "\"dpop_bound_access_tokens\":true"
@@ -214,9 +214,10 @@ static void test_loopback_client(void) {
     memset(&metadata, 0, sizeof(metadata));
 
     WF_CHECK(wf_oauth_client_metadata_get(
-                 transport, "http://localhost?scope=atproto transition:generic",
+                 transport,
+                 "http://localhost?scope=atproto repo:app.bsky.feed.post",
                  &metadata) == WF_OK);
-    WF_CHECK(strcmp(metadata.scope, "atproto transition:generic") == 0);
+    WF_CHECK(strcmp(metadata.scope, "atproto repo:app.bsky.feed.post") == 0);
     WF_CHECK(metadata.redirect_uris.count == 2);
     wf_oauth_client_metadata_free(&metadata);
     memset(&metadata, 0, sizeof(metadata));
@@ -273,9 +274,9 @@ static void test_endpoint_responses(void) {
     WF_CHECK(
         wf_oauth_token_response_parse(
             "{\"access_token\":\"x\",\"token_type\":\"DPoP\",\"sub\":\"did:plc:"
-            "x\",\"scope\":\"transition:generic\"}",
+            "x\",\"scope\":\"repo:a.b.c\"}",
             strlen("{\"access_token\":\"x\",\"token_type\":\"DPoP\",\"sub\":"
-                   "\"did:plc:x\",\"scope\":\"transition:generic\"}"),
+                   "\"did:plc:x\",\"scope\":\"repo:a.b.c\"}"),
             &token) == WF_ERR_PARSE);
 }
 
@@ -405,6 +406,7 @@ static void test_session_state(void) {
         .access_token = "access",
         .token_type = "DPoP",
         .sub = "did:plc:alice",
+        /* The one old grant kept: a stored transition session still loads. */
         .scope = "atproto transition:generic",
         .refresh_token = "refresh",
         .expires_in = 3600,
@@ -426,6 +428,7 @@ static void test_session_state(void) {
                      json, strlen(json), "did:plc:alice", &restored) == WF_OK);
         WF_CHECK(strcmp(restored.subject, "did:plc:alice") == 0);
         WF_CHECK(strcmp(restored.refresh_token, "refresh") == 0);
+        WF_CHECK(strcmp(restored.scope, "atproto transition:generic") == 0);
         WF_CHECK(strcmp(restored.client_auth_key_id, "auth-key-1") == 0);
         WF_CHECK(restored.expires_at == 1700003600);
         wf_oauth_session_state_free(&restored);
@@ -470,7 +473,7 @@ static void test_authorization_complete_denial(void) {
     static const char client_json[] =
         "{\"client_id\":\"https://app.example/client.json\","
         "\"redirect_uris\":[\"https://app.example/callback\"],"
-        "\"scope\":\"atproto transition:generic\","
+        "\"scope\":\"atproto repo:app.bsky.feed.post\","
         "\"token_endpoint_auth_method\":\"none\","
         "\"dpop_bound_access_tokens\":true}";
     unsigned char private_key[32] = {0};

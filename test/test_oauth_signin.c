@@ -28,6 +28,7 @@ typedef struct {
     /* Only the pushed request and token replies carry the server's clock. */
     int date_on_posts_only;
     const char *token_sub; /* NULL: the account that was asked for */
+    const char *granted;   /* the token's scope; NULL: "atproto" */
     long skew;
     /* What it saw. */
     int par_calls;
@@ -239,7 +240,7 @@ static wf_status handler(void *ud, const char *method, const char *url,
     if (strstr(url, "/token")) {
         unsigned char digest[32];
         char *challenge = NULL;
-        char token[512];
+        char token[768];
         w->token_calls++;
         if (w->break_refresh) return reply(out, 503, "{}");
         if (w->refuse_refresh)
@@ -253,9 +254,10 @@ static wf_status handler(void *ud, const char *method, const char *url,
         free(challenge);
         snprintf(token, sizeof(token),
                  "{\"access_token\":\"ACCESS\",\"token_type\":\"DPoP\","
-                 "\"sub\":\"%s\",\"scope\":\"atproto\","
+                 "\"sub\":\"%s\",\"scope\":\"%s\","
                  "\"refresh_token\":\"REFRESH\",\"expires_in\":3600}",
-                 w->token_sub ? w->token_sub : "did:plc:alice");
+                 w->token_sub ? w->token_sub : "did:plc:alice",
+                 w->granted ? w->granted : "atproto");
         return reply(out, 200, token);
     }
     if (strstr(url, "/revoke")) {
@@ -341,6 +343,71 @@ static void test_sign_in_refresh_and_out(void) {
     WF_CHECK(w.revoke_calls == 1);
     WF_CHECK(strcmp(w.revoked, "REFRESH") == 0);
 
+    wf_oauth_authorization_complete_result_free(&done);
+    wf_oauth_signin_free(&signin);
+    wf_xrpc_client_free(client);
+    wf_oauth_clock_reset();
+}
+
+static int allows(const char *granted, const char *required) {
+    int allowed = 0;
+    WF_CHECK(wf_oauth_scope_allows(granted, required, "did:plc:alice",
+                                   &allowed) == WF_OK);
+    return allowed;
+}
+
+/* The server here lists no "transition:" scope at all. What it grants is what
+ * the caller is told, at sign-in and again after a refresh. */
+static void test_granted_scope_is_not_what_was_asked(void) {
+    static const char asked[] =
+        "atproto include:app.bsky.authFullApp?aud=did:web:api.bsky.app%23"
+        "bsky_appview";
+    static const char expanded[] =
+        "atproto repo:app.bsky.feed.post repo:app.bsky.feed.like";
+    static const char narrower[] = "atproto repo:app.bsky.feed.post";
+    world w = {0};
+    w.granted = expanded;
+    wf_xrpc_client *client = start(&w);
+    wf_oauth_signin signin = {0};
+    wf_oauth_authorization_complete_result done = {0};
+
+    WF_CHECK(begin(client, asked, &signin) == WF_OK);
+    if (!signin.state_json) {
+        wf_xrpc_client_free(client);
+        return;
+    }
+    WF_CHECK(strcmp(w.par_scope, asked) == 0);
+    WF_CHECK(complete(client, &signin, NULL, "https://auth.example", &done) ==
+             WF_OK);
+    /* The set comes back as its permissions, with no "include:" left. */
+    WF_CHECK(done.session.scope && strcmp(done.session.scope, expanded) == 0);
+    WF_CHECK(done.session_json && strstr(done.session_json, expanded));
+    WF_CHECK(done.session_json && !strstr(done.session_json, "include:"));
+    if (done.session.scope) {
+        WF_CHECK(allows(done.session.scope, "repo:app.bsky.feed.like"));
+        WF_CHECK(!allows(done.session.scope, "repo:app.bsky.graph.follow"));
+        int allowed = 1;
+        WF_CHECK(wf_oauth_scope_allows(done.session.scope, asked + 8, NULL,
+                                       &allowed) == WF_ERR_UNSUPPORTED);
+        WF_CHECK(!allowed);
+    }
+
+    /* A refresh may grant less again; the session says so. */
+    wf_oauth_resource_metadata resource = {0};
+    wf_oauth_server_metadata server = {0};
+    wf_oauth_client_auth auth = {0};
+    auth.client_id = CLIENT_ID;
+    w.granted = narrower;
+    WF_CHECK(wf_oauth_discover(client, "https://pds.example", &resource,
+                               &server) == WF_OK);
+    WF_CHECK(wf_oauth_session_refresh(client, &server, &auth, &done.session,
+                                      wf_oauth_now()) == WF_OK);
+    WF_CHECK(done.session.scope && strcmp(done.session.scope, narrower) == 0);
+    if (done.session.scope)
+        WF_CHECK(!allows(done.session.scope, "repo:app.bsky.feed.like"));
+
+    wf_oauth_resource_metadata_free(&resource);
+    wf_oauth_server_metadata_free(&server);
     wf_oauth_authorization_complete_result_free(&done);
     wf_oauth_signin_free(&signin);
     wf_xrpc_client_free(client);
@@ -645,6 +712,7 @@ static void test_agent_on_the_session(void) {
 int main(void) {
     wf_handle_set_dns_txt_resolver(no_dns, NULL);
     test_sign_in_refresh_and_out();
+    test_granted_scope_is_not_what_was_asked();
     test_clock_learnt_from_the_push();
     test_fragment_callback_on_request();
     test_bad_callbacks_exchange_nothing();
