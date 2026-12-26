@@ -14,6 +14,7 @@ Primarily C AT Protocol SDK: client-side, wire-level implementation (XRPC, OAuth
 - Inspect the README, manifests, CI workflows, and nearby code before editing.
 - Preserve existing architecture, naming, formatting, and error-handling conventions.
 - Use project scripts for validation; never claim checks you did not run.
+- Build incrementally: keep the build directory and use compile and build caching, so only what changed is rebuilt. A failed step never restarts the whole build from scratch: fix that step and resume.
 - Keep changes scoped and update tests or documentation when behavior changes.
 - Use feature branches and pull requests.
 - Treat generated files, credentials, deployment configuration, and release metadata as sensitive.
