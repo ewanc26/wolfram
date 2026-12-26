@@ -85,6 +85,7 @@ test(xrpc-server): cover AppView-forwarding request headers
 - `wf_http_get_stream` (`src/transport/stream.h`) is the only streaming path. Do not add a second curl setup for one.
 - The Wii and Windows transports return `WF_ERR_UNSUPPORTED` for it. Never fake streaming there by buffering the blob.
 - Keep the loopback tests in `test/test_blob_download.c` generating the blob as they send it; the memory check depends on it.
+- The remove-then-rename fallback lives in `src/repo/blob_replace.h` with the rename passed in, so hosts can test it. Keep it that way.
 
 ## Recovery rotation keys
 

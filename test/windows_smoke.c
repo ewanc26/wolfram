@@ -219,6 +219,62 @@ static wf_status ignore_chunk(void *userdata, const unsigned char *data,
     return WF_OK;
 }
 
+static const unsigned char smoke_blob[] = "a downloaded blob";
+
+/* Stands in for the network, which this build does not have. */
+static wf_status serve_blob(void *userdata, const char *method, const char *url,
+                            const char *content_type, const char *body,
+                            size_t body_len, const wf_http_header *headers,
+                            size_t header_count, wf_response *out) {
+    (void)userdata;
+    (void)method;
+    (void)url;
+    (void)content_type;
+    (void)body;
+    (void)body_len;
+    (void)headers;
+    (void)header_count;
+    out->status = 200;
+    out->body = malloc(sizeof(smoke_blob));
+    if (!out->body) return WF_ERR_ALLOC;
+    memcpy(out->body, smoke_blob, sizeof(smoke_blob));
+    out->body_len = sizeof(smoke_blob);
+    return WF_OK;
+}
+
+/* Saving over an existing file: this platform's rename() will not do that. */
+static void test_blob_replaces_file(void) {
+    const char *path = "wf-smoke-blob";
+    wf_cid cid;
+    wf_xrpc_client *client = wf_xrpc_client_new("https://pds.example.test");
+    WF_CHECK(client != NULL);
+    wf_xrpc_set_handler(client, serve_blob, NULL);
+    WF_CHECK(wf_cid_of_bytes(smoke_blob, sizeof(smoke_blob), &cid) == WF_OK);
+    char *text = wf_cid_to_string(&cid);
+    WF_CHECK(text != NULL);
+
+    FILE *file = fopen(path, "wb");
+    WF_CHECK(file != NULL);
+    if (file) {
+        fputs("old", file);
+        fclose(file);
+    }
+    WF_CHECK(wf_sync_get_blob_to_file(client,
+                                      "did:plc:abcdefghijklmnopqrstuvwx", text,
+                                      0, 0, path) == WF_OK);
+    unsigned char got[sizeof(smoke_blob) + 1];
+    file = fopen(path, "rb");
+    WF_CHECK(file != NULL);
+    if (file) {
+        WF_CHECK(fread(got, 1, sizeof(got), file) == sizeof(smoke_blob));
+        WF_CHECK(memcmp(got, smoke_blob, sizeof(smoke_blob)) == 0);
+        fclose(file);
+    }
+    remove(path);
+    free(text);
+    wf_xrpc_client_free(client);
+}
+
 /* The streaming download links, and says this transport cannot do it. */
 static void test_blob_download(void) {
     wf_blob_download *download = NULL;
@@ -245,6 +301,7 @@ int main(void) {
     test_transport();
     test_json_validate();
     test_blob_download();
+    test_blob_replaces_file();
 
     wf_platform_shutdown();
     WF_TEST_SUMMARY();
