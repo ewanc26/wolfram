@@ -254,8 +254,10 @@ wf_status wf_sync_get_blob_to_file(wf_xrpc_client *client, const char *did,
     if (file) {
         if (fclose(file) != 0 && status == WF_OK) status = WF_ERR_STATE;
         int keep = 0;
-#if defined(_WIN32) || defined(__3DS__) || defined(__WIIU__) || defined(GEKKO)
-        /* These will not rename onto a file. */
+#if defined(_WIN32) || defined(WOLFRAM_WII) || defined(WOLFRAM_WIIU) ||        \
+    defined(WOLFRAM_3DS)
+        /* These will not rename onto a file. The console macros are the
+         * build's own; a 3DS or Wii compiler need not define one. */
         if (status == WF_OK)
             status = wf_blob_replace(part, path, rename, &keep);
 #else
