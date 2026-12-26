@@ -197,6 +197,10 @@ Set `options.prefer_fragment` to have `code`, `state` and `iss` returned after
 It takes effect when the authorization server lists `fragment` in
 `response_modes_supported`; the redirect page must read either form.
 
+The [AT Protocol 2027 roadmap](https://atproto.com/blog/atproto-roadmap-2027)
+phases out the `transition:` scopes gradually in the first half of 2027, with no
+removal date given. A stored session that holds one still loads.
+
 Scopes are passed through as written. Ask for the fewest granular scopes or
 permission sets that work; `wf_oauth_signin_begin` refuses
 `transition:generic`. The server may grant less, so check what you need with
