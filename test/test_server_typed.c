@@ -50,6 +50,107 @@ static const char *k_email_update_json = "{\"tokenRequired\":true}";
 /* getServiceAuth / reserveSigningKey sample */
 static const char *k_auth_token_json = "{\"token\":\"srv.jwt\"}";
 
+/* What the last request put on the wire, seen through the transport seam. */
+typedef struct {
+    int calls;
+    int proxied;
+    char url[512];
+} aud_wire;
+
+static wf_status aud_handler(void *userdata, const char *method,
+                             const char *url, const char *content_type,
+                             const char *body, size_t body_len,
+                             const wf_http_header *headers, size_t header_count,
+                             wf_response *out) {
+    aud_wire *w = (aud_wire *)userdata;
+    static const char reply[] = "{\"token\":\"svc.jwt\"}";
+    (void)method;
+    (void)content_type;
+    (void)body;
+    (void)body_len;
+    w->calls++;
+    w->proxied = 0;
+    for (size_t i = 0; i < header_count; i++)
+        if (strcmp(headers[i].name, "atproto-proxy") == 0) w->proxied = 1;
+    snprintf(w->url, sizeof w->url, "%s", url);
+    out->status = 200;
+    out->body = malloc(sizeof reply);
+    if (!out->body) return WF_ERR_ALLOC;
+    memcpy(out->body, reply, sizeof reply);
+    out->body_len = sizeof reply - 1;
+    return WF_OK;
+}
+
+/* Each form the getServiceAuth lexicon allows, and what goes on the wire. */
+static void test_audience_forms(void) {
+    static const struct {
+        const char *aud, *wire;
+    } good[] = {
+        {"did:web:feed.example", "aud=did%3Aweb%3Afeed.example"},
+        {"did:web:api.bsky.chat#bsky_chat",
+         "aud=did%3Aweb%3Aapi.bsky.chat%23bsky_chat"},
+        {"did:web:localhost%3A2583#atproto_pds",
+         "aud=did%3Aweb%3Alocalhost%253A2583%23atproto_pds"},
+    };
+    static const char *const bad[] = {
+        "",
+        "feed.example",
+        "https://feed.example",
+        "did:",
+        "did:web",
+        "did:web:",
+        "did::feed.example",
+        "#bsky_chat",
+        "did:web:feed.example#",
+        "did:web:feed.example#a#b",
+        "did:web:feed.example #a",
+        "did:web:feed.example\r\n",
+        /* Already encoded: it would go out as %2523 and name nothing. */
+        "did:web:api.bsky.chat%23bsky_chat",
+    };
+    char long_aud[2100];
+    aud_wire w;
+    wf_agent *agent = wf_agent_new("https://pds.example");
+    WF_CHECK(agent != NULL);
+    if (!agent) return;
+    wf_xrpc_client *client = wf_agent_get_xrpc_client(agent);
+    wf_xrpc_set_handler(client, aud_handler, &w);
+    /* A session-wide proxy must not be applied to getServiceAuth. */
+    WF_CHECK(wf_xrpc_client_set_proxy(
+                 client, "did:web:api.bsky.chat#bsky_chat") == WF_OK);
+
+    for (size_t i = 0; i < sizeof good / sizeof good[0]; i++) {
+        wf_server_auth_token tok = {0};
+        memset(&w, 0, sizeof w);
+        WF_CHECK(wf_agent_get_service_auth_typed(agent, good[i].aud, 0, NULL,
+                                                 &tok) == WF_OK);
+        WF_CHECK(w.calls == 1);
+        WF_CHECK(!w.proxied);
+        WF_CHECK(strstr(w.url, good[i].wire) != NULL);
+        wf_server_auth_token_free(&tok);
+    }
+
+    memset(long_aud, 'a', sizeof long_aud - 1);
+    memcpy(long_aud, "did:web:", 8);
+    long_aud[sizeof long_aud - 1] = '\0';
+    for (size_t i = 0; i <= sizeof bad / sizeof bad[0]; i++) {
+        const char *aud = i < sizeof bad / sizeof bad[0] ? bad[i] : long_aud;
+        wf_server_auth_token tok = {0};
+        wf_xrpc_client *service = (wf_xrpc_client *)1;
+        memset(&w, 0, sizeof w);
+        WF_CHECK(wf_agent_get_service_auth_typed(agent, aud, 0, NULL, &tok) ==
+                 WF_ERR_INVALID_ARG);
+        WF_CHECK(wf_agent_service_client_new(agent, "https://feed.example", aud,
+                                             NULL, 0,
+                                             &service) == WF_ERR_INVALID_ARG);
+        WF_CHECK(service == NULL);
+        WF_CHECK(w.calls == 0);
+        wf_server_auth_token_free(&tok);
+        wf_xrpc_client_free(service);
+    }
+    wf_agent_free(agent);
+}
+
 int main(void) {
     /* ---- getSession ---- */
     {
@@ -346,6 +447,8 @@ int main(void) {
         wf_server_create_invite_code_result_free(&cic);
         wf_server_create_invite_codes_result_free(&cics);
     }
+
+    test_audience_forms();
 
     WF_TEST_SUMMARY();
     return 0; /* unreachable */

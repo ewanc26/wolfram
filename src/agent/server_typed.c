@@ -575,7 +575,7 @@ wf_status wf_agent_get_service_auth_typed(wf_agent *agent, const char *aud,
                                           int64_t exp_or_0,
                                           const char *lxm_or_null,
                                           wf_server_auth_token *out) {
-    if (!agent || !aud || !aud[0] || !out) {
+    if (!agent || !wf_xrpc_audience_valid(aud) || !out) {
         return WF_ERR_INVALID_ARG;
     }
 
@@ -622,7 +622,8 @@ wf_status wf_agent_service_client_new(wf_agent *agent, const char *service_url,
         return WF_ERR_INVALID_ARG;
     }
     *out = NULL;
-    if (!agent || !service_url || !service_url[0] || !aud || !aud[0]) {
+    if (!agent || !service_url || !service_url[0] ||
+        !wf_xrpc_audience_valid(aud)) {
         return WF_ERR_INVALID_ARG;
     }
 
