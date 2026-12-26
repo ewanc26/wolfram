@@ -179,7 +179,10 @@ void wf_server_email_update_request_free(wf_server_email_update_request *r);
 wf_status wf_agent_get_session_typed(wf_agent *agent,
                                      wf_server_session_info *out);
 
-/* com.atproto.server.getServiceAuth. `exp_or_0` <= 0 means "omit exp";
+/* com.atproto.server.getServiceAuth. `aud` is required and is never guessed:
+ * the service's DID, or "<did>#<service id>" with a raw '#'. Anything
+ * wf_xrpc_audience_valid refuses is WF_ERR_INVALID_ARG and nothing is sent
+ * (docs/service-proxying.md). `exp_or_0` <= 0 means "omit exp";
  * `lxm_or_null` may be NULL to omit the lxm binding. Always sent to the PDS
  * itself with no atproto-proxy header, even when the agent's client proxies
  * by default. A reply with no `token` is WF_ERR_PARSE. */
@@ -190,9 +193,10 @@ wf_status wf_agent_get_service_auth_typed(wf_agent *agent, const char *aud,
 
 /* Call a service directly with a service-auth token, for a service the PDS
  * does not proxy to. Asks the PDS for a token bound to `aud` (the service's
- * DID) and, when given, the one method `lxm_or_null`, then returns a new
- * client for `service_url` that sends it as its Bearer token, with the
- * agent's TLS settings. The caller owns *out (wf_xrpc_client_free).
+ * DID, or "<did>#<service id>", as for wf_agent_get_service_auth_typed) and,
+ * when given, the one method `lxm_or_null`, then returns a new client for
+ * `service_url` that sends it as its Bearer token, with the agent's TLS
+ * settings. The caller owns *out (wf_xrpc_client_free).
  *
  * The token is short-lived (`exp_or_0` <= 0 leaves the expiry to the PDS)
  * and the client cannot refresh it: when the service answers WF_ERR_AUTH,

@@ -163,6 +163,21 @@ wf_status wf_xrpc_proxy_identifier(const char *did, const char *service_id,
 /** 1 when `value` would be accepted as an atproto-proxy value, else 0. */
 int wf_xrpc_proxy_identifier_valid(const char *value);
 
+/** Longest service-auth audience getServiceAuth accepts. */
+#define WF_SERVICE_AUDIENCE_MAX 2048
+
+/**
+ * 1 when `aud` can name the service a service-auth token is for, else 0.
+ *
+ * Either a bare DID ("did:web:feed.example") or a DID with one service
+ * fragment ("did:web:api.bsky.chat#bsky_chat"), at most
+ * WF_SERVICE_AUDIENCE_MAX bytes, with no control characters or spaces. Write
+ * the '#' as it is: the library percent-encodes query values, so "%23" is
+ * refused rather than sent as "%2523". Other percent escapes are part of the
+ * DID (a did:web port is "%3A") and pass. See docs/service-proxying.md.
+ */
+int wf_xrpc_audience_valid(const char *aud);
+
 /**
  * Direct every request from this client at a service through the account's
  * PDS by sending the atproto service-proxying header.
