@@ -3,6 +3,7 @@
  */
 
 #include "wolfram/feed_typed.h"
+#include "wolfram/muted_words.h"
 #include "wolfram/moderation.h"
 #include "test.h"
 
@@ -60,7 +61,67 @@ static char *load_fixture(const char *name, size_t *len_out) {
     return read_entire_file(path, len_out);
 }
 
+/* The author's `viewer.following` reaches every parser of a postView, and is
+ * what an exclude-following muted word needs. */
+#define FOLLOW_URI "at://did:plc:me/app.bsky.graph.follow/3k"
+#define POST_BY(author_viewer)                                                 \
+    "{\"uri\":\"at://did:plc:a/app.bsky.feed.post/1\",\"cid\":\"c\","          \
+    "\"author\":{\"did\":\"did:plc:a\",\"handle\":\"a.test\"" author_viewer    \
+    "},"                                                                       \
+    "\"record\":{\"text\":\"spoiler\"}}"
+
+static void test_author_following(void) {
+    static const char followed[] =
+        POST_BY(",\"viewer\":{\"following\":\"" FOLLOW_URI "\"}");
+    static const char *const not_followed[] = {
+        POST_BY(""),
+        POST_BY(",\"viewer\":{}"),
+        POST_BY(",\"viewer\":{\"following\":true}"),
+        POST_BY(",\"viewer\":null"),
+        /* The post's own viewer is not the author's. */
+        "{\"viewer\":{\"following\":\"" FOLLOW_URI "\"},"
+        "\"author\":{\"did\":\"did:plc:a\"}}",
+    };
+    char json[1024];
+    wf_agent_feed_list feed = {0};
+    wf_agent_post_list posts = {0};
+
+    snprintf(json, sizeof json, "{\"feed\":[{\"post\":%s}]}", followed);
+    WF_CHECK(wf_agent_parse_feed(json, strlen(json), &feed) == WF_OK);
+    WF_CHECK(feed.item_count == 1);
+    if (feed.item_count == 1) {
+        const char *uri = feed.items[0].post.author_following;
+        WF_CHECK(uri != NULL && strcmp(uri, FOLLOW_URI) == 0);
+    }
+    wf_agent_feed_list_free(&feed);
+
+    snprintf(json, sizeof json, "{\"posts\":[%s]}", followed);
+    WF_CHECK(wf_agent_parse_posts(json, strlen(json), &posts) == WF_OK);
+    WF_CHECK(posts.post_count == 1);
+    if (posts.post_count == 1) {
+        const char *uri = posts.posts[0].author_following;
+        WF_CHECK(uri != NULL && strcmp(uri, FOLLOW_URI) == 0);
+
+        wf_muted_list muted = {0};
+        WF_CHECK(wf_muted_list_add(&muted, "spoiler", true, false, true, NULL));
+        WF_CHECK(!wf_muted_list_match(&muted, "spoiler", NULL, 0,
+                                      posts.posts[0].author_following != NULL));
+        WF_CHECK(wf_muted_list_match(&muted, "spoiler", NULL, 0, false));
+    }
+    wf_agent_post_list_free(&posts);
+
+    for (size_t i = 0; i < sizeof not_followed / sizeof not_followed[0]; i++) {
+        snprintf(json, sizeof json, "{\"posts\":[%s]}", not_followed[i]);
+        WF_CHECK(wf_agent_parse_posts(json, strlen(json), &posts) == WF_OK);
+        WF_CHECK(posts.post_count == 1);
+        if (posts.post_count == 1)
+            WF_CHECK(posts.posts[0].author_following == NULL);
+        wf_agent_post_list_free(&posts);
+    }
+}
+
 int main(void) {
+    test_author_following();
     /* Invalid args. */
     wf_agent_feed_list list = {0};
     WF_CHECK(wf_agent_parse_feed(NULL, 0, &list) == WF_ERR_INVALID_ARG);

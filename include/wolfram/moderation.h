@@ -401,7 +401,8 @@ void wf_mod_label_def_free(wf_mod_label_def *def);
  * `tag_count` is the number of tags.
  * `lang` is the primary language code, or NULL (for language exceptions).
  * `following` is 1 if the author is followed by the user (for
- * exclude-following).
+ * exclude-following); for a post view that is
+ * `author_following != NULL`.
  *
  * Returns WF_OK and populates `out_matches`/`out_count` if matches found.
  * If no matches, out_count is set to 0.

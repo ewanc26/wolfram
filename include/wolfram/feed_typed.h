@@ -65,6 +65,10 @@ typedef struct wf_agent_post_view {
      * view carried none. Read them with wf_mod_labels_from_cjson. */
     cJSON *labels;
     cJSON *author_labels;
+    /* author.viewer.following: the URI of the signed-in user's follow of the
+     * author, or NULL when the view reports none. `viewer` above is about the
+     * post, not the author. */
+    char *author_following;
 } wf_agent_post_view;
 
 /* A feed item (app.bsky.feed.defs#feedViewPost). */
