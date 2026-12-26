@@ -11,9 +11,11 @@
 
 typedef struct wf_stream_sink {
     /* Called once, before any body, for a 2xx response. content_range is NULL
-     * without that header; content_length is -1 when unknown. */
+     * without that header; content_length is -1 when unknown. until_close is
+     * set when only the connection closing ends the body (HTTP/1.x with
+     * neither a length nor chunking), so a cut one looks complete. */
     wf_status (*begin)(void *ctx, long status, const char *content_range,
-                       long long content_length);
+                       long long content_length, int until_close);
     /* Called for each chunk of a 2xx body. Anything but WF_OK aborts the
      * transfer and becomes the result. */
     wf_status (*write)(void *ctx, const unsigned char *data, size_t len);
@@ -26,7 +28,7 @@ static inline wf_status wf_stream_from_response(const wf_stream_sink *sink,
     char *content_range = NULL;
     (void)wf_response_header(out, "Content-Range", &content_range);
     wf_status status = sink->begin(sink->ctx, out->status, content_range,
-                                   (long long)out->body_len);
+                                   (long long)out->body_len, 0);
     free(content_range);
     if (status == WF_OK && out->body_len)
         status = sink->write(sink->ctx, (const unsigned char *)out->body,

@@ -167,8 +167,13 @@ checked at the end.
 | `WF_ERR_VALIDATION` | Wrong size or content | No; discard the bytes |
 | The callback's status | The callback refused a chunk | No |
 
-The library does not retry or wait by itself. Pass the size the record declares
-when you have it: without one, a download is limited to 1 GiB
+The library does not retry or wait by itself. Limit your attempts, and stop when
+`wf_blob_download_received` no longer advances: a server that ignores `Range`
+and always stops short returns `WF_ERR_NETWORK` every time. Pass the size the record declares
+when you have it. A reply with neither a length nor chunking ends when the
+connection closes, so only the declared size shows that one was cut short: with
+it the status is `WF_ERR_NETWORK`, without it `WF_ERR_VALIDATION`. Without a
+size, a download is limited to 1 GiB
 (`max_size` changes that). A server that ignores `Range` sends the blob again,
 and the bytes already delivered are skipped.
 
