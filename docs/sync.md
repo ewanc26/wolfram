@@ -140,6 +140,52 @@ wf_sync_list_repos(client, NULL, 100, &repos);          // needs network
 wf_sync_repo_list_free(&repos);
 ```
 
+## Large blobs: streaming download
+
+`wf_sync_get_blob` holds the whole blob in memory. For video and other large
+blobs, stream it instead:
+
+```c
+wf_blob_download *download = NULL;
+wf_status status = wf_blob_download_new(did, cid, size, 0, &download);
+if (status == WF_OK)
+    status = wf_blob_download_run(download, client, write_chunk, file);
+/* On WF_ERR_NETWORK, run again: it asks for the rest with Range. */
+wf_blob_download_free(download);
+```
+
+**Nothing the callback receives is verified until `wf_blob_download_run`
+returns `WF_OK`.** The CID is a SHA-256 of the whole blob, so it can only be
+checked at the end.
+
+| Status | Meaning | Run again? |
+|---|---|---|
+| `WF_OK` | Complete, and matches the CID and size | |
+| `WF_ERR_NETWORK`, `WF_ERR_TLS` | The connection failed | Yes |
+| `WF_ERR_HTTP` | Refused; see `wf_xrpc_last_error` | Yes, if the refusal was temporary |
+| `WF_ERR_PARSE` | The reply did not fit the request | Yes |
+| `WF_ERR_VALIDATION` | Wrong size or content | No; discard the bytes |
+| The callback's status | The callback refused a chunk | No |
+
+The library does not retry or wait by itself. Pass the size the record declares
+when you have it: without one, a download is limited to 1 GiB
+(`max_size` changes that). A server that ignores `Range` sends the blob again,
+and the bytes already delivered are skipped.
+
+`wf_sync_get_blob_to_file` does a single attempt into `<path>.part` and renames
+it over `path` only once verified. On any failure it removes the `.part` file
+and leaves an existing `path` alone. One exception: Windows and the consoles
+cannot rename onto a file, so there the old file is removed first, and if the
+rename then fails the verified download stays in `<path>.part`. Do not run two downloads to one path at
+once.
+
+The request goes to the client's service without its credentials, proxy or
+labeler headers. The client's response size cap does not apply to the blob, but
+a total timeout, if set, does.
+
+On the Wii U and 3DS this uses libcurl; they have been cross-built, not run.
+The Wii and Windows transports cannot stream and return `WF_ERR_UNSUPPORTED`.
+
 ## Firehose subscription (`sync_subscribe.h`)
 
 `wf_subscribe_start` opens a durable WebSocket to `com.atproto.sync.subscribeRepos`

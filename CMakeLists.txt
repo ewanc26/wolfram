@@ -411,6 +411,7 @@ add_library(
   src/repo/record.c
   src/repo/repo.c
   src/repo/sync.c
+  src/repo/blob_download.c
   src/repo/cbor_build.c
   src/repo/cbor_map_find.c
   # Host-only block pager (#276): a console client has no page store yet
@@ -1704,7 +1705,8 @@ if(WOLFRAM_BUILD_TESTS)
 
   if(NOT WOLFRAM_BUILD_EMBEDDED)
     add_executable(test_xrpc_wii_host test/test_xrpc_wii_host.c
-                                      src/transport/xrpc_wii.c)
+                                      src/transport/xrpc_wii.c
+                                      src/response_headers.c)
     target_include_directories(test_xrpc_wii_host PRIVATE include src
                                                           ${cjson_SOURCE_DIR})
     target_link_libraries(test_xrpc_wii_host PRIVATE cjson)
@@ -1726,6 +1728,13 @@ if(WOLFRAM_BUILD_TESTS)
     target_include_directories(test_identity_lookup
                                PRIVATE test src ${cjson_SOURCE_DIR})
     add_test(NAME identity_lookup COMMAND test_identity_lookup)
+
+    add_executable(test_blob_download test/test_blob_download.c)
+    target_link_libraries(test_blob_download PRIVATE wolfram OpenSSL::SSL
+                                                     OpenSSL::Crypto
+                                                     Threads::Threads)
+    target_include_directories(test_blob_download PRIVATE test)
+    add_test(NAME blob_download COMMAND test_blob_download)
   endif()
 
   add_executable(test_identity test/test_identity.c)

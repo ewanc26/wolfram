@@ -10,6 +10,7 @@
  */
 
 #include "lookup.h"
+#include "stream.h"
 #include "wolfram/xrpc.h"
 #include "wii_tls.h"
 
@@ -966,6 +967,30 @@ wf_status wf_xrpc_error(const wf_response *resp, char **out_error,
         free(m);
     cJSON_Delete(root);
     return WF_OK;
+}
+
+/* This transport reads a whole response into memory, so it cannot stream.
+ * A handler, which replaces the network, is still served. */
+wf_status wf_http_get_stream(wf_xrpc_client *client, const char *path,
+                             const char *range, const wf_stream_sink *sink,
+                             wf_response *out) {
+    if (!client || !path || !sink || !sink->begin || !sink->write || !out)
+        return WF_ERR_INVALID_ARG;
+    memset(out, 0, sizeof(*out));
+    if (!client->handler) return WF_ERR_UNSUPPORTED;
+    size_t url_cap = strlen(client->base_url) + strlen(path) + 1;
+    char *url = malloc(url_cap);
+    if (!url) return WF_ERR_ALLOC;
+    snprintf(url, url_cap, "%s%s", client->base_url, path);
+    wf_http_header header = {(char *)"Range", (char *)range};
+    wf_status status =
+        client->handler(client->handler_userdata, "GET", url, NULL, NULL, 0,
+                        range ? &header : NULL, range ? 1 : 0, out);
+    free(url);
+    if (status == WF_ERR_HTTP) wf_xrpc_set_last_error(client, out);
+    if (status != WF_OK) return status;
+
+    return wf_stream_from_response(sink, out);
 }
 
 /* The Wii transport follows no redirects, so only the credentials need leaving

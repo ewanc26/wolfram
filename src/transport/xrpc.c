@@ -7,6 +7,7 @@
  */
 
 #include "lookup.h"
+#include "stream.h"
 #include "wolfram/xrpc.h"
 #include "authorizer.h"
 #include "accept_labelers.h"
@@ -97,7 +98,8 @@ struct wf_client_config {
     int capture_headers;
     wf_xrpc_authorizer_fn authorizer;
     void *authorizer_userdata;
-    wf_xrpc_client *owner; /* borrowed; NULL in a synthetic config */
+    wf_xrpc_client *owner;      /* borrowed; NULL in a synthetic config */
+    const wf_stream_sink *sink; /* NULL unless the body is streamed */
 };
 
 /* Redirect cap for wf_http_get_public (CDN image URLs rarely hop at all). */
@@ -293,6 +295,7 @@ struct wf_header_capture {
     char *dpop_nonce;
     char *set_cookie;
     char *location;
+    char *content_range;
     wf_rate_limit rate_limit;
     int keep_all;        /* the client asked for every header */
     int in_headers;      /* between a status line and its blank line */
@@ -429,6 +432,8 @@ static size_t wf_curl_header_cb(char *ptr, size_t size, size_t nmemb,
         capture->in_headers = 1;
         capture->server_date = 0;
         capture->cached = 0;
+        free(capture->content_range);
+        capture->content_range = NULL;
     } else if (capture->keep_all && capture->in_headers) {
         wf_capture_any_header(ptr, len, capture);
     }
@@ -443,6 +448,8 @@ static size_t wf_curl_header_cb(char *ptr, size_t size, size_t nmemb,
                       &capture->set_cookie);
     wf_capture_header(ptr, len, "Location:", sizeof("Location:") - 1,
                       &capture->location);
+    wf_capture_header(ptr, len, "Content-Range:", sizeof("Content-Range:") - 1,
+                      &capture->content_range);
     wf_capture_rate_limit_header(ptr, len, &capture->rate_limit);
     return len;
 }
@@ -854,6 +861,47 @@ static int wf_xrpc_curl_is_tls_error(CURLcode rc) {
     }
 }
 
+/* Most of an error body a streamed request keeps. */
+#define WF_STREAM_ERROR_BYTES ((size_t)64 * 1024)
+
+/* One streamed response: 2xx bytes go to the sink, others to `error`. */
+struct wf_stream_state {
+    const wf_stream_sink *sink;
+    CURL *curl;
+    const struct wf_header_capture *capture;
+    struct wf_buffer *error;
+    wf_status status; /* the sink's verdict */
+    int started;
+};
+
+static wf_status wf_stream_begin(struct wf_stream_state *st, long code) {
+    long long length = -1;
+#if LIBCURL_VERSION_NUM >= 0x073700 /* 7.55.0 */
+    curl_off_t announced = -1;
+    if (curl_easy_getinfo(st->curl, CURLINFO_CONTENT_LENGTH_DOWNLOAD_T,
+                          &announced) == CURLE_OK)
+        length = (long long)announced;
+#endif
+    st->started = 1;
+    return st->sink->begin(st->sink->ctx, code, st->capture->content_range,
+                           length);
+}
+
+static size_t wf_curl_stream_cb(char *ptr, size_t size, size_t nmemb,
+                                void *userdata) {
+    struct wf_stream_state *st = userdata;
+    size_t chunk = size * nmemb;
+    long code = 0;
+    curl_easy_getinfo(st->curl, CURLINFO_RESPONSE_CODE, &code);
+    if (code < 200 || code >= 300)
+        return wf_curl_write_cb(ptr, size, nmemb, st->error);
+    if (!st->started) st->status = wf_stream_begin(st, code);
+    if (st->status == WF_OK)
+        st->status =
+            st->sink->write(st->sink->ctx, (const unsigned char *)ptr, chunk);
+    return st->status == WF_OK ? chunk : 0;
+}
+
 static wf_status wf_xrpc_perform_cfg(const struct wf_client_config *cfg,
                                      const char *method, const char *url,
                                      const char *content_type, const void *body,
@@ -890,6 +938,8 @@ static wf_status wf_xrpc_perform_cfg(const struct wf_client_config *cfg,
             (status == WF_OK || status == WF_ERR_HTTP || status == WF_ERR_AUTH)
                 ? &out->rate_limit
                 : NULL);
+        if (status == WF_OK && cfg->sink)
+            status = wf_stream_from_response(cfg->sink, out);
         return status;
     }
 
@@ -909,6 +959,12 @@ static wf_status wf_xrpc_perform_cfg(const struct wf_client_config *cfg,
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &buf);
     curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, wf_curl_header_cb);
     curl_easy_setopt(curl, CURLOPT_HEADERDATA, &capture);
+    struct wf_stream_state stream = {cfg->sink, curl, &capture, &buf, WF_OK, 0};
+    if (cfg->sink) {
+        buf.max = WF_STREAM_ERROR_BYTES;
+        curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, wf_curl_stream_cb);
+        curl_easy_setopt(curl, CURLOPT_WRITEDATA, &stream);
+    }
     curl_easy_setopt(curl, CURLOPT_USERAGENT,
                      cfg->user_agent ? cfg->user_agent
                                      : "wolfram/" WOLFRAM_VERSION_STRING);
@@ -1002,7 +1058,19 @@ static wf_status wf_xrpc_perform_cfg(const struct wf_client_config *cfg,
 
         if (http_status < 200 || http_status >= 300) {
             status = WF_ERR_HTTP;
+        } else if (cfg->sink && !stream.started) {
+            stream.status = wf_stream_begin(&stream, http_status); /* empty */
         }
+    }
+    /* The sink's refusal is why curl saw a failed write. */
+    if (cfg->sink && stream.status != WF_OK) {
+        status = stream.status;
+    } else if (cfg->sink && buf.exceeded) {
+        /* An error body past the cap: still an HTTP error, without it. */
+        curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &out->status);
+        status = WF_ERR_HTTP;
+        free(buf.data);
+        buf.data = NULL;
     }
 
     /* On WF_ERR_HTTP the body was already transferred to `out` (the caller
@@ -1018,6 +1086,7 @@ static wf_status wf_xrpc_perform_cfg(const struct wf_client_config *cfg,
     free(capture.dpop_nonce);
     free(capture.set_cookie);
     free(capture.location);
+    free(capture.content_range);
     free(capture.headers.header_block);
     curl_slist_free_all(headers);
     curl_easy_cleanup(curl);
@@ -1741,13 +1810,10 @@ wf_status wf_http_get_public(wf_xrpc_client *client, const char *url,
     return status;
 }
 
-wf_status wf_http_get_lookup(wf_xrpc_client *client, const char *url,
-                             size_t max_bytes, wf_response *out) {
-    if (!client || !url || !out) return WF_ERR_INVALID_ARG;
-    memset(out, 0, sizeof(*out));
-    struct wf_client_config *cfg = wf_client_snapshot(client);
-    if (!cfg) return WF_ERR_ALLOC;
-    if (max_bytes) cfg->max_response_bytes = max_bytes;
+/* A snapshot without the client's credentials, its redirects limited for a
+ * request to `url`. */
+static void wf_config_make_public(struct wf_client_config *cfg,
+                                  const char *url) {
     free(cfg->auth_header);
     cfg->auth_header = NULL;
     free(cfg->proxy_header);
@@ -1764,6 +1830,53 @@ wf_status wf_http_get_lookup(wf_xrpc_client *client, const char *url,
             cfg->max_redirects > WF_PUBLIC_MAX_REDIRECTS)
             cfg->max_redirects = WF_PUBLIC_MAX_REDIRECTS;
     }
+}
+
+wf_status wf_http_get_stream(wf_xrpc_client *client, const char *path,
+                             const char *range, const wf_stream_sink *sink,
+                             wf_response *out) {
+    if (!client || !path || !sink || !sink->begin || !sink->write || !out)
+        return WF_ERR_INVALID_ARG;
+    memset(out, 0, sizeof(*out));
+    struct wf_client_config *cfg = wf_client_snapshot(client);
+    if (!cfg) return WF_ERR_ALLOC;
+    if (!cfg->base_url) {
+        wf_config_free(cfg);
+        return WF_ERR_STATE;
+    }
+    size_t url_cap = strlen(cfg->base_url) + strlen(path) + 1;
+    char *url = malloc(url_cap);
+    struct curl_slist *headers = NULL;
+    char header[64];
+    wf_status status = url ? WF_OK : WF_ERR_ALLOC;
+    if (status == WF_OK && range) {
+        int n = snprintf(header, sizeof(header), "Range: %s", range);
+        if (n < 0 || (size_t)n >= sizeof(header))
+            status = WF_ERR_INVALID_ARG;
+        else if (!(headers = curl_slist_append(NULL, header)))
+            status = WF_ERR_ALLOC;
+    }
+    if (status == WF_OK) {
+        snprintf(url, url_cap, "%s%s", cfg->base_url, path);
+        wf_config_make_public(cfg, url);
+        cfg->sink = sink;
+        status =
+            wf_xrpc_perform_cfg(cfg, "GET", url, NULL, NULL, 0, headers, out);
+        wf_xrpc_update_last_error(client, out, status);
+    }
+    free(url);
+    wf_config_free(cfg);
+    return status;
+}
+
+wf_status wf_http_get_lookup(wf_xrpc_client *client, const char *url,
+                             size_t max_bytes, wf_response *out) {
+    if (!client || !url || !out) return WF_ERR_INVALID_ARG;
+    memset(out, 0, sizeof(*out));
+    struct wf_client_config *cfg = wf_client_snapshot(client);
+    if (!cfg) return WF_ERR_ALLOC;
+    if (max_bytes) cfg->max_response_bytes = max_bytes;
+    wf_config_make_public(cfg, url);
     wf_status status =
         wf_xrpc_perform_cfg(cfg, "GET", url, NULL, NULL, 0, NULL, out);
     wf_xrpc_update_last_error(client, out, status);

@@ -23,6 +23,7 @@
 #include "wolfram/json.h"
 #include "wolfram/platform.h"
 #include "wolfram/repo/cid.h"
+#include "wolfram/sync.h"
 #include "wolfram/tid.h"
 #include "wolfram/websocket.h"
 #include "wolfram/xrpc.h"
@@ -210,6 +211,29 @@ static void test_json_validate(void) {
     free(error);
 }
 
+static wf_status ignore_chunk(void *userdata, const unsigned char *data,
+                              size_t len) {
+    (void)userdata;
+    (void)data;
+    (void)len;
+    return WF_OK;
+}
+
+/* The streaming download links, and says this transport cannot do it. */
+static void test_blob_download(void) {
+    wf_blob_download *download = NULL;
+    wf_xrpc_client *client = wf_xrpc_client_new("https://pds.example.test");
+    WF_CHECK(client != NULL);
+    WF_CHECK(wf_blob_download_new(
+                 "did:plc:abcdefghijklmnopqrstuvwx",
+                 "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku",
+                 0, 0, &download) == WF_OK);
+    WF_CHECK(wf_blob_download_run(download, client, ignore_chunk, NULL) ==
+             WF_ERR_UNSUPPORTED);
+    wf_blob_download_free(download);
+    wf_xrpc_client_free(client);
+}
+
 int main(void) {
     WF_CHECK(wf_platform_init() == WF_OK);
 
@@ -220,6 +244,7 @@ int main(void) {
     test_tid_clock();
     test_transport();
     test_json_validate();
+    test_blob_download();
 
     wf_platform_shutdown();
     WF_TEST_SUMMARY();
