@@ -48,6 +48,7 @@ static void wf_feed_post_view_reset(wf_agent_post_view *p) {
     }
     cJSON_Delete(p->labels);
     cJSON_Delete(p->author_labels);
+    free(p->author_following);
     free(p->indexed_at);
     wf_feed_viewer_state_reset(&p->viewer);
     memset(p, 0, sizeof(*p));
@@ -213,6 +214,13 @@ static wf_status wf_feed_parse_post_view(wf_agent_post_view *p, cJSON *obj) {
     }
     if (status == WF_OK) {
         status = wf_feed_parse_viewer(&p->viewer, viewer);
+    }
+    if (status == WF_OK) {
+        cJSON *following = cJSON_GetObjectItemCaseSensitive(
+            cJSON_GetObjectItemCaseSensitive(author, "viewer"), "following");
+        if (cJSON_IsString(following) && following->valuestring) {
+            status = wf_str_set(&p->author_following, following->valuestring);
+        }
     }
 
     /* Take ownership of the `record` and `embed` subtrees (type
