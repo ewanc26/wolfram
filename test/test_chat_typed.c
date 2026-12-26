@@ -5,6 +5,7 @@
 #include "wolfram/chat_group.h"
 #include "wolfram/chat_typed.h"
 #include "test.h"
+#include "../src/agent/_internal.h"
 #include "wolfram/agent.h"
 #include "wolfram/xrpc.h"
 
@@ -982,12 +983,16 @@ static wf_status describe_handler(void *userdata, const char *method,
     return WF_OK;
 }
 
-static wf_status resolve_with(const char *reply) {
+static wf_status resolve_with(const char *reply, const char *proxy) {
     wf_agent *agent = wf_agent_new("https://pds.example");
     if (!agent) return WF_ERR_ALLOC;
     wf_xrpc_set_handler(wf_agent_get_xrpc_client(agent), describe_handler,
                         (void *)reply);
     wf_status status = wf_agent_chat_service_resolve(agent);
+    if (status == WF_OK) {
+        const char *set = wf_xrpc_client_get_proxy(agent->chat_client);
+        WF_CHECK(proxy && set && strcmp(set, proxy) == 0);
+    }
     wf_agent_free(agent);
     return status;
 }
@@ -995,10 +1000,11 @@ static wf_status resolve_with(const char *reply) {
 /* No chat DID means the documented default. A chat value that cannot name a
  * service is an error, not a reason to send messages to the default. */
 static void test_chat_service_audience(void) {
-    WF_CHECK(resolve_with("{}") == WF_OK);
-    WF_CHECK(resolve_with("{\"chat\":\"did:web:chat.example\"}") == WF_OK);
-    WF_CHECK(resolve_with("{\"chat\":\"chat.example\"}") == WF_ERR_PARSE);
-    WF_CHECK(resolve_with("{\"chat\":\"did:web:chat.example#x\"}") ==
+    WF_CHECK(resolve_with("{}", "did:web:api.bsky.chat#bsky_chat") == WF_OK);
+    WF_CHECK(resolve_with("{\"chat\":\"did:web:chat.example\"}",
+                          "did:web:chat.example#bsky_chat") == WF_OK);
+    WF_CHECK(resolve_with("{\"chat\":\"chat.example\"}", NULL) == WF_ERR_PARSE);
+    WF_CHECK(resolve_with("{\"chat\":\"did:web:chat.example#x\"}", NULL) ==
              WF_ERR_PARSE);
 }
 
