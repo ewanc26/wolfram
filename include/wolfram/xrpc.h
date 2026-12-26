@@ -153,6 +153,8 @@ void wf_xrpc_client_set_auth(wf_xrpc_client *client, const char *access_jwt);
  * for DMs, or a labeler's DID with WF_PROXY_SERVICE_LABELER for its views.
  * A leading '#' on `service_id` is accepted. *out is caller-owned (free()).
  *
+ * Forms and encoding are described in docs/service-proxying.md.
+ *
  * WF_ERR_INVALID_ARG unless the result is a well-formed reference: a "did:"
  * prefix, exactly one '#', both sides non-empty, and no control characters
  * or spaces (which could otherwise inject a header). *out is NULL on error.

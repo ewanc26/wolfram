@@ -50,6 +50,7 @@ Per-module usage guides (runnable C snippets):
 - [`docs/sync.md`](docs/sync.md) — repo CAR, firehose, commit verification
 - [`docs/spaces.md`](docs/spaces.md) — AT Protocol Spaces (experimental)
 - [`docs/validate.md`](docs/validate.md) — `wf_validate_value` / `wf_validate_record`
+- [`docs/service-proxying.md`](docs/service-proxying.md) — `atproto-proxy` and service-auth audiences
 - [`docs/moderation.md`](docs/moderation.md) — `wf_mod_*` decision engine
 - [`docs/oauth.md`](docs/oauth.md) — OAuth/DPoP, PKCE, PAR, callback flow
 

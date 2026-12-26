@@ -361,9 +361,10 @@ int cmd_get_service_auth(int argc, char **argv) {
             pos[pi++] = argv[i];
     }
     if (pi < 3 || !aud) {
-        fprintf(stderr, "error: usage: wolfram get-service-auth <service> "
-                        "<handle> <password> --aud <aud> [--exp <seconds>] "
-                        "[--lxm <lxm>]\n");
+        fprintf(stderr,
+                "error: usage: wolfram get-service-auth <service> "
+                "<handle> <password> --aud <did[#service]> [--exp <seconds>] "
+                "[--lxm <lxm>]\n");
         return 1;
     }
 
