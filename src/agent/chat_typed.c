@@ -664,8 +664,11 @@ wf_status wf_agent_chat_service_resolve(wf_agent *agent) {
      * account's PDS, which forwards it to the chat service when the request
      * carries the atproto-proxy header. Discover the chat service DID from
      * describeServer to build "<did>#bsky_chat", falling back to the canonical
-     * chat service when the server advertises none. */
+     * chat service when the server advertises none. An advertised value that
+     * cannot be addressed is an error: sending to the default instead would
+     * hand messages to a service the server did not name. */
     char *proxy = NULL;
+    wf_status proxy_status = WF_OK;
     wf_response res = {0};
     wf_status status = wf_xrpc_query_params(
         agent->client, "com.atproto.server.describeServer", NULL, 0, &res);
@@ -674,10 +677,14 @@ wf_status wf_agent_chat_service_resolve(wf_agent *agent) {
         if (wf_agent_chat_service_did_from_describe(res.body, res.body_len,
                                                     &chat_did) == WF_OK &&
             chat_did) {
-            proxy = wf_chat_proxy_identifier(chat_did);
+            proxy_status = wf_xrpc_proxy_identifier(
+                chat_did, WF_PROXY_SERVICE_CHAT, &proxy);
             free(chat_did);
         }
         wf_response_free(&res);
+    }
+    if (proxy_status != WF_OK) {
+        return proxy_status == WF_ERR_INVALID_ARG ? WF_ERR_PARSE : proxy_status;
     }
     if (!proxy) {
         proxy = wf_chat_proxy_identifier(NULL);

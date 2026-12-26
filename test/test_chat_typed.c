@@ -5,6 +5,8 @@
 #include "wolfram/chat_group.h"
 #include "wolfram/chat_typed.h"
 #include "test.h"
+#include "wolfram/agent.h"
+#include "wolfram/xrpc.h"
 
 #include <cJSON.h>
 
@@ -957,7 +959,51 @@ static void test_chat_proxy_helpers(void) {
     WF_CHECK(wf_xrpc_client_get_proxy(NULL) == NULL);
 }
 
+/* describeServer as a PDS would answer it, with `chat` as the test sets it. */
+static wf_status describe_handler(void *userdata, const char *method,
+                                  const char *url, const char *content_type,
+                                  const char *body, size_t body_len,
+                                  const wf_http_header *headers,
+                                  size_t header_count, wf_response *out) {
+    const char *reply = (const char *)userdata;
+    size_t len = strlen(reply);
+    (void)method;
+    (void)url;
+    (void)content_type;
+    (void)body;
+    (void)body_len;
+    (void)headers;
+    (void)header_count;
+    out->status = 200;
+    out->body = malloc(len + 1);
+    if (!out->body) return WF_ERR_ALLOC;
+    memcpy(out->body, reply, len + 1);
+    out->body_len = len;
+    return WF_OK;
+}
+
+static wf_status resolve_with(const char *reply) {
+    wf_agent *agent = wf_agent_new("https://pds.example");
+    if (!agent) return WF_ERR_ALLOC;
+    wf_xrpc_set_handler(wf_agent_get_xrpc_client(agent), describe_handler,
+                        (void *)reply);
+    wf_status status = wf_agent_chat_service_resolve(agent);
+    wf_agent_free(agent);
+    return status;
+}
+
+/* No chat DID means the documented default. A chat value that cannot name a
+ * service is an error, not a reason to send messages to the default. */
+static void test_chat_service_audience(void) {
+    WF_CHECK(resolve_with("{}") == WF_OK);
+    WF_CHECK(resolve_with("{\"chat\":\"did:web:chat.example\"}") == WF_OK);
+    WF_CHECK(resolve_with("{\"chat\":\"chat.example\"}") == WF_ERR_PARSE);
+    WF_CHECK(resolve_with("{\"chat\":\"did:web:chat.example#x\"}") ==
+             WF_ERR_PARSE);
+}
+
 int main(void) {
+    test_chat_service_audience();
     test_chat_proxy_helpers();
     test_parse_convos();
     test_parse_convo();

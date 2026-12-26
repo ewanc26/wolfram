@@ -191,7 +191,9 @@ wf_status wf_agent_chat_send_message(wf_agent *agent, const char *convo_id,
  *   3. The proxying identifier is "<chat DID>#bsky_chat" where the chat DID
  *      comes from `com.atproto.server.describeServer`; when the server
  *      advertises none, fall back to the canonical chat service DID
- *      "did:web:api.bsky.chat#bsky_chat".
+ *      "did:web:api.bsky.chat#bsky_chat". An advertised value that cannot form
+ *      the identifier is WF_ERR_PARSE, not a reason to use the default
+ *      (docs/service-proxying.md).
  *   4. The same CA bundle and handshake RNG as the data plane are applied via
  *      wf_agent_apply_tls.
  *
