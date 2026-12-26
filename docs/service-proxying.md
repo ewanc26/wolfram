@@ -43,7 +43,7 @@ uses the chat DID the PDS advertises in `describeServer`, and
 ## Verifying tokens on a server
 
 This is the other direction, and the two checks differ. With an audience
-required, `wf_xrpc_server_auth` compares a service token's `aud` with the
+required, the XRPC server auth (`xrpc_server_auth.h`) compares a service token's `aud` with the
 server's DID exactly. For an OAuth access token it also accepts that DID with a
 service fragment. `wf_server_create_service_auth` signs whatever non-empty `aud`
 it is given.
