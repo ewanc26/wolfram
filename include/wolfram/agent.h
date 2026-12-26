@@ -39,7 +39,8 @@ wf_xrpc_client *wf_agent_get_xrpc_client(wf_agent *agent);
  * PDS forwards it. `proxy` NULL sends the request to the PDS itself. To
  * proxy every request of a session instead, set it on the client:
  * wf_xrpc_client_set_proxy(wf_agent_get_xrpc_client(agent), proxy).
- * See wf_xrpc_query_params_via / wf_xrpc_procedure_via. */
+ * See wf_xrpc_query_params_via / wf_xrpc_procedure_via, and
+ * docs/service-proxying.md for the accepted forms. */
 wf_status wf_agent_query_via(wf_agent *agent, const char *proxy,
                              const char *nsid, const wf_xrpc_param *params,
                              size_t param_count, wf_response *out);
