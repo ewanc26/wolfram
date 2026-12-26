@@ -30,8 +30,9 @@ struct wf_blob_download {
     /* One call to run(). */
     wf_blob_write_fn write;
     void *userdata;
-    uint64_t skip;  /* bytes of this response already delivered */
-    uint64_t total; /* size a 206 announced, 0 = unknown */
+    uint64_t skip;   /* bytes of this response already delivered */
+    uint64_t total;  /* size a 206 announced, 0 = unknown */
+    int until_close; /* a cut reply would have looked complete */
     wf_status fatal;
 };
 
@@ -74,8 +75,9 @@ static wf_status blob_check_total(wf_blob_download *d, uint64_t total) {
 }
 
 static wf_status blob_begin(void *ctx, long status, const char *content_range,
-                            long long content_length) {
+                            long long content_length, int until_close) {
     wf_blob_download *d = ctx;
+    d->until_close = until_close;
     d->skip = 0;
     d->total = 0;
     if (status == 200) {
@@ -174,6 +176,7 @@ wf_status wf_blob_download_run(wf_blob_download *d, wf_xrpc_client *client,
     d->fatal = WF_OK;
     d->skip = 0;
     d->total = 0;
+    d->until_close = 0;
 
     char range[48];
     if (d->received)
@@ -204,6 +207,9 @@ wf_status wf_blob_download_run(wf_blob_download *d, wf_xrpc_client *client,
     if (status != WF_OK) return status;
     /* A range that stopped short of the size it announced has more to come. */
     if (d->total && d->received < d->total) return WF_ERR_NETWORK;
+    /* So has a reply that only a close ended, if the declared size says so.
+     * Without a declared size it cannot be told from wrong content. */
+    if (d->until_close && d->received < d->expected_size) return WF_ERR_NETWORK;
     d->finished = 1;
     return WF_ERR_VALIDATION;
 }

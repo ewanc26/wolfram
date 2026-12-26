@@ -100,6 +100,10 @@ wf_status wf_blob_download_new(const char *did, const char *cid,
  * and calling again continues after it.
  * WF_ERR_VALIDATION (wrong size or content) or the callback's own status:
  * final. Discard what was written; later calls return WF_ERR_STATE.
+ *
+ * A reply with neither a length nor chunking ends when the connection closes,
+ * so a cut one looks whole. With an expected_size, one that stops short is
+ * WF_ERR_NETWORK; without one it is WF_ERR_VALIDATION.
  */
 wf_status wf_blob_download_run(wf_blob_download *download,
                                wf_xrpc_client *client, wf_blob_write_fn write,

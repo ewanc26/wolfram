@@ -296,6 +296,7 @@ struct wf_header_capture {
     char *set_cookie;
     char *location;
     char *content_range;
+    char *transfer_encoding;
     wf_rate_limit rate_limit;
     int keep_all;        /* the client asked for every header */
     int in_headers;      /* between a status line and its blank line */
@@ -434,6 +435,8 @@ static size_t wf_curl_header_cb(char *ptr, size_t size, size_t nmemb,
         capture->cached = 0;
         free(capture->content_range);
         capture->content_range = NULL;
+        free(capture->transfer_encoding);
+        capture->transfer_encoding = NULL;
     } else if (capture->keep_all && capture->in_headers) {
         wf_capture_any_header(ptr, len, capture);
     }
@@ -450,6 +453,9 @@ static size_t wf_curl_header_cb(char *ptr, size_t size, size_t nmemb,
                       &capture->location);
     wf_capture_header(ptr, len, "Content-Range:", sizeof("Content-Range:") - 1,
                       &capture->content_range);
+    wf_capture_header(ptr, len,
+                      "Transfer-Encoding:", sizeof("Transfer-Encoding:") - 1,
+                      &capture->transfer_encoding);
     wf_capture_rate_limit_header(ptr, len, &capture->rate_limit);
     return len;
 }
@@ -874,17 +880,36 @@ struct wf_stream_state {
     int started;
 };
 
+/* Whether a Transfer-Encoding value names chunked; codings ignore case. */
+static int wf_is_chunked(const char *coding) {
+    static const char name[] = "chunked";
+    for (; coding && *coding; coding++) {
+        size_t i = 0;
+        while (name[i] && tolower((unsigned char)coding[i]) == name[i]) i++;
+        if (!name[i]) return 1;
+    }
+    return 0;
+}
+
 static wf_status wf_stream_begin(struct wf_stream_state *st, long code) {
     long long length = -1;
+    int until_close = 0;
 #if LIBCURL_VERSION_NUM >= 0x073700 /* 7.55.0 */
     curl_off_t announced = -1;
     if (curl_easy_getinfo(st->curl, CURLINFO_CONTENT_LENGTH_DOWNLOAD_T,
                           &announced) == CURLE_OK)
         length = (long long)announced;
+    /* HTTP/2 and later frame every body; chunked is HTTP/1.1's own. */
+    long version = 0;
+    if (length < 0 &&
+        curl_easy_getinfo(st->curl, CURLINFO_HTTP_VERSION, &version) ==
+            CURLE_OK &&
+        (version == CURL_HTTP_VERSION_1_0 || version == CURL_HTTP_VERSION_1_1))
+        until_close = !wf_is_chunked(st->capture->transfer_encoding);
 #endif
     st->started = 1;
     return st->sink->begin(st->sink->ctx, code, st->capture->content_range,
-                           length);
+                           length, until_close);
 }
 
 static size_t wf_curl_stream_cb(char *ptr, size_t size, size_t nmemb,
@@ -1087,6 +1112,7 @@ static wf_status wf_xrpc_perform_cfg(const struct wf_client_config *cfg,
     free(capture.set_cookie);
     free(capture.location);
     free(capture.content_range);
+    free(capture.transfer_encoding);
     free(capture.headers.header_block);
     curl_slist_free_all(headers);
     curl_easy_cleanup(curl);

@@ -51,6 +51,8 @@ enum mode {
     SHORT,         /* one byte missing, framed to match */
     LONG,          /* one byte too many, length announced */
     LONG_UNFRAMED, /* one byte too many, no Content-Length */
+    CUT_UNFRAMED,  /* no length, closed after `cut` bytes, once */
+    CHUNKED_SHORT, /* one byte missing, the chunks properly ended */
     OVERSTATED,    /* every byte, then closed short of Content-Length */
     MISSING,       /* 404 */
     BIG_ERROR      /* 503 with a body past the cap */
@@ -148,6 +150,23 @@ static void answer(int fd, SSL *ssl, const char *request) {
     }
     if (!partial) from = 0;
 
+    if (g_mode == CHUNKED_SHORT) {
+        snprintf(head, sizeof head,
+                 "HTTP/1.1 200 OK\r\nTransfer-Encoding: Chunked\r\n"
+                 "Connection: close\r\n\r\n%zx\r\n",
+                 g_size - 1);
+        if (!send_bytes(fd, ssl, head, strlen(head))) return;
+        send_blob(fd, ssl, 0, g_size - 1);
+        send_bytes(fd, ssl, "\r\n0\r\n\r\n", 7);
+        return;
+    }
+    if (g_mode == CUT_UNFRAMED && !range) {
+        snprintf(head, sizeof head,
+                 "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n");
+        if (send_bytes(fd, ssl, head, strlen(head)))
+            send_blob(fd, ssl, 0, g_cut);
+        return;
+    }
     if (g_mode == LONG_UNFRAMED) {
         snprintf(head, sizeof head,
                  "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n");
@@ -449,6 +468,24 @@ static void test_whole_and_resumed(const char *ca) {
     WF_CHECK(wf_blob_download_run(d, client, take, &sink) == WF_ERR_NETWORK);
     WF_CHECK(wf_blob_download_run(d, client, take, &sink) == WF_OK);
     WF_CHECK(sink.got == SIZE && !sink.wrong && g_hits == 3);
+    wf_blob_download_free(d);
+
+    /* With no length and no chunking, a close is how a reply ends, so one
+     * short of the declared size was cut off. Over HTTP and HTTPS. */
+    for (int tls = 0; tls < 2; tls++) {
+        wf_xrpc_client *other = make_client(ca, tls);
+        serve_blob(CUT_UNFRAMED, SIZE, CUT_AT);
+        d = start(other, cid, SIZE, 0, &sink, WF_ERR_NETWORK);
+        WF_CHECK(sink.got == CUT_AT);
+        WF_CHECK(wf_blob_download_run(d, other, take, &sink) == WF_OK);
+        WF_CHECK(sink.got == SIZE && !sink.wrong && g_last_range == CUT_AT);
+        wf_blob_download_free(d);
+        wf_xrpc_client_free(other);
+    }
+
+    /* Properly ended chunks are a whole reply: a short one is wrong. */
+    serve_blob(CHUNKED_SHORT, SIZE, 0);
+    d = start(client, cid, SIZE, 0, &sink, WF_ERR_VALIDATION);
     wf_blob_download_free(d);
 
     serve_blob(UNASKED, SIZE, 0);

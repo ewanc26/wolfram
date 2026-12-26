@@ -240,11 +240,12 @@ static void test_lookup_sends_no_credentials(void) {
 }
 
 static wf_status never_begin(void *ctx, long status, const char *content_range,
-                             long long content_length) {
+                             long long content_length, int until_close) {
     (void)ctx;
     (void)status;
     (void)content_range;
     (void)content_length;
+    (void)until_close;
     assert(0);
     return WF_ERR_STATE;
 }
