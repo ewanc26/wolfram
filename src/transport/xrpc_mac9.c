@@ -268,6 +268,7 @@ struct wf_xrpc_client {
     void *refresh_userdata;
     int refreshing;
     char *last_error; /* XRPC error message from the last non-2xx response */
+    long last_http_status;
     wf_rate_limit last_rate_limit; /* latest RateLimit-* budget seen */
 };
 
@@ -1027,6 +1028,7 @@ static wf_status wf_xrpc_perform(wf_xrpc_client *client, const char *method,
 
     free(client->last_error);
     client->last_error = NULL;
+    client->last_http_status = 0;
     memset(out, 0, sizeof(*out));
 
     /* The effective body cap: the client's own setting, or the shared maximum
@@ -1074,6 +1076,8 @@ static wf_status wf_xrpc_perform(wf_xrpc_client *client, const char *method,
             wf_response_free(out);
             return WF_ERR_NETWORK;
         }
+        if (s == WF_OK || s == WF_ERR_HTTP)
+            client->last_http_status = out->status;
         return s;
     }
 
@@ -1154,6 +1158,7 @@ static wf_status wf_xrpc_perform(wf_xrpc_client *client, const char *method,
     }
 
     out->status = status;
+    client->last_http_status = status;
     out->body = resp.data; /* ownership transferred to the caller */
     out->body_len = resp.len;
     out->dpop_nonce = nonce;
@@ -1321,6 +1326,10 @@ void wf_xrpc_client_free(wf_xrpc_client *client) {
     free(client->labelers_header);
     free(client->last_error);
     free(client);
+}
+
+long wf_xrpc_last_http_status(const wf_xrpc_client *client) {
+    return client != NULL ? client->last_http_status : 0;
 }
 
 const char *wf_xrpc_last_error(const wf_xrpc_client *client) {

@@ -357,6 +357,59 @@
    "http": 400,
    "xrpc_error": "InvalidRequest",
    "kind": "other"
+  },
+  {
+   "status": "WF_ERR_HTTP",
+   "http": 501,
+   "xrpc_error": "MethodNotImplemented",
+   "kind": "no-endpoint"
+  },
+  {
+   "status": "WF_ERR_HTTP",
+   "http": 501,
+   "xrpc_error": null,
+   "kind": "no-endpoint",
+   "note": "501 is not a failing server and is not retried"
+  },
+  {
+   "status": "WF_ERR_HTTP",
+   "http": 0,
+   "xrpc_error": "MethodNotImplemented",
+   "kind": "no-endpoint",
+   "note": "the name alone is enough"
+  },
+  {
+   "status": "WF_ERR_HTTP",
+   "http": 400,
+   "xrpc_error": "MethodNotImplemented",
+   "kind": "no-endpoint"
+  },
+  {
+   "status": "WF_ERR_HTTP",
+   "http": 501,
+   "xrpc_error": "InternalServerError",
+   "kind": "server",
+   "note": "the error name decides before the status"
+  },
+  {
+   "status": "WF_ERR_HTTP",
+   "http": 404,
+   "xrpc_error": null,
+   "kind": "other",
+   "note": "a 404 can be a missing record"
+  },
+  {
+   "status": "WF_ERR_NETWORK",
+   "http": 501,
+   "xrpc_error": "MethodNotImplemented",
+   "kind": "network"
+  },
+  {
+   "status": "WF_ERR_NOT_IMPLEMENTED",
+   "http": 0,
+   "xrpc_error": null,
+   "kind": "not-ready",
+   "note": "this build lacks it, not the server"
   }
  ]
 }

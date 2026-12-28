@@ -35,6 +35,7 @@ struct wf_xrpc_client {
     void *refresh_userdata;
     int refreshing;
     char *last_error; /* XRPC error message from the last non-2xx response */
+    long last_http_status;
     wf_rate_limit last_rate_limit; /* latest RateLimit-* budget seen */
 };
 
@@ -378,6 +379,7 @@ static wf_status wf_xrpc_perform(wf_xrpc_client *client, const char *method,
                                  size_t extra_count, wf_response *out) {
     free(client->last_error);
     client->last_error = NULL;
+    client->last_http_status = 0;
     memset(out, 0, sizeof(*out));
 
     /* Test seam: a handler replaces real network I/O. */
@@ -402,6 +404,8 @@ static wf_status wf_xrpc_perform(wf_xrpc_client *client, const char *method,
             free((void *)harr[i].value);
         }
         free(harr);
+        if (s == WF_OK || s == WF_ERR_HTTP)
+            client->last_http_status = out->status;
         if (s == WF_ERR_HTTP) wf_xrpc_set_last_error(client, out);
         return s;
     }
@@ -495,6 +499,7 @@ static wf_status wf_xrpc_perform(wf_xrpc_client *client, const char *method,
     }
 
     out->status = status;
+    client->last_http_status = status;
     out->body = resp.data; /* ownership transferred to caller */
     out->body_len = resp.len;
     out->dpop_nonce = nonce;
@@ -641,6 +646,10 @@ void wf_xrpc_client_free(wf_xrpc_client *client) {
     free(client->labelers_header);
     free(client->last_error);
     free(client);
+}
+
+long wf_xrpc_last_http_status(const wf_xrpc_client *client) {
+    return client ? client->last_http_status : 0;
 }
 
 const char *wf_xrpc_last_error(const wf_xrpc_client *client) {
@@ -987,6 +996,8 @@ wf_status wf_http_get_stream(wf_xrpc_client *client, const char *path,
         client->handler(client->handler_userdata, "GET", url, NULL, NULL, 0,
                         range ? &header : NULL, range ? 1 : 0, out);
     free(url);
+    client->last_http_status =
+        status == WF_OK || status == WF_ERR_HTTP ? out->status : 0;
     if (status == WF_ERR_HTTP) wf_xrpc_set_last_error(client, out);
     if (status != WF_OK) return status;
 
@@ -1010,6 +1021,7 @@ wf_status wf_http_get_lookup(wf_xrpc_client *client, const char *url,
         wf_xrpc_perform(&anon, "GET", url, NULL, NULL, 0, NULL, 0, out);
     free(client->last_error);
     client->last_error = anon.last_error;
+    client->last_http_status = anon.last_http_status;
     client->last_rate_limit = anon.last_rate_limit;
     return status;
 }

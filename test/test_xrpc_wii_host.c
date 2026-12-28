@@ -176,6 +176,27 @@ static void test_proxy_header(void) {
     wf_xrpc_client_free(client);
 }
 
+static void test_last_http_status(void) {
+    static const char missing[] =
+        "HTTP/1.1 501 Not Implemented\r\nContent-Length: 0\r\n\r\n";
+    static const char present[] =
+        "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}";
+    wf_response out = {0};
+    wf_xrpc_client *client = wf_xrpc_client_new("https://example.test");
+    assert(client);
+    assert(wf_xrpc_last_http_status(client) == 0);
+    fake_response(missing);
+    assert(wf_xrpc_query(client, "com.example.missing", NULL, &out) ==
+           WF_ERR_HTTP);
+    assert(wf_xrpc_last_http_status(client) == 501);
+    wf_response_free(&out);
+    fake_response(present);
+    assert(wf_xrpc_query(client, "com.example.present", NULL, &out) == WF_OK);
+    assert(wf_xrpc_last_http_status(client) == 200);
+    wf_response_free(&out);
+    wf_xrpc_client_free(client);
+}
+
 static void test_chunked_response(void) {
     static const char response[] =
         "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n"
@@ -278,6 +299,7 @@ int main(void) {
     test_authenticated_query();
     test_json_procedure_headers();
     test_proxy_header();
+    test_last_http_status();
     test_chunked_response();
     test_short_content_length_fails();
     puts("Wii XRPC host transport tests passed");
