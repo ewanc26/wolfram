@@ -39,6 +39,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Fixed
 
+- `wf_mst_delete` could leave a tree that differs from one built from the same remaining keys, so the next commit failed Sync 1.1 inversion. Trees already stored in that shape are not repaired ([#460](https://github.com/ewanc26/wolfram/issues/460)).
 - `wf_agent_get_service_auth_typed` and `wf_agent_service_client_new` refuse a malformed `aud` with `WF_ERR_INVALID_ARG` instead of sending it. Only a DID or `did#service` is accepted, `#` written raw; `wf_xrpc_audience_valid` checks one and `docs/service-proxying.md` lists the forms ([#453](https://github.com/ewanc26/wolfram/issues/453)).
 - A chat DID advertised by a PDS that cannot be addressed is now `WF_ERR_PARSE`. Chat requests went to the default chat service instead ([#453](https://github.com/ewanc26/wolfram/issues/453)).
 - On the Wii, mbedTLS is built with its own locking, so connections on several threads no longer fill a shared key cache unguarded. Wolfram now also compiles against the same mbedTLS config as the library. Rebuild it with `tools/build_wii_mbedtls.sh`, and define `MBEDTLS_CONFIG_FILE` to `"mbedtls/wii_config.h"` if your own code uses it. Cross-compiled only; not run on a console ([#444](https://github.com/ewanc26/wolfram/pull/444)).

@@ -1244,13 +1244,17 @@ static wf_status mst_delete_at_layer(wf_car *car, const wf_mst_node *node,
         mst_merge_subtrees(car, &left_subtree, &right_subtree, &merged, 0);
     if (s != WF_OK) return s;
 
-    if (new_count == 0) {
+    /* A node left with no leaves stays in the tree while it still has a
+     * subtree, so that no parent links past a layer. With nothing left it is
+     * dropped. A root of the first kind is trimmed by wf_mst_delete. */
+    if (new_count == 0 && merged.len == 0) {
         *new_cid = merged;
         return WF_OK;
     }
 
-    wf_mst_entry *new_entries = calloc(new_count, sizeof(wf_mst_entry));
-    if (!new_entries) return WF_ERR_ALLOC;
+    wf_mst_entry *new_entries =
+        new_count ? calloc(new_count, sizeof(wf_mst_entry)) : NULL;
+    if (new_count && !new_entries) return WF_ERR_ALLOC;
 
     for (size_t i = 0, j = 0; i < node->count; i++) {
         if (i == idx) continue;
@@ -1439,8 +1443,12 @@ static wf_status mst_delete_recursive(wf_car *car, const wf_mst_node *node,
     if (s != WF_OK) return s;
 
     size_t new_count = node->count;
-    wf_mst_entry *new_entries = calloc(new_count, sizeof(wf_mst_entry));
-    if (!new_entries) return WF_ERR_ALLOC;
+    /* This node held only the subtree the delete just emptied: drop it too. */
+    if (new_count == 0 && new_cid->len == 0) return WF_OK;
+
+    wf_mst_entry *new_entries =
+        new_count ? calloc(new_count, sizeof(wf_mst_entry)) : NULL;
+    if (new_count && !new_entries) return WF_ERR_ALLOC;
 
     for (size_t i = 0; i < new_count; i++) {
         new_entries[i].key_len = node->entries[i].key_len;
