@@ -6,6 +6,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Added
 
+- A method the server does not implement (501 `MethodNotImplemented`) is now its own failure kind, `WF_FAIL_NO_ENDPOINT`, and `wf_xrpc_last_http_status` gives the status after a call so it can be classified. `docs/pds-assumptions.md` lists what relies on behaviour the protocol roadmap calls vestigial ([#454](https://github.com/ewanc26/wolfram/issues/454)).
 - `wf_blob_download_run` streams a blob to a callback instead of into memory, checks it against its CID and size, and continues with a Range request after a broken connection; give it the declared size so that a reply ended only by a close is recognised as cut. `wf_sync_get_blob_to_file` writes one to a file that appears only once verified. The Wii and Windows transports cannot stream yet ([#273](https://github.com/ewanc26/wolfram/issues/273)).
 - `wf_agent_post_view` carries `author_following`, the URI of your follow of the post's author, so feed and search results can honour muted words that exclude followed accounts. The struct has grown, so rebuild against the new header ([#448](https://github.com/ewanc26/wolfram/pull/448)).
 - The Rust binding gains `update::verify_signature`, the check of an update manifest against its detached Ed25519 signature. The caller supplies the public key ([#387](https://github.com/ewanc26/wolfram/issues/387)).
@@ -32,6 +33,7 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ### Changed
 
+- A 501 classifies as `no-endpoint` instead of `server`, so `wf_retry_should_retry` no longer retries it. A `switch` over `wf_failure_kind` needs a case for the new value ([#454](https://github.com/ewanc26/wolfram/issues/454)).
 - `wf_response` and the OAuth structs have grown, so rebuild everything against the new headers: `wf_response` gains `server_date`; `wf_oauth_authorization_begin_options` gains `prefer_fragment` and `expected_subject`; `wf_oauth_authorization_begin_result` gains `url_expires_in`; `wf_oauth_authorization_state` gains `expected_subject`; `wf_oauth_par_request` gains `response_mode`; and `wf_oauth_server_metadata` gains `response_modes_supported` ([#404](https://github.com/ewanc26/wolfram/issues/404)).
 - cJSON is now v1.7.19, from v1.7.18. It reads numbers of any length where it stopped at 63 characters, and refuses to copy an overlapping string or a circular tree. It also drops the test that made the AddressSanitizer run fail ([#409](https://github.com/ewanc26/wolfram/issues/409)).
 - A refused refresh token (`invalid_grant`) is now `WF_ERR_AUTH` from `wf_oauth_session_refresh` and `wf_auth_client`, as is a `wf_auth_client` session with no refresh token, so a client can tell a dead session from a passing failure ([#407](https://github.com/ewanc26/wolfram/issues/407)).

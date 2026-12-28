@@ -8,8 +8,8 @@
  *
  * Retryable failures are the ones a later attempt can plausibly fix:
  * WF_FAIL_RATE_LIMIT, WF_FAIL_NETWORK, WF_FAIL_TIMEOUT and WF_FAIL_SERVER.
- * A refused credential, a TLS failure, a malformed response or a missing
- * feature is not retried.
+ * A refused credential, a TLS failure, a malformed response, a missing
+ * feature or a method the server does not implement is not retried.
  *
  * Pure C89, no allocation, so the Mac OS 9 target compiles it.
  */

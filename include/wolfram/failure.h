@@ -33,7 +33,9 @@ typedef enum wf_failure_kind {
     WF_FAIL_SERVER,          /* the service failed (5xx, upstream, internal) */
     WF_FAIL_BAD_RESPONSE,    /* the reply could not be understood */
     WF_FAIL_NOT_READY,       /* this build or transport cannot do it */
-    WF_FAIL_OTHER            /* anything else */
+    WF_FAIL_OTHER,           /* anything else */
+    /* Appended after OTHER so no earlier value moves. */
+    WF_FAIL_NO_ENDPOINT /* the server does not implement this method */
 } wf_failure_kind;
 
 /*
@@ -55,7 +57,8 @@ wf_failure_kind wf_failure_classify(wf_status st, long http_status,
 
 /* A stable machine tag for logs and tests: "none", "bad-credentials",
  * "network", "timeout", "tls", "rate-limit", "server", "bad-response",
- * "not-ready", "other". Never NULL; an out-of-range kind gives "other". */
+ * "not-ready", "other", "no-endpoint". Never NULL; an out-of-range kind gives
+ * "other". */
 const char *wf_failure_tag(wf_failure_kind kind);
 
 #ifdef __cplusplus

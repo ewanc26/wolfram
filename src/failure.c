@@ -14,6 +14,7 @@ static wf_failure_kind from_xrpc_error(const char *e) {
         name_is(e, "InvalidToken") || name_is(e, "AuthMissing") ||
         name_is(e, "AuthFactorTokenRequired"))
         return WF_FAIL_BAD_CREDENTIALS;
+    if (name_is(e, "MethodNotImplemented")) return WF_FAIL_NO_ENDPOINT;
     if (name_is(e, "RateLimitExceeded")) return WF_FAIL_RATE_LIMIT;
     if (name_is(e, "UpstreamTimeout")) return WF_FAIL_TIMEOUT;
     if (name_is(e, "InternalServerError") || name_is(e, "UpstreamFailure") ||
@@ -26,6 +27,7 @@ static wf_failure_kind from_http(long http) {
     if (http == 401) return WF_FAIL_BAD_CREDENTIALS;
     if (http == 408 || http == 504) return WF_FAIL_TIMEOUT;
     if (http == 429) return WF_FAIL_RATE_LIMIT;
+    if (http == 501) return WF_FAIL_NO_ENDPOINT;
     if (http >= 500 && http <= 599) return WF_FAIL_SERVER;
     return WF_FAIL_NONE;
 }
@@ -99,6 +101,8 @@ const char *wf_failure_tag(wf_failure_kind kind) {
             return "bad-response";
         case WF_FAIL_NOT_READY:
             return "not-ready";
+        case WF_FAIL_NO_ENDPOINT:
+            return "no-endpoint";
         case WF_FAIL_OTHER:
             break;
     }

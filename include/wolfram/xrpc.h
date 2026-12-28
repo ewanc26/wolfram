@@ -488,6 +488,16 @@ wf_status wf_xrpc_error(const wf_response *resp, char **out_error,
 const char *wf_xrpc_last_error(const wf_xrpc_client *client);
 
 /**
+ * HTTP status of the client's most recent request, or 0 if it got no response
+ * (or `client` is NULL). It covers the same requests as wf_xrpc_last_error:
+ * not wf_http_get_public or asynchronous ones. Read it after a call returned
+ * WF_ERR_HTTP and pass it to wf_failure_classify as `http_status`, so that a
+ * method the server does not implement (501) is told apart from a failing
+ * server. Calls that make several requests leave the status of the last one.
+ */
+long wf_xrpc_last_http_status(const wf_xrpc_client *client);
+
+/**
  * Latest RateLimit-* budget this client saw, copied under its lock. A zeroed
  * value means the last request carried no usable RateLimit headers, failed
  * before a response arrived, or this transport does not parse them (the
