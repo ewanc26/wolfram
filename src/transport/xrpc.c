@@ -65,6 +65,7 @@ struct wf_xrpc_client {
     wf_tls_rng_fn tls_rng; /* NULL unless the application supplied one */
     void *tls_rng_userdata;
     char *last_error; /* XRPC error message from the last non-2xx response */
+    long last_http_status;
     size_t max_response_bytes; /* 0 = WF_XRPC_DEFAULT_MAX_RESPONSE_BYTES */
     char *user_agent;          /* NULL = "wolfram/<version>" */
     int https_only;        /* nonzero: refuse non-https URLs and redirects */
@@ -573,6 +574,15 @@ const char *wf_xrpc_last_error(const wf_xrpc_client *client) {
      * request on the same client. */
     free((void *)copy);
     return err;
+}
+
+long wf_xrpc_last_http_status(const wf_xrpc_client *client) {
+    long status;
+    if (!client) return 0;
+    pthread_mutex_lock(&((wf_xrpc_client *)client)->mutex);
+    status = client->last_http_status;
+    pthread_mutex_unlock(&((wf_xrpc_client *)client)->mutex);
+    return status;
 }
 
 wf_rate_limit wf_xrpc_client_get_rate_limit(const wf_xrpc_client *client) {
@@ -1302,6 +1312,11 @@ static void wf_xrpc_update_last_error(wf_xrpc_client *client,
     pthread_mutex_lock(&client->mutex);
     free(client->last_error);
     client->last_error = NULL;
+    client->last_http_status =
+        out && (status == WF_OK || status == WF_ERR_HTTP ||
+                status == WF_ERR_AUTH)
+            ? out->status
+            : 0;
     if (status == WF_ERR_HTTP || status == WF_ERR_AUTH) {
         wf_xrpc_set_error_str(&client->last_error, out);
     }

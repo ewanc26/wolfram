@@ -112,6 +112,10 @@ static void test_retry(void) {
     WF_CHECK(wf_retry_should_retry(WF_FAIL_NETWORK, 1,
                                    &(wf_retry_policy){1, 100, 1000, 0}) == 0);
 
+    /* A method the server does not implement will not appear on a retry. */
+    WF_CHECK(wf_retry_should_retry(wf_failure_classify(WF_ERR_HTTP, 501, NULL),
+                                   1, &p) == 0);
+
     /* A 429 is the existing rate-limit failure kind, so it retries. */
     WF_CHECK(wf_failure_classify(WF_ERR_HTTP, 429, NULL) == WF_FAIL_RATE_LIMIT);
     WF_CHECK(wf_retry_should_retry(wf_failure_classify(WF_ERR_HTTP, 429, NULL),

@@ -674,6 +674,14 @@ static void test_last_error_from_envelope(void) {
     memset(&r, 0, sizeof(r));
     assert(wf_xrpc_query(c, "app.bsky.actor.getProfile", NULL, &r) == WF_OK);
     assert(wf_xrpc_last_error(c) == NULL);
+    assert(wf_xrpc_last_http_status(c) == 200);
+    wf_response_free(&r);
+
+    cap.status = 501;
+    cap.canned_body = "{\"error\":\"MethodNotImplemented\"}";
+    memset(&r, 0, sizeof(r));
+    assert(wf_xrpc_query(c, "com.example.missing", NULL, &r) == WF_ERR_HTTP);
+    assert(wf_xrpc_last_http_status(c) == 501);
     wf_response_free(&r);
 
     wf_xrpc_client_free(c);

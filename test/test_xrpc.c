@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "wolfram/failure.h"
 #include "wolfram/xrpc.h"
 #include "test.h"
 
@@ -299,6 +300,41 @@ int main(void) {
         wf_response_free(&res);
 
         wf_xrpc_set_handler(c, NULL, NULL);
+        wf_xrpc_client_free(c);
+    }
+
+    /* The status of the last request is readable after the call, which is what
+     * tells a method the server lacks apart from a failing server. */
+    {
+        wf_xrpc_client *c = wf_xrpc_client_new("https://pds.example");
+        WF_CHECK(c != NULL);
+        WF_CHECK(wf_xrpc_last_http_status(c) == 0);
+        WF_CHECK(wf_xrpc_last_http_status(NULL) == 0);
+
+        struct wf_test_err_ctx missing = {
+            .status = 501, .body = "{\"error\":\"MethodNotImplemented\"}"};
+        wf_xrpc_set_handler(c, wf_test_error_handler, &missing);
+        wf_response res = {0};
+        wf_status st = wf_xrpc_query(c, "com.example.missing", NULL, &res);
+        WF_CHECK(st == WF_ERR_HTTP);
+        wf_response_free(&res);
+        WF_CHECK(wf_xrpc_last_http_status(c) == 501);
+        WF_CHECK(wf_failure_classify(st, wf_xrpc_last_http_status(c), NULL) ==
+                 WF_FAIL_NO_ENDPOINT);
+
+        struct wf_test_err_ctx ok = {.status = 200, .body = "{}"};
+        wf_xrpc_set_handler(c, wf_test_error_handler, &ok);
+        WF_CHECK(wf_xrpc_query(c, "com.example.present", NULL, &res) == WF_OK);
+        wf_response_free(&res);
+        WF_CHECK(wf_xrpc_last_http_status(c) == 200);
+
+        /* A request that gets no response leaves no status behind. */
+        wf_xrpc_set_handler(c, NULL, NULL);
+        WF_CHECK(wf_xrpc_client_set_base_url(c, "http://127.0.0.1:1") == WF_OK);
+        WF_CHECK(wf_xrpc_query(c, "com.example.present", NULL, &res) ==
+                 WF_ERR_NETWORK);
+        wf_response_free(&res);
+        WF_CHECK(wf_xrpc_last_http_status(c) == 0);
         wf_xrpc_client_free(c);
     }
 

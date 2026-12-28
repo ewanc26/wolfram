@@ -75,14 +75,14 @@ int main(void) {
                 for (i = 0; i < 4; i++) {
                     wf_failure_kind k =
                         wf_failure_classify((wf_status)s, h, names[i]);
-                    WF_CHECK(k >= WF_FAIL_NONE && k <= WF_FAIL_OTHER);
+                    WF_CHECK(k >= WF_FAIL_NONE && k <= WF_FAIL_NO_ENDPOINT);
                 }
     }
 
     /* Tags are distinct and stable. */
     {
         wf_failure_kind a, b;
-        for (a = WF_FAIL_NONE; a <= WF_FAIL_OTHER; a++)
+        for (a = WF_FAIL_NONE; a <= WF_FAIL_NO_ENDPOINT; a++)
             for (b = WF_FAIL_NONE; b < a; b++)
                 WF_CHECK(strcmp(wf_failure_tag(a), wf_failure_tag(b)) != 0);
         WF_CHECK(strcmp(wf_failure_tag((wf_failure_kind)99), "other") == 0);
