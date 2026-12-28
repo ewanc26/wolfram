@@ -95,6 +95,83 @@ static wf_status del_all(wf_car *car, cJSON *arr, wf_cid *root) {
     return WF_OK;
 }
 
+/* The root of the keys marked present, built from nothing. */
+static wf_status fresh_root(const char *prefix, const char *present, int n,
+                            const wf_cid *leaf, wf_cid *root) {
+    wf_car car;
+    memset(&car, 0, sizeof(car));
+    memset(root, 0, sizeof(*root));
+    wf_status s = WF_OK;
+    for (int i = 0; s == WF_OK && i < n; i++) {
+        char key[64];
+        if (!present[i]) continue;
+        int len = snprintf(key, sizeof(key), "%s%03d", prefix, i);
+        s = wf_mst_add(&car, root, (const unsigned char *)key, (size_t)len,
+                       leaf, root);
+    }
+    wf_car_free(&car);
+    return s;
+}
+
+/* A delete must leave the tree that adding the remaining keys gives. Delete
+ * each key from the full set, then delete them all one after another in a
+ * scattered order (`step` is coprime to `n`), comparing after every delete. */
+static void check_deletes(const char *prefix, int n, int step) {
+    wf_cid leaf, full, root, want;
+    WF_CHECK(wf_cid_of_block((const unsigned char *)"\xa0", 1, &leaf) == WF_OK);
+    char *present = malloc((size_t)n);
+    WF_CHECK(present != NULL);
+    if (!present) return;
+    memset(present, 1, (size_t)n);
+
+    wf_car car;
+    memset(&car, 0, sizeof(car));
+    memset(&full, 0, sizeof(full));
+    for (int i = 0; i < n; i++) {
+        char key[64];
+        int len = snprintf(key, sizeof(key), "%s%03d", prefix, i);
+        WF_CHECK(wf_mst_add(&car, &full, (const unsigned char *)key,
+                            (size_t)len, &leaf, &full) == WF_OK);
+    }
+
+    int bad = 0;
+    for (int i = 0; i < n; i++) {
+        char key[64];
+        int len = snprintf(key, sizeof(key), "%s%03d", prefix, i);
+        present[i] = 0;
+        if (wf_mst_delete(&car, &full, (const unsigned char *)key, (size_t)len,
+                          &root) != WF_OK ||
+            fresh_root(prefix, present, n, &leaf, &want) != WF_OK ||
+            root.len != want.len || memcmp(root.bytes, want.bytes, root.len)) {
+            fprintf(stderr, "deleting only %s: wrong tree\n", key);
+            bad++;
+        }
+        present[i] = 1;
+    }
+    WF_CHECK(bad == 0);
+
+    root = full;
+    for (int k = 0; k < n; k++) {
+        int i = (int)(((long)k * step) % n);
+        char key[64];
+        int len = snprintf(key, sizeof(key), "%s%03d", prefix, i);
+        present[i] = 0;
+        wf_status s = wf_mst_delete(&car, &root, (const unsigned char *)key,
+                                    (size_t)len, &root);
+        if (s != WF_OK ||
+            fresh_root(prefix, present, n, &leaf, &want) != WF_OK ||
+            root.len != want.len || memcmp(root.bytes, want.bytes, root.len)) {
+            fprintf(stderr, "delete %d (%s): wrong tree, status %d\n", k, key,
+                    (int)s);
+            WF_CHECK(0);
+            break;
+        }
+    }
+
+    wf_car_free(&car);
+    free(present);
+}
+
 int main(void) {
     char path[1024];
     snprintf(path, sizeof(path), "%s/commit-proof-fixtures.json",
@@ -158,5 +235,8 @@ int main(void) {
     }
 
     cJSON_Delete(fixtures);
+
+    check_deletes("com.example.sync/seed", 150, 67);
+    check_deletes("app.bsky.feed.post/3k", 100, 37);
     WF_TEST_SUMMARY();
 }
