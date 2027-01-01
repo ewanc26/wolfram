@@ -4,6 +4,8 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+## [0.61.0] - 2027-01-01
+
 ### Added
 
 - A method the server does not implement (501 `MethodNotImplemented`) is now its own failure kind, `WF_FAIL_NO_ENDPOINT`, and `wf_xrpc_last_http_status` gives the status after a call so it can be classified. `docs/pds-assumptions.md` lists what relies on behaviour the protocol roadmap calls vestigial ([#454](https://github.com/ewanc26/wolfram/issues/454)).
@@ -773,7 +775,8 @@ Released before this changelog existed. The notes, generated from the commit sub
 
 Released before this changelog existed. The notes, generated from the commit subjects of the time, are on the [release page](https://github.com/ewanc26/wolfram/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.60.0...HEAD
+[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.61.0...HEAD
+[0.61.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.61.0
 [0.60.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.60.0
 [0.59.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.59.0
 [0.58.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.58.0
