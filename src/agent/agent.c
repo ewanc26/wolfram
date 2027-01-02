@@ -878,6 +878,11 @@ const char *wf_agent_last_error(const wf_agent *agent) {
     return err;
 }
 
+long wf_agent_session_http_status(const wf_agent *agent) {
+    if (!agent || agent->oauth) return 0;
+    return wf_session_last_http_status(agent->session);
+}
+
 void wf_agent_post_result_free(wf_agent_post_result *result) {
     wf_agent_post_result_reset(result);
 }

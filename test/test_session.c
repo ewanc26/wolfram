@@ -12,6 +12,7 @@
 #include "wolfram/failure.h"
 #include "wolfram/session.h"
 #include "test.h"
+#include "../src/agent/_internal.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -560,6 +561,44 @@ static void test_session_resume_still_refreshes(void) {
     wf_session_free(session);
 }
 
+/* The same status, through an agent, which keeps its session private. */
+static void test_agent_resume_keeps_status(void) {
+    static const struct {
+        wf_status transport;
+        long http;
+        const char *body;
+        wf_status want;
+    } cases[] = {
+        {WF_OK, 500, "{\"error\":\"InternalServerError\"}", WF_ERR_HTTP},
+        {WF_OK, 503, NULL, WF_ERR_HTTP},
+        {WF_OK, 408, NULL, WF_ERR_HTTP},
+        {WF_OK, 400, "{\"error\":\"AccountTakedown\"}", WF_ERR_HTTP},
+        {WF_OK, 401, NULL, WF_ERR_AUTH},
+        {WF_ERR_NETWORK, 0, NULL, WF_ERR_NETWORK},
+    };
+    wf_session_data data;
+    memset(&data, 0, sizeof(data));
+    data.access_jwt = (char *)"acc";
+    data.refresh_jwt = (char *)"ref";
+    data.handle = (char *)"alice.example.com";
+    data.did = (char *)"did:plc:abc";
+
+    assert(wf_agent_session_http_status(NULL) == 0);
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        wf_agent *agent = wf_agent_new("https://pds.example.com");
+        assert(agent != NULL);
+        assert(wf_agent_session_http_status(agent) == 0);
+        session_reply_next.transport = cases[i].transport;
+        session_reply_next.status = cases[i].http;
+        session_reply_next.body = cases[i].body;
+        wf_xrpc_set_handler(agent->session->client, session_reply_handler,
+                            &session_reply_next);
+        assert(wf_agent_resume(agent, &data) == cases[i].want);
+        assert(wf_agent_session_http_status(agent) == cases[i].http);
+        wf_agent_free(agent);
+    }
+}
+
 int main(void) {
     test_session_create_free();
     test_session_free_null();
@@ -583,6 +622,7 @@ int main(void) {
     test_session_restore_refused_refresh_drops_session();
     test_session_restore_transient_failure_keeps_session();
     test_session_resume_still_refreshes();
+    test_agent_resume_keeps_status();
 
     printf("session tests: all passed\n");
     return 0;

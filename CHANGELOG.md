@@ -4,6 +4,10 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+### Added
+
+- `wf_agent_session_http_status` gives the HTTP status of an agent's last login, resume or restore, so a client can keep a saved session through a server error and still drop it after a refusal.
+
 ## [0.61.0] - 2027-01-01
 
 ### Added

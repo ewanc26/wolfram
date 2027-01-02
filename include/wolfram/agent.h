@@ -161,6 +161,12 @@ const char *wf_agent_get_handle(wf_agent *agent);
  * succeeded or carried no error envelope. The pointer is owned by the agent;
  * valid until the next request or free. */
 const char *wf_agent_last_error(const wf_agent *agent);
+/* The HTTP status of the agent's last login, resume or restore response from
+ * its session (wf_session_last_http_status), so a failed wf_agent_resume that
+ * returns WF_ERR_HTTP can be told apart: a 5xx is worth retrying with the same
+ * credentials, a 4xx is a refusal. 0 when no response arrived, and for a NULL
+ * or OAuth agent. */
+long wf_agent_session_http_status(const wf_agent *agent);
 
 /* Post operations */
 typedef struct wf_agent_post_result {

@@ -54,6 +54,8 @@ wf_failure_kind k = wf_failure_classify(st,
         wf_session_last_xrpc_error(session));
 ```
 
+Through an agent, `wf_agent_session_http_status(agent)` gives the same status after `wf_agent_login`, `wf_agent_resume` or `wf_agent_restore`.
+
 A 400 or 403 without a credential error, and a 5xx, are the cases that need the status: `other` and `server` respectively.
 
 ## Vectors
