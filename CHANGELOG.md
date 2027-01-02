@@ -4,6 +4,8 @@ Everything that changes for someone using Wolfram goes here, newest first, in th
 
 ## [Unreleased]
 
+## [0.62.0] - 2027-01-02
+
 ### Added
 
 - `wf_agent_session_http_status` gives the HTTP status of an agent's last login, resume or restore, so a client can keep a saved session through a server error and still drop it after a refusal ([#466](https://github.com/ewanc26/wolfram/pull/466)).
@@ -779,7 +781,8 @@ Released before this changelog existed. The notes, generated from the commit sub
 
 Released before this changelog existed. The notes, generated from the commit subjects of the time, are on the [release page](https://github.com/ewanc26/wolfram/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.61.0...HEAD
+[Unreleased]: https://github.com/ewanc26/wolfram/compare/v0.62.0...HEAD
+[0.62.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.62.0
 [0.61.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.61.0
 [0.60.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.60.0
 [0.59.0]: https://github.com/ewanc26/wolfram/releases/tag/v0.59.0
